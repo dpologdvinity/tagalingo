@@ -1,0 +1,305 @@
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
+import { db } from "@/lib/db";
+import { conjugate } from "@/lib/grammar/morphology";
+import { completeAttempt } from "@/server/lessons";
+import { parseCourse } from "./course";
+import { loadLiveContent } from "./live-content";
+import { syncCourseStructure } from "./persist";
+
+const slug = "test-live-loader";
+const def = parseCourse({
+  course: { slug, title: "Live loader fixture", fromLang: "en", toLang: "tl" },
+  units: [
+    {
+      slug: `${slug}-unit`,
+      title: "Unit",
+      subtitle: "Practice",
+      color: "#0F8287",
+      skills: [
+        {
+          slug: `${slug}-skill`,
+          title: "Skill",
+          emoji: "🍚",
+          description: "Practice",
+          lessons: [{ title: "Learning", words: ["kain"], teaches: ["um-test"] }],
+          words: [
+            { tl: "kain", en: "eat", pos: "verb", ex: ["Kain tayo.", "Let's eat."] },
+            { tl: "kanin", en: "rice", pos: "noun", ex: ["Kanin.", "Rice."] },
+            { tl: "ako", en: "I", pos: "pronoun", ex: ["Ako.", "Me."] },
+            { tl: "isda", en: "fish", pos: "noun", ex: ["Isda.", "Fish."] },
+          ],
+          verbs: [{ root: "kain", en: "eat", affixes: ["um"] }],
+        },
+      ],
+    },
+  ],
+  grammar: [
+    {
+      id: "um-test",
+      title: "Verb forms",
+      rule: "Practise verb forms.",
+      examples: [
+        ["Kain tayo.", "Let's eat."],
+        ["Kakain ako.", "I will eat."],
+      ],
+    },
+  ],
+});
+const skill = def.units[0].skills[0];
+const forms = conjugate(skill.verbs[0], "um");
+const translation = (prompt: string, answer: string) => ({
+  type: "type_translation" as const,
+  payload: { prompt, promptLang: "en" as const, answers: [answer] },
+  source: "HUMAN" as const,
+  reviewNote: "Reviewed for release",
+  patterns: ["um-test"],
+});
+const drill = {
+  type: "conjugate" as const,
+  payload: {
+    sentence: "___ ako.",
+    translation: "I will eat.",
+    root: "kain",
+    affix: "um",
+    form: "contemplated",
+    answers: ["kakain"],
+  },
+  source: "HUMAN" as const,
+  patterns: ["um-test"],
+};
+
+let dir: string;
+
+function writeExercises(exercises: (ReturnType<typeof translation> | typeof drill)[]) {
+  writeFileSync(
+    path.join(dir, "exercises", `${skill.slug}.json`),
+    JSON.stringify({
+      skill: skill.slug,
+      lessons: [{ order: 1, title: "Learning", exercises }],
+    }),
+  );
+}
+
+beforeEach(() => {
+  dir = mkdtempSync(path.join(tmpdir(), "tagalingo-live-"));
+  mkdirSync(path.join(dir, "exercises"));
+  mkdirSync(path.join(dir, "grammar"));
+  writeFileSync(
+    path.join(dir, "grammar", "verbs.json"),
+    JSON.stringify({
+      verbs: [{ root: "kain", affix: "um", en: "eat", forms, irregular: [], reviewNote: "Reviewed for release" }],
+    }),
+  );
+});
+
+afterEach(async () => {
+  rmSync(dir, { recursive: true, force: true });
+  await db.course.deleteMany({ where: { slug } });
+  await db.user.deleteMany({ where: { email: "test-live-loader@example.test" } });
+});
+
+afterAll(async () => db.$disconnect());
+
+describe("loadLiveContent", () => {
+  it("merges approved content into live lessons and preserves review decisions and learner history", async () => {
+    const course = await syncCourseStructure(db, def);
+    const lesson = await db.lesson.findFirstOrThrow({ where: { skill: { slug: skill.slug } } });
+    const pattern = await db.grammarPattern.findFirstOrThrow({ where: { courseId: course.id } });
+    const retired = await db.grammarPattern.create({
+      data: {
+        courseId: course.id,
+        lessonId: lesson.id,
+        slug: "retired",
+        title: "Retired",
+        order: 2,
+        card: pattern.card!,
+      },
+    });
+    const user = await db.user.create({
+      data: { name: "Learner", email: "test-live-loader@example.test", passwordHash: "x", totalXp: 30 },
+    });
+    const approved = translation("rice", "kanin");
+    const rejected = translation("fish", "isda");
+    const draft = translation("I", "ako");
+    const addExercise = async (ex: typeof approved, order: number, status: "APPROVED" | "REJECTED" | "DRAFT") =>
+      db.exercise.create({
+        data: {
+          lessonId: lesson.id,
+          order,
+          status,
+          type: ex.type,
+          payload: ex.payload,
+          source: ex.source,
+          reviewNote: "Database review",
+        },
+      });
+    const original = await addExercise(approved, 2, "APPROVED");
+    const refused = await addExercise(rejected, 3, "REJECTED");
+    const pending = await addExercise(draft, 4, "DRAFT");
+    const table = await db.verbTable.create({
+      data: { courseId: course.id, root: "kain", affix: "um", en: "eat", forms, status: "DRAFT" },
+    });
+    const attempt = await db.lessonAttempt.create({
+      data: {
+        userId: user.id,
+        kind: "PRACTICE",
+        lessonId: lesson.id,
+        patternId: retired.id,
+        exerciseIds: [original.id],
+      },
+    });
+    const answer = await db.attemptAnswer.create({
+      data: { attemptId: attempt.id, exerciseId: original.id, correct: true, answer: { text: "kanin" } },
+    });
+    await db.lessonProgress.create({ data: { userId: user.id, lessonId: lesson.id } });
+    await db.patternProgress.create({ data: { userId: user.id, patternId: retired.id, attempts: 4 } });
+    await db.unit.create({
+      data: {
+        courseId: course.id,
+        slug: `${slug}-local`,
+        order: 3,
+        title: "Local",
+        subtitle: "Local",
+        color: "#0F8287",
+      },
+    });
+    const updated = structuredClone(def);
+    updated.course.title = "Updated release";
+    updated.units.push({
+      ...def.units[0],
+      slug: `${slug}-new-unit`,
+      skills: [{ ...skill, slug: `${slug}-new-skill`, lessons: [{ ...skill.lessons[0], teaches: [] }], verbs: [] }],
+    });
+    writeExercises([approved, rejected, draft, drill]);
+
+    expect(await loadLiveContent(db, updated, dir)).toMatchObject({
+      exercises: {
+        added: 1,
+        approvedDrafts: 1,
+        kept: 1,
+        conflicts: [`${skill.slug} lesson 1 exercise 2 (rejected in the database)`],
+      },
+      verbTables: { added: 0, approvedDrafts: 1, kept: 0, conflicts: [] },
+    });
+    expect(await loadLiveContent(db, updated, dir)).toMatchObject({
+      exercises: {
+        added: 0,
+        approvedDrafts: 0,
+        kept: 3,
+        conflicts: [`${skill.slug} lesson 1 exercise 2 (rejected in the database)`],
+      },
+      verbTables: { added: 0, approvedDrafts: 0, kept: 1, conflicts: [] },
+    });
+    expect(await db.exercise.findUnique({ where: { id: original.id } })).toEqual(original);
+    expect(await db.exercise.findUnique({ where: { id: refused.id } })).toEqual(refused);
+    expect(await db.exercise.findUnique({ where: { id: pending.id }, include: { patterns: true } })).toMatchObject({
+      status: "APPROVED",
+      reviewNote: "Database review",
+      patterns: [{ patternId: pattern.id }],
+    });
+    expect(await db.verbTable.findUnique({ where: { id: table.id } })).toMatchObject({ status: "APPROVED" });
+    const added = await db.exercise.findFirstOrThrow({
+      where: { lessonId: lesson.id, type: "conjugate" },
+      include: { patterns: true },
+    });
+    expect(added).toMatchObject({ order: 5, status: "APPROVED", patterns: [{ patternId: pattern.id }] });
+    expect(await db.lessonAttempt.findUnique({ where: { id: attempt.id } })).toEqual(attempt);
+    expect(await db.attemptAnswer.findUnique({ where: { id: answer.id } })).toEqual(answer);
+    expect(await db.lessonProgress.count({ where: { userId: user.id, lessonId: lesson.id } })).toBe(1);
+    expect(
+      await db.patternProgress.findUnique({ where: { userId_patternId: { userId: user.id, patternId: retired.id } } }),
+    ).toMatchObject({ attempts: 4 });
+    expect(await db.user.findUnique({ where: { id: user.id } })).toMatchObject({ totalXp: 30 });
+    const units = await db.unit.findMany({ where: { courseId: course.id }, orderBy: { order: "asc" } });
+    expect(units.map(({ slug, order }) => ({ slug, order }))).toEqual([
+      { slug: def.units[0].slug, order: 1 },
+      { slug: `${slug}-local`, order: 3 },
+      { slug: `${slug}-new-unit`, order: 4 },
+    ]);
+  });
+
+  it("rolls everything back when a new drill disagrees with a verb table already reviewed in the database", async () => {
+    writeExercises([]);
+    await loadLiveContent(db, def, dir);
+    const course = await db.course.findUniqueOrThrow({ where: { slug } });
+    const table = await db.verbTable.findFirstOrThrow({ where: { courseId: course.id } });
+    await db.verbTable.update({ where: { id: table.id }, data: { forms: { ...forms, contemplated: ["different"] } } });
+    const updated = structuredClone(def);
+    updated.course.title = "Uncommitted release";
+    writeExercises([translation("rice", "kanin"), drill]);
+
+    await expect(loadLiveContent(db, updated, dir)).rejects.toThrow(/kakain.*approved/);
+    expect(await db.course.findUnique({ where: { slug } })).toEqual(course);
+    expect(await db.exercise.count({ where: { lesson: { skill: { slug: skill.slug } } } })).toBe(0);
+    expect(await db.verbTable.findUnique({ where: { id: table.id } })).toMatchObject({
+      forms: { contemplated: ["different"] },
+    });
+  });
+
+  it("keeps legacy in-progress attempts completable when importing an older draft", async () => {
+    await syncCourseStructure(db, def);
+    const lesson = await db.lesson.findFirstOrThrow({ where: { skill: { slug: skill.slug } } });
+    const user = await db.user.create({
+      data: { name: "Learner", email: "test-live-loader@example.test", passwordHash: "x" },
+    });
+    const approved = translation("rice", "kanin");
+    const draft = translation("I", "ako");
+    const createdAt = new Date("2025-01-01T00:00:00Z");
+    const original = await db.exercise.create({
+      data: {
+        lessonId: lesson.id,
+        order: 1,
+        status: "APPROVED",
+        type: approved.type,
+        payload: approved.payload,
+        source: approved.source,
+        createdAt,
+      },
+    });
+    const pending = await db.exercise.create({
+      data: {
+        lessonId: lesson.id,
+        order: 2,
+        status: "DRAFT",
+        type: draft.type,
+        payload: draft.payload,
+        source: draft.source,
+        createdAt,
+      },
+    });
+    const attempt = await db.lessonAttempt.create({
+      data: { userId: user.id, kind: "LESSON", lessonId: lesson.id, startedAt: new Date("2025-01-02T00:00:00Z") },
+    });
+    expect(attempt.exerciseIds).toEqual([]);
+    await db.attemptAnswer.create({
+      data: { attemptId: attempt.id, exerciseId: original.id, correct: true, answer: { text: "kanin" } },
+    });
+    writeExercises([approved, draft]);
+
+    await loadLiveContent(db, def, dir);
+    await expect(completeAttempt(user.id, attempt.id)).resolves.toMatchObject({ kind: "LESSON" });
+    expect(await db.exercise.findUnique({ where: { id: pending.id } })).toEqual(pending);
+    expect(await db.exercise.count({ where: { lessonId: lesson.id, status: "APPROVED" } })).toBe(2);
+    expect((await loadLiveContent(db, def, dir)).exercises).toMatchObject({ added: 0, approvedDrafts: 0, kept: 2 });
+  });
+
+  it("rejects a changed lesson identity even when the release has no exercise files", async () => {
+    await syncCourseStructure(db, def);
+    const updated = structuredClone(def);
+    updated.units[0].skills[0].lessons[0].title = "Replacement lesson";
+    await expect(loadLiveContent(db, updated, dir)).rejects.toThrow(/Learning.*Replacement lesson/);
+    expect(await db.lesson.findFirst({ where: { skill: { slug: skill.slug } } })).toMatchObject({ title: "Learning" });
+  });
+
+  it("can install a fresh course twice concurrently without duplicating content", async () => {
+    writeExercises([translation("rice", "kanin"), drill]);
+    const results = await Promise.all([loadLiveContent(db, def, dir), loadLiveContent(db, def, dir)]);
+    expect(results.map((r) => r.exercises.added).sort()).toEqual([0, 2]);
+    expect(results.map((r) => r.verbTables.added).sort()).toEqual([0, 1]);
+    expect(await db.exercise.count({ where: { lesson: { skill: { slug: skill.slug } } } })).toBe(2);
+    expect(await db.user.count({ where: { email: "test-live-loader@example.test" } })).toBe(0);
+  });
+});

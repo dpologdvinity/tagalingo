@@ -11,7 +11,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import type { PrismaClient } from "@/generated/prisma/client";
+import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { diffFromRule, type VerbTableData } from "@/lib/grammar/analyse";
 import { conjugate } from "@/lib/grammar/morphology";
 import { AFFIXES, type FormTable, type VerbEntry } from "@/lib/grammar/types";
@@ -29,7 +29,11 @@ import type { CourseDefinition } from "./course";
  * course.yaml; their progress, exercise tags and flags go with them (cascade). Needs the course
  * structure synced first, because each pattern points at the lesson that teaches it.
  */
-export async function syncGrammar(prisma: PrismaClient, def: CourseDefinition): Promise<void> {
+export async function syncGrammar(
+  prisma: Prisma.TransactionClient,
+  def: CourseDefinition,
+  { keepMissing = false }: { keepMissing?: boolean } = {},
+): Promise<void> {
   const course = await prisma.course.findUniqueOrThrow({ where: { slug: def.course.slug } });
   const lessons = await prisma.lesson.findMany({
     where: { skill: { unit: { courseId: course.id } } },
@@ -62,9 +66,11 @@ export async function syncGrammar(prisma: PrismaClient, def: CourseDefinition): 
       update: data,
     });
   }
-  await prisma.grammarPattern.deleteMany({
-    where: { courseId: course.id, slug: { notIn: def.grammar.map((p) => p.id) } },
-  });
+  if (!keepMissing) {
+    await prisma.grammarPattern.deleteMany({
+      where: { courseId: course.id, slug: { notIn: def.grammar.map((p) => p.id) } },
+    });
+  }
 }
 
 /** Every verb in course.yaml, across all skills. */
