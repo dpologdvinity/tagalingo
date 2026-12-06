@@ -57,8 +57,7 @@ const tableSchema = z
 
 /**
  * The card body learners read, as stored in `GrammarPattern.card` (the title has its own column).
- * The server re-parses stored cards with it, so a hand-edited row fails loudly instead of reaching
- * the client.
+ * The server re-parses stored cards before displaying them to learners.
  */
 export const patternCardSchema = z.object({
   rule: text,

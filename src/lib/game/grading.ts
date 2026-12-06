@@ -6,7 +6,7 @@
  */
 import type { ParsedExercise } from "@/lib/content/schema";
 import { analyse, type VerbTableData } from "@/lib/grammar/analyse";
-import { FORM_LABEL, VERB_FORMS, type VerbForm } from "@/lib/grammar/types";
+import { FORM_LABEL, VERB_FORMS, type Affix, type VerbForm } from "@/lib/grammar/types";
 import { normalizeAnswer } from "@/lib/normalize";
 
 // Re-exported so existing `@/lib/game/grading` imports keep working.
@@ -89,25 +89,120 @@ function givenText(answer: unknown): string | null {
   return typeof answer.text === "string" ? answer.text : null;
 }
 
+const formLabels = (forms: readonly VerbForm[]) =>
+  WRONG_FORM_ORDER.filter((form) => forms.includes(form))
+    .map((form) => FORM_LABEL[form].en)
+    .join(" and ");
+
+/** Describe a recognised form when none of the word's readings match the target. */
+function wrongFormOf(
+  word: string,
+  root: string,
+  affix: Affix,
+  targets: readonly VerbForm[],
+  tables: readonly VerbTableData[],
+): { labels: string; canonical: string } | null {
+  const readings = analyse(word, tables).filter((a) => a.root === root && a.affix === affix);
+  if (!readings.length || readings.some((a) => targets.includes(a.form))) return null;
+  return { labels: formLabels(readings.map((a) => a.form)), canonical: readings[0].canonical };
+}
+
+/** Common `-um-` spelling slips on a consonant-initial root (`umkain`, future `kukain`). */
+function umHint(givenNorm: string, root: string, target: VerbForm): string | undefined {
+  const rootNorm = normalizeAnswer(root);
+  if (!rootNorm || /^[aeiou]/.test(rootNorm)) return undefined;
+  const misplacedUm = givenNorm === `um${rootNorm}`;
+  const onset = /^ng[aeiou]/.test(rootNorm) ? "ng" : rootNorm[0];
+  if (target === "contemplated" && (misplacedUm || givenNorm === `${onset}u${rootNorm}`))
+    return "For the future, repeat the root's first syllable";
+  if (!misplacedUm || target === "recent") return undefined;
+  return target === "incompleted"
+    ? "Put -um- after the opening consonant and repeat the root's first syllable"
+    : "Put -um- after the root's opening consonant";
+}
+
+/** Verb-form feedback for a wrong `paradigm` cell against the verb's approved tables. */
+function explainParadigm(
+  ex: Extract<ParsedExercise, { type: "paradigm" }>,
+  answer: unknown,
+  tables: readonly VerbTableData[],
+): string | undefined {
+  if (!tables.length || !isRecord(answer) || !isRecord(answer.cells)) return undefined;
+  const { root, affix, cells } = ex.payload;
+  for (const c of cells) {
+    if (!c.hidden) continue;
+    const raw = answer.cells[c.form];
+    if (typeof raw !== "string") continue;
+    const givenNorm = normalizeAnswer(raw);
+    if (!givenNorm || givenNorm === normalizeAnswer(c.value)) continue;
+    const label = FORM_LABEL[c.form].en;
+    const wrong = wrongFormOf(raw, root, affix, [c.form], tables);
+    if (wrong) return `${wrong.canonical} is the ${wrong.labels} form. The ${label} cell takes ${c.value}.`;
+    if (givenNorm === normalizeAnswer(root)) return `${root} is the bare root. The ${label} cell takes ${c.value}.`;
+    const hint = affix === "um" ? umHint(givenNorm, root, c.form) : undefined;
+    if (hint) return `${hint} to get ${c.value}.`;
+  }
+  return undefined;
+}
+
+/** Verb-form feedback for sentence answers (`transform`, `word_bank`, `type_translation`). */
+function explainSentenceVerb(
+  ex: ParsedExercise,
+  text: string,
+  tables: readonly VerbTableData[],
+  expectedAnswer?: string,
+): string | undefined {
+  if (!tables.length) return undefined;
+  const expected =
+    expectedAnswer ??
+    (ex.type === "transform"
+      ? ex.payload.answers[0]?.join(" ")
+      : ex.type === "word_bank" && ex.payload.promptLang === "en"
+        ? ex.payload.answer.join(" ")
+        : ex.type === "type_translation" && ex.payload.promptLang === "en"
+          ? ex.payload.answers[0]
+          : undefined);
+  if (!expected) return undefined;
+  const givenTokens = normalizeAnswer(text).split(" ").filter(Boolean);
+  for (const tok of normalizeAnswer(expected).split(" ").filter(Boolean)) {
+    const analyses = analyse(tok, tables);
+    if (!analyses.length || givenTokens.includes(tok)) continue;
+    for (const a of analyses) {
+      const targetForms = analyses
+        .filter((reading) => reading.root === a.root && reading.affix === a.affix)
+        .map((reading) => reading.form);
+      const targetLabel = formLabels(targetForms);
+      for (const g of givenTokens) {
+        const wrong = wrongFormOf(g, a.root, a.affix, targetForms, tables);
+        if (wrong)
+          return `You used ${wrong.canonical} (${wrong.labels}). The answer uses ${a.canonical} (${targetLabel}).`;
+        if (g === normalizeAnswer(a.root))
+          return `${a.root} is the bare root. The answer uses ${a.canonical} (${targetLabel}).`;
+        const hint = a.affix === "um" ? umHint(g, a.root, a.form) : undefined;
+        if (hint) return `${hint} to get ${a.canonical}.`;
+      }
+    }
+  }
+  return undefined;
+}
+
 /**
- * Explains a wrong answer. Precedence: wrong form of the same verb, then a known mistake (the
- * exercise's own list before the course-wide one), then the per-option `why`, then the find_root hint.
+ * Explains a wrong answer. Precedence: wrong form of the same verb (`conjugate` / `paradigm`),
+ * then a known mistake (the exercise's own list before the course-wide one), then sentence-verb or
+ * bare-root/`-um-` hints, then the per-option `why`, then the find_root hint.
  */
 function explain(ex: ParsedExercise, answer: unknown, ctx: GradeContext): string | undefined {
+  const tables = ctx.verbTables ?? [];
   const text = givenText(answer);
   if (ex.type === "conjugate" && text !== null) {
     const { root, affix, form: target, answers } = ex.payload;
-    const wrong = analyse(text, ctx.verbTables ?? []).filter(
-      (a) => a.root === root && a.affix === affix && a.form !== target,
-    );
-    // A spelling can fill several cells (-um- kumain is the past and the infinitive), so name them all,
-    // the aspects first: "That's the past and infinitive / command form (kumain)."
-    const forms = WRONG_FORM_ORDER.filter((f) => wrong.some((a) => a.form === f));
-    if (forms.length) {
-      const labels = forms.map((f) => FORM_LABEL[f].en).join(" and ");
-      const canonical = wrong.find((a) => a.form === forms[0])!.canonical;
-      return `That's the ${labels} form (${canonical}). The ${FORM_LABEL[target].en} is ${answers[0]}.`;
-    }
+    const wrong = wrongFormOf(text, root, affix, [target], tables);
+    if (wrong)
+      return `That's the ${wrong.labels} form (${wrong.canonical}). The ${FORM_LABEL[target].en} is ${answers[0]}.`;
+  }
+  if (ex.type === "paradigm") {
+    const para = explainParadigm(ex, answer, tables);
+    if (para) return para;
   }
   if (text !== null && normalizeAnswer(text) !== "") {
     const given = normalizeAnswer(text);
@@ -115,6 +210,16 @@ function explain(ex: ParsedExercise, answer: unknown, ctx: GradeContext): string
     const known = own.find(([a]) => normalizeAnswer(a) === given);
     const hit = known ?? (ctx.patternMistakes ?? []).find(([a]) => normalizeAnswer(a) === given);
     if (hit) return hit[1];
+
+    if (ex.type === "conjugate") {
+      const { root, affix, form: target, answers } = ex.payload;
+      if (given === normalizeAnswer(root))
+        return `That's the bare root (${root}). The ${FORM_LABEL[target].en} is ${answers[0]}.`;
+      const hint = affix === "um" ? umHint(given, root, target) : undefined;
+      if (hint) return `${hint} to get ${answers[0]}.`;
+    }
+    const sentenceHint = explainSentenceVerb(ex, text, tables);
+    if (sentenceHint) return sentenceHint;
   }
   if ("why" in ex.payload && ex.payload.why) {
     const choice = choiceOf(answer);
@@ -127,6 +232,17 @@ function explain(ex: ParsedExercise, answer: unknown, ctx: GradeContext): string
 /** Grades `answer` and, when wrong, attaches an explanation. Never throws on malformed answers. */
 export function gradeAnswer(ex: ParsedExercise, answer: unknown, ctx: GradeContext = {}): GradeResult {
   const result = gradeCore(ex, answer);
+  // A one-character change can produce a different verb form or a known aspect spelling slip.
+  if (
+    result.typo &&
+    ex.type === "type_translation" &&
+    ex.payload.promptLang === "en" &&
+    isRecord(answer) &&
+    typeof answer.text === "string"
+  ) {
+    const explanation = explainSentenceVerb(ex, answer.text, ctx.verbTables ?? [], result.correctAnswer);
+    if (explanation) return { correct: false, correctAnswer: result.correctAnswer, explanation };
+  }
   if (result.correct) return result;
   const explanation = explain(ex, answer, ctx);
   return explanation === undefined ? result : { ...result, explanation };

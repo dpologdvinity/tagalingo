@@ -3,12 +3,11 @@
  * Verb tables for browsing and lookup: `VerbTableView` lays one reviewed table out (grammar page,
  * skill page, the sheet), `VerbSheet` is the dialog a tapped word opens, and `TagalogText` renders a
  * line of Tagalog whose known verb forms are tappable. Lookup is progressive: the text shows as
- * plain words first, and words found in the approved tables become buttons once the batch lookup
- * returns. If the lookup fails the text simply stays plain.
+ * plain words first. A batch request marks recognised words, and tapping one loads its table.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { lookupWordsAction } from "@/app/actions/grammar";
+import { knownVerbWordsAction, lookupWordAction } from "@/app/actions/grammar";
 import { SpeakButton } from "@/components/speak-button";
 import { Button } from "@/components/ui";
 import type { VerbTableData } from "@/lib/grammar/analyse";
@@ -80,24 +79,37 @@ export function VerbTableView({ table, highlight = [] }: { table: VerbTableData;
 const formName = (form: VerbForm) => FORM_LABEL[form].en.split(" / ")[0];
 
 /** A modal that explains one tapped word: its readings and the verb table(s) it belongs to. */
-export function VerbSheet({ word, lookups, onClose }: { word: string; lookups: VerbLookup[]; onClose: () => void }) {
+function VerbSheet({ word, onClose }: { word: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const [lookups, setLookups] = useState<VerbLookup[] | null>(null);
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
+  useEffect(() => {
+    let current = true;
+    lookupWordAction(word)
+      .then((matches) => current && setLookups(matches))
+      .catch(() => current && setLookups([]));
+    return () => {
+      current = false;
+    };
+  }, [word]);
   return (
     <dialog
       ref={ref}
       onClose={onClose}
-      aria-labelledby="verb-sheet-title"
+      aria-labelledby={titleId}
       className="m-auto max-h-[90dvh] w-[min(98vw,40rem)] max-w-none overflow-y-auto rounded-3xl border-2 border-line p-2.5 backdrop:bg-ink/40 sm:p-6"
     >
       <div className="space-y-5">
-        <h2 id="verb-sheet-title" lang="tl" className="font-display text-3xl text-ink sm:text-4xl">
+        <h2 id={titleId} lang="tl" className="font-display text-3xl text-ink sm:text-4xl">
           {word}
         </h2>
-        {lookups.map(({ table, analyses }) => (
+        {lookups === null && <p role="status">Loading verb forms…</p>}
+        {lookups?.length === 0 && <p role="status">The verb table is unavailable.</p>}
+        {lookups?.map(({ table, analyses }) => (
           <section key={`${table.root}/${table.affix}`} className="space-y-2">
             <p className="text-lg text-ink-soft">
               <span lang="tl" className="font-bold text-ink">
@@ -119,37 +131,61 @@ export function VerbSheet({ word, lookups, onClose }: { word: string; lookups: V
   );
 }
 
+type KnownVerbWords = Readonly<Record<string, true>>;
+const NO_KNOWN_WORDS: KnownVerbWords = {};
+
+/** Batch lookup markers for a card or chat reply. On pages with many cards, wait until each is visible. */
+export function useKnownVerbWords(keys: string[] | undefined, cardRef?: RefObject<HTMLElement | null>): KnownVerbWords {
+  const [found, setFound] = useState<{ keys: string[]; words: KnownVerbWords }>();
+  useEffect(() => {
+    if (!keys?.length) return;
+    let current = true;
+    const load = () => {
+      knownVerbWordsAction(keys.slice(0, LOOKUP_MAX_WORDS))
+        .then((words) => current && setFound({ keys, words }))
+        .catch(() => undefined);
+    };
+    const card = cardRef?.current;
+    let observer: IntersectionObserver | undefined;
+    if (card && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(([entry]) => {
+        if (!current || !entry?.isIntersecting) return;
+        observer?.disconnect();
+        load();
+      });
+      observer.observe(card);
+    } else {
+      load();
+    }
+    return () => {
+      current = false;
+      observer?.disconnect();
+    };
+  }, [keys, cardRef]);
+  return found && found.keys === keys ? found.words : NO_KNOWN_WORDS;
+}
+
 /**
  * Tagalog text with its known verb forms underlined and tappable. Punctuation and spacing come out
  * as written; words that are not in an approved verb table stay plain text.
  */
-export function TagalogText({ text }: { text: string }) {
+export function TagalogText({ text, knownWords }: { text: string; knownWords?: KnownVerbWords }) {
   const tokens = useMemo(() => tokenize(text), [text]);
-  const [found, setFound] = useState<Record<string, VerbLookup[]>>({});
-  const [open, setOpen] = useState<{ word: string; lookups: VerbLookup[] } | null>(null);
-
-  useEffect(() => {
-    const keys = wordKeys(tokens).slice(0, LOOKUP_MAX_WORDS);
-    if (!keys.length) return;
-    let current = true;
-    lookupWordsAction(keys)
-      .then((result) => current && setFound(result))
-      .catch(() => undefined); // no lookup: the text stays plain
-    return () => {
-      current = false;
-    };
-  }, [tokens]);
+  const keys = useMemo(() => wordKeys(tokens), [tokens]);
+  const found = useKnownVerbWords(knownWords === undefined ? keys : undefined);
+  const [open, setOpen] = useState<string | null>(null);
 
   return (
     <span>
       {tokens.map((token, i) => {
-        const lookups = token.word ? lookupFor(found, token.text) : undefined;
-        return lookups ? (
+        const known = token.word && lookupFor(knownWords ?? found, token.text);
+        return known ? (
           <button
             key={i}
             type="button"
             aria-label={`Look up ${token.text}`}
-            onClick={() => setOpen({ word: token.text, lookups })}
+            aria-haspopup="dialog"
+            onClick={() => setOpen(token.text)}
             className="underline decoration-dotted decoration-2 underline-offset-4 hover:text-lagoon"
           >
             {token.text}
@@ -159,11 +195,7 @@ export function TagalogText({ text }: { text: string }) {
         );
       })}
       {/* A portal, because a <dialog> may not sit inside the <p> that holds the message. */}
-      {open &&
-        createPortal(
-          <VerbSheet word={open.word} lookups={open.lookups} onClose={() => setOpen(null)} />,
-          document.body,
-        )}
+      {open && createPortal(<VerbSheet key={open} word={open} onClose={() => setOpen(null)} />, document.body)}
     </span>
   );
 }

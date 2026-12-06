@@ -88,7 +88,14 @@ test.describe("accessibility", () => {
       await signUpFreshLearner(page);
       await page.goto(`/lesson/${FIXTURE.lessonId}`);
       await expect(page.getByRole("button", { name: "Got it — let's try" })).toBeVisible();
+      const lookup = page.getByRole("button", { name: "Look up Kumain", exact: true });
+      await expect(lookup).toBeVisible();
       await expectAccessible(page, testInfo, "lesson-grammar-card");
+      await lookup.click();
+      const sheet = page.getByRole("dialog", { name: "Kumain", exact: true });
+      await expect(sheet.getByRole("table", { name: new RegExp(FIXTURE.verbRoot) })).toBeVisible();
+      await expectAccessible(page, testInfo, "lesson-verb-sheet");
+      await sheet.getByRole("button", { name: "Close", exact: true }).click();
       await dismissGrammarCard(page);
     });
   });

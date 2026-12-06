@@ -83,22 +83,22 @@
         {
           "type": "fill_blank",
           "payload": {
-            "why": [
-              "Here Nanay is a name (Mom), so it takes si. Ang is for the ordinary noun: Guro ang nanay ko (My mother is a teacher).",
-              null,
-              "Ng marks the thing acted on, not who the sentence is about."
-            ],
+            "sentence": "Guro ___ Tatay.",
+            "translation": "Dad is a teacher.",
             "options": [
-              "ang",
               "si",
+              "ang",
               "ng"
             ],
-            "sentence": "Guro ___ Nanay.",
-            "answerIndex": 1,
-            "translation": "Mom is a teacher."
+            "answerIndex": 0,
+            "why": [
+              null,
+              "Here Tatay is a name (Dad), so it takes si. Ang is for the ordinary noun: Guro ang tatay ko (My father is a teacher).",
+              "Ng marks the thing acted on, not who the sentence is about."
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "si-names"
           ]
@@ -316,22 +316,22 @@
         {
           "type": "fill_blank",
           "payload": {
-            "why": [
-              "Here Nanay is a name (Mom), so it takes si. Ang is for the ordinary noun: Guro ang nanay ko (My mother is a teacher).",
-              "Ng marks the thing acted on, not who the sentence is about.",
-              null
-            ],
+            "sentence": "Kumain ___ Ana ng tinapay.",
+            "translation": "Ana ate bread.",
             "options": [
+              "si",
               "ang",
-              "ng",
-              "si"
+              "ng"
             ],
-            "sentence": "Guro ___ Nanay.",
-            "answerIndex": 2,
-            "translation": "Mom is a teacher."
+            "answerIndex": 0,
+            "why": [
+              null,
+              "Ana is a name, so it takes si, not ang.",
+              "Ng marks the bread here, not Ana."
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "si-names"
           ]

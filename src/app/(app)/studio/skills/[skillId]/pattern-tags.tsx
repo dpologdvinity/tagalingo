@@ -1,8 +1,7 @@
 "use client";
 /**
- * The grammar patterns an exercise is tagged with: chips, plus an editor (checkboxes for every
- * pattern in the course) that saves the whole set. Tags drive per-pattern progress and the "?" chip
- * in the lesson player, so a reviewer can fix a drill the generator tagged wrongly.
+ * Tags drive per-pattern progress and the "?" chip in the lesson player. Reviewers can select the
+ * patterns taught or reviewed in this lesson and remove old tags that fall outside that scope.
  */
 import { useState, useTransition } from "react";
 import { setExercisePatternsAction, type StudioResult } from "@/app/actions/studio";
@@ -23,7 +22,14 @@ export function PatternTags({
   const [pending, start] = useTransition();
   const [result, setResult] = useState<StudioResult | null>(null);
   const [editing, setEditing] = useState(false);
-  const [chosen, setChosen] = useState(() => new Set(tagged.map((t) => t.slug)));
+  const [chosen, setChosen] = useState<Set<string>>(() => new Set());
+  const allowed = new Set(options.map((option) => option.slug));
+  const hasOutsideTags = tagged.some((tag) => !allowed.has(tag.slug));
+  const edit = () => {
+    setChosen(new Set(tagged.map((tag) => tag.slug).filter((slug) => allowed.has(slug))));
+    setResult(null);
+    setEditing(true);
+  };
 
   const toggle = (slug: string) =>
     setChosen((prev) => {
@@ -31,10 +37,6 @@ export function PatternTags({
       if (!next.delete(slug)) next.add(slug);
       return next;
     });
-  const cancel = () => {
-    setChosen(new Set(tagged.map((t) => t.slug)));
-    setEditing(false);
-  };
   const save = () =>
     start(async () => {
       const r = await setExercisePatternsAction(exerciseId, [...chosen]);
@@ -52,8 +54,8 @@ export function PatternTags({
             {t.title}
           </span>
         ))}
-        {!editing && options.length > 0 && (
-          <Button variant="ghost" onClick={() => setEditing(true)} className="px-3 py-1 text-sm">
+        {!editing && (options.length > 0 || tagged.length > 0) && (
+          <Button variant="ghost" onClick={edit} className="px-3 py-1 text-sm">
             Edit patterns
           </Button>
         )}
@@ -61,6 +63,9 @@ export function PatternTags({
       {editing && (
         <fieldset className="space-y-1 rounded-2xl border-2 border-line p-3">
           <legend className="px-1 text-sm font-bold">Tag this exercise with</legend>
+          {hasOutsideTags && (
+            <p className="text-sm text-ink-soft">Saving removes tags outside this lesson’s grammar.</p>
+          )}
           {options.map((o) => (
             <label key={o.slug} className="flex items-center gap-2">
               <input type="checkbox" checked={chosen.has(o.slug)} onChange={() => toggle(o.slug)} className="h-4 w-4" />
@@ -71,7 +76,7 @@ export function PatternTags({
             <Button variant="mango" disabled={pending} onClick={save} className="px-4 py-2 text-sm">
               Save patterns
             </Button>
-            <Button variant="ghost" disabled={pending} onClick={cancel} className="px-4 py-2 text-sm">
+            <Button variant="ghost" disabled={pending} onClick={() => setEditing(false)} className="px-4 py-2 text-sm">
               Cancel
             </Button>
           </div>

@@ -144,7 +144,7 @@ export default async function SkillReviewPage({ params, searchParams }: PageProp
             ) : (
               <ol className="space-y-3">
                 {shown.map((ex) => (
-                  <ExerciseCard key={ex.id} ex={ex} patternOptions={skill.patternOptions} />
+                  <ExerciseCard key={ex.id} ex={ex} patternOptions={lesson.patternOptions} />
                 ))}
               </ol>
             )}

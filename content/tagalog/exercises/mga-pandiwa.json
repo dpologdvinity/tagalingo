@@ -91,45 +91,22 @@
         {
           "type": "fill_blank",
           "payload": {
-            "why": [
-              "Umiinom is the present (is drinking), but “drank” is the past.",
-              null,
-              "Iinom is the future (will drink), but this happened kahapon, yesterday."
-            ],
+            "sentence": "___ na tayo!",
+            "translation": "Let's eat now!",
             "options": [
-              "Umiinom",
-              "Uminom",
-              "Iinom"
-            ],
-            "sentence": "___ siya ng tubig kahapon.",
-            "answerIndex": 1,
-            "translation": "He drank water yesterday."
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": [
-            "um-aspect"
-          ]
-        },
-        {
-          "type": "fill_blank",
-          "payload": {
-            "why": [
-              "Kakain means “will eat”. A quick invitation uses the bare root.",
-              "Kumakain means “is eating”. A quick invitation uses the bare root.",
-              null
-            ],
-            "options": [
+              "Kain",
               "Kakain",
-              "Kumakain",
-              "Kain"
+              "Kumakain"
             ],
-            "sentence": "___ tayo!",
-            "answerIndex": 2,
-            "translation": "Let's eat!"
+            "answerIndex": 0,
+            "why": [
+              null,
+              "Kakain means “will eat”. A quick invitation uses the bare root.",
+              "Kumakain means “is eating”. A quick invitation uses the bare root."
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "roots"
           ]
@@ -137,36 +114,84 @@
         {
           "type": "find_root",
           "payload": {
-            "hint": "Take off the affix and any repeated first syllable; the plain verb is what is left.",
-            "mode": "choice",
-            "root": "inom",
             "word": "umiinom",
+            "mode": "choice",
             "options": [
               "inom",
-              "kanan",
-              "punta"
-            ]
+              "kain",
+              "kanan"
+            ],
+            "root": "inom",
+            "hint": "Take off the affix and any repeated first syllable; the plain verb is what is left."
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "roots"
           ]
         },
         {
-          "type": "conjugate",
+          "type": "paradigm",
           "payload": {
-            "form": "contemplated",
-            "root": "kain",
+            "root": "inom",
             "affix": "um",
-            "answers": [
-              "kakain"
+            "en": "drink",
+            "cells": [
+              {
+                "form": "infinitive",
+                "value": "uminom",
+                "hidden": false
+              },
+              {
+                "form": "completed",
+                "value": "uminom",
+                "hidden": false
+              },
+              {
+                "form": "incompleted",
+                "value": "umiinom",
+                "hidden": true
+              },
+              {
+                "form": "contemplated",
+                "value": "iinom",
+                "hidden": true
+              }
             ],
-            "sentence": "___ kami ng isda bukas.",
-            "translation": "We'll eat fish tomorrow."
+            "distractors": [
+              "bababa",
+              "sasakay"
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "source": "Kumain ako ng isda.",
+            "sourceEn": "I ate fish.",
+            "instruction": "Make it future: “I will eat fish.”",
+            "mode": "build",
+            "answers": [
+              [
+                "kakain",
+                "ako",
+                "ng",
+                "isda"
+              ]
+            ],
+            "distractors": [
+              "kumain",
+              "kumakain",
+              "kakakain"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "um-aspect"
           ]
@@ -174,17 +199,17 @@
         {
           "type": "conjugate",
           "payload": {
-            "form": "completed",
+            "sentence": "___ kami ng isda bukas.",
+            "translation": "We'll eat fish tomorrow.",
             "root": "kain",
             "affix": "um",
+            "form": "contemplated",
             "answers": [
-              "kumain"
-            ],
-            "sentence": "___ ako ng kanin kahapon.",
-            "translation": "I ate rice yesterday."
+              "kakain"
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "um-aspect"
           ]
@@ -407,45 +432,22 @@
         {
           "type": "fill_blank",
           "payload": {
-            "why": [
-              "Magluluto is the future (will cook), but this was yesterday.",
-              "Magluto is the infinitive (to cook). A finished action switches to n-: nagluto.",
-              null
-            ],
-            "options": [
-              "Magluluto",
-              "Magluto",
-              "Nagluto"
-            ],
-            "sentence": "___ si Lola ng manok kahapon.",
-            "answerIndex": 2,
-            "translation": "Grandma cooked chicken yesterday."
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": [
-            "mag-aspect"
-          ]
-        },
-        {
-          "type": "fill_blank",
-          "payload": {
-            "why": [
-              "Natutulog comes from the root tulog (sleep).",
-              null,
-              "Naglalaro comes from the root laro (play)."
-            ],
+            "sentence": "___ si Tatay ngayon.",
+            "translation": "Dad is cooking now. (root: luto)",
             "options": [
               "Natutulog",
-              "Nagluluto",
-              "Naglalaro"
+              "Naglalaro",
+              "Nagluluto"
             ],
-            "sentence": "___ si Tatay ngayon.",
-            "answerIndex": 1,
-            "translation": "Dad is cooking now. (root: luto)"
+            "answerIndex": 2,
+            "why": [
+              "Natutulog comes from the root tulog (sleep).",
+              "Naglalaro comes from the root laro (play).",
+              null
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "find-the-root"
           ]
@@ -453,36 +455,84 @@
         {
           "type": "find_root",
           "payload": {
-            "hint": "Take off the affix and any repeated first syllable; the plain verb is what is left.",
-            "mode": "choice",
-            "root": "aral",
             "word": "nag-aaral",
+            "mode": "choice",
             "options": [
-              "sakay",
+              "luto",
               "aral",
-              "kanan"
-            ]
+              "laro"
+            ],
+            "root": "aral",
+            "hint": "Take off the affix and any repeated first syllable; the plain verb is what is left."
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "find-the-root"
           ]
         },
         {
-          "type": "conjugate",
+          "type": "paradigm",
           "payload": {
-            "form": "contemplated",
-            "root": "laro",
+            "root": "aral",
             "affix": "mag",
-            "answers": [
-              "maglalaro"
+            "en": "study",
+            "cells": [
+              {
+                "form": "infinitive",
+                "value": "mag-aral",
+                "hidden": false
+              },
+              {
+                "form": "completed",
+                "value": "nag-aral",
+                "hidden": true
+              },
+              {
+                "form": "incompleted",
+                "value": "nag-aaral",
+                "hidden": true
+              },
+              {
+                "form": "contemplated",
+                "value": "mag-aaral",
+                "hidden": false
+              }
             ],
-            "sentence": "___ kami bukas.",
-            "translation": "We'll play tomorrow."
+            "distractors": [
+              "kakanan",
+              "nakikilala"
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "source": "Nagluto ako ng manok.",
+            "sourceEn": "I cooked chicken.",
+            "instruction": "Make it future: “I will cook chicken.”",
+            "mode": "build",
+            "answers": [
+              [
+                "magluluto",
+                "ako",
+                "ng",
+                "manok"
+              ]
+            ],
+            "distractors": [
+              "magluto",
+              "nagluto",
+              "nagluluto"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "mag-aspect"
           ]
@@ -490,17 +540,17 @@
         {
           "type": "conjugate",
           "payload": {
-            "form": "incompleted",
-            "root": "tulog",
-            "affix": "ma",
+            "sentence": "___ kami bukas.",
+            "translation": "We'll play tomorrow.",
+            "root": "laro",
+            "affix": "mag",
+            "form": "contemplated",
             "answers": [
-              "natutulog"
-            ],
-            "sentence": "___ si Lolo ngayon.",
-            "translation": "Grandpa is sleeping now."
+              "maglalaro"
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "mag-aspect"
           ]

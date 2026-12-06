@@ -9,15 +9,32 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import type { CourseDefinition } from "@/lib/content/course";
+import { loadCourseFile, type CourseDefinition } from "@/lib/content/course";
 import { courseVerbs, entryFor } from "@/lib/content/grammar-persist";
 import { patternCardSchema, type PatternCard } from "@/lib/content/grammar-schema";
+import { COURSE_FILE } from "@/lib/content/paths";
 import { lintExercise, safeParseExercise, type ExerciseType, type ParsedExercise } from "@/lib/content/schema";
 import { diffFromRule, type VerbTableData } from "@/lib/grammar/analyse";
 import { verbDrillIssues } from "@/lib/grammar/drill-check";
 import { AFFIXES, type Affix, type FormTable } from "@/lib/grammar/types";
 import { verbFileEntrySchema } from "@/lib/grammar/verbs-file";
 import type { ExerciseSource, ExerciseStatus } from "@/generated/prisma/enums";
+
+/** Teaching is stored on each pattern. Review assignments come from the shipped lesson definition. */
+function lessonReviewPatterns(courseSlug: string, skillSlug: string): string[][] {
+  const course = loadCourseFile(COURSE_FILE);
+  if (course.course.slug !== courseSlug) return [];
+  const skill = course.units.flatMap((unit) => unit.skills).find((s) => s.slug === skillSlug);
+  return skill?.lessons.map((lesson) => lesson.uses) ?? [];
+}
+
+function patternsForLesson<P extends { lessonId: string; slug: string }>(
+  patterns: P[],
+  lessonId: string,
+  uses: readonly string[] = [],
+): P[] {
+  return patterns.filter((pattern) => pattern.lessonId === lessonId || uses.includes(pattern.slug));
+}
 
 /** What every Studio write reports back to the page. */
 export type StudioResult = { ok: true; message: string } | { ok: false; message: string };
@@ -122,7 +139,7 @@ export async function getSkillForReview(skillId: string) {
   const skill = await db.skill.findUnique({
     where: { id: skillId },
     include: {
-      unit: { select: { title: true, courseId: true } },
+      unit: { select: { title: true, courseId: true, course: { select: { slug: true } } } },
       words: { orderBy: { tagalog: "asc" } },
       generationRuns: { orderBy: { createdAt: "desc" }, take: 5 },
       lessons: {
@@ -144,19 +161,25 @@ export async function getSkillForReview(skillId: string) {
     },
   });
   if (!skill) return null;
-  const tables = await approvedTablesFor(skill.unit.courseId);
-  const patternOptions = await db.grammarPattern.findMany({
-    orderBy: [{ order: "asc" }, { slug: "asc" }],
-    select: { slug: true, title: true },
-  });
+  const [tables, patterns] = await Promise.all([
+    approvedTablesFor(skill.unit.courseId),
+    db.grammarPattern.findMany({
+      where: { courseId: skill.unit.courseId },
+      orderBy: [{ order: "asc" }, { slug: "asc" }],
+      select: { slug: true, title: true, lessonId: true },
+    }),
+  ]);
+  const reviews = lessonReviewPatterns(skill.unit.course.slug, skill.slug);
   return {
     ...skill,
-    /** Every pattern in the course, for the tag editor. */
-    patternOptions,
     lessons: skill.lessons.map((l) => ({
       id: l.id,
       order: l.order,
       title: l.title,
+      patternOptions: patternsForLesson(patterns, l.id, reviews[l.order - 1]).map(({ slug, title }) => ({
+        slug,
+        title,
+      })),
       exercises: l.exercises.map((e): ReviewExercise => {
         const parsed = safeParseExercise(e.type as ExerciseType, e.payload);
         return {
@@ -365,22 +388,34 @@ export async function resolveFlag(flagId: string): Promise<StudioResult> {
 }
 
 /**
- * Replace an exercise's pattern tags. Every slug must be a pattern of the exercise's course, and one
- * unknown slug fails the whole call, leaving the old tags as they were.
+ * Replace an exercise's tags with patterns taught or reviewed in its lesson. Reject the entire
+ * change if any tag is outside that scope.
  */
 export async function setExercisePatterns(exerciseId: string, slugs: string[]): Promise<StudioResult> {
   const exercise = await db.exercise.findUnique({
     where: { id: exerciseId },
-    select: { lesson: { select: { skill: { select: { unit: { select: { courseId: true } } } } } } },
+    select: {
+      lesson: {
+        select: {
+          id: true,
+          order: true,
+          skill: { select: { slug: true, unit: { select: { courseId: true, course: { select: { slug: true } } } } } },
+        },
+      },
+    },
   });
   if (!exercise) return fail("That exercise no longer exists.");
   const wanted = [...new Set(slugs)];
-  const patterns = await db.grammarPattern.findMany({
-    where: { courseId: exercise.lesson.skill.unit.courseId, slug: { in: wanted } },
-    select: { id: true, slug: true },
+  const { lesson } = exercise;
+  const { unit, slug: skillSlug } = lesson.skill;
+  const candidates = await db.grammarPattern.findMany({
+    where: { courseId: unit.courseId, slug: { in: wanted } },
+    select: { id: true, slug: true, lessonId: true },
   });
-  const unknown = wanted.filter((slug) => !patterns.some((p) => p.slug === slug));
-  if (unknown.length) return fail(`Unknown grammar pattern${unknown.length === 1 ? "" : "s"}: ${unknown.join(", ")}.`);
+  const reviews = wanted.length ? lessonReviewPatterns(unit.course.slug, skillSlug) : [];
+  const patterns = patternsForLesson(candidates, lesson.id, reviews[lesson.order - 1]);
+  const outside = wanted.filter((slug) => !patterns.some((p) => p.slug === slug));
+  if (outside.length) return fail(`Choose patterns taught or reviewed in this lesson. Remove ${outside.join(", ")}.`);
   await db.$transaction([
     db.exercisePattern.deleteMany({ where: { exerciseId } }),
     db.exercisePattern.createMany({ data: patterns.map((p) => ({ exerciseId, patternId: p.id })) }),

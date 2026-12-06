@@ -1337,8 +1337,10 @@ units:
         lessons:
           - title: How much?
             words: [magkano, piso, mahal, mura, mangga]
+            uses: [po-opo]
           - title: Paying up
             words: [bili, pera, sukli, bayad, ito]
+            uses: [ng-object]
         words:
           - { tl: magkano, en: how much, pos: adverb, ex: ["Magkano ito?", "How much is this?"] }
           - {
@@ -1352,7 +1354,7 @@ units:
           - {
               tl: mahal,
               en: expensive,
-              accept: [dear, love],
+              accept: [costly],
               pos: adjective,
               note: "Also means love/dear (Mahal kita = I love you).",
               ex: ["Mahal ang karne.", "The meat is expensive."],
@@ -1410,7 +1412,7 @@ units:
                 - Magkano po ang mangga?
                 - How much are the mangoes?
               - - B
-                - Sampung piso po isa.
+                - Sampung piso po ang isa.
                 - Ten pesos each.
             wrong:
               - Matamis ang kape.
@@ -1418,10 +1420,10 @@ units:
           - lesson: 2
             lines:
               - - A
-                - Bayad ko po.
+                - Ito po ang bayad ko.
                 - Here's my payment.
               - - B
-                - Salamat po. Heto ang sukli.
+                - Salamat po. Ito po ang sukli ninyo.
                 - Thank you. Here's your change.
             wrong:
               - Gusto ko ng mangga.
@@ -1436,8 +1438,10 @@ units:
         lessons:
           - title: Red, blue, yellow
             words: [pula, asul, dilaw, berde]
+            uses: [predicate-first]
           - title: Black and white
             words: [puti, itim, kulay, kahel]
+            uses: [ba-questions]
         words:
           - { tl: pula, en: red, pos: adjective, ex: ["Pula ang bulaklak.", "The flower is red."], pic: 🟥 }
           - { tl: asul, en: blue, pos: adjective, ex: ["Asul ang langit.", "The sky is blue."], pic: 🟦 }
@@ -1457,7 +1461,7 @@ units:
               tl: kahel,
               en: orange,
               pos: adjective,
-              note: "The colour. The fruit is dalandan.",
+              note: "Kahel here names the colour.",
               ex: ["Kahel ang langit sa hapon.", "The sky is orange in the afternoon."],
               pic: 🟧,
             }
@@ -1580,18 +1584,18 @@ grammar:
       - [Kumusta ikaw?, "After another word, “you” is ka: Kumusta ka?"]
     drills:
       choices:
-        - - Kumusta ___?
-          - How are you?
+        - - Kumusta ___ naman?
+          - And how are you?
           - [ka, ikaw, ako]
           - 0
           - [null, "Ikaw starts a sentence. After a word like kumusta, use ka.", "Ako means “I”, not “you”."]
-        - - Kaibigan ko ___.
+        - - ___ ang kaibigan ko.
           - She's my friend.
           - [siya, sila, ako]
           - 0
           - [null, "Sila means “they”, for more than one person.", "Ako means “I”, not “she”."]
-        - - Mabuti ___, salamat.
-          - I'm fine, thanks.
+        - - ___ si Maria.
+          - I'm Maria.
           - [ako, siya, ka]
           - 0
           - [null, "Siya means “he” or “she”, not “I”.", "Ka means “you”, not “I”."]
@@ -1720,14 +1724,14 @@ grammar:
               "Ang marks who the sentence is about, and here that is already siya.",
               "Si goes before people's names, not food.",
             ]
-        - - Kakain kami ___ manok.
-          - We'll eat chicken.
+        - - Kakain siya ___ manok.
+          - She'll eat chicken.
           - [ng, sa, ang]
           - 0
           - [
               null,
               "Sa marks a place, not the food you eat.",
-              "Ang marks who the sentence is about, and here that is already kami.",
+              "Ang marks who the sentence is about, and here that is already siya.",
             ]
 
   - id: si-names
@@ -1745,13 +1749,13 @@ grammar:
     requires: [predicate-first]
     drills:
       choices:
-        - - Guro ___ Nanay.
-          - Mom is a teacher.
+        - - Guro ___ Tatay.
+          - Dad is a teacher.
           - [si, ang, ng]
           - 0
           - [
               null,
-              "Here Nanay is a name (Mom), so it takes si. Ang is for the ordinary noun: Guro ang nanay ko (My mother is a teacher).",
+              "Here Tatay is a name (Dad), so it takes si. Ang is for the ordinary noun: Guro ang tatay ko (My father is a teacher).",
               "Ng marks the thing acted on, not who the sentence is about.",
             ]
         - - Kumain ___ Ana ng tinapay.
@@ -1928,8 +1932,8 @@ grammar:
     requires: [predicate-first]
     drills:
       choices:
-        - - ___ ka?
-          - Where are you from?
+        - - ___ kayo?
+          - Where are you from? (to a group)
           - [Taga-saan, Saan, Nasaan]
           - 0
           - [
@@ -1938,12 +1942,12 @@ grammar:
               "Nasaan asks where someone is right now.",
             ]
         - - Taga-Maynila ___.
-          - I'm from Manila.
-          - [ako, ang, sa]
+          - She's from Manila.
+          - [siya, ang, sa]
           - 0
           - [
               null,
-              "Ang goes before a noun. Here the person is a pronoun, ako.",
+              "Ang goes before a noun. Here the person is a pronoun, siya.",
               "Sa marks a place, but taga- already says where.",
             ]
         - - Taga-Davao ___ Ben.
@@ -1978,8 +1982,8 @@ grammar:
         ]
     drills:
       choices:
-        - - ___ tayo!
-          - "Let's eat!"
+        - - ___ na tayo!
+          - "Let's eat now!"
           - [Kain, Kakain, Kumakain]
           - 0
           - [
@@ -2159,8 +2163,8 @@ grammar:
     requires: [um-aspect]
     drills:
       frames:
-        - [___ mo ang ilaw., Turn off the light., in, infinitive, patay]
-        - [___ ka sa upuan., Sit on the chair., um, infinitive, upo]
+        - [___ mo ang ilaw sa kusina., Turn off the light in the kitchen., in, infinitive, patay]
+        - [___ ka dito., Sit here., um, infinitive, upo]
         - [___ mo ang pinto., Open the door., an, infinitive, bukas]
       transforms:
         - [Isinara ko ang pinto., I closed the door., Tell someone to close the door, [Isara mo ang pinto.]]
