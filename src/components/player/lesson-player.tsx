@@ -27,7 +27,7 @@ import {
   WordBank,
 } from "./exercises";
 import { GrammarCardView, PatternChip } from "./grammar-card";
-import { chipOwnsEnter, dialogOpen } from "./keys";
+import { chipOwnsEnter, dialogOpen, isControl } from "./keys";
 import { Conjugate, FindRoot, Paradigm, Transform } from "./grammar-exercises";
 import { buildSteps, chipCards, type ExercisePatterns, type Step } from "./steps";
 import { LessonResults, OutOfHearts } from "./lesson-screens";
@@ -160,6 +160,7 @@ export function LessonPlayer({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.repeat || dialogOpen() || chipOwnsEnter(e.target)) return;
       if (phase === "answering" && step?.kind === "card") {
+        if (isControl(e.target)) return;
         e.preventDefault();
         dismissCard();
       } else if (phase === "answering" && answer !== null && current?.type !== "match_pairs") {

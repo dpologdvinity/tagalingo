@@ -4,10 +4,12 @@
  * drill of a new pattern) and `PatternChip` is the small "?" that reopens a card in a dialog without
  * touching grading. Cards are server-validated (`patternCardSchema`), so this only lays them out.
  */
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { LessonCard } from "@/server/grammar";
 import { SpeakButton } from "@/components/speak-button";
 import { Button } from "@/components/ui";
+import { TagalogText, useKnownVerbWords } from "@/components/verb-sheet";
+import { tokenize, wordKeys } from "@/lib/grammar/tokenize";
 import { isControl } from "./keys";
 
 /**
@@ -27,6 +29,9 @@ export function GrammarCardView({
   headingLevel?: 2 | 3;
 }) {
   const Heading = `h${headingLevel}` as const;
+  const cardRef = useRef<HTMLElement>(null);
+  const exampleWords = useMemo(() => wordKeys(card.examples.flatMap(([tl]) => tokenize(tl))), [card.examples]);
+  const knownVerbs = useKnownVerbWords(exampleWords, cardRef);
   // Unique per card: the grammar page shows many of them at once.
   const titleId = useId();
   // The interactive card (the player's step, the help dialog) puts focus on its heading, not on the
@@ -38,7 +43,7 @@ export function GrammarCardView({
     if (interactive) headingRef.current?.focus({ preventScroll: true });
   }, [interactive]);
   return (
-    <article aria-labelledby={titleId} className="space-y-6">
+    <article ref={cardRef} aria-labelledby={titleId} className="space-y-6">
       <Heading
         id={titleId}
         ref={headingRef}
@@ -95,7 +100,7 @@ export function GrammarCardView({
             <SpeakButton text={tl} size="sm" />
             <div>
               <p lang="tl" className="text-lg font-bold">
-                {tl}
+                <TagalogText text={tl} knownWords={knownVerbs} />
               </p>
               <p className="text-ink-soft">“{en}”</p>
             </div>
@@ -144,10 +149,15 @@ export function PatternChip({ card }: { card: LessonCard }) {
       </button>
       <dialog
         ref={ref}
-        onClose={() => setOpen(false)}
+        aria-label={card.title}
+        onClose={(e) => {
+          if (e.target === e.currentTarget) setOpen(false);
+        }}
         // The heading has focus, not the button, so Enter has to close the dialog itself. Stopping the
         // event keeps the player's window handler from also treating this Enter as "check".
         onKeyDown={(e: KeyboardEvent<HTMLDialogElement>) => {
+          // The verb sheet is mounted in a portal. Its keyboard events belong to that dialog.
+          if (!e.currentTarget.contains(e.target as Node)) return;
           if (e.key !== "Enter" || e.repeat || isControl(e.target)) return;
           e.preventDefault();
           e.stopPropagation();

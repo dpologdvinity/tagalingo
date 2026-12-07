@@ -11,7 +11,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import type { PrismaClient } from "@/generated/prisma/client";
+import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { diffFromRule, type VerbTableData } from "@/lib/grammar/analyse";
 import { conjugate } from "@/lib/grammar/morphology";
 import { AFFIXES, type FormTable, type VerbEntry } from "@/lib/grammar/types";
@@ -29,7 +29,11 @@ import type { CourseDefinition } from "./course";
  * course.yaml; their progress, exercise tags and flags go with them (cascade). Needs the course
  * structure synced first, because each pattern points at the lesson that teaches it.
  */
-export async function syncGrammar(prisma: PrismaClient, def: CourseDefinition): Promise<void> {
+export async function syncGrammar(
+  prisma: Prisma.TransactionClient,
+  def: CourseDefinition,
+  { keepMissing = false }: { keepMissing?: boolean } = {},
+): Promise<void> {
   const course = await prisma.course.findUniqueOrThrow({ where: { slug: def.course.slug } });
   const lessons = await prisma.lesson.findMany({
     where: { skill: { unit: { courseId: course.id } } },
@@ -62,9 +66,11 @@ export async function syncGrammar(prisma: PrismaClient, def: CourseDefinition): 
       update: data,
     });
   }
-  await prisma.grammarPattern.deleteMany({
-    where: { courseId: course.id, slug: { notIn: def.grammar.map((p) => p.id) } },
-  });
+  if (!keepMissing) {
+    await prisma.grammarPattern.deleteMany({
+      where: { courseId: course.id, slug: { notIn: def.grammar.map((p) => p.id) } },
+    });
+  }
 }
 
 /** Every verb in course.yaml, across all skills. */
@@ -110,18 +116,23 @@ export async function draftVerbTables(
 
 /**
  * The course's APPROVED verb tables as the analyser and the generators see them, sorted by root then
- * affix; pass `root` to load only that verb's tables (answer grading does). Rows are parsed with the
- * same schema as `verbs.json`, so a hand-edited row that is not a valid table fails loudly here
- * instead of producing drills from garbage. Takes any client with `verbTable`, so a transaction works.
+ * affix. Pass `root` to load only that verb's tables. A malformed row normally fails validation;
+ * optional feedback can skip it and use the remaining tables.
  */
 export async function loadApprovedVerbTables(
   prisma: Pick<PrismaClient, "verbTable">,
   courseId: string,
   root?: string,
+  { skipInvalid = false }: { skipInvalid?: boolean } = {},
 ): Promise<VerbTableData[]> {
   const rows = await prisma.verbTable.findMany({ where: { courseId, status: "APPROVED", root } });
   return rows
-    .map(({ root, affix, en, forms }) => ({ root, affix, en, forms: verbFileEntrySchema.shape.forms.parse(forms) }))
+    .flatMap(({ root, affix, en, forms }) => {
+      const parsed = verbFileEntrySchema.shape.forms.safeParse(forms);
+      if (parsed.success) return [{ root, affix, en, forms: parsed.data }];
+      if (skipInvalid) return [];
+      throw parsed.error;
+    })
     .sort((a, b) => (a.root < b.root ? -1 : a.root > b.root ? 1 : AFFIXES.indexOf(a.affix) - AFFIXES.indexOf(b.affix)));
 }
 

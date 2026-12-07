@@ -287,9 +287,17 @@ describe("card flags", () => {
 });
 
 describe("setExercisePatterns", () => {
-  async function exercise() {
-    return db.exercise.findFirstOrThrow({ orderBy: [{ lessonId: "asc" }, { order: "asc" }, { id: "asc" }] });
-  }
+  const exercise = (lessonId: string) =>
+    db.exercise.create({
+      data: {
+        id: P + "tag-exercise",
+        lessonId,
+        order: 9000,
+        type: "type_translation",
+        payload: { prompt: "Hello", promptLang: "en", answers: ["Kumusta"] },
+        source: "HUMAN",
+      },
+    });
   const tags = async (exerciseId: string) =>
     (
       await db.exercisePattern.findMany({
@@ -302,7 +310,7 @@ describe("setExercisePatterns", () => {
 
   it("replaces the tags, and an unknown slug fails with the old tags intact", async () => {
     const [a, b] = [await pattern("tag-a"), await pattern("tag-b")];
-    const ex = await exercise();
+    const ex = await exercise(a.lessonId);
     expect((await setExercisePatterns(ex.id, [a.slug])).ok).toBe(true);
     expect(await tags(ex.id)).toEqual([a.slug]);
 
@@ -317,15 +325,39 @@ describe("setExercisePatterns", () => {
     expect(await tags(ex.id)).toEqual([]);
   });
 
-  it("shows each exercise's tags and the course's patterns on the review page", async () => {
+  it("shows only the lesson's patterns in the editor and leaves existing tags visible", async () => {
     const p = await pattern("review");
-    const ex = await exercise();
+    const ex = await exercise(p.lessonId);
+    const otherLesson = await db.lesson.findFirstOrThrow({ where: { id: { not: ex.lessonId } } });
+    const unrelated = await pattern("unrelated");
+    await db.grammarPattern.update({ where: { id: unrelated.id }, data: { lessonId: otherLesson.id } });
     await setExercisePatterns(ex.id, [p.slug]);
+    await db.exercisePattern.create({ data: { exerciseId: ex.id, patternId: unrelated.id } });
     const lesson = await db.lesson.findUniqueOrThrow({ where: { id: ex.lessonId }, select: { skillId: true } });
-    const skill = await getSkillForReview(lesson.skillId);
-    const shown = skill!.lessons.flatMap((l) => l.exercises).find((e) => e.id === ex.id);
-    expect(shown?.patterns).toEqual([{ slug: p.slug, title: p.title }]);
-    expect(skill!.patternOptions).toContainEqual({ slug: p.slug, title: p.title });
+    const review = (await getSkillForReview(lesson.skillId))!.lessons.find((l) => l.id === ex.lessonId)!;
+    const shown = review.exercises.find((e) => e.id === ex.id);
+    expect(shown?.patterns).toEqual([
+      { slug: p.slug, title: p.title },
+      { slug: unrelated.slug, title: unrelated.title },
+    ]);
+    expect(review.patternOptions).toContainEqual({ slug: p.slug, title: p.title });
+    expect(review.patternOptions.map((option) => option.slug)).not.toContain(unrelated.slug);
+    expect((await setExercisePatterns(ex.id, [p.slug, unrelated.slug])).ok).toBe(false);
+    expect(await tags(ex.id)).toEqual([p.slug, unrelated.slug]);
+    expect((await setExercisePatterns(ex.id, [p.slug])).ok).toBe(true);
+    expect(await tags(ex.id)).toEqual([p.slug]);
+  });
+
+  it("allows declared review tags and rejects patterns from another lesson of the same skill", async () => {
+    const lesson = await db.lesson.findFirstOrThrow({ where: { skill: { slug: "pamimili" }, order: 1 } });
+    const ex = await exercise(lesson.id);
+    const review = (await getSkillForReview(lesson.skillId))!.lessons.find((l) => l.id === lesson.id)!;
+    expect(review.patternOptions.map((option) => option.slug)).toEqual(["po-opo"]);
+
+    expect((await setExercisePatterns(ex.id, ["po-opo"])).ok).toBe(true);
+    expect(await setExercisePatterns(ex.id, ["ng-object"])).toMatchObject({ ok: false });
+    const stored = await db.exercisePattern.findMany({ where: { exerciseId: ex.id }, include: { pattern: true } });
+    expect(stored.map((tag) => tag.pattern.slug)).toEqual(["po-opo"]);
   });
 });
 

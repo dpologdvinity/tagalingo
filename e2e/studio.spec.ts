@@ -65,8 +65,9 @@ test.describe("studio grammar review", () => {
     const paradigm = page.getByRole("listitem").filter({ hasText: "hidden from the learner" });
     await expect(paradigm.getByText("kumaen")).toBeVisible();
 
-    // The tag editor lists the course's patterns and can clear a tag.
+    // The tag editor lists the lesson's patterns and can clear a tag.
     await conjugate.getByRole("button", { name: "Edit patterns" }).click();
+    await expect(conjugate.getByRole("checkbox")).toHaveCount(1);
     await conjugate.getByRole("checkbox", { name: FIXTURE.patternTitle }).uncheck();
     await conjugate.getByRole("button", { name: "Save patterns" }).click();
     await expect(conjugate.getByText("Patterns cleared.")).toBeVisible();

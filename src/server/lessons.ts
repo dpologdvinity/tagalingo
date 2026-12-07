@@ -221,23 +221,25 @@ export type AnswerFeedback = {
   wrongCells: VerbForm[] | null;
 };
 
-/** Exercise types built on one verb; grading loads that verb's approved tables to name wrong forms. */
-const VERB_TYPES: ReadonlySet<ExerciseType> = new Set(["conjugate", "paradigm", "find_root"]);
-
 /** What grading needs beyond the exercise: the verb's approved tables and the linked patterns' mistakes. */
 async function gradeContext(
   tx: Prisma.TransactionClient,
   ex: ParsedExercise,
   lessonId: string,
-  patterns: { slug: string; title: string; card: Prisma.JsonValue }[],
+  patterns: { title: string; card: Prisma.JsonValue }[],
 ): Promise<GradeContext> {
-  const patternMistakes = patterns.flatMap((p) => cardOf(p).mistakes);
-  if (!VERB_TYPES.has(ex.type) || !("root" in ex.payload)) return { patternMistakes };
+  const patternMistakes = patterns.flatMap((p) => cardOf(p)?.mistakes ?? []);
+  const root = ex.type === "conjugate" || ex.type === "paradigm" ? ex.payload.root : undefined;
+  const tagalogSentence =
+    ex.type === "transform" ||
+    ((ex.type === "word_bank" || ex.type === "type_translation") && ex.payload.promptLang === "en");
+  if (root === undefined && !tagalogSentence) return { patternMistakes };
   const lesson = await tx.lesson.findUniqueOrThrow({
     where: { id: lessonId },
     select: { skill: { select: { unit: { select: { courseId: true } } } } },
   });
-  return { patternMistakes, verbTables: await loadApprovedVerbTables(tx, lesson.skill.unit.courseId, ex.payload.root) };
+  const verbTables = await loadApprovedVerbTables(tx, lesson.skill.unit.courseId, root, { skipInvalid: true });
+  return { patternMistakes, verbTables };
 }
 
 /**
@@ -304,10 +306,14 @@ export async function submitAnswer(
 
     const links = await tx.exercisePattern.findMany({
       where: { exerciseId },
-      select: { pattern: { select: { id: true, slug: true, title: true, card: true } } },
+      select: { pattern: { select: { id: true, title: true, card: true } } },
     });
     const patterns = links.map((l) => l.pattern);
-    const result = gradeAnswer(parsed, answer, await gradeContext(tx, parsed, row.lessonId, patterns));
+    const grade = gradeAnswer(parsed, answer);
+    const result =
+      grade.correct && !grade.typo
+        ? grade
+        : gradeAnswer(parsed, answer, await gradeContext(tx, parsed, row.lessonId, patterns));
     // Only the first real try counts toward pattern strength: retries of a re-queued exercise would
     // otherwise turn every miss into a hit. A speak skip says nothing about the learner, so neither
     // it nor earlier skips count. Skips are stored as ordinary answers; re-grading tells them apart.

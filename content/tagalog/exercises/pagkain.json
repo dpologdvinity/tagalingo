@@ -129,22 +129,22 @@
         {
           "type": "fill_blank",
           "payload": {
-            "why": [
-              "Sa marks a place, not the food you eat.",
-              "Ang marks who the sentence is about, and here that is already kami.",
-              null
-            ],
+            "sentence": "Kakain siya ___ manok.",
+            "translation": "She'll eat chicken.",
             "options": [
+              "ng",
               "sa",
-              "ang",
-              "ng"
+              "ang"
             ],
-            "sentence": "Kakain kami ___ manok.",
-            "answerIndex": 2,
-            "translation": "We'll eat chicken."
+            "answerIndex": 0,
+            "why": [
+              null,
+              "Sa marks a place, not the food you eat.",
+              "Ang marks who the sentence is about, and here that is already siya."
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "ng-object"
           ]

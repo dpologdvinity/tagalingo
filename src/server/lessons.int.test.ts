@@ -503,6 +503,67 @@ describe("grammar patterns", () => {
     await db.grammarPattern.deleteMany({ where: { slug: { startsWith: SLUG } } });
   });
 
+  it.each([
+    ["word_bank", { prompt: "I will eat.", promptLang: "en", answer: ["kakain", "ako"], distractors: ["kumain"] }],
+    ["type_translation", { prompt: "I will eat.", promptLang: "en", answers: ["Kakain ako."] }],
+    [
+      "transform",
+      {
+        source: "Kumain ako.",
+        sourceEn: "I ate.",
+        instruction: "Make it future.",
+        mode: "build",
+        answers: [["kakain", "ako"]],
+        distractors: ["kumain"],
+      },
+    ],
+  ] as const)("explains the wrong verb form in a %s submission", async (type, payload) => {
+    const [first] = await firstLessons();
+    const exercise = await db.exercise.create({
+      data: { lessonId: first.id, type, payload, order: 900, status: "APPROVED", source: "HUMAN" },
+    });
+    try {
+      const { attemptId } = await startAttempt(user, first.id);
+      const answer = type === "type_translation" ? { text: "Kumain ako." } : { tokens: ["kumain", "ako"] };
+      await expect(submitAnswer(user.id, attemptId, exercise.id, answer)).resolves.toMatchObject({
+        correct: false,
+        explanation: expect.stringMatching(/kumain.*past.*kakain.*future/),
+      });
+      if (type === "type_translation") {
+        await expect(submitAnswer(user.id, attemptId, exercise.id, { text: "Kukain ako." })).resolves.toMatchObject({
+          correct: false,
+          typo: false,
+          explanation: expect.stringMatching(/repeat.*first syllable.*kakain/i),
+        });
+      }
+    } finally {
+      await db.exercise.delete({ where: { id: exercise.id } });
+    }
+  });
+
+  it("grades a Tagalog sentence when another approved verb table is malformed", async () => {
+    const [first] = await firstLessons();
+    const table = await db.verbTable.create({
+      data: { courseId, root: "invalid-form-test", affix: "um", en: "test", forms: {}, status: "APPROVED" },
+    });
+    const payload = { prompt: "I will eat.", promptLang: "en", answers: ["Kakain ako."] };
+    const exercise = await db.exercise.create({
+      data: { lessonId: first.id, type: "type_translation", payload, order: 900, status: "APPROVED", source: "HUMAN" },
+    });
+    try {
+      const { attemptId } = await startAttempt(user, first.id);
+      await expect(submitAnswer(user.id, attemptId, exercise.id, { text: "Kumain ako." })).resolves.toMatchObject({
+        correct: false,
+        explanation: expect.stringMatching(/kumain.*past.*kakain.*future/),
+      });
+    } finally {
+      await db.$transaction([
+        db.exercise.delete({ where: { id: exercise.id } }),
+        db.verbTable.delete({ where: { id: table.id } }),
+      ]);
+    }
+  });
+
   it("returns card data for all tagged patterns, isNew only for unseen taught ones", async () => {
     const [first, second] = await firstLessons();
     const [e0, e1] = await lessonExercises(first.id);
