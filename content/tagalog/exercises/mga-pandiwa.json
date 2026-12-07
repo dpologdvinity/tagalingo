@@ -91,18 +91,18 @@
         {
           "type": "fill_blank",
           "payload": {
-            "sentence": "___ na tayo!",
-            "translation": "Let's eat now!",
+            "sentence": "___ tayo ng isda!",
+            "translation": "Let's eat fish!",
             "options": [
               "Kain",
-              "Kakain",
-              "Kumakain"
+              "Kumakain",
+              "Uminom"
             ],
             "answerIndex": 0,
             "why": [
               null,
-              "Kakain means “will eat”. A quick invitation uses the bare root.",
-              "Kumakain means “is eating”. A quick invitation uses the bare root."
+              "Kumakain means “is/are eating”. A quick invitation uses the bare root.",
+              "Uminom means “drank / to drink”, not “eat”."
             ]
           },
           "source": "STUB",

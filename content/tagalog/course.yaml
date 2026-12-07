@@ -1542,7 +1542,7 @@ units:
               accept: [can I have some],
               pos: phrase,
               note: "Use pahingi ng before the thing you're asking for. Add po to make the request polite.",
-              ex: ["Pahingi po ako ng sabaw.", "May I have some soup, please?"],
+              ex: ["Pahingi po ng sabaw.", "May I have some soup, please?"],
               exAccept: ["Could I have some soup, please?", "Can I have some soup, please?"],
             }
           - { tl: maanghang, en: spicy, pos: adjective, ex: ["Maanghang ang ulam na ito.", "This dish is spicy."] }
@@ -1696,7 +1696,7 @@ units:
                 - Do you have a spoon?
               - - B
                 - Opo. Heto po ang kutsara.
-                - Yes. Here's a spoon.
+                - Yes. Here's the spoon.
             wrong:
               - Wala pong yelo ang inumin.
               - Masarap po ang ulam.
@@ -2795,14 +2795,14 @@ grammar:
         ]
     drills:
       choices:
-        - - ___ na tayo!
-          - "Let's eat now!"
-          - [Kain, Kakain, Kumakain]
+        - - ___ tayo ng isda!
+          - "Let's eat fish!"
+          - [Kain, Kumakain, Uminom]
           - 0
           - [
               null,
-              "Kakain means “will eat”. A quick invitation uses the bare root.",
-              "Kumakain means “is eating”. A quick invitation uses the bare root.",
+              "Kumakain means “is/are eating”. A quick invitation uses the bare root.",
+              "Uminom means “drank / to drink”, not “eat”.",
             ]
         - - ___ ako ng kanin kahapon.
           - I ate rice yesterday.
