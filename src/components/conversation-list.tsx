@@ -19,7 +19,13 @@ const playbackMessage = {
   stopped: "Playback stopped.",
 };
 
-export function ConversationList({ dialogues }: { dialogues: readonly Conversation[] }) {
+export function ConversationList({
+  dialogues,
+  heading: Heading = "h3",
+}: {
+  dialogues: readonly Conversation[];
+  heading?: "h2" | "h3";
+}) {
   const [playback, setPlayback] = useState<Playback | null>(null);
   const active = useRef<AbortController | null>(null);
 
@@ -56,7 +62,7 @@ export function ConversationList({ dialogues }: { dialogues: readonly Conversati
         const title = dialogue.title ?? `Conversation ${index + 1}`;
         return (
           <article key={index} aria-label={title} className="space-y-3 rounded-2xl border border-line p-4">
-            <h3 className="font-display text-lg">{title}</h3>
+            <Heading className="font-display text-lg">{title}</Heading>
             <div className="flex flex-wrap gap-2">
               {status === "playing" ? (
                 <Button variant="secondary" onClick={() => stop(index)}>

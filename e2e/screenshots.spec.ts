@@ -53,6 +53,8 @@ test.describe("screenshots", () => {
     await shoot(page, project, "11-market-role-play");
     await page.goto("/chat?scene=market-listening");
     await shoot(page, project, "12-market-listening");
+    await page.goto("/chat?scene=bus-stop-listening");
+    await shoot(page, project, "13-bus-stop-listening");
 
     // A lesson as a fresh learner: the first exercise, then the feedback for a wrong answer.
     await page.context().clearCookies();

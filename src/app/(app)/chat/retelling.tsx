@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { checkMarketRetelling, type ListeningResult } from "@/app/actions/listening";
+import { checkRetelling, type ListeningResult } from "@/app/actions/listening";
 import { Button } from "@/components/ui";
-import { RETELLING_CHAR_LIMIT } from "@/lib/chat/market-listening";
+import { RETELLING_CHAR_LIMIT, type ListeningScene } from "@/lib/chat/listening-scenes";
 import { useTagalogDictation } from "@/lib/speech/dictation";
 import { DictationControls } from "./dictation-controls";
 
-export function MarketRetelling() {
+export function Retelling({ scene }: { scene: ListeningScene }) {
   const [draft, setDraft] = useState("");
   const [result, setResult] = useState<ListeningResult | null>(null);
   const [pending, start] = useTransition();
@@ -20,7 +20,7 @@ export function MarketRetelling() {
         event.preventDefault();
         if (draft.trim() && !pending && !dictation.listening) {
           dictation.clearStatus();
-          start(async () => setResult(await checkMarketRetelling(draft)));
+          start(async () => setResult(await checkRetelling(scene, draft)));
         }
       }}
     >

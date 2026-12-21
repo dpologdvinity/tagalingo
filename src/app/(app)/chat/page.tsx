@@ -1,36 +1,37 @@
 import type { Metadata } from "next";
 import { ConversationList } from "@/components/conversation-list";
 import { ButtonLink } from "@/components/ui";
-import { MARKET_LISTENING } from "@/lib/chat/market-listening";
+import { isListeningScene, LISTENING_SCENES } from "@/lib/chat/listening-scenes";
 import { selectChatTutor } from "@/lib/chat/tutor";
 import { requireUser } from "@/server/session";
 import { ChatRoom } from "./chat-room";
 import { MarketRoom } from "./market-room";
-import { MarketRetelling } from "./market-retelling";
+import { Retelling } from "./retelling";
 
 export const metadata: Metadata = { title: "Chat with Tala" };
 
 export default async function ChatPage({ searchParams }: PageProps<"/chat">) {
   await requireUser();
   const { scene } = await searchParams;
-  if (scene === "market-listening") {
+  if (isListeningScene(scene)) {
+    const listening = LISTENING_SCENES[scene];
     return (
       <div className="space-y-4">
         <header>
-          <h1 className="font-display text-4xl">Listen at the market</h1>
+          <h1 className="font-display text-4xl">{listening.heading}</h1>
           <p className="mt-1 text-ink-soft">Listen to the exchange, then retell what happened in your own Tagalog.</p>
         </header>
-        <ConversationList dialogues={[MARKET_LISTENING]} />
-        <section aria-labelledby="market-details" className="space-y-3">
-          <h2 id="market-details" className="font-display text-2xl">
+        <ConversationList key={scene} dialogues={[listening]} heading="h2" />
+        <section aria-labelledby="listening-details" className="space-y-3">
+          <h2 id="listening-details" className="font-display text-2xl">
             Listen for these details
           </h2>
           <ul className="list-disc space-y-1 pl-5">
-            {MARKET_LISTENING.prompts.map((prompt) => (
+            {listening.prompts.map((prompt) => (
               <li key={prompt}>{prompt}</li>
             ))}
           </ul>
-          <MarketRetelling />
+          <Retelling key={scene} scene={scene} />
         </section>
         <ButtonLink href="/chat" variant="secondary">
           Back to Chat with Tala
@@ -69,9 +70,11 @@ export default async function ChatPage({ searchParams }: PageProps<"/chat">) {
         <ButtonLink href="/chat?scene=market" variant="secondary">
           Try the market role-play
         </ButtonLink>
-        <ButtonLink href="/chat?scene=market-listening" variant="secondary">
-          Listen at the market
-        </ButtonLink>
+        {Object.entries(LISTENING_SCENES).map(([id, listening]) => (
+          <ButtonLink key={id} href={`/chat?scene=${id}`} variant="secondary">
+            {listening.heading}
+          </ButtonLink>
+        ))}
       </div>
       <ChatRoom />
     </div>
