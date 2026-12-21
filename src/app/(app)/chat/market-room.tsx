@@ -5,7 +5,8 @@ import { Button } from "@/components/ui";
 import { CHAT_LIMITS } from "@/lib/chat/history";
 import { MARKET_OPENING, replyAtMarket, type MarketTurn } from "@/lib/chat/market";
 import { normalizeAnswer } from "@/lib/normalize";
-import { useRecognitionSupported, useSpeechRecognition } from "@/lib/speech/client";
+import { useTagalogDictation } from "@/lib/speech/dictation";
+import { DictationControls } from "./dictation-controls";
 import { TalaBubble } from "./tala-bubble";
 
 type Feedback = NonNullable<MarketTurn["understood"]> & { reply: string };
@@ -17,54 +18,25 @@ export function MarketRoom() {
   const [feedback, setFeedback] = useState<Feedback[]>([]);
   const [showHint, setShowHint] = useState(false);
   const [round, setRound] = useState(0);
-  const [listening, setListening] = useState(false);
-  const [speechStatus, setSpeechStatus] = useState("");
-  const { listen, stop } = useSpeechRecognition();
-  const canRecord = useRecognitionSupported();
-  const mounted = useRef(false);
+  const dictation = useTagalogDictation();
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLHeadingElement>(null);
   const done = turn.state.stage === "done";
-
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      stop();
-    };
-  }, [stop]);
 
   useEffect(() => {
     if (done) resultsRef.current?.focus();
     else if (round > 0) inputRef.current?.focus();
   }, [done, round]);
 
-  async function record() {
-    setListening(true);
-    setSpeechStatus("Listening…");
-    try {
-      const transcript = await listen();
-      if (!mounted.current) return;
-      if (transcript) {
-        setDraft(transcript.slice(0, CHAT_LIMITS.learnerChars));
-        setSpeechStatus("Check the transcript before sending.");
-      } else setSpeechStatus("Tala didn’t hear anything. Try again or type your reply.");
-    } catch {
-      if (mounted.current) setSpeechStatus("The microphone couldn’t start. You can type your reply.");
-    } finally {
-      if (mounted.current) setListening(false);
-    }
-  }
-
   function send() {
     const reply = draft.trim();
-    if (!reply || listening) return;
+    if (!reply || dictation.listening) return;
     const next = replyAtMarket(turn.state, reply);
     if (next.understood) setFeedback([...feedback, { ...next.understood, reply }]);
     setTurn(next);
     setLastReply(reply);
     setDraft("");
-    setSpeechStatus("");
+    dictation.clearStatus();
     setShowHint(false);
   }
 
@@ -129,24 +101,21 @@ export function MarketRoom() {
               maxLength={CHAT_LIMITS.learnerChars}
               lang="tl"
               autoComplete="off"
-              disabled={listening}
+              disabled={dictation.listening}
               className="w-full rounded-2xl border-2 border-line px-4 py-3 outline-none focus:border-lagoon-bright"
             />
           </label>
-          {speechStatus && (
-            <p role="status" className="text-sm text-ink-soft">
-              {speechStatus}
-            </p>
-          )}
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={listening || !draft.trim()}>
+            <Button type="submit" disabled={dictation.listening || !draft.trim()}>
               Send
             </Button>
-            {canRecord && (
-              <Button type="button" variant="secondary" onClick={record} disabled={listening}>
-                Speak reply
-              </Button>
-            )}
+            <DictationControls
+              dictation={dictation}
+              label="Speak reply"
+              onTranscript={(text) =>
+                setDraft((current) => `${current.trim()} ${text}`.trim().slice(0, CHAT_LIMITS.learnerChars))
+              }
+            />
             {turn.vendor.hint && (
               <button
                 type="button"

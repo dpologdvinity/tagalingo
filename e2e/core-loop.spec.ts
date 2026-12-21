@@ -197,10 +197,32 @@ test.describe("richer lessons", () => {
 });
 
 test("Tala replies in Tagalog in the chat (offline tutor)", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "SpeechRecognition", {
+      configurable: true,
+      value: class {
+        lang = "";
+        onresult?: (event: { results: { transcript: string }[][] }) => void;
+        onend?: () => void;
+        start() {}
+        stop() {
+          this.onresult?.({ results: [[{ transcript: this.lang === "fil-PH" ? "Marco" : "Wrong language" }]] });
+          this.onend?.();
+        }
+      },
+    });
+  });
   await signUpFreshLearner(page);
   await page.getByRole("link", { name: "Chat" }).first().click();
   await expect(page.getByRole("heading", { name: "Chat with Tala" })).toBeVisible();
-  await page.getByLabel("Message in Tagalog").fill("Ako si Marco.");
+  const input = page.getByLabel("Message in Tagalog");
+  await input.fill("Ako si");
+  await page.getByRole("button", { name: "Speak message" }).click();
+  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+  await page.getByRole("button", { name: "Stop recording" }).click();
+  await expect(input).toHaveValue("Ako si Marco");
+  await expect(page.getByText(/Ikinagagalak kitang makilala, Marco!/)).toBeHidden();
+  await input.fill("Ako si Marco.");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText(/Ikinagagalak kitang makilala, Marco!/)).toBeVisible();
   await page.getByRole("button", { name: "Show translation" }).last().click();

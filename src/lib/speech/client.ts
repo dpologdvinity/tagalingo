@@ -153,34 +153,44 @@ export function useRecognitionSupported(): boolean {
   );
 }
 
+/** Listen once in Filipino. The transcript is empty if nothing was heard. */
+export function startTagalogRecognition() {
+  const Ctor = recognitionCtor();
+  if (!Ctor) throw new Error("unsupported");
+  const rec = new Ctor();
+  const transcript = new Promise<string>((resolve, reject) => {
+    rec.lang = "fil-PH";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    let heard = "";
+    rec.onresult = (event) => {
+      heard = Array.from(event.results)
+        .map((results) => results[0]?.transcript ?? "")
+        .join(" ")
+        .trim();
+    };
+    rec.onerror = (event) => (event.error === "no-speech" ? resolve("") : reject(new Error(event.error)));
+    rec.onend = () => resolve(heard);
+    rec.start();
+  });
+  return { transcript, stop: () => rec.stop() };
+}
+
 export function useSpeechRecognition() {
-  const active = useRef<Recognition | null>(null);
-
-  /** Listen once in Filipino; resolves with the best transcript ("" if nothing was heard). */
-  const listen = useCallback(
-    () =>
-      new Promise<string>((resolve, reject) => {
-        const Ctor = recognitionCtor();
-        if (!Ctor) return reject(new Error("unsupported"));
-        const rec = new Ctor();
-        active.current = rec;
-        rec.lang = "fil-PH";
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        let heard = "";
-        rec.onresult = (e) => {
-          heard = Array.from(e.results)
-            .map((r) => r[0]?.transcript ?? "")
-            .join(" ")
-            .trim();
-        };
-        rec.onerror = (e) => (e.error === "no-speech" ? resolve("") : reject(new Error(e.error)));
-        rec.onend = () => resolve(heard);
-        rec.start();
-      }),
-    [],
-  );
-
-  const stop = useCallback(() => active.current?.stop(), []);
+  const active = useRef<ReturnType<typeof startTagalogRecognition> | null>(null);
+  const listen = useCallback(async () => {
+    const recording = startTagalogRecognition();
+    active.current = recording;
+    try {
+      return await recording.transcript;
+    } finally {
+      if (active.current === recording) active.current = null;
+    }
+  }, []);
+  const stop = useCallback(() => {
+    const recording = active.current;
+    active.current = null;
+    recording?.stop();
+  }, []);
   return { listen, stop };
 }

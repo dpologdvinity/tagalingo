@@ -46,7 +46,7 @@ morphology engine, and every verb table is reviewed by hand before a drill may u
   to check what you heard.
 - **"Sounds of Tagalog"** pronunciation guide, linked from the first unit.
 - **Chat with Tala:** a beginner conversation partner, using Claude with a key or an offline
-  scripted tutor without one.
+  scripted tutor without one. Type in Tagalog or dictate an editable message on a supported browser.
 
 ### Added in 1.2: the grammar engine
 
@@ -90,7 +90,7 @@ hints when needed. At the end, see which requests Tala understood and sample rep
 on another run. The scenario recognizes common market phrases without a tutor API key.
 
 Choose **Listen at the market** for a longer conversation about prices, quantities and change.
-Listen for three details, retell the exchange in your own Tagalog, then compare with the reference
+Listen for three details, type or dictate your retelling in Tagalog, then compare with the reference
 and open the full transcript. The retelling is for self-checking and isn’t saved or graded.
 
 See [PLAN.md](PLAN.md) for the data model, screens and what's deliberately left out, and

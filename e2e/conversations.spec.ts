@@ -69,6 +69,23 @@ test("plays a whole skill conversation in order before revealing its transcript"
 });
 
 test("opens the longer market exchange and reveals a reference after a retelling", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "SpeechRecognition", {
+      configurable: true,
+      value: class {
+        lang = "";
+        onresult?: (event: { results: { transcript: string }[][] }) => void;
+        onend?: () => void;
+        start() {
+          this.onresult?.({
+            results: [[{ transcript: this.lang === "fil-PH" ? "Anim ang binili niyang saging" : "Wrong language" }]],
+          });
+          this.onend?.();
+        }
+        stop() {}
+      },
+    });
+  });
   await signUpFreshLearner(page);
   await page.goto("/chat");
   await page.getByRole("link", { name: "Listen at the market" }).click();
@@ -79,7 +96,11 @@ test("opens the longer market exchange and reveals a reference after a retelling
 
   const compare = page.getByRole("button", { name: "Compare retellings" });
   await expect(compare).toBeDisabled();
-  await page.getByRole("textbox", { name: "Your retelling in Tagalog" }).fill("Anim ang binili niyang saging.");
+  const retelling = page.getByRole("textbox", { name: "Your retelling in Tagalog" });
+  await page.getByRole("button", { name: "Speak retelling" }).click();
+  await expect(retelling).toHaveValue("Anim ang binili niyang saging");
+  await expect(page.getByText("The customer bought six bananas.")).toBeHidden();
+  await retelling.fill("Anim ang binili niyang saging.");
   await compare.click();
   await expect(page.getByText("The customer bought six bananas.")).toBeVisible();
   await expect(page.getByText("The vendor gave back twenty pesos.")).toBeVisible();

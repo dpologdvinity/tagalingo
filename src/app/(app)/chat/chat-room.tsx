@@ -1,6 +1,6 @@
 "use client";
 /**
- * Chat with Tala: type in Tagalog, get a reply with audio and a translation you can reveal,
+ * Chat with Tala: reply in Tagalog, get audio and a translation you can reveal,
  * plus a gentle correction and a suggested next line. Verb forms in Tala's lines are tappable and
  * open their verb table.
  */
@@ -8,8 +8,10 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { chatAction } from "@/app/actions/chat";
 import { CHAT_LIMITS } from "@/lib/chat/history";
 import type { ChatReply, ChatTurn } from "@/lib/chat/tutor";
+import { useTagalogDictation } from "@/lib/speech/dictation";
 import { Tala } from "@/components/tala";
 import { Button } from "@/components/ui";
+import { DictationControls } from "./dictation-controls";
 import { TalaBubble } from "./tala-bubble";
 
 type Message = ChatTurn & { reply?: ChatReply; correction?: string };
@@ -29,6 +31,7 @@ export function ChatRoom() {
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const dictation = useTagalogDictation();
   const endRef = useRef<HTMLDivElement>(null);
   const lastHint = [...messages].reverse().find((m) => m.reply?.hint)?.reply?.hint;
 
@@ -40,10 +43,11 @@ export function ChatRoom() {
 
   const send = (text: string) => {
     const clean = text.trim().slice(0, CHAT_LIMITS.learnerChars);
-    if (!clean || pending) return;
+    if (!clean || pending || dictation.listening) return;
     const next: Message[] = [...messages, { role: "learner", text: clean }];
     setMessages(next);
     setDraft("");
+    dictation.clearStatus();
     setError(null);
     start(async () => {
       // Only recent turns matter to Tala, and sending fewer keeps long chats working.
@@ -108,6 +112,7 @@ export function ChatRoom() {
         {lastHint && (
           <button
             type="button"
+            disabled={dictation.listening}
             onClick={() => (lastHint.includes("…") ? setDraft(lastHint.replace("…", "")) : send(lastHint))}
             className="rounded-full border-2 border-line px-3 py-1 text-sm font-bold text-lagoon"
           >
@@ -121,16 +126,29 @@ export function ChatRoom() {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               maxLength={CHAT_LIMITS.learnerChars}
+              disabled={dictation.listening}
               lang="tl"
               autoComplete="off"
               placeholder="Type in Tagalog…"
               className="w-full rounded-2xl border-2 border-line px-4 py-3 outline-none focus:border-lagoon-bright"
             />
           </label>
-          <Button type="submit" disabled={!draft.trim() || pending}>
+          <Button type="submit" disabled={!draft.trim() || pending || dictation.listening}>
             Send
           </Button>
         </div>
+        {dictation.available && (
+          <div className="flex flex-wrap items-center gap-2">
+            <DictationControls
+              dictation={dictation}
+              disabled={pending}
+              label="Speak message"
+              onTranscript={(text) =>
+                setDraft((current) => `${current.trim()} ${text}`.trim().slice(0, CHAT_LIMITS.learnerChars))
+              }
+            />
+          </div>
+        )}
       </form>
     </div>
   );

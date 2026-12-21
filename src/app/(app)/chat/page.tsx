@@ -60,7 +60,7 @@ export default async function ChatPage({ searchParams }: PageProps<"/chat">) {
       <header>
         <h1 className="font-display text-4xl">Chat with Tala</h1>
         <p className="mt-1 text-ink-soft">
-          Practise a real conversation. Write in Tagalog; Tala answers, reads her replies aloud and points out small
+          Practise a real conversation. Reply in Tagalog. Tala answers, reads her replies aloud and points out small
           mistakes.
           {offline && " (Offline mode: Tala knows the basics, like greetings, names, food and goodbyes.)"}
         </p>
