@@ -47,21 +47,30 @@ test("plays a whole skill conversation in order before revealing its transcript"
   const reply = { text: "Mabuti naman, salamat.", rate: 0.9 };
   const played = (...lines: { text: string; rate: number }[]) =>
     expect(page.locator("html")).toHaveAttribute("data-spoken", JSON.stringify(lines));
+  const play = conversation.getByRole("button", { name: "Play conversation" });
+  const playSlowly = conversation.getByRole("button", { name: "Play slowly" });
+  const stop = conversation.getByRole("button", { name: "Stop playback" });
 
   await expect(conversation.getByText("How are you?", { exact: true })).toBeHidden();
-  await conversation.getByRole("button", { name: "Play conversation" }).click();
+  await play.focus();
+  await page.keyboard.press("Enter");
+  await expect(stop).toBeFocused();
   await played(opening);
   await finishLine();
   await played(opening, reply);
   await finishLine();
   await expect(conversation.getByRole("status")).toHaveText("Playback finished.");
+  await expect(play).toBeFocused();
 
-  await conversation.getByRole("button", { name: "Play slowly" }).click();
+  await playSlowly.focus();
+  await page.keyboard.press("Enter");
+  await expect(stop).toBeFocused();
   const slowOpening = { ...opening, rate: 0.65 };
   await played(opening, reply, slowOpening);
-  await conversation.getByRole("button", { name: "Stop playback" }).click();
+  await page.keyboard.press("Enter");
   await finishLine();
   await expect(conversation.getByRole("status")).toHaveText("Playback stopped.");
+  await expect(playSlowly).toBeFocused();
   await played(opening, reply, slowOpening);
 
   await conversation.getByText("Transcript and translation", { exact: true }).click();

@@ -10,7 +10,14 @@ type Conversation = {
   lines: readonly (readonly [speaker: string, tagalog: string, english: string])[];
 };
 
-type Playback = { conversation: number; status: "playing" | "finished" | "unavailable" | "stopped" };
+type Playback = { conversation: number } & (
+  { status: "playing"; slow: boolean } | { status: "finished" | "unavailable" | "stopped" }
+);
+
+const playbackSpeeds = [
+  { label: "Play conversation", variant: "primary", slow: false },
+  { label: "Play slowly", variant: "secondary", slow: true },
+] as const;
 
 const playbackMessage = {
   playing: "Playing conversation…",
@@ -35,7 +42,7 @@ export function ConversationList({
     active.current?.abort();
     const controller = new AbortController();
     active.current = controller;
-    setPlayback({ conversation, status: "playing" });
+    setPlayback({ conversation, status: "playing", slow });
     for (const [, text] of dialogues[conversation].lines) {
       const result = await speakTagalog(text, { slow, waitForEnd: controller.signal });
       if (controller.signal.aborted) return;
@@ -58,28 +65,30 @@ export function ConversationList({
   return (
     <div className="space-y-4">
       {dialogues.map((dialogue, index) => {
-        const status = playback?.conversation === index ? playback.status : null;
+        const current = playback?.conversation === index ? playback : null;
+        const playing = current?.status === "playing";
         const title = dialogue.title ?? `Conversation ${index + 1}`;
         return (
           <article key={index} aria-label={title} className="space-y-3 rounded-2xl border border-line p-4">
             <Heading className="font-display text-lg">{title}</Heading>
             <div className="flex flex-wrap gap-2">
-              {status === "playing" ? (
-                <Button variant="secondary" onClick={() => stop(index)}>
-                  Stop playback
-                </Button>
-              ) : (
-                <>
-                  <Button onClick={() => void play(index, false)}>Play conversation</Button>
-                  <Button variant="secondary" onClick={() => void play(index, true)}>
-                    Play slowly
+              {playbackSpeeds.map(({ label, variant, slow }) => {
+                const canStop = playing && current.slow === slow;
+                return (
+                  <Button
+                    key={label}
+                    variant={variant}
+                    disabled={playing && !canStop}
+                    onClick={() => (canStop ? stop(index) : void play(index, slow))}
+                  >
+                    {canStop ? "Stop playback" : label}
                   </Button>
-                </>
-              )}
+                );
+              })}
             </div>
-            {status && (
+            {current && (
               <p role="status" className="text-sm text-ink-soft">
-                {playbackMessage[status]}
+                {playbackMessage[current.status]}
               </p>
             )}
             <details>
