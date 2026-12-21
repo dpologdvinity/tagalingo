@@ -9,6 +9,7 @@
 import { useCallback, useRef, useSyncExternalStore } from "react";
 
 export type SpeakResult = "played" | "unavailable";
+type PlaybackOptions = { slow?: boolean; waitForEnd?: AbortSignal };
 
 /** null = not checked yet; false = the server answered 501/401, so don't ask again this session. */
 let serverAudio: boolean | null = null;
@@ -31,12 +32,44 @@ function waitForVoices(ms = 1200): Promise<void> {
   });
 }
 
-async function playServerAudio(text: string, slow: boolean): Promise<boolean> {
+function playToEnd(
+  player: EventTarget,
+  endEvent: "end" | "ended",
+  start: () => void | Promise<void>,
+  stop: () => void,
+  signal: AbortSignal,
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (signal.aborted) return resolve(false);
+    const finish = (played: boolean) => {
+      player.removeEventListener(endEvent, ended);
+      player.removeEventListener("error", failed);
+      signal.removeEventListener("abort", aborted);
+      resolve(played);
+    };
+    const ended = () => finish(true);
+    const failed = () => finish(false);
+    const aborted = () => {
+      finish(false);
+      stop();
+    };
+    player.addEventListener(endEvent, ended);
+    player.addEventListener("error", failed);
+    signal.addEventListener("abort", aborted, { once: true });
+    try {
+      void Promise.resolve(start()).catch(failed);
+    } catch {
+      failed();
+    }
+  });
+}
+
+async function playServerAudio(text: string, { slow, waitForEnd }: PlaybackOptions): Promise<boolean> {
   if (serverAudio === false) return false;
   try {
     let url = audioUrls.get(text);
     if (!url) {
-      const res = await fetch(`/api/tts?text=${encodeURIComponent(text)}`);
+      const res = await fetch(`/api/tts?text=${encodeURIComponent(text)}`, { signal: waitForEnd });
       if (res.status === 501 || res.status === 401) {
         serverAudio = false;
         return false;
@@ -48,6 +81,14 @@ async function playServerAudio(text: string, slow: boolean): Promise<boolean> {
     serverAudio = true;
     const audio = new Audio(url);
     audio.playbackRate = slow ? 0.7 : 1;
+    if (waitForEnd)
+      return await playToEnd(
+        audio,
+        "ended",
+        () => audio.play(),
+        () => audio.pause(),
+        waitForEnd,
+      );
     await audio.play();
     return true;
   } catch {
@@ -55,17 +96,28 @@ async function playServerAudio(text: string, slow: boolean): Promise<boolean> {
   }
 }
 
-export async function speakTagalog(text: string, { slow = false } = {}): Promise<SpeakResult> {
-  if (await playServerAudio(text, slow)) return "played";
+/** With waitForEnd, resolve after the clip ends and stop playback if that signal is aborted. */
+export async function speakTagalog(
+  text: string,
+  { slow = false, waitForEnd }: PlaybackOptions = {},
+): Promise<SpeakResult> {
+  if (waitForEnd?.aborted) return "unavailable";
+  if (await playServerAudio(text, { slow, waitForEnd })) return "played";
+  if (waitForEnd?.aborted) return "unavailable";
   await waitForVoices();
   const voice = tagalogVoice();
-  if (!voice) return "unavailable";
+  if (!voice || waitForEnd?.aborted) return "unavailable";
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.voice = voice;
   utterance.lang = voice.lang;
   utterance.rate = slow ? 0.65 : 0.9;
-  window.speechSynthesis.speak(utterance);
+  const start = () => window.speechSynthesis.speak(utterance);
+  if (waitForEnd) {
+    const played = await playToEnd(utterance, "end", start, () => window.speechSynthesis.cancel(), waitForEnd);
+    return played ? "played" : "unavailable";
+  }
+  start();
   return "played";
 }
 

@@ -41,8 +41,9 @@ morphology engine, and every verb table is reviewed by hand before a drill may u
   `GOOGLE_TTS_API_KEY` is set; otherwise the browser's own Filipino voice, or the text is shown.
 - **Practice:** review any finished skill, or a whole unit. It works with 0 hearts, never costs
   hearts, and wins one back.
-- **Skill pages:** original grammar tips, flip-card flashcards with audio, and the skill's
-  conversations to read.
+- **Skill pages:** original grammar tips, flip-card flashcards with audio, and conversations from
+  finished lessons. Play an entire conversation at normal or slow speed, then open the transcript
+  to check what you heard.
 - **"Sounds of Tagalog"** pronunciation guide, linked from the first unit.
 - **Chat with Tala:** a beginner conversation partner, using Claude with a key or an offline
   scripted tutor without one.
