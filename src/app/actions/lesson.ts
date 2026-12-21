@@ -46,6 +46,7 @@ const practiceScope = z.union([
   z.object({ unitId: id }),
   z.object({ patternSlug: z.string().min(1).max(64) }),
   z.object({ weakGrammar: z.literal(true) }),
+  z.object({ dueReview: z.literal(true) }),
 ]);
 
 export async function startPracticeAction(scope: unknown): Promise<ActionResult<StartedAttempt>> {

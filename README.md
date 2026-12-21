@@ -74,6 +74,12 @@ have a short card, and 18 verb tables list each verb's forms by aspect.
 - **Word lookup:** underlined verbs in grammar-card examples and Tala’s replies open the reviewed
   table with the root, affix and matching forms.
 
+### Spaced review
+
+The Learn page brings back exercises from lessons you’ve finished. A missed first answer comes back
+after one day and a correct first answer after a week. Only completed sessions update the queue.
+Reviews work without a microphone and start with the oldest items due.
+
 See [PLAN.md](PLAN.md) for the data model, screens and what's deliberately left out, and
 [ARCHITECTURE.md](ARCHITECTURE.md) for how it fits together.
 

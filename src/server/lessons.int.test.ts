@@ -390,6 +390,43 @@ describe("practice", () => {
     }
   });
 
+  it("schedules review from first answers, ignores unfinished sessions, and defers an exercise after recall", async () => {
+    const [first] = await firstLessons();
+    const [missed, known] = (await lessonExercises(first.id)).filter(({ ex }) => ex.type !== "speak");
+    await db.lessonProgress.create({ data: { userId: user.id, lessonId: first.id } });
+    const old = new Date(Date.now() - 2 * 86_400_000);
+    const now = new Date();
+    const completed = await db.lessonAttempt.create({
+      data: { userId: user.id, lessonId: first.id, startedAt: old, completedAt: old, status: "COMPLETED" },
+    });
+    const unfinished = await db.lessonAttempt.create({ data: { userId: user.id, lessonId: first.id } });
+    await db.attemptAnswer.createMany({
+      data: [
+        { attemptId: completed.id, exerciseId: missed.id, correct: false, answer: {}, createdAt: old },
+        {
+          attemptId: completed.id,
+          exerciseId: missed.id,
+          correct: true,
+          answer: {},
+          createdAt: new Date(old.getTime() + 1000),
+        },
+        { attemptId: completed.id, exerciseId: known.id, correct: true, answer: {}, createdAt: old },
+        { attemptId: unfinished.id, exerciseId: missed.id, correct: true, answer: {}, createdAt: now },
+      ],
+    });
+
+    const { attemptId, exercises } = await startPractice({ ...user, hearts: 0 }, { dueReview: true }, now);
+    expect(exercises.map(({ id }) => id)).toEqual([missed.id]);
+    await expect(submitAnswer(user.id, attemptId, missed.id, correctAnswer(missed.ex))).resolves.toMatchObject({
+      correct: true,
+    });
+    await expect(completeAttempt(user.id, attemptId)).resolves.toMatchObject({ kind: "PRACTICE" });
+
+    await expect(startPractice(user, { dueReview: true })).rejects.toMatchObject({ code: "review_caught_up" });
+    const later = new Date(old.getTime() + 7 * 86_400_000 + 1000);
+    expect((await startPractice(user, { dueReview: true }, later)).exercises.map(({ id }) => id)).toEqual([known.id]);
+  });
+
   it("works with no hearts, never costs hearts, and wins one back", async () => {
     const [first] = await firstLessons();
     await playPerfect(first.id);

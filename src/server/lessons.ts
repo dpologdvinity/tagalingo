@@ -29,10 +29,12 @@ import { hash, rng, shuffle } from "@/lib/random";
 import type { Prisma, User } from "@/generated/prisma/client";
 import { canPlayLesson } from "./course";
 import { attemptGrammar, cardOf, weakestPatterns, type LessonCard } from "./grammar";
+import { getDueReviewIds } from "./review";
 
 export class LessonError extends Error {
   constructor(
-    readonly code: "not_found" | "locked" | "no_hearts" | "not_in_progress" | "incomplete" | "invalid",
+    readonly code:
+      "not_found" | "locked" | "no_hearts" | "review_caught_up" | "not_in_progress" | "incomplete" | "invalid",
     message: string,
   ) {
     super(message);
@@ -105,7 +107,8 @@ export async function startAttempt(user: User, lessonId: string, now = new Date(
   };
 }
 
-export type PracticeScope = { skillId: string } | { unitId: string } | { patternSlug: string } | { weakGrammar: true };
+export type PracticeScope =
+  { skillId: string } | { unitId: string } | { patternSlug: string } | { weakGrammar: true } | { dueReview: true };
 
 type Playable = ReturnType<typeof playable<ExerciseRow>>[number];
 type Picked = { picked: Playable[]; scope: Prisma.LessonAttemptUncheckedCreateInput };
@@ -186,17 +189,33 @@ async function grammarPractice(
   };
 }
 
-/**
- * Start a practice session over lessons the learner has finished: a skill or unit (a random mix of
- * their exercises), one grammar pattern (its drills) or the weakest grammar patterns (their drills
- * taken in turn). Up to PRACTICE_SIZE approved exercises; no hearts required.
- */
+async function spacedReview(userId: string, now: Date): Promise<Picked> {
+  const ids = await getDueReviewIds(userId, now);
+  const rows = ids.length
+    ? await db.exercise.findMany({
+        where: { id: { in: ids }, status: "APPROVED" },
+        select: { id: true, type: true, payload: true },
+      })
+    : [];
+  const items = new Map(playable(rows).map((item) => [item.row.id, item]));
+  const picked: Playable[] = [];
+  for (const id of ids) {
+    const item = items.get(id);
+    if (item) picked.push(item);
+    if (picked.length === PRACTICE_SIZE) break;
+  }
+  if (picked.length === 0) throw new LessonError("review_caught_up", "You're caught up on spaced review.");
+  return { picked, scope: { userId } };
+}
+
+/** Start practice over finished lessons, using at most PRACTICE_SIZE approved exercises. */
 export async function startPractice(user: User, scope: PracticeScope, now = new Date()): Promise<StartedAttempt> {
   const random = rng(hash(`${user.id}:${now.getTime()}`));
-  const { picked, scope: data } =
-    "skillId" in scope || "unitId" in scope
-      ? await lessonPractice(user.id, scope, random)
-      : await grammarPractice(user.id, scope, now, random);
+  let selection: Picked;
+  if ("dueReview" in scope) selection = await spacedReview(user.id, now);
+  else if ("skillId" in scope || "unitId" in scope) selection = await lessonPractice(user.id, scope, random);
+  else selection = await grammarPractice(user.id, scope, now, random);
+  const { picked, scope: data } = selection;
   if (picked.length === 0) throw new LessonError("not_found", "There's nothing to practise here yet.");
   const exerciseIds = picked.map((p) => p.row.id);
   const attempt = await db.lessonAttempt.create({ data: { ...data, kind: "PRACTICE", exerciseIds } });

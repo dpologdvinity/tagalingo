@@ -102,4 +102,15 @@ test.describe("page weight", () => {
       expect.soft(r.jsKb, `${r.label} (${r.path}) loads ${r.jsKb} KB of JavaScript`).toBeLessThanOrEqual(r.budgetKb);
     }
   });
+
+  test("the spaced review caught-up screen stays within its JavaScript budget", async ({ browser }, testInfo) => {
+    const path = "/practice?review=due";
+    const budgetKb = 173; // Measured at 150 KB on a cold visit.
+    const { jsKb, requests } = await measure(browser, path, logInAsDemo);
+    await testInfo.attach("page-weight.json", {
+      body: JSON.stringify([{ label: "Spaced review caught up", path, jsKb, budgetKb, requests }], null, 2),
+      contentType: "application/json",
+    });
+    expect(jsKb, `Spaced review loads ${jsKb} KB of JavaScript`).toBeLessThanOrEqual(budgetKb);
+  });
 });

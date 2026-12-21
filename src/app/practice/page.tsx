@@ -1,7 +1,7 @@
 /**
  * Practice session: /practice?skill=<id>, ?unit=<id>, ?pattern=<grammar pattern slug> or
- * ?weak=grammar (the learner's weakest patterns). Reviews finished lessons, works with zero hearts
- * and wins one back. The server picks the exercises.
+ * ?weak=grammar (the learner's weakest patterns) or ?review=due (spaced review).
+ * Reviews finished lessons, works with zero hearts and wins one back.
  */
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -18,6 +18,7 @@ function scopeOf(sp: Record<string, string | string[] | undefined>): PracticeSco
   if (typeof sp.unit === "string") return { unitId: sp.unit };
   if (typeof sp.pattern === "string") return { patternSlug: sp.pattern };
   if (sp.weak === "grammar") return { weakGrammar: true };
+  if (sp.review === "due") return { dueReview: true };
   return null;
 }
 

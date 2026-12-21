@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { answerCurrent, dismissGrammarCard, logInAsDemo, query, signUpFreshLearner, waitForNextStep } from "./helpers";
 
@@ -109,6 +110,44 @@ test.describe("screens", () => {
 });
 
 test.describe("richer lessons", () => {
+  test("spaced review brings back a due mistake and clears it after recall", async ({ page }) => {
+    const email = await signUpFreshLearner(page);
+    const [missed] = await query<{ exerciseId: string }>(
+      `with history as (
+        select learner.id as "userId", lesson.id as "lessonId", exercise.id as "exerciseId"
+        from "User" learner
+        cross join "Skill" skill
+        join "Lesson" lesson on lesson."skillId" = skill.id
+        join "Exercise" exercise on exercise."lessonId" = lesson.id
+        where learner.email = $1 and skill.slug = 'pagbati' and lesson."order" = 1
+          and exercise.type = 'select_translation' and exercise.status = 'APPROVED'
+        order by exercise."order" limit 1
+      ), progress as (
+        insert into "LessonProgress" ("userId", "lessonId") select "userId", "lessonId" from history
+      ), attempt as (
+        insert into "LessonAttempt" (id, "userId", "lessonId", status, "startedAt", "completedAt")
+        select $2, "userId", "lessonId", 'COMPLETED', now() - interval '2 days', now() - interval '2 days'
+        from history returning id
+      )
+      insert into "AttemptAnswer" (id, "attemptId", "exerciseId", correct, answer, "createdAt")
+      select $3, attempt.id, history."exerciseId", false, '{}', now() - interval '2 days'
+      from attempt cross join history returning "exerciseId"`,
+      [email, randomUUID(), randomUUID()],
+    );
+
+    await page.reload();
+    await expect(page.getByText("1 exercise due")).toBeVisible();
+    await page.getByRole("link", { name: "Review now" }).click();
+    await expect(page.locator("[data-exercise-id]")).toHaveAttribute("data-exercise-id", missed.exerciseId);
+    await answerCurrent(page);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("heading", { name: "Practice complete!" })).toBeVisible();
+    await page.getByRole("link", { name: "Continue" }).click();
+    await expect(page.getByText("Nothing due yet.")).toBeVisible();
+    await page.goto("/practice?review=due");
+    await expect(page.getByRole("heading", { name: "You’re caught up on spaced review" })).toBeVisible();
+  });
+
   async function finishLesson(page: import("@playwright/test").Page) {
     while (!(await page.getByText(/Lesson complete!|Practice complete!/).isVisible())) {
       await answerCurrent(page);

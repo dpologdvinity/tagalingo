@@ -66,6 +66,13 @@ test.describe("accessibility", () => {
     }
   });
 
+  test("spaced review caught-up screen", async ({ page }, testInfo) => {
+    await logInAsDemo(page);
+    await page.goto("/practice?review=due");
+    await expect(page.getByRole("heading", { name: "You’re caught up on spaced review" })).toBeVisible();
+    await expectAccessible(page, testInfo, "spaced-review-caught-up");
+  });
+
   test("a lesson: exercise and feedback", async ({ page }, testInfo) => {
     await signUpFreshLearner(page);
     await page.getByRole("button", { name: /Pagbati/ }).click();
