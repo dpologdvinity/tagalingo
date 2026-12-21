@@ -7,7 +7,7 @@ import { conjugate } from "@/lib/grammar/morphology";
 import { completeAttempt } from "@/server/lessons";
 import { parseCourse } from "./course";
 import { loadLiveContent } from "./live-content";
-import { syncCourseStructure } from "./persist";
+import { generateDraftsForEmptyLessons, syncCourseStructure } from "./persist";
 
 const slug = "test-live-loader";
 const def = parseCourse({
@@ -237,6 +237,52 @@ describe("loadLiveContent", () => {
     expect(await db.verbTable.findUnique({ where: { id: table.id } })).toMatchObject({
       forms: { contemplated: ["different"] },
     });
+  });
+
+  it("fills empty lessons in a partially reviewed release without touching existing exercises", async () => {
+    const updated = structuredClone(def);
+    const firstLesson = skill.lessons[0];
+    updated.units[0].skills[0].lessons.push(
+      ...["In review", "Rejected", "Empty"].map((title) => ({ ...firstLesson, title, teaches: [] })),
+    );
+    const exercise = translation("rice", "kanin");
+    writeExercises([exercise]);
+    await loadLiveContent(db, updated, dir);
+    const lessons = await db.lesson.findMany({ where: { skill: { slug: skill.slug } }, orderBy: { order: "asc" } });
+    for (const [index, status] of (["DRAFT", "REJECTED"] as const).entries()) {
+      await db.exercise.create({
+        data: {
+          lessonId: lessons[index + 1].id,
+          order: 1,
+          type: exercise.type,
+          payload: exercise.payload,
+          source: exercise.source,
+          status,
+        },
+      });
+    }
+    const existing = await db.exercise.findMany({
+      where: { lessonId: { in: lessons.slice(0, 3).map(({ id }) => id) } },
+      orderBy: { id: "asc" },
+    });
+
+    const results = await Promise.all([
+      generateDraftsForEmptyLessons(db, updated),
+      generateDraftsForEmptyLessons(db, updated),
+    ]);
+
+    expect(results.map((result) => result.lessons).sort()).toEqual([0, 1]);
+    const created = await db.exercise.findMany({ where: { lessonId: lessons[3].id } });
+    expect(created.length).toBeGreaterThan(0);
+    expect(created).toHaveLength(results[0].drafts + results[1].drafts);
+    expect(created.every((row) => row.status === "DRAFT" && row.source === "STUB")).toBe(true);
+    await expect(generateDraftsForEmptyLessons(db, updated)).resolves.toEqual({ lessons: 0, drafts: 0, rejected: 0 });
+    await expect(
+      db.exercise.findMany({
+        where: { lessonId: { in: lessons.slice(0, 3).map(({ id }) => id) } },
+        orderBy: { id: "asc" },
+      }),
+    ).resolves.toEqual(existing);
   });
 
   it("keeps legacy in-progress attempts completable when importing an older draft", async () => {

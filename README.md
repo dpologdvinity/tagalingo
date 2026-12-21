@@ -141,6 +141,11 @@ preserves learner history, the existing path order, approved exercises and Studi
 Exact matching drafts can be approved in place when this preserves in-progress attempts. The
 command reports any conflicting reviews.
 
+After loading a release, run `npm run content:generate -- --empty` with the same `DATABASE_URL`
+to prepare Studio drafts for lessons with no exercises. The command uses the offline generator
+and skips lessons with existing drafts, approvals or rejections. It is safe to rerun after a
+partial run. A fresh seed also fills empty lessons, including those in partially reviewed skills.
+
 New units, skills and exercises append after existing content. Add lessons at the end of a skill.
 Lesson identity uses its position in the skill, so the loader rejects a different title at an
 existing position. New lessons in earlier skills can become prerequisites on the existing path.

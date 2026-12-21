@@ -16,6 +16,7 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { lessonRequest, type CourseDefinition } from "./course";
 import { loadApprovedVerbTables, syncGrammar } from "./grammar-persist";
 import { GRAMMAR_AFTER } from "./generators/grammar-drills";
+import { StubGenerator } from "./generators/stub";
 import type { ExerciseGenerator } from "./generators/types";
 import { parseExercise } from "./schema";
 import { exportFileSchema, type ExportFile } from "./shipped";
@@ -143,7 +144,7 @@ export async function generateDraftsForLesson(
   def: CourseDefinition,
   target: { skillSlug: string; lessonOrder: number },
   requestedById?: string,
-  options: { grammarOnly?: boolean } = {},
+  options: { grammarOnly?: boolean; onlyIfEmpty?: boolean } = {},
 ) {
   const skillDef = def.units.flatMap((u) => u.skills).find((s) => s.slug === target.skillSlug);
   if (!skillDef) throw new Error(`Skill "${target.skillSlug}" is not in course.yaml`);
@@ -176,12 +177,14 @@ export async function generateDraftsForLesson(
   const { rejected } = result;
   // One transaction: the run, the drafts and their pattern tags land together or not at all.
   const { runId, exercises } = await prisma.$transaction(async (tx) => {
+    // Serialize draft writers so an empty-lesson run cannot append twice after a concurrent run.
+    await tx.$queryRaw`SELECT id FROM "Lesson" WHERE id = ${lesson.id} FOR UPDATE`;
     const existing = await tx.exercise.findMany({
       where: { lessonId: lesson.id },
       orderBy: [{ order: "asc" }, { createdAt: "asc" }],
       select: { order: true, type: true, payload: true },
     });
-    let exercises = result.exercises;
+    let exercises = options.onlyIfEmpty && existing.length ? [] : result.exercises;
     // Where the new drills start: after the lesson's last exercise, or in grammar-only mode after its 4th.
     let after = existing.at(-1)?.order ?? 0;
     if (options.grammarOnly) {
@@ -234,6 +237,37 @@ export async function generateDraftsForLesson(
     rejected: rejected.length,
     rejectedReasons: rejected.map((r) => r.reason),
   };
+}
+
+/** Queue offline drafts for installed lessons that have no exercises in any review state. */
+export async function generateDraftsForEmptyLessons(prisma: PrismaClient, def: CourseDefinition) {
+  const course = await prisma.course.findUnique({ where: { slug: def.course.slug }, select: { id: true } });
+  if (!course) throw new Error("Course is not installed. Run npm run content:load first.");
+
+  const lessons = await prisma.lesson.findMany({
+    where: { skill: { unit: { courseId: course.id } }, exercises: { none: {} } },
+    orderBy: [{ skill: { unit: { order: "asc" } } }, { skill: { order: "asc" } }, { order: "asc" }],
+    select: { order: true, title: true, skill: { select: { slug: true } } },
+  });
+  const skills = new Map(def.units.flatMap((unit) => unit.skills.map((skill) => [skill.slug, skill])));
+  const targets = lessons.flatMap(({ skill, order, title }) => {
+    const definition = skills.get(skill.slug)?.lessons[order - 1];
+    if (!definition) return [];
+    if (title !== definition.title) {
+      throw new Error(`${skill.slug} lesson ${order} differs from course.yaml. Check the installed release.`);
+    }
+    return [{ skillSlug: skill.slug, lessonOrder: order }];
+  });
+
+  const stub = new StubGenerator();
+  const counts = { lessons: 0, drafts: 0, rejected: 0 };
+  for (const target of targets) {
+    const result = await generateDraftsForLesson(prisma, stub, def, target, undefined, { onlyIfEmpty: true });
+    if (result.created) counts.lessons++;
+    counts.drafts += result.created;
+    counts.rejected += result.rejected;
+  }
+  return counts;
 }
 
 const exercisesDir = (contentDir: string) => path.join(contentDir, "exercises");
