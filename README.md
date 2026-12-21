@@ -89,6 +89,10 @@ browser and edit the transcript before sending. Listen to Tala’s lines or reve
 hints when needed. At the end, see which requests Tala understood and sample replies you can try
 on another run. The scenario recognizes common market phrases without a tutor API key.
 
+Choose **Listen at the market** for a longer conversation about prices, quantities and change.
+Listen for three details, retell the exchange in your own Tagalog, then compare with the reference
+and open the full transcript. The retelling is for self-checking and isn’t saved or graded.
+
 See [PLAN.md](PLAN.md) for the data model, screens and what's deliberately left out, and
 [ARCHITECTURE.md](ARCHITECTURE.md) for how it fits together.
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { logInAsDemo } from "./helpers";
+import { logInAsDemo, signUpFreshLearner } from "./helpers";
 
 test("plays a whole skill conversation in order before revealing its transcript", async ({ page }) => {
   // Drive the end event by hand so the test can tell when the next line actually starts.
@@ -66,4 +66,24 @@ test("plays a whole skill conversation in order before revealing its transcript"
 
   await conversation.getByText("Transcript and translation", { exact: true }).click();
   await expect(conversation.getByText("How are you?", { exact: true })).toBeVisible();
+});
+
+test("opens the longer market exchange and reveals a reference after a retelling", async ({ page }) => {
+  await signUpFreshLearner(page);
+  await page.goto("/chat");
+  await page.getByRole("link", { name: "Listen at the market" }).click();
+  await expect(page.getByRole("heading", { name: "Listen at the market" })).toBeVisible();
+  await expect(page.getByText("How much change did the vendor give back?")).toBeVisible();
+  await expect(page.getByText("Here’s fifty pesos.", { exact: true })).toBeHidden();
+  await expect(page.getByText("The customer bought six bananas.")).toBeHidden();
+
+  const compare = page.getByRole("button", { name: "Compare retellings" });
+  await expect(compare).toBeDisabled();
+  await page.getByRole("textbox", { name: "Your retelling in Tagalog" }).fill("Anim ang binili niyang saging.");
+  await compare.click();
+  await expect(page.getByText("The customer bought six bananas.")).toBeVisible();
+  await expect(page.getByText("The vendor gave back twenty pesos.")).toBeVisible();
+
+  await page.getByText("Transcript and translation", { exact: true }).click();
+  await expect(page.getByText("Here’s fifty pesos.", { exact: true })).toBeVisible();
 });

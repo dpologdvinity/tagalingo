@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { SpeakButton } from "@/components/speak-button";
 import { Button } from "@/components/ui";
 import { speakTagalog } from "@/lib/speech/client";
-import type { SkillPageData } from "@/server/course";
+
+type Conversation = {
+  title?: string;
+  lines: readonly (readonly [speaker: string, tagalog: string, english: string])[];
+};
 
 type Playback = { conversation: number; status: "playing" | "finished" | "unavailable" | "stopped" };
 
@@ -15,7 +19,7 @@ const playbackMessage = {
   stopped: "Playback stopped.",
 };
 
-export function ConversationList({ dialogues }: { dialogues: SkillPageData["dialogues"] }) {
+export function ConversationList({ dialogues }: { dialogues: readonly Conversation[] }) {
   const [playback, setPlayback] = useState<Playback | null>(null);
   const active = useRef<AbortController | null>(null);
 
@@ -49,13 +53,10 @@ export function ConversationList({ dialogues }: { dialogues: SkillPageData["dial
     <div className="space-y-4">
       {dialogues.map((dialogue, index) => {
         const status = playback?.conversation === index ? playback.status : null;
+        const title = dialogue.title ?? `Conversation ${index + 1}`;
         return (
-          <article
-            key={index}
-            aria-label={`Conversation ${index + 1}`}
-            className="space-y-3 rounded-2xl border border-line p-4"
-          >
-            <h3 className="font-display text-lg">Conversation {index + 1}</h3>
+          <article key={index} aria-label={title} className="space-y-3 rounded-2xl border border-line p-4">
+            <h3 className="font-display text-lg">{title}</h3>
             <div className="flex flex-wrap gap-2">
               {status === "playing" ? (
                 <Button variant="secondary" onClick={() => stop(index)}>

@@ -2,6 +2,7 @@
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ConversationList } from "@/components/conversation-list";
 import { LockIcon } from "@/components/icons";
 import { PatternEntry } from "@/components/pattern-entry";
 import { SpeakButton } from "@/components/speak-button";
@@ -9,7 +10,6 @@ import { ButtonLink, Card } from "@/components/ui";
 import { VerbTableView } from "@/components/verb-sheet";
 import { getSkillPage } from "@/server/course";
 import { requireUser } from "@/server/session";
-import { ConversationList } from "./conversation-list";
 import { Flashcards } from "./flashcards";
 
 export const metadata: Metadata = { title: "Skill" };
