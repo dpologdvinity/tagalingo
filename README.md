@@ -80,6 +80,14 @@ The Learn page brings back exercises from lessons you’ve finished. A missed fi
 after one day and a correct first answer after a week. Only completed sessions update the queue.
 Reviews work without a microphone and start with the oldest items due.
 
+### Market role-play
+
+Open **Chat with Tala** and choose **Try the market role-play**. Ask for fruit, handle a sold-out
+item, ask the price, and decide whether to buy. Type a reply or use the microphone on a supported
+browser and edit the transcript before sending. Listen to Tala’s lines or reveal translations and
+hints when needed. At the end, see which requests Tala understood and sample replies you can try
+on another run. The scenario recognizes common market phrases without a tutor API key.
+
 See [PLAN.md](PLAN.md) for the data model, screens and what's deliberately left out, and
 [ARCHITECTURE.md](ARCHITECTURE.md) for how it fits together.
 

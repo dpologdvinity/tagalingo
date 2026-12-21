@@ -206,3 +206,50 @@ test("Tala replies in Tagalog in the chat (offline tutor)", async ({ page }) => 
   await page.getByRole("button", { name: "Show translation" }).last().click();
   await expect(page.getByText(/Nice to meet you, Marco!/)).toBeVisible();
 });
+
+test("the market role-play takes a spoken or typed reply and gives feedback at the end", async ({ page }) => {
+  // A headless browser has no microphone. Exercise the transcript and editing path before sending.
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "SpeechRecognition", {
+      configurable: true,
+      value: class {
+        lang = "";
+        onresult?: (event: { results: { transcript: string }[][] }) => void;
+        onend?: () => void;
+        start() {
+          this.onresult?.({
+            results: [[{ transcript: this.lang === "fil-PH" ? "May mangga ba kayo" : "Wrong language" }]],
+          });
+          this.onend?.();
+        }
+        stop() {}
+      },
+    });
+  });
+  await signUpFreshLearner(page);
+  await page.goto("/chat");
+  await page.getByRole("link", { name: "Try the market role-play" }).click();
+  await expect(page.getByRole("heading", { name: "Sa Palengke" })).toBeVisible();
+  await expect(page.getByText("Good morning! What are you looking for?")).toBeHidden();
+
+  const input = page.getByRole("textbox", { name: "Your reply in Tagalog" });
+  await page.getByRole("button", { name: "Speak reply" }).click();
+  await expect(input).toHaveValue("May mangga ba kayo");
+  const send = async (reply: string) => {
+    await input.fill(reply);
+    await page.getByRole("button", { name: "Send" }).click();
+  };
+
+  await send("May mangga po ba kayo?");
+  await expect(page.getByRole("button", { name: /^Play: Ubos na po ang mangga/ })).toBeVisible();
+  await send("Magkano po ang pinya?");
+  await expect(page.getByRole("button", { name: /^Play: Apatnapung piso/ })).toBeVisible();
+  await send("Sige po, kukunin ko.");
+  await expect(page.getByRole("heading", { name: "Role-play complete" })).toBeVisible();
+  await expect(page.getByText("You chose an alternative and asked the price.")).toBeVisible();
+  await expect(page.getByText("You agreed to buy the fruit.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(input).toHaveValue("");
+  await expect(page.getByRole("button", { name: /^Play: Magandang umaga/ })).toBeVisible();
+});
