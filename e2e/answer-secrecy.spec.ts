@@ -270,8 +270,17 @@ test.describe("answer secrecy on the wire", () => {
       await signUpFreshLearner(page);
       const stop = recordResponses(page);
       await page.goto(`/lesson/${FIXTURE.lessonId}`);
+      // Include the response that marks which example words have a lookup, before any word is tapped.
+      await expect(page.getByRole("button", { name: "Look up Kumain", exact: true })).toBeVisible();
       await dismissGrammarCard(page);
       const captured = await stop();
+      const lookupMarker = captured.find(({ body }) => body?.match(/"kumain"\s*:\s*true/));
+      expect(lookupMarker, "the example lookup sends a marker").toBeDefined();
+      for (const { url, body } of captured) {
+        expect(body ?? "", `${url} sends a verb table before a word is selected`).not.toMatch(
+          /"(?:forms|analyses)"\s*:/,
+        );
+      }
 
       const exercises = await query<{ id: string; type: string; payload: unknown }>(
         `select id, type, payload from "Exercise" where "lessonId" = $1 and status = 'APPROVED'`,

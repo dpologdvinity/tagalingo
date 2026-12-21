@@ -191,13 +191,18 @@ export async function getSkillPage(userId: string, slug: string): Promise<SkillP
   const [skill, path] = await Promise.all([
     db.skill.findUnique({
       where: { slug },
-      include: { unit: { select: { id: true, title: true, courseId: true } }, words: { orderBy: { id: "asc" } } },
+      include: {
+        unit: { select: { id: true, title: true, courseId: true } },
+        words: { orderBy: { id: "asc" } },
+        lessons: { where: { progress: { some: { userId } } }, select: { order: true } },
+      },
     }),
     getPathForUser(userId),
   ]);
   if (!skill || !path) return null;
   const view = path.units.flatMap((u) => u.skills).find((s) => s.id === skill.id);
   if (!view) return null;
+  const finishedLessonOrders = new Set(skill.lessons.map((lesson) => lesson.order));
   const [overview, verbTables] = await Promise.all([
     getGrammarOverview(userId, new Date()),
     verbTablesDrilledIn(
@@ -216,8 +221,8 @@ export async function getSkillPage(userId: string, slug: string): Promise<SkillP
     tips: skill.tips,
     // Conversations double as the answers to dialogue exercises, so only show the ones from
     // lessons the learner has already finished.
-    dialogues: (Array.isArray(skill.dialogues) ? (skill.dialogues as SkillPageData["dialogues"]) : []).filter(
-      (d) => view.lessons.filter((l) => l.state === "complete").length >= d.lesson,
+    dialogues: (Array.isArray(skill.dialogues) ? (skill.dialogues as SkillPageData["dialogues"]) : []).filter((d) =>
+      finishedLessonOrders.has(d.lesson),
     ),
     words: skill.words.map((w) => ({
       tl: w.tagalog,

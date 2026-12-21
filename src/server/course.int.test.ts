@@ -70,6 +70,20 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
+it("shows the conversation for the exact lesson a learner completed", async () => {
+  const first = await firstLesson();
+  const second = await db.lesson.findUniqueOrThrow({
+    where: { skillId_order: { skillId: first.skillId, order: 2 } },
+  });
+  const conversations = async () => (await getSkillPage(user.id, first.skill.slug))?.dialogues.map((d) => d.lesson);
+
+  expect(await conversations()).toEqual([]);
+  await db.lessonProgress.create({ data: { userId: user.id, lessonId: second.id } });
+  expect(await conversations()).toEqual([2]);
+  await db.lessonProgress.create({ data: { userId: user.id, lessonId: first.id } });
+  expect(await conversations()).toEqual([1, 2]);
+});
+
 describe("grammar on the path and the skill page", () => {
   it("lists the patterns each skill's lessons teach, in course order", async () => {
     const lesson = await firstLesson();

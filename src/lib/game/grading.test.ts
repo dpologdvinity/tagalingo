@@ -307,4 +307,97 @@ describe("gradeAnswer: grammar drills", () => {
     expect(gradeAnswer(typed, { text: "KAIN" })).toMatchObject({ correct: true });
     expect(gradeAnswer(typed, { text: "kakain" })).toMatchObject({ correct: false, explanation: "Hint." });
   });
+
+  it("distinguishes an aspect error from a typo in a typed Tagalog translation", () => {
+    const ex = parseExercise("type_translation", { prompt: "will eat", promptLang: "en", answers: ["kakain"] });
+    const ctx = { verbTables: [kain] };
+    expect(gradeAnswer(ex, { text: "kukain" }, ctx)).toMatchObject({
+      correct: false,
+      explanation: expect.stringMatching(/repeat.*first syllable.*kakain/i),
+    });
+    expect(gradeAnswer(ex, { text: "kakian" }, ctx).correct).toBe(false);
+    expect(gradeAnswer(ex, { text: "kakaiin" }, ctx)).toMatchObject({ correct: true, typo: true });
+  });
+
+  it("recognises both readings of a target shared by the past and infinitive", () => {
+    const ex = parseExercise("type_translation", {
+      prompt: "I ate fish.",
+      promptLang: "en",
+      answers: ["Kumain ako ng isda."],
+    });
+    const grade = gradeAnswer(ex, { text: "Kakain ako ng isda." }, { verbTables: [kain] });
+    expect(grade).toMatchObject({ correct: false, explanation: expect.stringMatching(/kakain.*future.*kumain.*past/) });
+  });
+
+  it("gives per-type -um- feedback across conjugate, paradigm, transform, word_bank and type_translation", () => {
+    const ctx = { verbTables: [kain] };
+
+    // conjugate: bare root, misplaced um-, and kukain future slip
+    const fut = conj(["kakain"], { form: "contemplated" });
+    expect(gradeAnswer(fut, { text: "kain" }, ctx).explanation).toBe(
+      "That's the bare root (kain). The future is kakain.",
+    );
+    expect(gradeAnswer(fut, { text: "umkain" }, ctx).explanation).toBe(
+      "For the future, repeat the root's first syllable to get kakain.",
+    );
+    expect(gradeAnswer(fut, { text: "kukain" }, ctx).explanation).toBe(
+      "For the future, repeat the root's first syllable to get kakain.",
+    );
+
+    // paradigm: wrong aspect cell and bare root
+    const para = parseExercise("paradigm", {
+      root: "kain",
+      affix: "um",
+      en: "eat",
+      cells: [
+        { form: "infinitive", value: "kumain", hidden: false },
+        { form: "incompleted", value: "kumakain", hidden: true },
+        { form: "contemplated", value: "kakain", hidden: true },
+      ],
+      distractors: [],
+    });
+    expect(gradeAnswer(para, { cells: { incompleted: "kumakain", contemplated: "kumain" } }, ctx).explanation).toBe(
+      "kumain is the past and infinitive / command form. The future cell takes kakain.",
+    );
+    expect(gradeAnswer(para, { cells: { incompleted: "kain", contemplated: "kakain" } }, ctx).explanation).toBe(
+      "kain is the bare root. The present cell takes kumakain.",
+    );
+
+    // transform: wrong -um- form
+    const tr = parseExercise("transform", {
+      source: "Kumain ako ng isda.",
+      sourceEn: "I ate fish.",
+      instruction: "Make it future.",
+      mode: "build",
+      answers: [["Kakain", "ako", "ng", "isda"]],
+      distractors: ["kumain", "kumakain"],
+    });
+    expect(gradeAnswer(tr, { tokens: ["kumain", "ako", "ng", "isda"] }, ctx).explanation).toBe(
+      "You used kumain (past and infinitive / command). The answer uses kakain (future).",
+    );
+
+    // word_bank: wrong -um- form
+    const wb = parseExercise("word_bank", {
+      prompt: "I will eat fish.",
+      promptLang: "en",
+      answer: ["Kakain", "ako", "ng", "isda"],
+      distractors: ["kumain"],
+    });
+    expect(gradeAnswer(wb, { tokens: ["kumain", "ako", "ng", "isda"] }, ctx).explanation).toBe(
+      "You used kumain (past and infinitive / command). The answer uses kakain (future).",
+    );
+
+    // type_translation: bare root and wrong -um- form
+    const tt = parseExercise("type_translation", {
+      prompt: "I will eat fish.",
+      promptLang: "en",
+      answers: ["Kakain ako ng isda."],
+    });
+    expect(gradeAnswer(tt, { text: "Kain ako ng isda." }, ctx).explanation).toBe(
+      "kain is the bare root. The answer uses kakain (future).",
+    );
+    expect(gradeAnswer(tt, { text: "Kumain ako ng isda." }, ctx).explanation).toBe(
+      "You used kumain (past and infinitive / command). The answer uses kakain (future).",
+    );
+  });
 });

@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { db } from "@/lib/db";
 import type { User } from "@/generated/prisma/client";
 import { getGrammarOverview, lookupWord, lookupWords, weakestPatterns } from "./grammar";
-import { LessonError, startPractice } from "./lessons";
+import { LessonError, startAttempt, startPractice, submitAnswer } from "./lessons";
 
 const SLUG = "t-grammar-";
 const DAY = 86_400_000;
@@ -93,12 +93,17 @@ describe("grammar overview", () => {
     expect(mine[0].card).not.toHaveProperty("mistakes");
   });
 
-  it("refuses a stored card that doesn't match the card schema", async () => {
+  it("keeps the overview and lesson usable when a tagged card is invalid", async () => {
     const [first] = await firstLessons();
-    const p = await pattern("broken", first.id);
+    const [exerciseId] = await exerciseIds(first.id);
+    const p = await pattern("broken", first.id, [exerciseId]);
     await db.grammarPattern.update({ where: { id: p.id }, data: { card: { rule: "", examples: "nope" } } });
     await finish(first.id);
-    await expect(getGrammarOverview(user.id, new Date())).rejects.toThrow(/t-grammar-broken/);
+    expect((await getGrammarOverview(user.id, new Date())).map((item) => item.slug)).not.toContain(p.slug);
+    const attempt = await startAttempt(user, first.id);
+    expect(attempt.cards.map((card) => card.slug)).not.toContain(p.slug);
+    expect(attempt.exercisePatterns[exerciseId]).toContain(p.slug);
+    await expect(submitAnswer(user.id, attempt.attemptId, exerciseId, {})).resolves.toMatchObject({ correct: false });
   });
 });
 

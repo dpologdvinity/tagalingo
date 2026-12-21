@@ -110,22 +110,22 @@
         {
           "type": "fill_blank",
           "payload": {
-            "why": [
-              null,
-              "Saan on its own asks where an action happens, not where someone is from.",
-              "Nasaan asks where someone is right now."
-            ],
+            "sentence": "___ kayo?",
+            "translation": "Where are you from? (to a group)",
             "options": [
               "Taga-saan",
               "Saan",
               "Nasaan"
             ],
-            "sentence": "___ ka?",
             "answerIndex": 0,
-            "translation": "Where are you from?"
+            "why": [
+              null,
+              "Saan on its own asks where an action happens, not where someone is from.",
+              "Nasaan asks where someone is right now."
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "taga"
           ]
@@ -133,22 +133,22 @@
         {
           "type": "fill_blank",
           "payload": {
-            "why": [
-              "Sa marks a place, but taga- already says where.",
-              "Ang goes before a noun. Here the person is a pronoun, ako.",
-              null
-            ],
-            "options": [
-              "sa",
-              "ang",
-              "ako"
-            ],
             "sentence": "Taga-Maynila ___.",
-            "answerIndex": 2,
-            "translation": "I'm from Manila."
+            "translation": "She's from Manila.",
+            "options": [
+              "siya",
+              "ang",
+              "sa"
+            ],
+            "answerIndex": 0,
+            "why": [
+              null,
+              "Ang goes before a noun. Here the person is a pronoun, siya.",
+              "Sa marks a place, but taga- already says where."
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "taga"
           ]

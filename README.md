@@ -24,7 +24,7 @@ morphology engine, and every verb table is reviewed by hand before a drill may u
 - **Streaks and daily goals:** the streak counts calendar days in your own timezone. Pick a goal
   of 10, 20, 30 or 50 XP per day.
 - **XP and a weekly leaderboard:** everyone's XP since Monday 00:00 UTC, ranked.
-- **Skill path:** 4 units and 13 skills; stops unlock in order. Skills whose content is still in
+- **Skill path:** 8 units and 21 skills; stops unlock in order. Skills whose content is still in
   review show as locked until it's approved.
 - **Hearts:** 5 maximum. A wrong answer costs one, and one comes back every 30 minutes.
 - **Content Studio** (`/studio`, reviewers only): generate drafts, preview each exercise as a
@@ -41,11 +41,12 @@ morphology engine, and every verb table is reviewed by hand before a drill may u
   `GOOGLE_TTS_API_KEY` is set; otherwise the browser's own Filipino voice, or the text is shown.
 - **Practice:** review any finished skill, or a whole unit. It works with 0 hearts, never costs
   hearts, and wins one back.
-- **Skill pages:** original grammar tips, flip-card flashcards with audio, and the skill's
-  conversations to read.
+- **Skill pages:** original grammar tips, flip-card flashcards with audio, and conversations from
+  finished lessons. Play an entire conversation at normal or slow speed, then open the transcript
+  to check what you heard.
 - **"Sounds of Tagalog"** pronunciation guide, linked from the first unit.
 - **Chat with Tala:** a beginner conversation partner, using Claude with a key or an offline
-  scripted tutor without one.
+  scripted tutor without one. Type in Tagalog or dictate an editable message on a supported browser.
 
 ### Added in 1.2: the grammar engine
 
@@ -60,9 +61,9 @@ have a short card, and 18 verb tables list each verb's forms by aspect.
 - **"?" help chip:** every exercise on a pattern you've seen has a small **?** that reopens its
   card without affecting your answer.
 - **Four new drill types:** _conjugate_ (fill the verb in a sentence), _find the root_, _transform_
-  a sentence (build or type the changed version) and _paradigm_ (complete a verb table; the
-  current course doesn't use it yet). Verb answers are strict: only the listed forms count, with
-  no typo forgiveness. A wrong answer says why, for example "That's the past form (kumain). The future is kakain."
+  a sentence (build or type the changed version) and _paradigm_ (complete a verb table in Mga Pandiwa).
+  These drills require a listed answer. Feedback can identify the verb form you used and the one
+  the sentence needs.
 - **Grammar page** (`/grammar`): every pattern in course order with its card, a strength meter
   (new, learning, solid or mastered) and a **Practise this** button, plus **Practise your weakest
   grammar** at the top. Strength rises with correct first answers and fades about 21 days after
@@ -71,8 +72,27 @@ have a short card, and 18 verb tables list each verb's forms by aspect.
 - **Skill pages:** a Grammar section with the skill's pattern cards and, once you've finished the
   lesson that drills them, its verb tables. The learning path lists the patterns each skill
   teaches.
-- **Word lookup in chat:** verb forms in Tala's replies are underlined. Tap one for its root,
-  affix and full verb table. Only verbs with a reviewed table are underlined.
+- **Word lookup:** underlined verbs in grammar-card examples and Tala’s replies open the reviewed
+  table with the root, affix and matching forms.
+
+### Spaced review
+
+The Learn page brings back exercises from lessons you’ve finished. A missed first answer comes back
+after one day and a correct first answer after a week. Only completed sessions update the queue.
+Reviews work without a microphone and start with the oldest items due.
+
+### Market role-play
+
+Open **Chat with Tala** and choose **Try the market role-play**. Ask for fruit, handle a sold-out
+item, ask the price, and decide whether to buy. Type a reply or use the microphone on a supported
+browser and edit the transcript before sending. Listen to Tala’s lines or reveal translations and
+hints when needed. At the end, see which requests Tala understood and sample replies you can try
+on another run. The scenario recognizes common market phrases without a tutor API key.
+
+Choose **Listen at the market** for a conversation about prices, quantities and change, or
+**Listen at the bus stop** for directions, departure times and fares. Listen for three details,
+type or dictate your retelling in Tagalog, then compare with a sample retelling and open the
+full transcript. The retelling is for self-checking and isn’t saved or graded.
 
 See [PLAN.md](PLAN.md) for the data model, screens and what's deliberately left out, and
 [ARCHITECTURE.md](ARCHITECTURE.md) for how it fits together.
@@ -129,9 +149,28 @@ override, create `.env` (it's git-ignored) with any of:
 3. Review in `/studio`: approve, reject (with a note) or edit each draft. Only approved
    exercises reach learners.
 4. `npm run content:export` writes approved exercises to `content/tagalog/exercises/*.json` and
-   approved verb tables to `content/tagalog/grammar/verbs.json`. Commit those files; the seed
-   loads them on every machine. It refuses to empty a non-empty `verbs.json` when the database has
-   no approved tables (usually the wrong `DATABASE_URL`); `-- --force` overrides that.
+   approved verb tables to `content/tagalog/grammar/verbs.json`. Commit those files so the seed and
+   `content:load` can load them on other machines. Export protects a populated `verbs.json` when
+   the database has no approved tables (usually the wrong `DATABASE_URL`). Use `-- --force` to override.
+
+### Loading a content release
+
+Run `npm run content:load` against a migrated database. Set `DATABASE_URL` to select the target.
+The command validates the checked-in files and applies the release in one transaction. It
+preserves learner history, the existing path order, approved exercises and Studio rejections.
+Exact matching drafts can be approved in place when this preserves in-progress attempts. The
+command reports any conflicting reviews.
+
+After loading a release, run `npm run content:generate -- --empty` with the same `DATABASE_URL`
+to prepare Studio drafts for lessons with no exercises. The command uses the offline generator
+and skips lessons with existing drafts, approvals or rejections. It is safe to rerun after a
+partial run. A fresh seed also fills empty lessons, including those in partially reviewed skills.
+
+New units, skills and exercises append after existing content. Add lessons at the end of a skill.
+Lesson identity uses its position in the skill, so the loader rejects a different title at an
+existing position. New lessons in earlier skills can become prerequisites on the existing path.
+A changed exercise payload is a new exercise and the previous version remains available. Reject
+obsolete exercises in Studio to retire them. Re-running the same release keeps existing IDs.
 
 ### Grammar content
 
@@ -174,6 +213,7 @@ drills only. [CONTRIBUTING.md](CONTRIBUTING.md) has the full workflow.
 | `npm run test:e2e`           | Playwright, desktop + mobile, against `next start`          |
 | `npm run content:generate`   | Draft exercises from the word list (`-- --grammar-only`)    |
 | `npm run content:export`     | Save approved exercises and verb tables to the repo         |
+| `npm run content:load`       | Load reviewed content while preserving learner history      |
 | `npm run content:check`      | Validate the shipped content and print a report             |
 | `npm run grammar:draft`      | Draft verb tables from the course's `verbs:` for review     |
 | `npm run user:make-reviewer` | Give an account Studio access (`-- --email …`)              |
@@ -187,10 +227,9 @@ Any Node host plus managed Postgres works. A straightforward setup:
    (and optionally `ANTHROPIC_API_KEY`).
 3. Build command `npm run build`; run migrations on deploy with `npx prisma migrate deploy`
    (on Vercel, prefix the build command: `npx prisma migrate deploy && npm run build`).
-4. Load the course once: `SEED_DEMO_DATA=false DATABASE_URL=... npm run db:seed` (content
-   only, no demo learners). Sign up in the app, then make yourself a reviewer:
-   `DATABASE_URL=... npm run user:make-reviewer -- --email you@example.org`. The seed refuses
-   to run once real accounts exist, so it can't wipe production by accident.
+4. Run `DATABASE_URL=... npm run content:load` to install the reviewed course or load a later
+   release. Sign up in the app, then grant yourself Studio access with
+   `DATABASE_URL=... npm run user:make-reviewer -- --email you@example.org`.
 
 ## Continuous integration
 
@@ -218,6 +257,6 @@ Pushing a `v*` tag drafts a GitHub release.
 
 The shipped exercises for Units 1–3 (274 of them, 47 of which are grammar drills), plus the
 dialogues, tips, pronunciation guide, 15 grammar cards and 18 verb tables, were written or
-generated during the build and reviewed by Claude only. **They still need a review by a native
-Tagalog speaker.** Unit 4 (Sa Palengke) is left as drafts on purpose so the
-Studio review queue has real work in it. All lesson content is original to Tagalingo.
+generated and reviewed with AI. **They still need a review by a native Tagalog speaker.** A fresh
+seed generates Studio drafts for Units 4–8, with grammar review in each lesson. These units cover
+shopping, eating out, making plans, school and work. All lesson content is original to Tagalingo.

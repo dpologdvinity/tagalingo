@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { answerCurrent, dismissGrammarCard, logInAsDemo, query, signUpFreshLearner, waitForNextStep } from "./helpers";
 
@@ -109,6 +110,44 @@ test.describe("screens", () => {
 });
 
 test.describe("richer lessons", () => {
+  test("spaced review brings back a due mistake and clears it after recall", async ({ page }) => {
+    const email = await signUpFreshLearner(page);
+    const [missed] = await query<{ exerciseId: string }>(
+      `with history as (
+        select learner.id as "userId", lesson.id as "lessonId", exercise.id as "exerciseId"
+        from "User" learner
+        cross join "Skill" skill
+        join "Lesson" lesson on lesson."skillId" = skill.id
+        join "Exercise" exercise on exercise."lessonId" = lesson.id
+        where learner.email = $1 and skill.slug = 'pagbati' and lesson."order" = 1
+          and exercise.type = 'select_translation' and exercise.status = 'APPROVED'
+        order by exercise."order" limit 1
+      ), progress as (
+        insert into "LessonProgress" ("userId", "lessonId") select "userId", "lessonId" from history
+      ), attempt as (
+        insert into "LessonAttempt" (id, "userId", "lessonId", status, "startedAt", "completedAt")
+        select $2, "userId", "lessonId", 'COMPLETED', now() - interval '2 days', now() - interval '2 days'
+        from history returning id
+      )
+      insert into "AttemptAnswer" (id, "attemptId", "exerciseId", correct, answer, "createdAt")
+      select $3, attempt.id, history."exerciseId", false, '{}', now() - interval '2 days'
+      from attempt cross join history returning "exerciseId"`,
+      [email, randomUUID(), randomUUID()],
+    );
+
+    await page.reload();
+    await expect(page.getByText("1 exercise due")).toBeVisible();
+    await page.getByRole("link", { name: "Review now" }).click();
+    await expect(page.locator("[data-exercise-id]")).toHaveAttribute("data-exercise-id", missed.exerciseId);
+    await answerCurrent(page);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("heading", { name: "Practice complete!" })).toBeVisible();
+    await page.getByRole("link", { name: "Continue" }).click();
+    await expect(page.getByText("Nothing due yet.")).toBeVisible();
+    await page.goto("/practice?review=due");
+    await expect(page.getByRole("heading", { name: "You’re caught up on spaced review" })).toBeVisible();
+  });
+
   async function finishLesson(page: import("@playwright/test").Page) {
     while (!(await page.getByText(/Lesson complete!|Practice complete!/).isVisible())) {
       await answerCurrent(page);
@@ -158,12 +197,81 @@ test.describe("richer lessons", () => {
 });
 
 test("Tala replies in Tagalog in the chat (offline tutor)", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "SpeechRecognition", {
+      configurable: true,
+      value: class {
+        lang = "";
+        onresult?: (event: { results: { transcript: string }[][] }) => void;
+        onend?: () => void;
+        start() {}
+        stop() {
+          this.onresult?.({ results: [[{ transcript: this.lang === "fil-PH" ? "Marco" : "Wrong language" }]] });
+          this.onend?.();
+        }
+      },
+    });
+  });
   await signUpFreshLearner(page);
   await page.getByRole("link", { name: "Chat" }).first().click();
   await expect(page.getByRole("heading", { name: "Chat with Tala" })).toBeVisible();
-  await page.getByLabel("Message in Tagalog").fill("Ako si Marco.");
+  const input = page.getByLabel("Message in Tagalog");
+  await input.fill("Ako si");
+  await page.getByRole("button", { name: "Speak message" }).click();
+  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+  await page.getByRole("button", { name: "Stop recording" }).click();
+  await expect(input).toHaveValue("Ako si Marco");
+  await expect(page.getByText(/Ikinagagalak kitang makilala, Marco!/)).toBeHidden();
+  await input.fill("Ako si Marco.");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText(/Ikinagagalak kitang makilala, Marco!/)).toBeVisible();
   await page.getByRole("button", { name: "Show translation" }).last().click();
   await expect(page.getByText(/Nice to meet you, Marco!/)).toBeVisible();
+});
+
+test("the market role-play takes a spoken or typed reply and gives feedback at the end", async ({ page }) => {
+  // A headless browser has no microphone. Exercise the transcript and editing path before sending.
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "SpeechRecognition", {
+      configurable: true,
+      value: class {
+        lang = "";
+        onresult?: (event: { results: { transcript: string }[][] }) => void;
+        onend?: () => void;
+        start() {
+          this.onresult?.({
+            results: [[{ transcript: this.lang === "fil-PH" ? "May mangga ba kayo" : "Wrong language" }]],
+          });
+          this.onend?.();
+        }
+        stop() {}
+      },
+    });
+  });
+  await signUpFreshLearner(page);
+  await page.goto("/chat");
+  await page.getByRole("link", { name: "Try the market role-play" }).click();
+  await expect(page.getByRole("heading", { name: "Sa Palengke" })).toBeVisible();
+  await expect(page.getByText("Good morning! What are you looking for?")).toBeHidden();
+
+  const input = page.getByRole("textbox", { name: "Your reply in Tagalog" });
+  await page.getByRole("button", { name: "Speak reply" }).click();
+  await expect(input).toHaveValue("May mangga ba kayo");
+  const send = async (reply: string) => {
+    await input.fill(reply);
+    await page.getByRole("button", { name: "Send" }).click();
+  };
+
+  await send("May mangga po ba kayo?");
+  await expect(page.getByRole("button", { name: /^Play: Ubos na po ang mangga/ })).toBeVisible();
+  await send("Magkano po ang pinya?");
+  await expect(page.getByRole("button", { name: /^Play: Apatnapung piso/ })).toBeVisible();
+  await send("Sige po, kukunin ko.");
+  await expect(page.getByRole("heading", { name: "Role-play complete" })).toBeVisible();
+  await expect(page.getByText("You chose an alternative and asked the price.")).toBeVisible();
+  await expect(page.getByText("You agreed to buy the fruit.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(input).toHaveValue("");
+  await expect(page.getByRole("button", { name: /^Play: Magandang umaga/ })).toBeVisible();
 });

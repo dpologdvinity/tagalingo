@@ -27,7 +27,7 @@ function TileBank({
   disabled: boolean;
 }) {
   return (
-    <div aria-label="Word bank" className="flex flex-wrap justify-center gap-2">
+    <div role="group" aria-label="Word bank" className="flex flex-wrap justify-center gap-2">
       {tiles.map((t, i) =>
         used.has(i) ? (
           <span key={i} aria-hidden className="rounded-xl bg-line px-3 py-2 text-lg font-bold text-transparent">
@@ -145,6 +145,7 @@ export function Transform({ exercise, disabled, onChange }: Props<"transform">) 
       ) : (
         <>
           <div
+            role="group"
             aria-label="Your answer"
             className="flex min-h-[5.5rem] flex-wrap content-start gap-2 border-y-2 border-line py-3"
           >

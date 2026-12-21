@@ -3,6 +3,7 @@
  *
  *   npm run content:generate -- --skill pamimili            # every lesson of a skill
  *   npm run content:generate -- --skill pamimili --lesson 2
+ *   npm run content:generate -- --empty                    # offline drafts for installed empty lessons
  *   npm run content:generate -- --skill pagkain --grammar-only   # only the grammar drills
  *   CONTENT_GENERATOR=claude ANTHROPIC_API_KEY=... npm run content:generate -- --skill mga-kulay
  *
@@ -20,7 +21,11 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { loadCourseFile } from "../src/lib/content/course";
 import { selectGenerator } from "../src/lib/content/generators";
 import { COURSE_FILE } from "../src/lib/content/paths";
-import { generateDraftsForLesson, syncCourseStructure } from "../src/lib/content/persist";
+import {
+  generateDraftsForEmptyLessons,
+  generateDraftsForLesson,
+  syncCourseStructure,
+} from "../src/lib/content/persist";
 import { LOCAL_DATABASE_URL } from "../src/lib/env-defaults";
 
 async function main() {
@@ -29,16 +34,24 @@ async function main() {
       skill: { type: "string" },
       lesson: { type: "string" },
       "grammar-only": { type: "boolean", default: false },
+      empty: { type: "boolean", default: false },
     },
   });
-  if (!values.skill)
-    throw new Error("Usage: npm run content:generate -- --skill <slug> [--lesson <n>] [--grammar-only]");
+  if (values.empty ? values.skill || values.lesson || values["grammar-only"] : !values.skill) {
+    throw new Error("Usage: npm run content:generate -- [--empty | --skill <slug> [--lesson <n>] [--grammar-only]]");
+  }
 
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL || LOCAL_DATABASE_URL }),
   });
   try {
     const course = loadCourseFile(COURSE_FILE);
+    if (values.empty) {
+      const { lessons, drafts, rejected } = await generateDraftsForEmptyLessons(prisma, course);
+      console.log(`Created ${drafts} drafts across ${lessons} lessons; ${rejected} generated items failed validation.`);
+      if (drafts) console.log("Review them at /studio.");
+      return;
+    }
     await syncCourseStructure(prisma, course); // pick up any word-list edits first
     const skill = course.units.flatMap((u) => u.skills).find((s) => s.slug === values.skill);
     if (!skill) throw new Error(`Unknown skill "${values.skill}"`);

@@ -107,6 +107,16 @@ export function LessonResults({ result, total }: { result: LessonResult; total: 
   );
 }
 
+export function ReviewCaughtUp() {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
+      <h1 className="font-display text-3xl">You’re caught up on spaced review</h1>
+      <p className="text-ink-soft">Keep learning. Exercises from finished lessons come back when they’re due.</p>
+      <ButtonLink href="/learn">Back to the path</ButtonLink>
+    </main>
+  );
+}
+
 export function OutOfHearts({ nextHeartAt, practiceHref }: { nextHeartAt: string | null; practiceHref: Route | null }) {
   const countdown = useHeartCountdown(nextHeartAt);
   return (

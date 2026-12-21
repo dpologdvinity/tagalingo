@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { GoalRing } from "@/components/stats";
+import { ButtonLink } from "@/components/ui";
 import { getPathForUser } from "@/server/course";
 import { getLearnerStats } from "@/server/learner";
+import { getDueReviewIds } from "@/server/review";
 import { requireUser } from "@/server/session";
 import { SkillPath } from "./skill-path";
 
@@ -9,7 +11,11 @@ export const metadata: Metadata = { title: "Learn" };
 
 export default async function LearnPage() {
   const user = await requireUser();
-  const [path, stats] = await Promise.all([getPathForUser(user.id), getLearnerStats(user)]);
+  const [path, stats, due] = await Promise.all([
+    getPathForUser(user.id),
+    getLearnerStats(user),
+    getDueReviewIds(user.id),
+  ]);
   if (!path) {
     return (
       <div className="rounded-3xl border-2 border-dashed border-line p-8 text-center">
@@ -37,6 +43,20 @@ export default async function LearnPage() {
               : `${stats.dailyGoalXp - stats.todayXp} XP to go today.`}
           </span>
         </p>
+      </section>
+      <section
+        aria-labelledby="spaced-review"
+        className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-line bg-surface p-4"
+      >
+        <div>
+          <h2 id="spaced-review" className="font-display text-xl">
+            Spaced review
+          </h2>
+          <p className="text-ink-soft">
+            {due.length === 0 ? "Nothing due yet." : `${due.length} ${due.length === 1 ? "exercise" : "exercises"} due`}
+          </p>
+        </div>
+        {due.length > 0 && <ButtonLink href="/practice?review=due">Review now</ButtonLink>}
       </section>
       <SkillPath path={path} />
     </>

@@ -48,6 +48,33 @@ test.describe("grammar player", () => {
     await expect(cardHeading(page)).toHaveCount(0);
   });
 
+  test("looks up an example verb with the keyboard from a new card and from grammar help", async ({ page }) => {
+    await openGrammarLesson(page);
+    const verb = page.getByRole("button", { name: "Look up Kumain", exact: true });
+    await expect(verb).toBeVisible();
+    await expect(page.getByRole("button", { name: "Look up kanin", exact: true })).toHaveCount(0);
+    await verb.press("Enter");
+    const sheet = page.getByRole("dialog", { name: "Kumain", exact: true });
+    await expect(sheet.getByRole("table", { name: new RegExp(FIXTURE.verbRoot) })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(verb).toBeFocused();
+    await expect(cardHeading(page)).toBeVisible();
+
+    await gotIt(page).click();
+    await page.getByRole("button", { name: `Grammar help: ${FIXTURE.patternTitle}` }).click();
+    await verb.click();
+    await expect(sheet.getByRole("table", { name: new RegExp(FIXTURE.verbRoot) })).toBeVisible();
+    await sheet.getByRole("heading", { name: "Kumain", exact: true }).click();
+    await page.keyboard.press("Enter");
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(sheet).toBeHidden();
+    await expect(verb).toBeFocused();
+    await page.getByRole("button", { name: "Back to the exercise" }).click();
+    await expect(page.locator("[data-exercise-id]")).toHaveAttribute("data-exercise-id", FIXTURE.exercises.conjugate);
+  });
+
   test("a long card opens at its title on a phone, in the lesson and in the help dialog", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openGrammarLesson(page);

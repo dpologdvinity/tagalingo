@@ -27,12 +27,21 @@ import {
   WordBank,
 } from "./exercises";
 import { GrammarCardView, PatternChip } from "./grammar-card";
-import { chipOwnsEnter, dialogOpen } from "./keys";
+import { chipOwnsEnter, dialogOpen, isControl } from "./keys";
 import { Conjugate, FindRoot, Paradigm, Transform } from "./grammar-exercises";
 import { buildSteps, chipCards, type ExercisePatterns, type Step } from "./steps";
-import { LessonResults, OutOfHearts } from "./lesson-screens";
+import { LessonResults, OutOfHearts, ReviewCaughtUp } from "./lesson-screens";
 
-type Phase = "starting" | "answering" | "checking" | "feedback" | "finishing" | "done" | "out_of_hearts" | "error";
+type Phase =
+  | "starting"
+  | "answering"
+  | "checking"
+  | "feedback"
+  | "finishing"
+  | "done"
+  | "out_of_hearts"
+  | "review_caught_up"
+  | "error";
 
 export type PlaySession = { kind: "lesson"; lessonId: string } | { kind: "practice"; scope: PracticeScope };
 
@@ -88,6 +97,7 @@ export function LessonPlayer({
         setTotalSteps(steps.length);
         setPhase("answering");
       } else if (r.code === "no_hearts") setPhase("out_of_hearts");
+      else if (r.code === "review_caught_up") setPhase("review_caught_up");
       else {
         setError(r.message);
         setPhase("error");
@@ -160,6 +170,7 @@ export function LessonPlayer({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.repeat || dialogOpen() || chipOwnsEnter(e.target)) return;
       if (phase === "answering" && step?.kind === "card") {
+        if (isControl(e.target)) return;
         e.preventDefault();
         dismissCard();
       } else if (phase === "answering" && answer !== null && current?.type !== "match_pairs") {
@@ -175,6 +186,7 @@ export function LessonPlayer({
   }, [phase, answer, step, current, submit, advance, dismissCard]);
 
   if (phase === "out_of_hearts") return <OutOfHearts nextHeartAt={nextHeartAt} practiceHref={practiceHref} />;
+  if (phase === "review_caught_up") return <ReviewCaughtUp />;
   if (phase === "done" && result) return <LessonResults result={result} total={exercises.length} />;
 
   const progress = totalSteps ? Math.round((solved / totalSteps) * 100) : 0;

@@ -5,7 +5,7 @@
  *  2. Reviewed verb tables from content/tagalog/grammar/verbs.json (skipped when the file is absent).
  *  3. Reviewed exercises from content/tagalog/exercises/*.json (status APPROVED). Imported tables and
  *     exercises have no reviewer account; their review note says who reviewed them.
- *     Skills without a reviewed file get stub-generated DRAFTs, waiting in /studio.
+ *     Lessons without reviewed exercises get stub-generated DRAFTs, waiting in /studio.
  *  4. A demo account (also a reviewer) with a 7-day streak and partial progress, plus 24
  *     other learners so the weekly leaderboard looks alive.
  *
@@ -19,9 +19,12 @@ import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { loadCourseFile } from "../src/lib/content/course";
-import { StubGenerator } from "../src/lib/content/generators/stub";
 import { importVerbTables } from "../src/lib/content/grammar-persist";
-import { generateDraftsForLesson, importApprovedExercises, syncCourseStructure } from "../src/lib/content/persist";
+import {
+  generateDraftsForEmptyLessons,
+  importApprovedExercises,
+  syncCourseStructure,
+} from "../src/lib/content/persist";
 import { COURSE_FILE, CONTENT_DIR } from "../src/lib/content/paths";
 import { LOCAL_DATABASE_URL } from "../src/lib/env-defaults";
 import { weekStartUtc } from "../src/lib/game/league";
@@ -245,15 +248,7 @@ async function main() {
   const reviewed = await importApprovedExercises(prisma, CONTENT_DIR);
 
   // Anything without reviewed content starts life as stub drafts in the Studio review queue.
-  const stub = new StubGenerator();
-  let drafts = 0;
-  for (const skill of course.units.flatMap((u) => u.skills)) {
-    if (reviewed.has(skill.slug)) continue;
-    for (let order = 1; order <= skill.lessons.length; order++) {
-      drafts += (await generateDraftsForLesson(prisma, stub, course, { skillSlug: skill.slug, lessonOrder: order }))
-        .created;
-    }
-  }
+  const { drafts } = await generateDraftsForEmptyLessons(prisma, course);
 
   if (withDemo) await seedRivals(now);
 

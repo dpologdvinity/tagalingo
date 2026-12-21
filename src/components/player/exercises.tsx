@@ -162,6 +162,7 @@ export function WordBank({ exercise, disabled, onChange }: Props<"word_bank">) {
       <Instruction>Translate into {langName(target)}</Instruction>
       <PromptBubble text={exercise.prompt} lang={exercise.promptLang} />
       <div
+        role="group"
         aria-label="Your answer"
         className="flex min-h-[7.5rem] flex-wrap content-start gap-2 border-y-2 border-line py-3"
         style={{
@@ -175,7 +176,7 @@ export function WordBank({ exercise, disabled, onChange }: Props<"word_bank">) {
           </button>
         ))}
       </div>
-      <div aria-label="Word bank" className="flex flex-wrap justify-center gap-2">
+      <div role="group" aria-label="Word bank" className="flex flex-wrap justify-center gap-2">
         {exercise.tiles.map((t, i) =>
           placed.includes(i) ? (
             <span key={i} aria-hidden className="rounded-xl bg-line px-3 py-2 text-lg font-bold text-transparent">

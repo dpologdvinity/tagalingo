@@ -215,7 +215,7 @@ own, see how well they know each one, and look up any verb form. The full design
   unreviewed table.
 - **Four exercise types:** `conjugate`, `find_root`, `transform` and `paradigm`, graded strictly
   (no typo tolerance) with explained feedback: the form a wrong word actually is, a known mistake,
-  or a per-option `why`. 13 drills of these types ship (7 conjugate, 4 transform, 2 find_root).
+  or a per-option `why`. 15 drills of these types ship (5 conjugate, 6 transform, 2 find_root, 2 paradigm).
 - **47 grammar drills:** the approved drills generated from the patterns' ingredients, 3-5 per
   teaching lesson. Most are existing types (fill the blank, word bank, choices) tagged with
   their pattern.
@@ -236,9 +236,6 @@ gains an optional `patternId` (indexed) and a `weakGrammar` flag for the two new
 
 **Deviations from the spec:**
 
-- **Tappable words only in chat.** The spec has them on the grammar page, skill pages and chat.
-  Cards and grammar pages show verb tables directly (`VerbTableView`) instead; tappable words in
-  cards are deferred (the cost is a later `TagalogText` wrap).
 - **One form per row.** `VerbTableView` and the Studio verb grid lay each form out on its own
   row, so a table fits a phone.
 - **`roots` and `find-the-root` are recognition patterns**, with choices and find_root drills and
@@ -249,16 +246,13 @@ gains an optional `patternId` (indexed) and a `weakGrammar` flag for the two new
 - **`kilala` uses `ma_obj`** (makilala, nakilala, nakikilala, makikilala), since the doer is in the
   ng-form: it is ma- object focus, like makita.
 
-**Backlog:**
+**Grammar follow-up**
 
-- Limit Studio pattern tags to patterns taught by that lesson (any pattern in the course is
-  accepted today).
-- Skip an invalid stored card instead of throwing when a lesson or the grammar page loads.
-- Make drills differ from the card's own examples.
-- Rotate `uses` drills per lesson: a lesson that only uses a pattern always gets its first choice.
-- Let paradigm drills and um/mag transforms reach lessons under the 5-drill cap; no `paradigm`
-  drill ships today.
-- Related-root `find_root` distractors.
-- Per-type -um- feedback.
-- Tappable words in cards.
-- Non-destructive content loading into a live database (the seed wipes it).
+- Skip malformed stored cards in lessons and the grammar overview.
+- Generate drills with fresh sentences, rotate review drills across lessons, and choose related roots for distractors.
+- Include a paradigm and a sentence transformation in each Mga Pandiwa lesson within the five-drill cap.
+- Explain verb-form mistakes in paradigms, transformations, word banks and typed translations into Tagalog.
+- Generate Studio drafts with a grammar review drill in each of the four Sa Palengke lessons.
+- Limit Studio pattern tags to the patterns each lesson teaches or revisits.
+- Open the verb reference from example sentences in grammar cards.
+- Load reviewed releases into live databases with `npm run content:load`, preserving learner history and existing reviews.

@@ -119,6 +119,11 @@ VerbTable (APPROVED) ──► stub generator (--grammar-only or Generate drafts
   pattern-practice attempts).
   The seed then runs `importVerbTables`, which rejects any cell that differs from the rules unless
   the row lists it as `irregular`, so an unreviewed typo can't ship.
+- **Live content loads.** `content:load` validates the release files, then merges course metadata,
+  verbs and exercises in one transaction. Existing unit and skill positions and missing patterns are
+  retained. The loader matches exercises by lesson, type and parsed payload. It promotes exact
+  drafts, preserves existing approvals and rejections, and checks new verb drills against the
+  database’s approved tables before making them available.
 - **Drills come only from approved tables.** `generateDraftsForLesson` loads the course's
   `APPROVED` tables and hands them to the stub, which skips a drill whose verb has none. Claude
   produces vocabulary drills only. `--grammar-only` adds just the tagged drills after the lesson's
@@ -141,12 +146,10 @@ VerbTable (APPROVED) ──► stub generator (--grammar-only or Generate drafts
   for the patterns the lesson teaches. A pattern is unlocked when `seenAt` is set or its lesson is
   completed.
 - **Word lookup.** `lookupWords` analyses words against the approved tables, grouped by table.
-  `TagalogText` tokenises a line, makes one batch `lookupWordsAction` call and turns known verb
-  forms into buttons that open a `VerbSheet`; unknown words and failed lookups stay plain text.
-  It is used for Tala's chat lines only; the grammar page (`/grammar`) and skill pages show verb
-  tables directly (`VerbTableView`). Returning full approved tables is a deliberate exception to
-  answer secrecy: a learner may consult the verb reference as they would a textbook table, while
-  drill payloads still never carry answers.
+  `knownVerbWordsAction` returns lookup markers in one batch per visible card or chat reply. `TagalogText`
+  renders recognised words as buttons and plain text for the remaining words. The `VerbSheet`
+  requests a full approved table through `lookupWordAction` when a learner selects a word. This
+  reference lookup is available in chat and grammar-card examples. Exercise payloads stay answer-free.
 
 ## Time-based rules
 

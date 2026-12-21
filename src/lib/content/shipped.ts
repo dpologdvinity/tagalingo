@@ -165,9 +165,8 @@ export function checkShippedContent(course: CourseDefinition, files: RawContentF
   };
 }
 
-/** Read `<contentDir>/course.yaml` and every `<contentDir>/exercises/*.json`, then check them. */
-export function loadShippedContent(contentDir: string): ShippedContentReport {
-  const course = loadCourseFile(path.join(contentDir, "course.yaml"));
+/** Read the exported exercise files, collecting unreadable files for the content report. */
+export function readShippedExerciseFiles(contentDir: string) {
   const dir = path.join(contentDir, "exercises");
   const names = fs.existsSync(dir)
     ? fs
@@ -184,6 +183,13 @@ export function loadShippedContent(contentDir: string): ShippedContentReport {
       unreadable.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
+  return { files, unreadable };
+}
+
+/** Read `<contentDir>/course.yaml` and every `<contentDir>/exercises/*.json`, then check them. */
+export function loadShippedContent(contentDir: string): ShippedContentReport {
+  const course = loadCourseFile(path.join(contentDir, "course.yaml"));
+  const { files, unreadable } = readShippedExerciseFiles(contentDir);
   const report = checkShippedContent(course, files);
   report.errors.unshift(...unreadable);
   try {

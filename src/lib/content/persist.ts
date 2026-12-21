@@ -12,36 +12,58 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import type { PrismaClient } from "@/generated/prisma/client";
+import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { lessonRequest, type CourseDefinition } from "./course";
 import { loadApprovedVerbTables, syncGrammar } from "./grammar-persist";
 import { GRAMMAR_AFTER } from "./generators/grammar-drills";
+import { StubGenerator } from "./generators/stub";
 import type { ExerciseGenerator } from "./generators/types";
 import { parseExercise } from "./schema";
 import { exportFileSchema, type ExportFile } from "./shipped";
 
-/** Insert or update course → units → skills → lessons → words and grammar patterns to match course.yaml. */
-export async function syncCourseStructure(prisma: PrismaClient, def: CourseDefinition) {
+/** Sync course metadata. In live mode, keep existing path positions and retain missing patterns. */
+export async function syncCourseStructure(
+  prisma: Prisma.TransactionClient,
+  def: CourseDefinition,
+  { live = false }: { live?: boolean } = {},
+) {
   const course = await prisma.course.upsert({
     where: { slug: def.course.slug },
     create: def.course,
     update: { title: def.course.title, fromLang: def.course.fromLang, toLang: def.course.toLang },
   });
-  // Shift existing positions out of the way first so reordering course.yaml can't collide with
-  // the (courseId, order) / (unitId, order) unique indexes mid-sync.
-  await prisma.unit.updateMany({ where: { courseId: course.id }, data: { order: { increment: 10_000 } } });
-  await prisma.skill.updateMany({ where: { unit: { courseId: course.id } }, data: { order: { increment: 10_000 } } });
+  // The seed can reorder. Live imports append units and skills to preserve the learning path.
+  const currentUnits = live
+    ? await prisma.unit.findMany({
+        where: { courseId: course.id },
+        include: { skills: { include: { lessons: true } } },
+      })
+    : [];
+  if (!live) {
+    await prisma.unit.updateMany({ where: { courseId: course.id }, data: { order: { increment: 10_000 } } });
+    await prisma.skill.updateMany({ where: { unit: { courseId: course.id } }, data: { order: { increment: 10_000 } } });
+  }
+  let lastUnit = Math.max(0, ...currentUnits.map((u) => u.order));
   for (const [ui, u] of def.units.entries()) {
-    const unitData = { courseId: course.id, order: ui + 1, title: u.title, subtitle: u.subtitle, color: u.color };
+    const existingUnit = currentUnits.find((unit) => unit.slug === u.slug);
+    const unitData = {
+      courseId: course.id,
+      order: live ? (existingUnit?.order ?? ++lastUnit) : ui + 1,
+      title: u.title,
+      subtitle: u.subtitle,
+      color: u.color,
+    };
     const unit = await prisma.unit.upsert({
-      where: { slug: u.slug },
+      where: { slug: u.slug, ...(live ? { courseId: course.id } : {}) },
       create: { slug: u.slug, ...unitData },
       update: unitData,
     });
+    let lastSkill = Math.max(0, ...(existingUnit?.skills.map((s) => s.order) ?? []));
     for (const [si, s] of u.skills.entries()) {
+      const existingSkill = existingUnit?.skills.find((skill) => skill.slug === s.slug);
       const skillData = {
         unitId: unit.id,
-        order: si + 1,
+        order: live ? (existingSkill?.order ?? ++lastSkill) : si + 1,
         title: s.title,
         emoji: s.emoji,
         description: s.description,
@@ -49,11 +71,17 @@ export async function syncCourseStructure(prisma: PrismaClient, def: CourseDefin
         dialogues: s.dialogues,
       };
       const skill = await prisma.skill.upsert({
-        where: { slug: s.slug },
+        where: { slug: s.slug, ...(live ? { unitId: unit.id } : {}) },
         create: { slug: s.slug, ...skillData },
         update: skillData,
       });
       for (const [li, l] of s.lessons.entries()) {
+        const existingLesson = existingSkill?.lessons.find((lesson) => lesson.order === li + 1);
+        if (existingLesson && existingLesson.title !== l.title) {
+          throw new Error(
+            `${s.slug} lesson ${li + 1} is "${existingLesson.title}" in the database and "${l.title}" in course.yaml. Live imports append lessons at new positions.`,
+          );
+        }
         await prisma.lesson.upsert({
           where: { skillId_order: { skillId: skill.id, order: li + 1 } },
           create: { skillId: skill.id, order: li + 1, title: l.title },
@@ -77,12 +105,12 @@ export async function syncCourseStructure(prisma: PrismaClient, def: CourseDefin
       }
     }
   }
-  await syncGrammar(prisma, def);
+  await syncGrammar(prisma, def, { keepMissing: live });
   return course;
 }
 
 /** `value` as JSON with object keys sorted, so two payloads that mean the same compare equal as strings. */
-function canonicalJson(value: unknown): string {
+export function canonicalJson(value: unknown): string {
   const sorted = (v: unknown): unknown =>
     Array.isArray(v)
       ? v.map(sorted)
@@ -116,7 +144,7 @@ export async function generateDraftsForLesson(
   def: CourseDefinition,
   target: { skillSlug: string; lessonOrder: number },
   requestedById?: string,
-  options: { grammarOnly?: boolean } = {},
+  options: { grammarOnly?: boolean; onlyIfEmpty?: boolean } = {},
 ) {
   const skillDef = def.units.flatMap((u) => u.skills).find((s) => s.slug === target.skillSlug);
   if (!skillDef) throw new Error(`Skill "${target.skillSlug}" is not in course.yaml`);
@@ -149,12 +177,14 @@ export async function generateDraftsForLesson(
   const { rejected } = result;
   // One transaction: the run, the drafts and their pattern tags land together or not at all.
   const { runId, exercises } = await prisma.$transaction(async (tx) => {
+    // Serialize draft writers so an empty-lesson run cannot append twice after a concurrent run.
+    await tx.$queryRaw`SELECT id FROM "Lesson" WHERE id = ${lesson.id} FOR UPDATE`;
     const existing = await tx.exercise.findMany({
       where: { lessonId: lesson.id },
       orderBy: [{ order: "asc" }, { createdAt: "asc" }],
       select: { order: true, type: true, payload: true },
     });
-    let exercises = result.exercises;
+    let exercises = options.onlyIfEmpty && existing.length ? [] : result.exercises;
     // Where the new drills start: after the lesson's last exercise, or in grammar-only mode after its 4th.
     let after = existing.at(-1)?.order ?? 0;
     if (options.grammarOnly) {
@@ -207,6 +237,37 @@ export async function generateDraftsForLesson(
     rejected: rejected.length,
     rejectedReasons: rejected.map((r) => r.reason),
   };
+}
+
+/** Queue offline drafts for installed lessons that have no exercises in any review state. */
+export async function generateDraftsForEmptyLessons(prisma: PrismaClient, def: CourseDefinition) {
+  const course = await prisma.course.findUnique({ where: { slug: def.course.slug }, select: { id: true } });
+  if (!course) throw new Error("Course is not installed. Run npm run content:load first.");
+
+  const lessons = await prisma.lesson.findMany({
+    where: { skill: { unit: { courseId: course.id } }, exercises: { none: {} } },
+    orderBy: [{ skill: { unit: { order: "asc" } } }, { skill: { order: "asc" } }, { order: "asc" }],
+    select: { order: true, title: true, skill: { select: { slug: true } } },
+  });
+  const skills = new Map(def.units.flatMap((unit) => unit.skills.map((skill) => [skill.slug, skill])));
+  const targets = lessons.flatMap(({ skill, order, title }) => {
+    const definition = skills.get(skill.slug)?.lessons[order - 1];
+    if (!definition) return [];
+    if (title !== definition.title) {
+      throw new Error(`${skill.slug} lesson ${order} differs from course.yaml. Check the installed release.`);
+    }
+    return [{ skillSlug: skill.slug, lessonOrder: order }];
+  });
+
+  const stub = new StubGenerator();
+  const counts = { lessons: 0, drafts: 0, rejected: 0 };
+  for (const target of targets) {
+    const result = await generateDraftsForLesson(prisma, stub, def, target, undefined, { onlyIfEmpty: true });
+    if (result.created) counts.lessons++;
+    counts.drafts += result.created;
+    counts.rejected += result.rejected;
+  }
+  return counts;
 }
 
 const exercisesDir = (contentDir: string) => path.join(contentDir, "exercises");

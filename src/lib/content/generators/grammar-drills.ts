@@ -13,12 +13,13 @@
  *    fails is returned in `rejected` with the reason and never blocks the vocabulary drills.
  *  - A lesson gets at most `MAX_GRAMMAR_DRILLS` drills, shared round-robin between its patterns.
  */
+import { levenshtein } from "@/lib/game/grading";
 import { analyse, type VerbTableData } from "@/lib/grammar/analyse";
 import { conjugate } from "@/lib/grammar/morphology";
 import { AFFIXES, VERB_FORMS, type Affix, type VerbForm } from "@/lib/grammar/types";
 import { FUNCTION_WORDS, unknownWords } from "@/lib/grammar/vocab-check";
 import { normalizeAnswer } from "@/lib/normalize";
-import { shuffle } from "@/lib/random";
+import { hash, shuffle } from "@/lib/random";
 import type { GenerationRequest } from "../course";
 import type { CoursePattern } from "../grammar-schema";
 import { parseExercise, type ExerciseType } from "../schema";
@@ -184,8 +185,8 @@ function transformDrill(
 }
 
 /**
- * Name the root of an inflected form, choosing among the roots of the lesson's other verbs. The verb
- * is one of the lesson's own words when it has any (with the pattern's affixes, if it is about some).
+ * Name the root of an inflected form, preferring related roots (same affix, same skill, similar
+ * spelling) among the lesson's taught verbs as distractors.
  */
 function findRootDrill(p: CoursePattern, req: GenerationRequest, taught: readonly VerbTableData[], rand: () => number) {
   if (!ROOT_PATTERNS.has(p.id)) return null;
@@ -195,8 +196,24 @@ function findRootDrill(p: CoursePattern, req: GenerationRequest, taught: readonl
   )[0];
   const word = table && (cellOf(table, "incompleted")[0] ?? cellOf(table, "completed")[0]);
   if (!table || !word) return null;
-  const others = [...new Set(taught.map((t) => t.root).filter((r) => r !== table.root))];
-  const options = shuffle([table.root, ...shuffle(others, rand).slice(0, 2)], rand);
+  const skillWords = new Set(req.allWords.map((w) => normalizeAnswer(w.tl)));
+  const relatedness = (root: string): number => {
+    const tablesForRoot = taught.filter((t) => t.root === root);
+    const sameAffix = tablesForRoot.some((t) => t.affix === table.affix) ? 4 : 0;
+    const inSkill = tablesForRoot.some(
+      (t) =>
+        skillWords.has(normalizeAnswer(t.root)) ||
+        VERB_FORMS.some((f) => cellOf(t, f).some((c) => skillWords.has(normalizeAnswer(c)))),
+    )
+      ? 2
+      : 0;
+    const sameInitial = root[0] === table.root[0] ? 2 : 0;
+    return sameAffix + inSkill + sameInitial - levenshtein(root, table.root) * 0.25;
+  };
+  const others = shuffle([...new Set(taught.map((t) => t.root).filter((r) => r !== table.root))], rand).sort(
+    (a, b) => relatedness(b) - relatedness(a),
+  );
+  const options = shuffle([table.root, ...others.slice(0, 2)], rand);
   const choice = options.length >= 2;
   return {
     type: "find_root",
@@ -216,9 +233,9 @@ function paradigmDrill(p: CoursePattern, req: GenerationRequest, taught: readonl
   const affix = patternAffixes(p)[0];
   const table = affix && tablesWithAffix(req, taught, affix)[0];
   if (!table) return null;
-  const cells = VERB_FORMS.flatMap((form) =>
-    cellOf(table, form).length ? [{ form, value: cellOf(table, form)[0] }] : [],
-  );
+  const teachesRecent = p.drills.frames.some(([, , , form]) => form === "recent");
+  const forms = VERB_FORMS.filter((form) => form !== "recent" || teachesRecent);
+  const cells = forms.flatMap((form) => (cellOf(table, form).length ? [{ form, value: cellOf(table, form)[0] }] : []));
   // A hidden tile must name exactly one cell: kumain is both the infinitive and the completed form.
   const spellings = cells.map((c) => normalizeAnswer(c.value));
   const unique = (c: (typeof cells)[number]) => spellings.filter((s) => s === normalizeAnswer(c.value)).length === 1;
@@ -230,7 +247,7 @@ function paradigmDrill(p: CoursePattern, req: GenerationRequest, taught: readonl
   if (hidden.size < 2) return null;
   const spelled = new Set(spellings);
   const distractors = shuffle(
-    taught.filter((t) => t !== table).flatMap((t) => VERB_FORMS.flatMap((f) => cellOf(t, f).slice(0, 1))),
+    taught.filter((t) => t !== table).flatMap((t) => forms.flatMap((f) => cellOf(t, f).slice(0, 1))),
     rand,
   ).filter((v, i, all) => !spelled.has(normalizeAnswer(v)) && all.indexOf(v) === i);
   return {
@@ -286,25 +303,25 @@ function vet(raw: RawDrill, req: GenerationRequest, tables: readonly VerbTableDa
   }
 }
 
-/**
- * Further drills for a pattern that came up short: its second, third... multiple-choice and transform,
- * taken alternately (choice, transform, choice...).
- */
-function extraDrills(p: CoursePattern, req: GenerationRequest, taught: readonly VerbTableData[], rand: () => number) {
-  const extras: (RawDrill | null)[] = [];
-  const rounds = Math.max(p.drills.choices.length, p.drills.transforms.length);
-  for (let i = 1; i < rounds; i++) extras.push(fillBlankDrill(p, rand, i), transformDrill(p, req, taught, i));
-  return extras.filter((d) => d !== null);
+/** Complete Tagalog sentences, including the accepted answers to a blank or rewrite. */
+function drillSentences(drill: TaggedExercise): string[] {
+  switch (drill.type) {
+    case "fill_blank":
+      return [drill.payload.sentence.replace("___", drill.payload.options[drill.payload.answerIndex])];
+    case "conjugate":
+      return drill.payload.answers.map((answer) => drill.payload.sentence.replace("___", answer));
+    case "transform":
+      return [drill.payload.source, ...drill.payload.answers.map((answer) => answer.join(" "))];
+    default:
+      return [];
+  }
 }
 
 /**
- * Builds the lesson's grammar drills. A taught pattern offers (in this order) its multiple-choice,
- * one conjugation per frame, its transform, a find-the-root and a paradigm; when fewer than
- * `MIN_DRILLS_PER_PATTERN` of those pass the automatic checks it takes further choices and
- * transforms round-robin until it has that many. A pattern the lesson
- * only `uses` offers one drill (conjugation, else multiple-choice, else transform). Drills that
- * pass `checkDrill` are dealt round-robin across the patterns up to the cap, then ordered from
- * recognition to production.
+ * Teaching lessons prioritise distinct drill types, adding further choices and transforms to reach
+ * the minimum when available. Review lessons pick one valid drill per used pattern, keyed by the
+ * lesson. Card examples are skipped in both cases. Drills are dealt round-robin across patterns up
+ * to the cap, then ordered from recognition to production.
  */
 export function buildGrammarDrills(
   req: GenerationRequest,
@@ -314,39 +331,56 @@ export function buildGrammarDrills(
   const taught = taughtTables(req, tables);
   const rejected: Rejected[] = [];
   const uncovered = uncoveredForms(req, taught);
-  /** Vets raw drills in order, keeping the accepted ones (at most `limit`) and recording the rejects. */
-  const vetAll = (raws: readonly RawDrill[], limit = Infinity): TaggedExercise[] => {
+  const vetAll = (pattern: CoursePattern, raws: readonly (RawDrill | null)[]): TaggedExercise[] => {
+    const examples = new Set(pattern.examples.map(([tl]) => normalizeAnswer(tl)));
     const accepted: TaggedExercise[] = [];
     for (const raw of raws) {
-      if (accepted.length >= limit) break;
+      if (!raw) continue;
       const result = vet(raw, req, taught, uncovered);
       if ("rejected" in result) rejected.push(result.rejected);
-      if ("drill" in result) accepted.push(result.drill);
+      if ("drill" in result && !drillSentences(result.drill).some((tl) => examples.has(normalizeAnswer(tl))))
+        accepted.push(result.drill);
     }
     return accepted;
   };
 
   const accepted: TaggedExercise[][] = [];
   for (const p of req.grammar.teaches) {
-    const base = vetAll(
-      [
-        fillBlankDrill(p, rand),
-        ...conjugateDrills(p, req, taught),
-        transformDrill(p, req, taught),
-        findRootDrill(p, req, taught, rand),
-        paradigmDrill(p, req, taught, rand),
-      ].filter((d) => d !== null),
+    const conjugates = vetAll(p, conjugateDrills(p, req, taught));
+    const choices = vetAll(
+      p,
+      p.drills.choices.map((_, i) => fillBlankDrill(p, rand, i)),
     );
-    const missing = MIN_DRILLS_PER_PATTERN - base.length;
-    accepted.push(missing > 0 ? [...base, ...vetAll(extraDrills(p, req, taught, rand), missing)] : base);
+    const transforms = vetAll(
+      p,
+      p.drills.transforms.map((_, i) => transformDrill(p, req, taught, i)),
+    );
+    const otherTypes = [
+      ...transforms.slice(0, 1),
+      ...vetAll(p, [findRootDrill(p, req, taught, rand), paradigmDrill(p, req, taught, rand)]),
+    ];
+    const choice = choices.slice(0, 1);
+    const base = conjugates.length
+      ? [conjugates[0], ...otherTypes, ...choice, ...conjugates.slice(1)]
+      : [...choice, ...otherTypes];
+    for (let i = 1; base.length < MIN_DRILLS_PER_PATTERN && i < Math.max(choices.length, transforms.length); i++) {
+      if (choices[i]) base.push(choices[i]);
+      if (base.length < MIN_DRILLS_PER_PATTERN && transforms[i]) base.push(transforms[i]);
+    }
+    accepted.push(base);
   }
   for (const p of req.grammar.uses) {
-    const options = [
-      conjugateDrills(p, req, taught)[0] ?? null,
-      fillBlankDrill(p, rand),
-      transformDrill(p, req, taught),
+    const candidates: (RawDrill | null)[] = [
+      ...p.drills.choices.map((_, i) => fillBlankDrill(p, rand, i)),
+      ...conjugateDrills(p, req, taught),
+      ...p.drills.transforms.map((_, i) => transformDrill(p, req, taught, i)),
+      paradigmDrill(p, req, taught, rand),
     ];
-    accepted.push(vetAll(options.filter((d) => d !== null).slice(0, 1)));
+    const pool = vetAll(p, candidates);
+    if (pool.length) {
+      const idx = hash(`${req.skill.slug}:${req.lesson.index}:${p.id}`) % pool.length;
+      accepted.push([pool[idx]]);
+    }
   }
 
   const drills: TaggedExercise[] = [];

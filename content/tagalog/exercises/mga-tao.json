@@ -85,22 +85,22 @@
         {
           "type": "fill_blank",
           "payload": {
-            "why": [
-              "Ako means “I”, not “you”.",
-              null,
-              "Ikaw starts a sentence. After a word like kumusta, use ka."
-            ],
+            "sentence": "Kumusta ___ naman?",
+            "translation": "And how are you?",
             "options": [
-              "ako",
               "ka",
-              "ikaw"
+              "ikaw",
+              "ako"
             ],
-            "sentence": "Kumusta ___?",
-            "answerIndex": 1,
-            "translation": "How are you?"
+            "answerIndex": 0,
+            "why": [
+              null,
+              "Ikaw starts a sentence. After a word like kumusta, use ka.",
+              "Ako means “I”, not “you”."
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "ako-ka-siya"
           ]
@@ -108,22 +108,22 @@
         {
           "type": "fill_blank",
           "payload": {
-            "why": [
-              null,
-              "Sila means “they”, for more than one person.",
-              "Ako means “I”, not “she”."
-            ],
+            "sentence": "___ ang kaibigan ko.",
+            "translation": "She's my friend.",
             "options": [
               "siya",
               "sila",
               "ako"
             ],
-            "sentence": "Kaibigan ko ___.",
             "answerIndex": 0,
-            "translation": "She's my friend."
+            "why": [
+              null,
+              "Sila means “they”, for more than one person.",
+              "Ako means “I”, not “she”."
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "ako-ka-siya"
           ]
@@ -131,22 +131,22 @@
         {
           "type": "fill_blank",
           "payload": {
-            "why": [
-              "Ka means “you”, not “I”.",
-              null,
-              "Siya means “he” or “she”, not “I”."
-            ],
+            "sentence": "___ si Maria.",
+            "translation": "I'm Maria.",
             "options": [
-              "ka",
               "ako",
-              "siya"
+              "siya",
+              "ka"
             ],
-            "sentence": "Mabuti ___, salamat.",
-            "answerIndex": 1,
-            "translation": "I'm fine, thanks."
+            "answerIndex": 0,
+            "why": [
+              null,
+              "Siya means “he” or “she”, not “I”.",
+              "Ka means “you”, not “I”."
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "ako-ka-siya"
           ]
@@ -364,22 +364,22 @@
         {
           "type": "fill_blank",
           "payload": {
-            "why": [
-              "Ako means “I”, but the sentence is about siya.",
-              "Ng marks the thing someone acts on, so it can't join siya to guro. Use ay.",
-              null
-            ],
+            "sentence": "Guro ___ lalaki.",
+            "translation": "The man is a teacher.",
             "options": [
-              "ako",
-              "ng",
-              "ay"
+              "ang",
+              "ay",
+              "ako"
             ],
-            "sentence": "Siya ___ guro.",
-            "answerIndex": 2,
-            "translation": "She is a teacher."
+            "answerIndex": 0,
+            "why": [
+              null,
+              "With the description first, the noun after it takes ang, not ay.",
+              "Ako means “I”, but the sentence is about the man."
+            ]
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "predicate-first"
           ]
@@ -433,20 +433,21 @@
         {
           "type": "transform",
           "payload": {
+            "source": "Estudyante siya.",
+            "sourceEn": "She's a student.",
+            "instruction": "Put siya first and join with ay",
             "mode": "build",
-            "source": "Ako ay guro.",
             "answers": [
               [
-                "guro",
-                "ako"
+                "siya",
+                "ay",
+                "estudyante"
               ]
             ],
-            "sourceEn": "I'm a teacher.",
-            "distractors": [],
-            "instruction": "Put the description first and drop ay"
+            "distractors": []
           },
           "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "reviewNote": "AI-reviewed during grammar follow-up; awaiting native-speaker review.",
           "patterns": [
             "predicate-first"
           ]

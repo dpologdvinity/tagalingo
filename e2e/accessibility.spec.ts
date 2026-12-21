@@ -50,6 +50,9 @@ test.describe("accessibility", () => {
       "/leaderboard",
       "/profile",
       "/chat",
+      "/chat?scene=market",
+      "/chat?scene=market-listening",
+      "/chat?scene=bus-stop-listening",
       "/guide",
       "/grammar",
       "/studio",
@@ -64,6 +67,13 @@ test.describe("accessibility", () => {
       await page.waitForLoadState("networkidle");
       await expectAccessible(page, testInfo, path);
     }
+  });
+
+  test("spaced review caught-up screen", async ({ page }, testInfo) => {
+    await logInAsDemo(page);
+    await page.goto("/practice?review=due");
+    await expect(page.getByRole("heading", { name: "You’re caught up on spaced review" })).toBeVisible();
+    await expectAccessible(page, testInfo, "spaced-review-caught-up");
   });
 
   test("a lesson: exercise and feedback", async ({ page }, testInfo) => {
@@ -88,7 +98,14 @@ test.describe("accessibility", () => {
       await signUpFreshLearner(page);
       await page.goto(`/lesson/${FIXTURE.lessonId}`);
       await expect(page.getByRole("button", { name: "Got it — let's try" })).toBeVisible();
+      const lookup = page.getByRole("button", { name: "Look up Kumain", exact: true });
+      await expect(lookup).toBeVisible();
       await expectAccessible(page, testInfo, "lesson-grammar-card");
+      await lookup.click();
+      const sheet = page.getByRole("dialog", { name: "Kumain", exact: true });
+      await expect(sheet.getByRole("table", { name: new RegExp(FIXTURE.verbRoot) })).toBeVisible();
+      await expectAccessible(page, testInfo, "lesson-verb-sheet");
+      await sheet.getByRole("button", { name: "Close", exact: true }).click();
       await dismissGrammarCard(page);
     });
   });

@@ -209,7 +209,7 @@ describe("grammar drills", () => {
     rule: "Rule.",
     table: undefined,
     examples: [
-      ["Kumain ako ng isda.", "I ate fish."],
+      ["Kumain siya ng isda.", "She ate fish."],
       ["Kakain siya ng isda.", "She will eat fish."],
     ],
     notes: [],
@@ -285,6 +285,7 @@ describe("grammar drills", () => {
     const hidden = p.payload.cells.filter((c) => c.hidden);
     expect(hidden).toHaveLength(2);
     expect(new Set(hidden.map((c) => c.value)).size).toBe(2);
+    expect(p.payload.cells.map((c) => c.form)).not.toContain("recent");
     for (const c of p.payload.cells) expect(c.value).toBe(kain.forms[c.form]![0]);
   });
 
@@ -520,6 +521,123 @@ describe("grammar drills", () => {
     expect(tagged[0].patterns).toEqual(["um-aspect"]);
   });
 
+  it("picks a fresh choice when filling the first blank would repeat a card example", () => {
+    const pattern: CoursePattern = {
+      ...umAspect,
+      id: "ng-object",
+      examples: [["Kumain siya ng isda kahapon!", "She ate fish yesterday."]],
+      drills: {
+        frames: [],
+        transforms: [],
+        choices: [
+          umAspect.drills.choices[0],
+          ["___ ako ng isda kahapon.", "I ate fish yesterday.", ["kumain", "kakain"], 0, [null, "Future."]],
+        ],
+      },
+    };
+    const { drills, rejected } = buildGrammarDrills(lessonWith([pattern]), [kain], rand);
+    expect(drills).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ sentence: "___ ako ng isda kahapon." }) }),
+    ]);
+    expect(rejected).toEqual([]);
+  });
+
+  it("rotates uses drills across lessons instead of always picking the first choice", async () => {
+    const multi: CoursePattern = {
+      ...umAspect,
+      id: "ng-object",
+      drills: {
+        frames: [],
+        transforms: [],
+        choices: [
+          ["___ siya ng isda kahapon.", "She ate fish yesterday.", ["kumain", "kakain"], 0, [null, "Future."]],
+          ["___ ako ng isda kahapon.", "I ate fish yesterday.", ["kumain", "kakain"], 0, [null, "Future."]],
+          ["Kahapon, ___ siya ng isda.", "Yesterday, she ate fish.", ["kumain", "kakain"], 0, [null, "Future."]],
+        ],
+      },
+    };
+    const picked = new Set<string>();
+    for (const [slug, index] of [
+      ["skill-a", 0],
+      ["skill-b", 0],
+      ["skill-c", 1],
+      ["skill-d", 1],
+      ["skill-e", 2],
+    ] as const) {
+      const base = lessonWith([], [multi]);
+      const req = { ...base, skill: { ...base.skill, slug }, lesson: { ...base.lesson, index } };
+      const { exercises } = await stub.generate(req, [kain]);
+      const drill = exercises.find((e) => e.patterns.length);
+      if (drill?.type === "fill_blank") picked.add(drill.payload.sentence);
+    }
+    expect(picked.size).toBeGreaterThan(1);
+  });
+
+  it("lets paradigm drills and transforms reach a two-pattern lesson under the 5-drill cap", async () => {
+    const roots: CoursePattern = {
+      ...umAspect,
+      id: "roots",
+      drills: { frames: [], transforms: [], choices: umAspect.drills.choices },
+    };
+    const lutoEntry: VerbEntry = { ...kainEntry, root: "luto", glottal: true };
+    const luto: VerbTableData = { root: "luto", affix: "um", en: "to cook", forms: conjugate(lutoEntry, "um") };
+    const base = lessonWith([umAspect, roots]);
+    const req = { ...base, grammar: { ...base.grammar, verbs: [kainEntry, lutoEntry] } };
+    const { exercises } = await stub.generate(req, [kain, luto]);
+    const umTypes = new Set(exercises.filter((e) => e.patterns.includes("um-aspect")).map((e) => e.type));
+    expect(umTypes).toContain("conjugate");
+    expect(umTypes).toContain("transform");
+    expect(umTypes).toContain("paradigm");
+  });
+
+  it("prefers related roots as find_root distractors", () => {
+    const lutoEntry: VerbEntry = { root: "luto", en: "cook", affixes: ["mag"], glottal: true, stem: null, forms: {} };
+    const laroEntry: VerbEntry = { root: "laro", en: "play", affixes: ["mag"], glottal: false, stem: null, forms: {} };
+    const tulogEntry: VerbEntry = {
+      root: "tulog",
+      en: "sleep",
+      affixes: ["ma"],
+      glottal: false,
+      stem: null,
+      forms: {},
+    };
+    const upoEntry: VerbEntry = { root: "upo", en: "sit", affixes: ["um"], glottal: true, stem: null, forms: {} };
+    const tables: VerbTableData[] = [
+      { root: "luto", affix: "mag", en: "cook", forms: conjugate(lutoEntry, "mag") },
+      { root: "laro", affix: "mag", en: "play", forms: conjugate(laroEntry, "mag") },
+      { root: "tulog", affix: "ma", en: "sleep", forms: conjugate(tulogEntry, "ma") },
+      { root: "upo", affix: "um", en: "sit", forms: conjugate(upoEntry, "um") },
+    ];
+    const findRootPattern: CoursePattern = {
+      ...umAspect,
+      id: "find-the-root",
+      drills: { frames: [], transforms: [], choices: [] },
+    };
+    const lutoWord = {
+      tl: "nagluto",
+      en: "cooked",
+      accept: [],
+      pos: "verb" as const,
+      ex: ["Nagluto siya.", "She cooked."] as [string, string],
+      exAccept: [],
+    };
+    const laroWord = { ...lutoWord, tl: "naglaro", ex: ["Naglaro siya.", "She played."] as [string, string] };
+    const tulogWord = { ...lutoWord, tl: "natulog", ex: ["Natulog siya.", "She slept."] as [string, string] };
+    const base = lessonWith([findRootPattern]);
+    const req = {
+      ...base,
+      words: [lutoWord],
+      allWords: [lutoWord, laroWord, tulogWord],
+      grammar: { ...base.grammar, verbs: [lutoEntry, laroEntry, tulogEntry, upoEntry] },
+    };
+    const { drills } = buildGrammarDrills(req, tables, rand);
+    const q = drills.find((d) => d.type === "find_root");
+    if (q?.type !== "find_root") throw new Error("no find_root");
+    expect(q.payload.root).toBe("luto");
+    expect(q.payload.options).toEqual(expect.arrayContaining(["luto", "laro", "tulog"]));
+    expect(q.payload.options).not.toContain("upo");
+  });
+
   it("tags no vocabulary drill, whatever tables are passed", async () => {
     const grammarTypes: ExerciseType[] = ["fill_blank", "conjugate", "find_root", "transform", "paradigm"];
     for (const req of realRequests) {
@@ -548,6 +666,12 @@ describe("grammar drills", () => {
       const { exercises } = await stub.generate(req, tables);
       const tagged = exercises.filter((e) => e.patterns.length);
       expect(tagged.length, req.lesson.title).toBeLessThanOrEqual(MAX_GRAMMAR_DRILLS);
+      for (const pattern of req.grammar.teaches) {
+        expect(
+          tagged.some((e) => e.patterns.includes(pattern.id)),
+          req.lesson.title,
+        ).toBe(true);
+      }
       for (const e of tagged) {
         expect(() => parseExercise(e.type, e.payload), req.lesson.title).not.toThrow();
         expect(checkDrill(e, req, tables), `${req.lesson.title}: ${e.type}`).toBeNull();

@@ -45,14 +45,11 @@ export function isUnlocked(progress: { seenAt: Date | null } | undefined, teachi
 
 /**
  * The learner-facing card: the stored JSON plus the pattern's title. `syncGrammar` writes the JSON
- * from validated course.yaml, but it is re-parsed here so a hand-edited row fails loudly, naming the
- * pattern, instead of sending a broken card to the client.
+ * from validated course.yaml. A malformed stored card is omitted from learner views.
  */
-export function cardOf(pattern: { slug: string; title: string; card: Prisma.JsonValue }): PatternCard {
+export function cardOf(pattern: { title: string; card: Prisma.JsonValue }): PatternCard | null {
   const parsed = patternCardSchema.safeParse(pattern.card);
-  if (!parsed.success)
-    throw new Error(`Grammar pattern "${pattern.slug}" has an invalid card: ${parsed.error.message}`);
-  return { ...parsed.data, title: pattern.title };
+  return parsed.success ? { ...parsed.data, title: pattern.title } : null;
 }
 
 /**
@@ -78,8 +75,10 @@ export async function attemptGrammar(
   for (const { exerciseId, pattern } of tags) {
     (exercisePatterns[exerciseId] ??= []).push(pattern.slug);
     if (cards.has(pattern.slug)) continue;
+    const card = cardOf(pattern);
+    if (!card) continue;
     const isNew = pattern.lessonId === lessonId && !isUnlocked(pattern.progress[0], lessonDone);
-    cards.set(pattern.slug, { slug: pattern.slug, title: pattern.title, card: clientCard(cardOf(pattern)), isNew });
+    cards.set(pattern.slug, { slug: pattern.slug, title: pattern.title, card: clientCard(card), isNew });
   }
   return { cards: [...cards.values()], exercisePatterns };
 }
@@ -108,17 +107,23 @@ async function patternStates(userId: string, now: Date) {
 
 /** The grammar page: every pattern in course order; locked ones without their card. */
 export async function getGrammarOverview(userId: string, now: Date): Promise<GrammarOverviewItem[]> {
-  return (await patternStates(userId, now)).map(({ pattern, attempts, unlocked, effective }) => ({
-    slug: pattern.slug,
-    title: pattern.title,
-    order: pattern.order,
-    unlocked,
-    card: unlocked ? clientCard(cardOf(pattern)) : null,
-    label: strengthLabel(effective, attempts),
-    effective,
-    skillId: pattern.lesson.skill.id,
-    skillTitle: pattern.lesson.skill.title,
-  }));
+  return (await patternStates(userId, now)).flatMap(({ pattern, attempts, unlocked, effective }) => {
+    const card = cardOf(pattern);
+    if (!card) return [];
+    return [
+      {
+        slug: pattern.slug,
+        title: pattern.title,
+        order: pattern.order,
+        unlocked,
+        card: unlocked ? clientCard(card) : null,
+        label: strengthLabel(effective, attempts),
+        effective,
+        skillId: pattern.lesson.skill.id,
+        skillTitle: pattern.lesson.skill.title,
+      },
+    ];
+  });
 }
 
 /**

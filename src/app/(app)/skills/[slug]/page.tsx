@@ -1,7 +1,8 @@
-/** Skill page: tips, grammar patterns and verb tables, flashcards, dialogues to read, and start/practise buttons. */
+/** Skill page: tips, grammar, flashcards, conversations and practice links. */
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ConversationList } from "@/components/conversation-list";
 import { LockIcon } from "@/components/icons";
 import { PatternEntry } from "@/components/pattern-entry";
 import { SpeakButton } from "@/components/speak-button";
@@ -46,6 +47,11 @@ export default async function SkillPage({ params }: PageProps<"/skills/[slug]">)
         {skill.completedLessons > 0 && (
           <ButtonLink href={`/practice?skill=${skill.id}` as Route} variant="secondary">
             Practise this skill
+          </ButtonLink>
+        )}
+        {skill.dialogues.length > 0 && (
+          <ButtonLink href="#conversations" variant="secondary">
+            Listen to conversations
           </ButtonLink>
         )}
       </div>
@@ -107,42 +113,18 @@ export default async function SkillPage({ params }: PageProps<"/skills/[slug]">)
 
       {skill.dialogues.length === 0 && skill.completedLessons === 0 && (
         <p className="rounded-3xl border-2 border-dashed border-line p-5 text-ink-soft">
-          Finish a lesson here to unlock its conversation for reading practice.
+          Finish a lesson here to unlock its conversation for listening and reading practice.
         </p>
       )}
       {skill.dialogues.length > 0 && (
         <Card>
-          <h2 className="mb-3 font-display text-2xl">Conversations</h2>
-          <div className="space-y-5">
-            {skill.dialogues.map((d, di) => (
-              <ol key={di} className="space-y-2" aria-label={`Conversation ${di + 1}`}>
-                {d.lines.map(([speaker, tl, en], li) => (
-                  <li key={li} className={`flex items-end gap-2 ${speaker === "B" ? "flex-row-reverse" : ""}`}>
-                    <span
-                      aria-hidden
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${
-                        speaker === "A" ? "bg-mango-deep" : "bg-lagoon"
-                      }`}
-                    >
-                      {speaker}
-                    </span>
-                    <div
-                      className={`max-w-[85%] rounded-3xl border-2 px-4 py-2 ${
-                        speaker === "A"
-                          ? "rounded-bl-md border-mango/50 bg-mango-soft"
-                          : "rounded-br-md border-line bg-surface"
-                      }`}
-                    >
-                      <p lang="tl" className="flex items-center gap-2 font-bold">
-                        {tl} <SpeakButton text={tl} size="sm" />
-                      </p>
-                      <p className="text-sm text-ink-soft">{en}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            ))}
-          </div>
+          <h2 id="conversations" className="scroll-mt-24 font-display text-2xl">
+            Conversations
+          </h2>
+          <p className="mb-4 mt-1 text-ink-soft">
+            Listen first, then try to explain what happened before opening the transcript.
+          </p>
+          <ConversationList dialogues={skill.dialogues} />
         </Card>
       )}
     </div>
