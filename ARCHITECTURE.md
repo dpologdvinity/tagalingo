@@ -15,7 +15,7 @@ Browser ──► proxy.ts (session cookie check) ──► Server Components (p
 
 | Path                            | Responsibility                                                                                                                      | May import                                                         |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `src/lib/game/*`                | Pure game rules: grading, hearts, streaks, league week, unlock path, XP, goals. No I/O.                                             | `lib/grammar` (pure, for grading)                                  |
+| `src/lib/game/*`                | Pure game rules: grading, hearts, streaks and freezes, gems, shop, quests, league week, unlock path, XP, goals. No I/O.             | `lib/grammar` (pure, for grading)                                  |
 | `src/lib/content/*`             | Exercise schemas + lint, course loader, generators (Claude/stub), client-safe view, file⇄DB persistence                             | `lib/game`, `lib/grammar`, `lib/color`, `lib/random`, Prisma types |
 | `src/lib/grammar/*`             | Pure grammar engine: verb morphology, word analysis, vocabulary and drill checks, the `verbs.json` file format, chat tokeniser      | `lib/content` (course types, helpers)                              |
 | `src/lib/color.ts`, `random.ts` | Pure helpers: WCAG contrast and accessible avatar colours; seeded shuffles. No I/O.                                                 | nothing app-specific                                               |
@@ -35,6 +35,12 @@ See `prisma/schema.prisma` (commented) and PLAN.md. In short: `Course → Unit �
 Exercise`, with `Word` rows hanging off `Skill`. Learner state is `User` (hearts, streak, goal),
 `LessonAttempt` + `AttemptAnswer` (one play-through), `LessonProgress` (unlocks), `XpEvent`
 (leaderboard + history) and `DailyActivity` (per-day XP for the goal ring and calendar).
+
+Rewards add `User.gems` (a cached balance), `User.streakFreezes` and `User.streakBrokenOn`, plus
+two tables: `GemTransaction` (the append-only ledger: amount, reason, an idempotency `sourceKey`
+unique per learner, the local `day`, and `balanceAfter`) and `StreakFreezeUse` (one row per
+frozen day, for the streak calendar and the notice). CHECK constraints in the migration keep
+balances non-negative and ledger amounts non-zero.
 
 `Exercise.payload` is JSON whose shape depends on `Exercise.type`; it is always validated by
 `parseExercise` (zod) when written _and_ when read.
@@ -156,8 +162,50 @@ VerbTable (APPROVED) ──► stub generator (--grammar-only or Generate drafts
 - **Hearts** are stored as `(hearts, heartsUpdatedAt)` and resolved lazily on read
   (`liveHearts`), so no cron job is needed.
 - **Streaks** compare calendar days (`YYYY-MM-DD`) in the learner's IANA timezone.
+- **Streak freezes** are settled lazily, like hearts. `getCurrentUser` (cached per request) calls
+  `settleStreakFreezes`, which runs the pure `settleStreak` (`src/lib/game/streak.ts`): a gap is
+  bridged only if held freezes cover every missed day, otherwise the streak is judged ended and
+  `streakBrokenOn` stops a freeze bought later from bridging that gap. Settlement is idempotent.
+  Every write path (`completeAttempt`, `claimQuest`, `buyShopItem`) settles again under the lock
+  before it does anything else, so a failed read-path settlement is only an optimisation lost.
+- **Quest days** are the learner's local day. `getDayActivity` (`src/server/quests.ts`) loads the
+  rows of the last `QUEST_WINDOW_MS` (48 h; a local day never started more than 26 h ago) and
+  `tallyDayActivity` buckets them by local day. Answers are read only for attempts started or
+  completed inside that window, so a quest answer from an attempt left open for more than 48 hours
+  counts again once that attempt completes (completion is then inside the window). Unclaimed
+  quests expire at local midnight.
 - **League weeks** run Monday 00:00 UTC to Monday 00:00 UTC for everyone; the leaderboard is a
   `groupBy` over `XpEvent.createdAt`.
+
+## Rewards (v1.3)
+
+Gems, daily quests and the shop. The design is in
+[`docs/superpowers/specs/2026-12-26-rewards-design.md`](docs/superpowers/specs/2026-12-26-rewards-design.md).
+
+| Module                                       | Responsibility                                                                                                                                                       |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/game/gems.ts`                       | The economy constants (`GEM_RULES`, `STREAK_MILESTONES`), `GemReason`, idempotency keys, and the pure credit calculation (`lessonGemCredits`, milestones, daily cap) |
+| `src/lib/game/shop.ts`                       | Items, prices, `MAX_STREAK_FREEZES`, and `canBuy`                                                                                                                    |
+| `src/lib/game/quests.ts`                     | The 11-quest pool, the stable per-day pick (`dailyQuests`), `tallyDayActivity` and `questProgress`                                                                   |
+| `src/lib/game/streak.ts`, `streak-notice.ts` | `settleStreak` and the pure notice (`streakNoticeFor`) and its copy                                                                                                  |
+| `src/server/lock.ts`                         | `lockLearner`: one `SELECT … FOR UPDATE` of the `User` row that lessons, gems, quests, the shop and settlement all take                                              |
+| `src/server/gems.ts`                         | The only writer of `User.gems`: `creditGems` / `debitGems`, `getGemHistory`                                                                                          |
+| `src/server/streak.ts`                       | `settleStreakInTx` (write paths) and `settleStreakFreezes` (read path)                                                                                               |
+| `src/server/quests.ts`, `shop.ts`            | Quest views and claims; shop view and purchases. Actions in `src/app/actions/rewards.ts`                                                                             |
+
+**The ledger invariant:** `User.gems` always equals the sum of the learner's `GemTransaction`
+amounts, and each row's `balanceAfter` equals the running sum. It holds because
+`creditGems` / `debitGems` are the only writers, callers hold `lockLearner` and pass a user read
+after taking it, credits are inserted with `createMany({ skipDuplicates })` (a duplicate key is
+skipped, never an error that aborts the transaction), the balance is written with a
+compare-and-swap on the balance the rows were computed from, rows get strictly increasing
+`createdAt` stamps so ledger order is write order, and the database CHECKs are the last line.
+Lesson, perfect and quest credits are keyed per learner per day, milestones once ever, and a
+purchase by its `requestId` (a reused id for a different item is refused). `expectLedgerConsistent`
+in `src/test/ledger.ts` checks the invariant after every concurrency test.
+
+Gem payloads (`LessonResult.gems`, `QuestView`, `ShopView`) carry only labels and numbers, never
+answers.
 
 ## Content pipeline
 
