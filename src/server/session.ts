@@ -3,19 +3,27 @@
  * JWT alone, so a deleted user (e.g. after `db:reset`) is treated as signed out.
  */
 import "server-only";
+import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import type { User } from "@/generated/prisma/client";
 import { canReview } from "@/lib/roles";
+import { settleStreakFreezes } from "./streak";
 
-/** The signed-in user, or null (no session, or session for a user that no longer exists). */
-export async function getCurrentUser(): Promise<User | null> {
+/**
+ * The signed-in user, or null (no session, or session for a user that no longer exists).
+ *
+ * Streak-freeze settlement is lazy (no cron), so it runs here, on every request. `cache` makes the
+ * layout and the page of one request share a single load and see the same settled user.
+ */
+export const getCurrentUser = cache(async (): Promise<User | null> => {
   const session = await auth();
   const id = session?.user?.id;
   if (!id) return null;
-  return db.user.findUnique({ where: { id } });
-}
+  const user = await db.user.findUnique({ where: { id } });
+  return user ? settleStreakFreezes(user) : null;
+});
 
 export async function requireUser(): Promise<User> {
   const user = await getCurrentUser();
