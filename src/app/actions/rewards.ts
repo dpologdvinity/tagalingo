@@ -7,9 +7,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { isQuestKey } from "@/lib/game/quests";
+import { SHOP_ITEM_IDS } from "@/lib/game/shop";
 import { claimQuest } from "@/server/quests";
 import { RewardsError } from "@/server/rewards-error";
 import { getCurrentUser } from "@/server/session";
+import { buyShopItem } from "@/server/shop";
 
 /** What a rewards form shows after submitting; null before the first submit. */
 export type RewardsActionState = { ok: boolean; message: string } | null;
@@ -41,5 +43,17 @@ export async function claimQuestAction(_prev: RewardsActionState, formData: Form
   return run(async (userId) => {
     const { gems } = await claimQuest(userId, key);
     return `+${gems} gems claimed.`;
+  });
+}
+
+const buyInput = z.object({ item: z.enum(SHOP_ITEM_IDS), requestId: z.uuid() });
+
+export async function buyItemAction(_prev: RewardsActionState, formData: FormData): Promise<RewardsActionState> {
+  const parsed = buyInput.safeParse({ item: formData.get("item"), requestId: formData.get("requestId") });
+  if (!parsed.success) return { ok: false, message: "That purchase isn't available." };
+  const { item, requestId } = parsed.data;
+  return run(async (userId) => {
+    await buyShopItem(userId, item, requestId);
+    return item === "streak_freeze" ? "Streak freeze added." : "Hearts refilled.";
   });
 }
