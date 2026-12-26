@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { Card, Avatar } from "@/components/ui";
 import { GoalRing } from "@/components/stats";
-import { SunIcon } from "@/components/icons";
+import { freezeCount } from "@/lib/game/shop";
+import { FreezeIcon, SunIcon } from "@/components/icons";
 import type { LearnerStats } from "@/server/learner";
 import { getWeeklyLeaderboard } from "@/server/leaderboard";
 
@@ -37,6 +38,19 @@ export async function SidePanel({ userId, stats }: { userId: string; stats: Lear
               : stats.streak > 0
                 ? "Finish a lesson today to keep it going."
                 : "Finish a lesson to start a streak."}
+          </p>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-soft">
+            <FreezeIcon size={16} className="shrink-0 text-lagoon-bright" />
+            {stats.streakFreezes > 0 ? (
+              `${freezeCount(stats.streakFreezes)} ready`
+            ) : (
+              <span>
+                No streak freeze.{" "}
+                <Link href="/shop" className="font-bold text-lagoon hover:underline">
+                  Get one in the shop
+                </Link>
+              </span>
+            )}
           </p>
         </div>
       </Card>

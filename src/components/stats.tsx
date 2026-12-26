@@ -2,10 +2,12 @@
 /**
  * Learner stat widgets: streak, hearts (with a live refill countdown), XP and the daily-goal ring.
  */
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
+import { freezeCount } from "@/lib/game/shop";
 import type { LearnerStats } from "@/server/learner";
-import { BoltIcon, HeartIcon, SunIcon } from "./icons";
+import { BoltIcon, FreezeIcon, GemIcon, HeartIcon, SunIcon } from "./icons";
 
 function formatCountdown(ms: number) {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -36,12 +38,21 @@ export function useHeartCountdown(nextHeartAt: string | null) {
 
 export function StatStrip({ stats }: { stats: LearnerStats }) {
   const countdown = useHeartCountdown(stats.nextHeartAt);
+  const streakLabel = `${stats.streak}-day streak${stats.streakFreezes > 0 ? `, ${freezeCount(stats.streakFreezes)}` : ""}`;
   return (
     <div className="flex items-center gap-4 text-lg font-bold">
-      <span className="inline-flex items-center gap-1.5 text-mango-deep" title={`${stats.streak}-day streak`}>
+      <span className="inline-flex items-center gap-1.5 text-mango-deep" title={streakLabel}>
         <SunIcon size={24} className={stats.streakSafeToday ? "text-mango" : "text-line"} />
         <span className={stats.streakSafeToday ? "" : "text-ink-soft"}>{stats.streak}</span>
-        <span className="sr-only">day streak</span>
+        <span className="sr-only">
+          day streak{stats.streakFreezes > 0 ? `, ${freezeCount(stats.streakFreezes)}` : ""}
+        </span>
+        {stats.streakFreezes > 0 && (
+          <span className="inline-flex items-center gap-0.5 text-sm text-lagoon" aria-hidden>
+            <FreezeIcon size={16} className="text-lagoon-bright" />
+            {stats.streakFreezes}
+          </span>
+        )}
       </span>
       <span
         className="inline-flex items-center gap-1.5 text-gumamela"
@@ -57,6 +68,15 @@ export function StatStrip({ stats }: { stats: LearnerStats }) {
         {stats.totalXp.toLocaleString()}
         <span className="sr-only">XP</span>
       </span>
+      <Link
+        href="/shop"
+        aria-label={`${stats.gems} gems, open the shop`}
+        title="Gems: open the shop"
+        className="inline-flex items-center gap-1 rounded-lg text-lagoon hover:underline"
+      >
+        <GemIcon size={22} className="text-lagoon-bright" />
+        {stats.gems.toLocaleString()}
+      </Link>
     </div>
   );
 }

@@ -143,3 +143,34 @@ export async function answerCurrent(page: Page, { wrong = false } = {}) {
   if (ex.type !== "match_pairs") await page.getByRole("button", { name: "Check" }).click();
   return ex.type;
 }
+
+/** The learner's calendar day `daysAgo` days back in their own timezone (as the app counts days). */
+export async function localDay(email: string, daysAgo = 0): Promise<string> {
+  const [{ timezone }] = await query<{ timezone: string }>(`select timezone from "User" where email = $1`, [email]);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(new Date());
+  const d = new Date(`${today}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - daysAgo);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Credits `amount` gems to a learner through one QUEST ledger row, as `src/test/ledger.ts` does. */
+export async function grantGems(email: string, amount: number) {
+  await query(
+    `with u as (update "User" set gems = gems + $2 where email = $1 returning id, gems)
+     insert into "GemTransaction" (id, "userId", amount, reason, "sourceKey", day, "balanceAfter")
+     select gen_random_uuid()::text, id, $2, 'QUEST', 'quest:test:' || gen_random_uuid()::text, '2000-01-01', gems from u`,
+    [email, amount],
+  );
+}
+
+/** Finishes the first Pagbati lesson from /learn, answering everything correctly, and waits for the results. */
+export async function finishFirstLesson(page: Page) {
+  await page.getByRole("button", { name: /Pagbati/ }).click();
+  await page.getByRole("link", { name: "Start lesson" }).click();
+  await page.waitForURL("**/lesson/**");
+  while (!(await page.getByText("Lesson complete!").isVisible())) {
+    await answerCurrent(page);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await waitForNextStep(page, "Lesson complete!");
+  }
+}

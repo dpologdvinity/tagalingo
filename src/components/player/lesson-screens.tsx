@@ -2,9 +2,10 @@
  * End-of-lesson screens (rendered inside the client LessonPlayer): results and out-of-hearts.
  */
 import type { Route } from "next";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { LessonResult } from "@/server/lessons";
-import { BoltIcon, HeartIcon, SunIcon } from "@/components/icons";
+import { BoltIcon, GemIcon, HeartIcon, SunIcon } from "@/components/icons";
 import { GoalRing, useHeartCountdown } from "@/components/stats";
 import { Tala } from "@/components/tala";
 import { ButtonLink } from "@/components/ui";
@@ -29,6 +30,42 @@ function useCountUp(to: number, ms = 900) {
     return () => cancelAnimationFrame(frame);
   }, [to, ms, reduced]);
   return reduced ? to : value;
+}
+
+/** Gem lines under the XP breakdown, the reason a lesson paid nothing, and a nudge to claim ready quests. */
+function GemRows({ result }: { result: LessonResult }) {
+  const { gems, questsReady } = result;
+  const note =
+    result.kind === "PRACTICE"
+      ? "Practice earns gems through quests"
+      : gems.repeat
+        ? "No gems for a repeat today"
+        : gems.capped
+          ? "Daily lesson gems reached"
+          : null;
+  if (gems.lines.length === 0 && !note && questsReady === 0) return null;
+  return (
+    <div className="w-full space-y-1 text-left">
+      <ul className="space-y-1">
+        {gems.lines.map((line) => (
+          <li key={line.label} className="flex justify-between rounded-xl px-3 py-1.5 odd:bg-seaglass">
+            <span>{line.label}</span>
+            <span className="inline-flex items-center gap-1 font-bold text-lagoon">
+              <GemIcon size={16} className="text-lagoon-bright" />+{line.amount} gems
+            </span>
+          </li>
+        ))}
+      </ul>
+      {note && <p className="px-3 text-ink-soft">{note}</p>}
+      {questsReady > 0 && (
+        <p className="px-3 font-bold">
+          <Link href="/learn#quests" className="text-lagoon hover:underline">
+            {questsReady} {questsReady === 1 ? "quest" : "quests"} ready to claim
+          </Link>
+        </p>
+      )}
+    </div>
+  );
 }
 
 export function LessonResults({ result, total }: { result: LessonResult; total: number }) {
@@ -83,6 +120,8 @@ export function LessonResults({ result, total }: { result: LessonResult; total: 
           </li>
         )}
       </ul>
+
+      <GemRows result={result} />
 
       <div className="flex items-center gap-4 rounded-3xl border-2 border-line bg-surface p-4 text-left">
         <GoalRing xp={result.todayXp} goal={result.dailyGoalXp} size={72} />
