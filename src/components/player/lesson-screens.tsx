@@ -41,7 +41,9 @@ function GemRows({ result }: { result: LessonResult }) {
         ? "Practice earns gems through quests"
         : null
       : gems.repeat
-        ? "No gems for a repeat today"
+        ? gems.lines.length === 0
+          ? "No gems for a repeat today"
+          : "No other gems for a repeat today"
         : gems.capped
           ? "Daily lesson gems reached"
           : null;
