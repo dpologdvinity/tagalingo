@@ -259,6 +259,7 @@ model LessonAttempt {
   answers     AttemptAnswer[]
 
   @@index([userId, startedAt])
+  @@index([userId, completedAt])
   @@index([skillId])
   @@index([unitId])
   @@index([patternId])
