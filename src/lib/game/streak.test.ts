@@ -211,9 +211,26 @@ describe("settleStreak", () => {
   });
 
   it("a freeze held before the day ends covers it", () => {
-    // Bought on the 8th with no lesson, then the app is opened on the 9th.
-    const result = settleStreak(held({ streakFreezes: 1 }), "2026-12-09");
-    expect(result.kind).toBe("bridged");
+    // Tuesday: nothing is judged yet, so a freeze bought now is still held on Wednesday.
+    expect(settleStreak(held({ streakFreezes: 0 }), "2026-12-08")).toEqual({ kind: "none" });
+    expect(settleStreak(held({ streakFreezes: 1 }), "2026-12-09")).toMatchObject({
+      kind: "bridged",
+      frozenDays: ["2026-12-08"],
+    });
+  });
+
+  it("keeps the freeze when two days were missed and only one is held", () => {
+    expect(settleStreak(held({ streakFreezes: 1 }), "2026-12-10")).toEqual({
+      kind: "broken",
+      missedDays: 2,
+      state: held({ streakFreezes: 1, streakBrokenOn: "2026-12-10" }),
+    });
+  });
+
+  it("continues a bridged streak with the next lesson", () => {
+    const settled = settleStreak(held(), "2026-12-09");
+    if (settled.kind !== "bridged") throw new Error("expected bridged");
+    expect(applyLessonToStreak(settled.state, "2026-12-09")).toMatchObject({ currentStreak: 11, extended: true });
   });
 
   it("counts calendar days across the end of DST", () => {
@@ -238,11 +255,17 @@ describe("settleStreak", () => {
   });
 
   it("treats a day skipped by an eastward timezone change as missed", () => {
-    const today = dayKey(new Date("2026-12-29T04:00:00Z"), "Asia/Manila");
+    const instant = new Date("2026-12-29T04:00:00Z");
+    const today = dayKey(instant, "Asia/Manila");
     expect(today).toBe("2026-12-29");
+    expect(dayKey(instant, "America/Los_Angeles")).toBe("2026-12-28");
     expect(settleStreak(held({ lastStreakDay: "2026-12-27" }), today)).toMatchObject({
       kind: "bridged",
       frozenDays: ["2026-12-28"],
+    });
+    expect(settleStreak(held({ lastStreakDay: "2026-12-27", streakFreezes: 0 }), today)).toMatchObject({
+      kind: "broken",
+      missedDays: 1,
     });
   });
 
