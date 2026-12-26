@@ -939,4 +939,23 @@ describe("gems", () => {
     expect(await db.streakFreezeUse.count({ where: { userId: user.id } })).toBe(1);
     await expectLedgerConsistent(user.id);
   });
+
+  it("a lesson that continues the streak clears an older broken marker", async () => {
+    const now = new Date();
+    // Judged broken on today's date, then the learner moved west so yesterday's streak is still alive.
+    await db.user.update({
+      where: { id: user.id },
+      data: {
+        currentStreak: 5,
+        longestStreak: 5,
+        lastStreakDay: dayKeyDaysAgo(now, 1, TZ),
+        streakBrokenOn: dayKey(now, TZ),
+        streakFreezes: 1,
+      },
+    });
+    const [first] = await firstLessons();
+    const { result } = await playPerfect(first.id);
+    expect(result.streak).toBe(6);
+    expect(await db.user.findUniqueOrThrow({ where: { id: user.id } })).toMatchObject({ streakBrokenOn: null });
+  });
 });
