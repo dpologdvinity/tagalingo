@@ -33,7 +33,7 @@ import type { GemReason } from "../src/lib/game/gems";
 import { weekStartUtc } from "../src/lib/game/league";
 import { QUEST_GEMS, QUEST_WINDOW_MS, dailyQuests, questProgress, tallyDayActivity } from "../src/lib/game/quests";
 import { SHOP_ITEMS } from "../src/lib/game/shop";
-import { addDays, dayKey, dayKeyDaysAgo, instantOnDayAgo } from "../src/lib/game/streak";
+import { addDays, dayKey, dayKeyDaysAgo, instantOnDayAgo, withinToday } from "../src/lib/game/streak";
 import { hash, rng } from "../src/lib/random";
 import { DEMO_ACCOUNT } from "../src/lib/demo";
 
@@ -44,6 +44,11 @@ const prisma = new PrismaClient({
 });
 const rand = rng(hash("tagalingo-seed"));
 const between = (lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1));
+/**
+ * The most today's seeded rows reach back from now (the attempt's start, 9 minutes, plus its answers).
+ * `withinToday` squeezes them to fit when the seed runs just after local midnight.
+ */
+const TODAY_SPAN_MS = 15 * 60_000;
 const DAY = 86_400_000;
 
 const RIVALS = [
@@ -128,7 +133,10 @@ async function seedDemoLearner(now: Date, timezone: string) {
   for (const daysAgo of activeDays) {
     const xp = daysAgo === 0 ? 15 : between(1, 4) * 10 + (rand() < 0.4 ? 5 : 0);
     const day = dayKeyDaysAgo(now, daysAgo, timezone);
-    const createdAt = instantOnDayAgo(now, daysAgo, timezone, daysAgo === 0 ? 1 : between(1, 600));
+    const createdAt =
+      daysAgo === 0
+        ? withinToday(now, timezone, 60_000, TODAY_SPAN_MS)
+        : instantOnDayAgo(now, daysAgo, timezone, between(1, 600));
     await prisma.xpEvent.create({ data: { userId: demo.id, amount: xp, reason: "lesson", createdAt } });
     await prisma.dailyActivity.create({
       data: { userId: demo.id, day, xp, lessons: Math.max(1, Math.round(xp / 15)) },
@@ -186,7 +194,7 @@ async function seedDemoRewards(demo: { id: string }, now: Date, timezone: string
     where: { order: 2, skill: { slug: "pagbati" } },
     include: { exercises: { where: { status: "APPROVED" }, orderBy: [{ order: "asc" }, { createdAt: "asc" }] } },
   });
-  const completedAt = instantOnDayAgo(now, 0, timezone, 5);
+  const completedAt = withinToday(now, timezone, 5 * 60_000, TODAY_SPAN_MS);
   const attempt = await prisma.lessonAttempt.create({
     data: {
       userId: demo.id,
@@ -194,7 +202,7 @@ async function seedDemoRewards(demo: { id: string }, now: Date, timezone: string
       lessonId: lesson.id,
       status: "COMPLETED",
       exerciseIds: lesson.exercises.map((e) => e.id),
-      startedAt: new Date(completedAt.getTime() - 4 * 60_000),
+      startedAt: withinToday(now, timezone, 9 * 60_000, TODAY_SPAN_MS),
       completedAt,
       mistakes: 0,
       xpAwarded: 15,
@@ -207,7 +215,7 @@ async function seedDemoRewards(demo: { id: string }, now: Date, timezone: string
       exerciseId: e.id,
       correct: true,
       answer: {},
-      createdAt: new Date(completedAt.getTime() - (lesson.exercises.length - i) * 10_000),
+      createdAt: withinToday(now, timezone, 5 * 60_000 + (lesson.exercises.length - i) * 10_000, TODAY_SPAN_MS),
     })),
   });
 
@@ -218,9 +226,11 @@ async function seedDemoRewards(demo: { id: string }, now: Date, timezone: string
   const plan = (daysAgo: number, reason: GemReason, sourceKey: string, amount: number) => {
     const seq = perDay.get(daysAgo) ?? 0;
     perDay.set(daysAgo, seq + 1);
-    // Today's rows sit just after the attempt (3, 2 and 1 minutes ago); older days sit mid-afternoon.
+    // Today's rows sit just after the attempt (4, 3 and 2 minutes ago); older days sit mid-afternoon.
     const at =
-      daysAgo === 0 ? instantOnDayAgo(now, 0, timezone, 4 - seq) : instantOnDayAgo(now, daysAgo, timezone, 300);
+      daysAgo === 0
+        ? withinToday(now, timezone, (4 - seq) * 60_000, TODAY_SPAN_MS)
+        : instantOnDayAgo(now, daysAgo, timezone, 300);
     rows.push({ at: new Date(at.getTime() + (daysAgo === 0 ? 0 : seq * 1000)), reason, sourceKey, amount });
   };
   const dayOf = (daysAgo: number) => dayKeyDaysAgo(now, daysAgo, timezone);

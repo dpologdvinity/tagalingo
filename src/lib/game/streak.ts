@@ -120,3 +120,28 @@ export function visibleStreak(state: Pick<StreakState, "currentStreak" | "lastSt
   if (!state.lastStreakDay) return 0;
   return state.lastStreakDay === today || state.lastStreakDay === addDays(today, -1) ? state.currentStreak : 0;
 }
+
+/** The first instant of the local calendar day containing `now` in `timeZone` (found by bisection, so DST-safe). */
+export function startOfLocalDay(now: Date, timeZone: string): Date {
+  const today = dayKey(now, timeZone);
+  let lo = now.getTime() - 25 * HOUR_MS; // always on an earlier day
+  let hi = now.getTime(); // always on today
+  while (hi - lo > 1) {
+    const mid = lo + Math.floor((hi - lo) / 2);
+    if (dayKey(new Date(mid), timeZone) === today) hi = mid;
+    else lo = mid;
+  }
+  return new Date(hi);
+}
+
+/**
+ * An instant `offsetMs` before `now` that never leaves today's local day, for seed data that wants
+ * today's rows spread over a few minutes. Just after local midnight there isn't room, so offsets are
+ * scaled down together (keeping their order) to fit in the time since midnight; with room to spare
+ * the result is exactly `now - offsetMs`. `maxOffsetMs` is the largest offset the caller will use.
+ */
+export function withinToday(now: Date, timeZone: string, offsetMs: number, maxOffsetMs: number): Date {
+  const room = now.getTime() - startOfLocalDay(now, timeZone).getTime();
+  const scale = Math.min(1, Math.max(0, room - 1000) / maxOffsetMs);
+  return new Date(now.getTime() - Math.round(offsetMs * scale));
+}
