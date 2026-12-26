@@ -6,8 +6,9 @@
  *  3. Reviewed exercises from content/tagalog/exercises/*.json (status APPROVED). Imported tables and
  *     exercises have no reviewer account; their review note says who reviewed them.
  *     Lessons without reviewed exercises get stub-generated DRAFTs, waiting in /studio.
- *  4. A demo account (also a reviewer) with a 7-day streak and partial progress, plus 24
- *     other learners so the weekly leaderboard looks alive.
+ *  4. A demo account (also a reviewer) with a 7-day streak (one day covered by a streak freeze) and
+ *     partial progress, plus 24 other learners so the weekly leaderboard looks alive. The demo also
+ *     has a gem ledger (107 gems, one freeze held) and a part-done quest day (rewards design §7).
  *
  * Demo login: demo@tagalingo.app / tagalingo-demo
  *
@@ -27,7 +28,11 @@ import {
 } from "../src/lib/content/persist";
 import { COURSE_FILE, CONTENT_DIR } from "../src/lib/content/paths";
 import { LOCAL_DATABASE_URL } from "../src/lib/env-defaults";
+import { GEM_RULES, STREAK_MILESTONES, milestoneKey, perfectKey, questKey, lessonKey } from "../src/lib/game/gems";
+import type { GemReason } from "../src/lib/game/gems";
 import { weekStartUtc } from "../src/lib/game/league";
+import { QUEST_GEMS, QUEST_WINDOW_MS, dailyQuests, questProgress, tallyDayActivity } from "../src/lib/game/quests";
+import { SHOP_ITEMS } from "../src/lib/game/shop";
 import { addDays, dayKey, dayKeyDaysAgo, instantOnDayAgo } from "../src/lib/game/streak";
 import { hash, rng } from "../src/lib/random";
 import { DEMO_ACCOUNT } from "../src/lib/demo";
@@ -116,16 +121,9 @@ async function seedDemoLearner(now: Date, timezone: string) {
   });
   const finished = [...skills.slice(0, 3).flatMap((s) => s.lessons), ...(skills[3]?.lessons.slice(0, 1) ?? [])];
 
-  // Activity history: a current 7-day streak (incl. today), a gap, an older 12-day streak, scattered days.
-  const activeDays = [
-    ...Array.from({ length: 7 }, (_, i) => i),
-    ...Array.from({ length: 12 }, (_, i) => 8 + i),
-    25,
-    27,
-    30,
-    33,
-    41,
-  ];
+  // Activity history: a current 7-day streak (incl. today) with day 3 covered by a streak freeze,
+  // a gap on day 8, an older 12-day streak on days 9-20, then scattered days.
+  const activeDays = [0, 1, 2, 4, 5, 6, 7, ...Array.from({ length: 12 }, (_, i) => 9 + i), 26, 28, 31, 34, 42];
   let totalXp = 0;
   for (const daysAgo of activeDays) {
     const xp = daysAgo === 0 ? 15 : between(1, 4) * 10 + (rand() < 0.4 ? 5 : 0);
@@ -159,9 +157,180 @@ async function seedDemoLearner(now: Date, timezone: string) {
   });
   await prisma.user.update({
     where: { id: demo.id },
-    data: { totalXp, currentStreak: 7, longestStreak: 12, lastStreakDay: dayKey(now, timezone) },
+    data: { totalXp, currentStreak: 7, longestStreak: 12, lastStreakDay: dayKey(now, timezone), streakFreezes: 1 },
+  });
+  await prisma.streakFreezeUse.create({
+    data: { userId: demo.id, day: dayKeyDaysAgo(now, 3, timezone), usedAt: instantOnDayAgo(now, 2, timezone, 600) },
   });
   return demo;
+}
+
+/** One planned ledger row; `balanceAfter` is accumulated once the rows are sorted by time. */
+type PlannedGems = { at: Date; reason: GemReason; sourceKey: string; amount: number };
+
+/**
+ * Gems and quests for the demo learner (rewards design §7). Runs after the exercises are imported
+ * because it needs their ids. Gives the demo today's finished Pagbati lesson 2 (every answer
+ * correct, so spaced review stays caught up), the whole ledger, and a final guard that throws if
+ * the result drifts from 107 gems, one held freeze and exactly one claimed quest.
+ */
+async function seedDemoRewards(demo: { id: string }, now: Date, timezone: string) {
+  // The seven finished lessons, before today's attempt exists.
+  const finishedAttempts = await prisma.lessonAttempt.findMany({
+    where: { userId: demo.id, kind: "LESSON", status: "COMPLETED" },
+    orderBy: { completedAt: "asc" },
+    select: { lessonId: true, mistakes: true, completedAt: true },
+  });
+
+  const lesson = await prisma.lesson.findFirstOrThrow({
+    where: { order: 2, skill: { slug: "pagbati" } },
+    include: { exercises: { where: { status: "APPROVED" }, orderBy: [{ order: "asc" }, { createdAt: "asc" }] } },
+  });
+  const completedAt = instantOnDayAgo(now, 0, timezone, 5);
+  const attempt = await prisma.lessonAttempt.create({
+    data: {
+      userId: demo.id,
+      kind: "LESSON",
+      lessonId: lesson.id,
+      status: "COMPLETED",
+      exerciseIds: lesson.exercises.map((e) => e.id),
+      startedAt: new Date(completedAt.getTime() - 4 * 60_000),
+      completedAt,
+      mistakes: 0,
+      xpAwarded: 15,
+    },
+  });
+  // Answers are never re-graded once an attempt is complete, so the payload can be empty.
+  await prisma.attemptAnswer.createMany({
+    data: lesson.exercises.map((e, i) => ({
+      attemptId: attempt.id,
+      exerciseId: e.id,
+      correct: true,
+      answer: {},
+      createdAt: new Date(completedAt.getTime() - (lesson.exercises.length - i) * 10_000),
+    })),
+  });
+
+  // The ledger as a declarative list; each row gets its own second so ties never reorder it.
+  const today = dayKey(now, timezone);
+  const rows: PlannedGems[] = [];
+  const perDay = new Map<number, number>();
+  const plan = (daysAgo: number, reason: GemReason, sourceKey: string, amount: number) => {
+    const seq = perDay.get(daysAgo) ?? 0;
+    perDay.set(daysAgo, seq + 1);
+    // Today's rows sit just after the attempt (3, 2 and 1 minutes ago); older days sit mid-afternoon.
+    const at =
+      daysAgo === 0 ? instantOnDayAgo(now, 0, timezone, 4 - seq) : instantOnDayAgo(now, daysAgo, timezone, 300);
+    rows.push({ at: new Date(at.getTime() + (daysAgo === 0 ? 0 : seq * 1000)), reason, sourceKey, amount });
+  };
+  const dayOf = (daysAgo: number) => dayKeyDaysAgo(now, daysAgo, timezone);
+  const mediumQuest = (daysAgo: number) => {
+    const q = dailyQuests(demo.id, dayOf(daysAgo)).find((d) => d.tier === "medium")!;
+    return questKey(dayOf(daysAgo), q.key);
+  };
+  const daysAgoOf = (instant: Date) => {
+    for (let d = 0; d < 60; d++) if (dayKey(instant, timezone) === dayOf(d)) return d;
+    throw new Error("seed: finished lesson older than 60 days");
+  };
+
+  for (const a of finishedAttempts) {
+    const completed = a.completedAt!;
+    const daysAgo = daysAgoOf(completed);
+    plan(daysAgo, "LESSON", lessonKey(a.lessonId!, dayKey(completed, timezone)), GEM_RULES.lesson);
+    if (a.mistakes === 0)
+      plan(daysAgo, "PERFECT_LESSON", perfectKey(a.lessonId!, dayKey(completed, timezone)), GEM_RULES.perfect);
+  }
+  // One medium quest per lesson day from 20 to 1 days ago (days 3 and 8 had none).
+  for (let d = 20; d >= 1; d--) if (d !== 3 && d !== 8) plan(d, "QUEST", mediumQuest(d), QUEST_GEMS.medium);
+  plan(14, "STREAK_MILESTONE", milestoneKey(STREAK_MILESTONES[0].days), STREAK_MILESTONES[0].gems);
+  plan(7, "STREAK_FREEZE", "purchase:seed-freeze-consumed", -SHOP_ITEMS.streak_freeze.price);
+  plan(2, "STREAK_FREEZE", "purchase:seed-freeze-held", -SHOP_ITEMS.streak_freeze.price);
+  plan(0, "LESSON", lessonKey(lesson.id, today), GEM_RULES.lesson);
+  plan(0, "PERFECT_LESSON", perfectKey(lesson.id, today), GEM_RULES.perfect);
+  const easy = dailyQuests(demo.id, today).find((q) => q.tier === "easy")!;
+  plan(0, "QUEST", questKey(today, easy.key), QUEST_GEMS.easy);
+
+  rows.sort((a, b) => a.at.getTime() - b.at.getTime());
+  let balance = 0;
+  const data = rows.map((r) => {
+    balance += r.amount;
+    if (balance < 0) throw new Error(`seed: ledger balance went negative at ${r.sourceKey}`);
+    return {
+      userId: demo.id,
+      amount: r.amount,
+      reason: r.reason,
+      sourceKey: r.sourceKey,
+      day: dayKey(r.at, timezone),
+      balanceAfter: balance,
+      createdAt: r.at,
+    };
+  });
+  await prisma.gemTransaction.createMany({ data });
+  await prisma.user.update({ where: { id: demo.id }, data: { gems: balance } });
+
+  await assertDemoRewards(demo.id, now, timezone);
+}
+
+/**
+ * Guard for `seedDemoRewards`: recompute today's quests from the rows (the pure functions the app
+ * uses, over the same query shape as `getDayActivity`) and throw unless the demo ends with 107
+ * gems matching the ledger sum, one freeze held and exactly one quest claimed.
+ */
+async function assertDemoRewards(userId: string, now: Date, timezone: string) {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  const sum = (await prisma.gemTransaction.aggregate({ where: { userId }, _sum: { amount: true } }))._sum.amount ?? 0;
+  const today = dayKey(now, timezone);
+  const window = { gte: new Date(now.getTime() - QUEST_WINDOW_MS), lte: now };
+  const [xpEvents, attempts, answers, claimed] = await Promise.all([
+    prisma.xpEvent.findMany({ where: { userId, createdAt: window }, select: { amount: true, createdAt: true } }),
+    prisma.lessonAttempt.findMany({
+      where: { userId, status: "COMPLETED", completedAt: window },
+      select: { kind: true, mistakes: true, completedAt: true },
+    }),
+    prisma.attemptAnswer.findMany({
+      where: {
+        correct: true,
+        createdAt: window,
+        attempt: { userId },
+        OR: [{ exercise: { type: "listen_select" } }, { exercise: { patterns: { some: {} } } }],
+      },
+      select: {
+        attemptId: true,
+        exerciseId: true,
+        createdAt: true,
+        exercise: { select: { type: true, _count: { select: { patterns: true } } } },
+      },
+    }),
+    prisma.gemTransaction.findMany({ where: { userId, reason: "QUEST", day: today }, select: { sourceKey: true } }),
+  ]);
+  const activity = tallyDayActivity(
+    {
+      xpEvents,
+      attempts: attempts.flatMap((a) => (a.completedAt ? [{ ...a, completedAt: a.completedAt }] : [])),
+      answers: answers.map((a) => ({
+        attemptId: a.attemptId,
+        exerciseId: a.exerciseId,
+        createdAt: a.createdAt,
+        listening: a.exercise.type === "listen_select",
+        grammar: a.exercise._count.patterns > 0,
+      })),
+    },
+    today,
+    timezone,
+  );
+  const quests = dailyQuests(userId, today).map((q) => ({
+    key: q.key,
+    tier: q.tier,
+    ...questProgress(q, activity),
+    claimed: claimed.some((c) => c.sourceKey === questKey(today, q.key)),
+  }));
+  const problems: string[] = [];
+  if (sum !== 107) problems.push(`ledger sums to ${sum}, expected 107`);
+  if (user.gems !== sum) problems.push(`balance ${user.gems} differs from the ledger sum ${sum}`);
+  if (user.streakFreezes !== 1) problems.push(`holds ${user.streakFreezes} freezes, expected 1`);
+  if (quests.filter((q) => q.claimed).length !== 1) problems.push("expected exactly one claimed quest today");
+  if (quests.some((q) => q.claimed && !q.complete)) problems.push("a claimed quest is not complete");
+  if (problems.length > 0) throw new Error(`seed: demo rewards check failed: ${problems.join("; ")}`);
 }
 
 async function seedRivals(now: Date) {
@@ -243,11 +412,12 @@ async function main() {
   await wipe();
   await syncCourseStructure(prisma, course);
 
-  if (withDemo) await seedDemoLearner(now, timezone);
+  const demo = withDemo ? await seedDemoLearner(now, timezone) : null;
   // Reviewed content is imported without a reviewer: the files keep no reviewer, each row's
   // reviewNote says who reviewed it, and the demo learner must not show up as its reviewer.
   const verbTables = await importVerbTables(prisma, course, CONTENT_DIR);
   const reviewed = await importApprovedExercises(prisma, CONTENT_DIR);
+  if (demo) await seedDemoRewards(demo, now, timezone);
 
   // Anything without reviewed content starts life as stub drafts in the Studio review queue.
   const { drafts } = await generateDraftsForEmptyLessons(prisma, course);
