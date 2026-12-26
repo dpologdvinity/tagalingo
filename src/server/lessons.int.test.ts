@@ -777,7 +777,6 @@ describe("gems", () => {
       repeat: false,
     });
     expect(result.gems.lines.map((l) => l.amount)).toEqual([GEM_RULES.lesson, GEM_RULES.perfect]);
-    expect(result.questsReady).toBe(0);
     expect(await gemsOf()).toBe(GEM_RULES.lesson + GEM_RULES.perfect);
     await expectLedgerConsistent(user.id);
   });

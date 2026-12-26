@@ -41,6 +41,7 @@ import { canPlayLesson } from "./course";
 import { attemptGrammar, cardOf, weakestPatterns, type LessonCard } from "./grammar";
 import { getDueReviewIds } from "./review";
 import { creditGems, lessonGemsToday, paidKeys } from "./gems";
+import { countQuestsReady } from "./quests";
 import { settleStreakInTx } from "./streak";
 
 export class LessonError extends Error {
@@ -405,7 +406,7 @@ export type LessonResult = {
     /** A lesson that had already paid its lesson gems today. */
     repeat: boolean;
   };
-  /** Quests complete but unclaimed; filled in by the quest system, 0 until then. */
+  /** Quests complete but unclaimed, counted after this completion. */
   questsReady: number;
 };
 
@@ -542,7 +543,7 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
         capped,
         repeat,
       },
-      questsReady: 0,
+      questsReady: await countQuestsReady(tx, updated, now),
     };
   });
 }
