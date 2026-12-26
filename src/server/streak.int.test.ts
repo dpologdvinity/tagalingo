@@ -60,6 +60,18 @@ describe("settleStreakFreezes", () => {
     expect(await frozenDays()).toEqual(["2026-12-08"]);
   });
 
+  it("a freeze bought between the stale read and the settlement is not wiped out", async () => {
+    await db.user.update({ where: { id: user.id }, data: { streakFreezes: 1 } });
+    const stale = await fresh();
+    await db.user.update({ where: { id: user.id }, data: { streakFreezes: 2 } }); // a purchase lands after the read
+
+    // Settlement bridges Dec 8 with one freeze: from the row re-read under the lock that leaves 1, not 0.
+    const result = await settleStreakFreezes(stale, at(9));
+    expect(result).toMatchObject({ streakFreezes: 1, lastStreakDay: "2026-12-08" });
+    expect(await fresh()).toMatchObject({ streakFreezes: 1, lastStreakDay: "2026-12-08" });
+    expect(await frozenDays()).toEqual(["2026-12-08"]);
+  });
+
   it("parallel settlements agree with the stored row and write one set of freeze days", async () => {
     await db.user.update({ where: { id: user.id }, data: { streakFreezes: 2 } });
     const stale = await fresh();
