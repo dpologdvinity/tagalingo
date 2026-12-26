@@ -37,7 +37,9 @@ function GemRows({ result }: { result: LessonResult }) {
   const { gems, questsReady } = result;
   const note =
     result.kind === "PRACTICE"
-      ? "Practice earns gems through quests"
+      ? gems.lines.length === 0
+        ? "Practice earns gems through quests"
+        : null
       : gems.repeat
         ? "No gems for a repeat today"
         : gems.capped

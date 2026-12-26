@@ -150,11 +150,11 @@ export async function paidKeys(tx: Prisma.TransactionClient, userId: string, key
 export async function getGemHistory(
   userId: string,
   limit = 10,
-): Promise<{ reason: GemReason; amount: number; day: string; createdAt: Date }[]> {
+): Promise<{ id: string; reason: GemReason; amount: number; day: string; createdAt: Date }[]> {
   return db.gemTransaction.findMany({
     where: { userId },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit,
-    select: { reason: true, amount: true, day: true, createdAt: true },
+    select: { id: true, reason: true, amount: true, day: true, createdAt: true },
   });
 }

@@ -7,7 +7,8 @@ import { heartRefillMs } from "@/lib/env";
 import { liveHearts, MAX_HEARTS } from "@/lib/game/hearts";
 import { weekStartUtc } from "@/lib/game/league";
 import { MAX_STREAK_FREEZES } from "@/lib/game/shop";
-import { addDays, dayKey, daysBetween, trailingFrozenDays, visibleStreak } from "@/lib/game/streak";
+import { addDays, dayKey, visibleStreak } from "@/lib/game/streak";
+import { FROZEN_NOTICE_WINDOW_DAYS, streakNoticeFor, type StreakNotice } from "@/lib/game/streak-notice";
 import type { User } from "@/generated/prisma/client";
 import { canReview } from "@/lib/roles";
 
@@ -33,10 +34,6 @@ export type LearnerStats = {
   streakNotice: StreakNotice | null;
 };
 
-/** `frozen`: freezes covered the last `days` days; `ended`: the streak was judged over today. */
-export type StreakNotice =
-  { kind: "frozen"; days: number } | { kind: "ended"; length: number; missedDays: number; freezesKept: number };
-
 export async function getLearnerStats(user: User, now = new Date()): Promise<LearnerStats> {
   const today = dayKey(now, user.timezone);
   const yesterday = addDays(today, -1);
@@ -44,28 +41,22 @@ export async function getLearnerStats(user: User, now = new Date()): Promise<Lea
     db.dailyActivity.findUnique({ where: { userId_day: { userId: user.id, day: today } } }),
     db.xpEvent.aggregate({ where: { userId: user.id, createdAt: { gte: weekStartUtc(now) } }, _sum: { amount: true } }),
     db.streakFreezeUse.findMany({
-      where: { userId: user.id, day: { gte: addDays(today, -MAX_STREAK_FREEZES), lte: yesterday } },
+      where: { userId: user.id, day: { gte: addDays(today, -FROZEN_NOTICE_WINDOW_DAYS), lte: yesterday } },
       select: { day: true },
     }),
   ]);
+  // Freezes bought today came after any break judged today (settlement runs first), so the notice excludes them.
+  const freezesBoughtToday =
+    user.streakBrokenOn === today
+      ? await db.gemTransaction.count({ where: { userId: user.id, reason: "STREAK_FREEZE", day: today } })
+      : 0;
+  const streakNotice = streakNoticeFor(
+    user,
+    today,
+    frozenRows.map((r) => r.day),
+    freezesBoughtToday,
+  );
   const streakSafeToday = user.lastStreakDay === today;
-  let streakNotice: StreakNotice | null = null;
-  if (!streakSafeToday && user.currentStreak > 0 && user.lastStreakDay) {
-    if (user.streakBrokenOn === today) {
-      streakNotice = {
-        kind: "ended",
-        length: user.currentStreak,
-        missedDays: daysBetween(user.lastStreakDay, today) - 1,
-        freezesKept: user.streakFreezes,
-      };
-    } else {
-      const days = trailingFrozenDays(
-        frozenRows.map((r) => r.day),
-        yesterday,
-      );
-      if (days > 0 && user.lastStreakDay === yesterday) streakNotice = { kind: "frozen", days };
-    }
-  }
   const hearts = liveHearts(user, now, heartRefillMs());
   return {
     name: user.name,
