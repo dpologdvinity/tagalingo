@@ -79,8 +79,12 @@ export async function buyShopItem(
 
     const done = await tx.gemTransaction.findFirst({
       where: { userId, sourceKey: purchaseKey(requestId) },
-      select: { id: true },
+      select: { reason: true },
     });
+    // A requestId belongs to one purchase: reusing it for another item is a client bug, not a repeat.
+    if (done && done.reason !== SHOP_ITEMS[item].reason) {
+      throw new RewardsError("invalid", "That purchase request was already used for a different item.");
+    }
     if (done) return { gems: user.gems, streakFreezes: user.streakFreezes, hearts: live.hearts, alreadyDone: true };
 
     const check = canBuy(item, { gems: user.gems, streakFreezes: user.streakFreezes, hearts: live.hearts });

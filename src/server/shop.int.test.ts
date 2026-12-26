@@ -99,6 +99,16 @@ describe("buyShopItem", () => {
     await expectLedgerConsistent(user.id);
   });
 
+  it("a reused requestId for a different item is refused, not reported as done", async () => {
+    await grantGems(user.id, 200);
+    await db.user.update({ where: { id: user.id }, data: { hearts: 2 } });
+    const requestId = randomUUID();
+    await buyShopItem(user.id, "streak_freeze", requestId, NOW);
+    expect(await refusal(buyShopItem(user.id, "heart_refill", requestId, NOW))).toBe("invalid");
+    expect(await fresh()).toMatchObject({ gems: 200 - FREEZE, hearts: 2 });
+    await expectLedgerConsistent(user.id);
+  });
+
   it("the same requestId racing in parallel buys once", async () => {
     await grantGems(user.id, 200);
     const requestId = randomUUID();
