@@ -36,8 +36,10 @@ function ActivityCalendar({
           : xp < 45
             ? "bg-mango"
             : "bg-mango-deep";
-  const activeDays = [...days.values()].filter((x) => x > 0).length;
-  const frozenDays = [...frozen].filter((d) => d <= today).length;
+  // Only days the grid shows count: the query reaches a day further back than its first cell.
+  const shown = (day: string) => day >= start && day <= today;
+  const activeDays = [...days].filter(([day, xp]) => xp > 0 && shown(day)).length;
+  const frozenDays = [...frozen].filter(shown).length;
   return (
     <figure>
       <div

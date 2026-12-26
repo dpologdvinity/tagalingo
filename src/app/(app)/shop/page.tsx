@@ -97,8 +97,8 @@ export default async function ShopPage() {
           <p className="mt-2 text-ink-soft">Nothing yet. Finish a lesson to earn your first gems.</p>
         ) : (
           <ul className="mt-2 space-y-1">
-            {view.history.map((row, i) => (
-              <li key={i} className="flex justify-between gap-3 rounded-xl px-3 py-1.5 odd:bg-seaglass">
+            {view.history.map((row) => (
+              <li key={row.id} className="flex justify-between gap-3 rounded-xl px-3 py-1.5 odd:bg-seaglass">
                 <span>
                   {GEM_REASON_LABEL[row.reason]} <span className="text-sm text-ink-soft">{row.day}</span>
                 </span>

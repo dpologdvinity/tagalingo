@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_HEARTS } from "./hearts";
-import { MAX_STREAK_FREEZES, SHOP_ITEMS, SHOP_ITEM_IDS, canBuy } from "./shop";
+import { MAX_STREAK_FREEZES, SHOP_ITEMS, SHOP_ITEM_IDS, canBuy, freezeCount } from "./shop";
 
 describe("shop", () => {
   it("pins the prices and the freeze cap", () => {
@@ -52,5 +52,13 @@ describe("shop", () => {
     expect(
       canBuy("heart_refill", { gems: SHOP_ITEMS.heart_refill.price, streakFreezes: 0, hearts: MAX_HEARTS - 1 }),
     ).toEqual({ ok: true });
+  });
+});
+
+describe("freezeCount", () => {
+  it("pluralises", () => {
+    expect(freezeCount(0)).toBe("0 streak freezes");
+    expect(freezeCount(1)).toBe("1 streak freeze");
+    expect(freezeCount(2)).toBe("2 streak freezes");
   });
 });

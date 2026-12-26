@@ -44,14 +44,7 @@ export function QuestsPanel({ quests }: { quests: QuestView[] }) {
                 {q.gems} gems
               </p>
             </div>
-            {q.claimed ? (
-              <span className="inline-flex shrink-0 items-center gap-1 font-bold text-lagoon">
-                <span aria-hidden>✓</span>
-                <span>Claimed</span>
-              </span>
-            ) : q.complete ? (
-              <ClaimButton questKey={q.key} />
-            ) : null}
+            {(q.complete || q.claimed) && <ClaimButton questKey={q.key} claimed={q.claimed} />}
           </li>
         ))}
       </ul>

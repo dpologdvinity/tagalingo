@@ -70,7 +70,7 @@ export function StatStrip({ stats }: { stats: LearnerStats }) {
       </span>
       <Link
         href="/shop"
-        aria-label={`${stats.gems} gems, open the shop`}
+        aria-label={`${stats.gems.toLocaleString()} gems, open the shop`}
         title="Gems: open the shop"
         className="inline-flex items-center gap-1 rounded-lg text-lagoon hover:underline"
       >
