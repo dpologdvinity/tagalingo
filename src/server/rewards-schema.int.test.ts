@@ -2,10 +2,14 @@
  * Integration tests for the rewards schema: the CHECK constraints Prisma can't express, the
  * per-learner idempotency key, and the ledger surviving content reloads (no FK to content tables).
  */
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { GemReason as PrismaGemReason } from "@/generated/prisma/enums";
 import type { GemReason } from "@/lib/game/gems";
+import { addDays, dayKey } from "@/lib/game/streak";
+import { settleStreakFreezes } from "@/server/streak";
+import { getLearnerStats } from "@/server/learner";
 import { expectLedgerConsistent, grantGems } from "@/test/ledger";
 
 let userId: string;
@@ -86,5 +90,40 @@ describe("rewards schema", () => {
     await grantGems(userId, 5);
     await grantGems(userId, 10);
     await expectLedgerConsistent(userId);
+  });
+});
+
+describe("lapsed-streaks data migration", () => {
+  /** The migration's SQL without comments, scoped to one learner so parallel test files are unaffected. */
+  const migrationFor = (id: string) =>
+    readFileSync("prisma/migrations/20261226140000_rewards_lapsed_streaks/migration.sql", "utf8")
+      .split("\n")
+      .filter((line) => !line.startsWith("--"))
+      .join("\n")
+      .replace(/;\s*$/, ` AND id = '${id}';`);
+
+  const learner = async (lastStreakDay: string) => {
+    const user = await db.user.update({
+      where: { id: userId },
+      data: { currentStreak: 12, longestStreak: 12, lastStreakDay, timezone: "UTC" },
+    });
+    await db.$executeRawUnsafe(migrationFor(user.id));
+    return db.user.findUniqueOrThrow({ where: { id: user.id } });
+  };
+
+  it("a learner lapsed for weeks gets no 'ended' notice after settlement", async () => {
+    const now = new Date();
+    const lapsed = await learner(addDays(dayKey(now, "UTC"), -21));
+    expect(lapsed).toMatchObject({ currentStreak: 0, longestStreak: 12 });
+    const settled = (await settleStreakFreezes(lapsed, now)) ?? lapsed;
+    expect((await getLearnerStats(settled, now)).streakNotice).toBeNull();
+  });
+
+  it("leaves a streak that is still alive alone", async () => {
+    const now = new Date();
+    for (const back of [0, 1, 2]) {
+      const user = await learner(addDays(dayKey(now, "UTC"), -back));
+      expect(user.currentStreak).toBe(12);
+    }
   });
 });
