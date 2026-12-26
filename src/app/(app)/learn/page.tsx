@@ -4,7 +4,9 @@ import { ButtonLink } from "@/components/ui";
 import { getPathForUser } from "@/server/course";
 import { getLearnerStats } from "@/server/learner";
 import { getDueReviewIds } from "@/server/review";
+import { getDailyQuests } from "@/server/quests";
 import { requireUser } from "@/server/session";
+import { QuestsPanel } from "./quests-panel";
 import { SkillPath } from "./skill-path";
 import { StreakNotice } from "./streak-notice";
 
@@ -12,10 +14,11 @@ export const metadata: Metadata = { title: "Learn" };
 
 export default async function LearnPage() {
   const user = await requireUser();
-  const [path, stats, due] = await Promise.all([
+  const [path, stats, due, quests] = await Promise.all([
     getPathForUser(user.id),
     getLearnerStats(user),
     getDueReviewIds(user.id),
+    getDailyQuests(user),
   ]);
   if (!path) {
     return (
@@ -46,6 +49,7 @@ export default async function LearnPage() {
           </span>
         </p>
       </section>
+      <QuestsPanel quests={quests} />
       <section
         aria-labelledby="spaced-review"
         className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-line bg-surface p-4"
