@@ -36,14 +36,28 @@ export async function settleStreakInTx(tx: Prisma.TransactionClient, user: User,
 
 /**
  * Settle on a request. The pure rule runs first, so a learner with nothing to settle costs no query.
- * Otherwise take the lock and re-read the user (another request may have settled already) before
- * settling, which keeps parallel requests from writing the same freeze days twice.
+ * Otherwise take the lock and re-read the user (another request may have settled or spent freezes
+ * already) before settling. Returns null when the user no longer exists.
  */
-export async function settleStreakFreezes(user: User, now: Date = new Date()): Promise<User> {
+export async function settleStreakFreezes(user: User, now: Date = new Date()): Promise<User | null> {
   if (settleStreak(user, dayKey(now, user.timezone)).kind === "none") return user;
   return db.$transaction(async (tx) => {
     await lockLearner(tx, user.id);
     const current = await tx.user.findUnique({ where: { id: user.id } });
-    return current ? settleStreakInTx(tx, current, now) : user;
+    return current ? settleStreakInTx(tx, current, now) : null;
   });
+}
+
+/**
+ * `settleStreakFreezes` for read paths: settlement there is an optimisation, because every write path
+ * settles again under the lock. A failure (lock wait, timeout, deadlock) is logged and the unsettled
+ * user returned, so pages keep working instead of erroring.
+ */
+export async function settleStreakFreezesOrKeep(user: User, now: Date = new Date()): Promise<User | null> {
+  try {
+    return await settleStreakFreezes(user, now);
+  } catch (error) {
+    console.error(`streak settlement failed for user ${user.id}`, error);
+    return user;
+  }
 }

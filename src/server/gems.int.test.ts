@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { SHOP_ITEMS } from "@/lib/game/shop";
 import { GEM_RULES, lessonKey, perfectKey, questKey, type GemCredit } from "@/lib/game/gems";
 import { expectLedgerConsistent, grantGems } from "@/test/ledger";
-import { creditGems, debitGems, getGemHistory, lessonGemsToday, paidKeys } from "./gems";
+import { GemLedgerError, creditGems, debitGems, getGemHistory, lessonGemsToday, paidKeys } from "./gems";
 import { lockLearner } from "./lock";
 
 const DAY = "2026-12-01";
@@ -114,7 +114,7 @@ describe("debitGems", () => {
           price: SHOP_ITEMS.streak_freeze.price,
         }),
       ),
-    ).rejects.toThrow();
+    ).rejects.toThrow(/insufficient gems or stale balance/);
     expect(await db.gemTransaction.count({ where: { userId, sourceKey: "purchase:r2" } })).toBe(0);
     await expectLedgerConsistent(userId);
   });
@@ -150,5 +150,54 @@ describe("ledger reads", () => {
     const history = await getGemHistory(userId, 1);
     expect(history).toHaveLength(1);
     expect(history[0]).toMatchObject({ reason: "QUEST", amount: 10, day: DAY });
+  });
+});
+
+describe("writer guards", () => {
+  it("credit rejects a stale balance and leaves no row", async () => {
+    await grantGems(userId, 200);
+    await expect(
+      inLock((tx) => creditGems(tx, { id: userId, gems: 100 }, DAY, [credit(questKey(DAY, "stale"), 5)])),
+    ).rejects.toThrow(/gem balance changed under the lock/);
+    expect(await db.gemTransaction.count({ where: { userId, sourceKey: questKey(DAY, "stale") } })).toBe(0);
+    await expectLedgerConsistent(userId);
+  });
+
+  it("debit rejects a stale balance that would still cover the price", async () => {
+    await grantGems(userId, 200);
+    await expect(
+      inLock((tx) =>
+        debitGems(tx, { id: userId, gems: 100 }, DAY, {
+          reason: "HEART_REFILL",
+          sourceKey: "purchase:stale",
+          price: 30,
+        }),
+      ),
+    ).rejects.toThrow(GemLedgerError);
+    expect(await db.gemTransaction.count({ where: { userId, sourceKey: "purchase:stale" } })).toBe(0);
+    await expectLedgerConsistent(userId);
+  });
+
+  it("debit with a used key throws a typed error instead of a unique violation", async () => {
+    await grantGems(userId, 200);
+    const debit = { reason: "HEART_REFILL" as const, sourceKey: "purchase:twice", price: 30 };
+    await inLock((tx, gems) => debitGems(tx, { id: userId, gems }, DAY, debit));
+    await expect(inLock((tx, gems) => debitGems(tx, { id: userId, gems }, DAY, debit))).rejects.toMatchObject({
+      code: "duplicate_key",
+    });
+    await expectLedgerConsistent(userId);
+  });
+
+  it.each([0, -5, 1.5, Number.NaN])("both writers reject the amount %s", async (amount) => {
+    await grantGems(userId, 100);
+    await expect(
+      inLock((tx, gems) => creditGems(tx, { id: userId, gems }, DAY, [credit(questKey(DAY, "bad"), amount)])),
+    ).rejects.toMatchObject({ code: "invalid_amount" });
+    await expect(
+      inLock((tx, gems) =>
+        debitGems(tx, { id: userId, gems }, DAY, { reason: "HEART_REFILL", sourceKey: "purchase:bad", price: amount }),
+      ),
+    ).rejects.toMatchObject({ code: "invalid_amount" });
+    await expectLedgerConsistent(userId);
   });
 });

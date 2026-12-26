@@ -28,6 +28,13 @@ export async function expectLedgerConsistent(userId: string): Promise<void> {
 /** Credits `amount` gems through one QUEST ledger row (unique key) and the matching balance. */
 export async function grantGems(userId: string, amount: number, day = "2000-01-01"): Promise<void> {
   await db.$transaction(async (tx) => {
+    // Same stamping rule as the app writer: strictly after the learner's latest row, on the app clock.
+    const last = await tx.gemTransaction.findFirst({
+      where: { userId },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: { createdAt: true },
+    });
+    const createdAt = new Date(last ? Math.max(Date.now(), last.createdAt.getTime() + 1) : Date.now());
     const user = await tx.user.update({ where: { id: userId }, data: { gems: { increment: amount } } });
     await tx.gemTransaction.create({
       data: {
@@ -37,6 +44,7 @@ export async function grantGems(userId: string, amount: number, day = "2000-01-0
         sourceKey: `quest:test:${randomUUID()}`,
         day,
         balanceAfter: user.gems,
+        createdAt,
       },
     });
   });
