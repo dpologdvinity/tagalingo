@@ -21,6 +21,15 @@ import { loadApprovedVerbTables } from "@/lib/content/grammar-persist";
 import { safeParseExercise, type ExerciseType, type ParsedExercise } from "@/lib/content/schema";
 import { gradeAnswer, type GradeContext } from "@/lib/game/grading";
 import { liveHearts, loseHeart, MAX_HEARTS } from "@/lib/game/hearts";
+import {
+  lessonGemCredits,
+  lessonKey,
+  milestoneCredits,
+  milestoneKey,
+  perfectKey,
+  STREAK_MILESTONES,
+  type GemCredit,
+} from "@/lib/game/gems";
 import { applyLessonToStreak, dayKey } from "@/lib/game/streak";
 import { effectiveStrength, updateStrength } from "@/lib/game/strength";
 import { xpForLesson, xpForPractice, type XpAward } from "@/lib/game/xp";
@@ -31,6 +40,8 @@ import { lockLearner } from "./lock";
 import { canPlayLesson } from "./course";
 import { attemptGrammar, cardOf, weakestPatterns, type LessonCard } from "./grammar";
 import { getDueReviewIds } from "./review";
+import { creditGems, lessonGemsToday, paidKeys } from "./gems";
+import { settleStreakInTx } from "./streak";
 
 export class LessonError extends Error {
   constructor(
@@ -384,6 +395,18 @@ export type LessonResult = {
   goalJustReached: boolean;
   /** Hearts won back by this attempt (practice restores one). */
   heartsRestored: number;
+  /** Gems this completion paid (answer-free): the ledger lines, their total and the new balance. */
+  gems: {
+    lines: { label: string; amount: number }[];
+    total: number;
+    balance: number;
+    /** The daily lesson-gem cap trimmed or dropped a credit. */
+    capped: boolean;
+    /** A lesson that had already paid its lesson gems today. */
+    repeat: boolean;
+  };
+  /** Quests complete but unclaimed; filled in by the quest system, 0 until then. */
+  questsReady: number;
 };
 
 export async function completeAttempt(userId: string, attemptId: string, now = new Date()): Promise<LessonResult> {
@@ -392,7 +415,6 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
     const attempt = await tx.lessonAttempt.findFirst({ where: { id: attemptId, userId }, include: { user: true } });
     if (!attempt || attempt.status !== "IN_PROGRESS")
       throw new LessonError("not_in_progress", "This lesson attempt is over");
-    const user = attempt.user;
 
     // Every exercise served in this attempt must have been answered correctly at least once.
     const required = attempt.exerciseIds.length
@@ -419,6 +441,9 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
     });
     if (flipped.count !== 1) throw new LessonError("not_in_progress", "This lesson attempt is over");
 
+    // Settle missed days against held freezes before this completion counts, and use the settled user
+    // from here on (its streak fields and balance are what the writes below are based on).
+    const user = await settleStreakInTx(tx, attempt.user, now);
     const isLesson = attempt.kind === "LESSON" && attempt.lessonId !== null;
     const prior = isLesson
       ? await tx.lessonProgress.findUnique({ where: { userId_lessonId: { userId, lessonId: attempt.lessonId! } } })
@@ -440,13 +465,17 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
       : {};
 
     await tx.lessonAttempt.update({ where: { id: attemptId }, data: { xpAwarded: xp.total } });
-    await tx.user.update({
+    // A new streak supersedes an earlier "broken" judgement, which would otherwise outlive the
+    // restart (e.g. after a westward timezone change) and stop a held freeze from bridging a later miss.
+    const startedStreak = streak.extended && streak.currentStreak === 1;
+    const updated = await tx.user.update({
       where: { id: userId },
       data: {
         totalXp: { increment: xp.total },
         currentStreak: streak.currentStreak,
         longestStreak: streak.longestStreak,
         lastStreakDay: streak.lastStreakDay,
+        ...(startedStreak ? { streakBrokenOn: null } : {}),
         ...heartData,
       },
     });
@@ -470,6 +499,31 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
       if (patternIds.length > 0) await markSeen(tx, userId, patternIds, now);
     }
 
+    // Gems: lesson credits (lessons only) and streak milestones (both kinds), written in one go.
+    const lessonId = attempt.lessonId;
+    const keys = [
+      ...(isLesson && lessonId ? [lessonKey(lessonId, today), perfectKey(lessonId, today)] : []),
+      ...STREAK_MILESTONES.map((m) => milestoneKey(m.days)),
+    ];
+    const paid = await paidKeys(tx, userId, keys);
+    let credits: GemCredit[] = [];
+    let capped = false;
+    let repeat = false;
+    if (isLesson && lessonId) {
+      const lesson = lessonGemCredits({
+        lessonId,
+        day: today,
+        mistakes: attempt.mistakes,
+        paidKeys: paid,
+        earnedToday: await lessonGemsToday(tx, userId, today),
+      });
+      credits = lesson.credits;
+      capped = lesson.capped;
+      repeat = lesson.repeat;
+    }
+    credits = [...credits, ...milestoneCredits({ streak: streak.currentStreak, paidKeys: paid })];
+    const { credited, balance } = await creditGems(tx, updated, today, credits);
+
     const before = activity.xp - xp.total;
     return {
       kind: isLesson ? "LESSON" : "PRACTICE",
@@ -481,6 +535,14 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
       dailyGoalXp: user.dailyGoalXp,
       goalJustReached: before < user.dailyGoalXp && activity.xp >= user.dailyGoalXp,
       heartsRestored,
+      gems: {
+        lines: credited.map((c) => ({ label: c.label, amount: c.amount })),
+        total: credited.reduce((sum, c) => sum + c.amount, 0),
+        balance,
+        capped,
+        repeat,
+      },
+      questsReady: 0,
     };
   });
 }

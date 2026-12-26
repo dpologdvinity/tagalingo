@@ -6,6 +6,10 @@ import type { User } from "@/generated/prisma/client";
 import { completeAttempt, getLessonInfo, startAttempt, startPractice, submitAnswer } from "./lessons";
 import { getPathForUser } from "./course";
 import { getWeeklyLeaderboard } from "./leaderboard";
+import { GEM_RULES, STREAK_MILESTONES } from "@/lib/game/gems";
+import { dayKey, dayKeyDaysAgo } from "@/lib/game/streak";
+import { expectLedgerConsistent } from "@/test/ledger";
+import { settleStreakFreezes } from "./streak";
 
 /**
  * A correct answer for any exercise, derived from its payload. Every exercise type needs a case:
@@ -744,5 +748,196 @@ describe("grammar patterns", () => {
       await db.exercise.delete({ where: { id: ex.id } });
       await db.verbTable.deleteMany({ where: { courseId, root: "tgrkain", affix: "um" } });
     }
+  });
+});
+
+describe("gems", () => {
+  const TZ = "Asia/Manila";
+  const milestone = (days: number) => STREAK_MILESTONES.find((m) => m.days === days)!.gems;
+
+  /** Answers everything correctly except one heart-costing exercise answered wrong first. */
+  async function playFlawed(lessonId: string) {
+    const { attemptId } = await startAttempt(await db.user.findUniqueOrThrow({ where: { id: user.id } }), lessonId);
+    const exercises = await lessonExercises(lessonId);
+    const target = exercises.find((e) => e.ex.type !== "match_pairs" && e.ex.type !== "speak")!;
+    await submitAnswer(user.id, attemptId, target.id, wrongAnswer(target.ex));
+    for (const { id, ex } of exercises) await submitAnswer(user.id, attemptId, id, correctAnswer(ex));
+    return completeAttempt(user.id, attemptId);
+  }
+
+  const gemsOf = async () => (await db.user.findUniqueOrThrow({ where: { id: user.id } })).gems;
+
+  it("a first completion pays the lesson credit, and a perfect one pays the bonus", async () => {
+    const [first] = await firstLessons();
+    const { result } = await playPerfect(first.id);
+    expect(result.gems).toMatchObject({
+      total: GEM_RULES.lesson + GEM_RULES.perfect,
+      balance: GEM_RULES.lesson + GEM_RULES.perfect,
+      capped: false,
+      repeat: false,
+    });
+    expect(result.gems.lines.map((l) => l.amount)).toEqual([GEM_RULES.lesson, GEM_RULES.perfect]);
+    expect(result.questsReady).toBe(0);
+    expect(await gemsOf()).toBe(GEM_RULES.lesson + GEM_RULES.perfect);
+    await expectLedgerConsistent(user.id);
+  });
+
+  it("a same-day replay pays no lesson gems and reports repeat", async () => {
+    const [first] = await firstLessons();
+    await playPerfect(first.id);
+    const { result } = await playPerfect(first.id);
+    expect(result.gems).toMatchObject({ total: 0, lines: [], repeat: true, capped: false });
+    expect(await gemsOf()).toBe(GEM_RULES.lesson + GEM_RULES.perfect);
+    await expectLedgerConsistent(user.id);
+  });
+
+  it("a perfect replay after a flawed run pays the perfect bonus once", async () => {
+    const [first] = await firstLessons();
+    const flawed = await playFlawed(first.id);
+    expect(flawed.gems.total).toBe(GEM_RULES.lesson);
+    const perfect = (await playPerfect(first.id)).result;
+    expect(perfect.gems).toMatchObject({ total: GEM_RULES.perfect, repeat: true });
+    expect((await playPerfect(first.id)).result.gems.total).toBe(0);
+    expect(await gemsOf()).toBe(GEM_RULES.lesson + GEM_RULES.perfect);
+    await expectLedgerConsistent(user.id);
+  });
+
+  it("the daily lesson cap trims the last credit", async () => {
+    const today = dayKey(new Date(), TZ);
+    const earned = GEM_RULES.lessonDailyCap - 3;
+    await db.$transaction([
+      db.user.update({ where: { id: user.id }, data: { gems: earned } }),
+      db.gemTransaction.create({
+        data: {
+          userId: user.id,
+          amount: earned,
+          reason: "LESSON",
+          sourceKey: `lesson:seed:${today}`,
+          day: today,
+          balanceAfter: earned,
+        },
+      }),
+    ]);
+    const [first] = await firstLessons();
+    const { result } = await playPerfect(first.id);
+    // 3 gems of room: the lesson credit is trimmed to fit and the perfect bonus is dropped.
+    expect(result.gems).toMatchObject({ total: 3, capped: true, balance: GEM_RULES.lessonDailyCap });
+    await expectLedgerConsistent(user.id);
+  });
+
+  it("practice pays no gems", async () => {
+    const [first] = await firstLessons();
+    await playPerfect(first.id);
+    const skill = (await db.lesson.findUniqueOrThrow({ where: { id: first.id }, include: { skill: true } })).skill;
+    const { attemptId, exercises } = await startPractice(user, { skillId: skill.id });
+    const rows = await db.exercise.findMany({ where: { id: { in: exercises.map((e) => e.id) } } });
+    const byId = new Map(rows.map((r) => [r.id, parseExercise(r.type as ExerciseType, r.payload)]));
+    for (const e of exercises) await submitAnswer(user.id, attemptId, e.id, correctAnswer(byId.get(e.id)!));
+    const result = await completeAttempt(user.id, attemptId);
+    expect(result.gems).toMatchObject({ total: 0, lines: [], repeat: false, capped: false });
+    expect(await gemsOf()).toBe(GEM_RULES.lesson + GEM_RULES.perfect);
+    await expectLedgerConsistent(user.id);
+  });
+
+  it("a failed attempt pays no gems", async () => {
+    await db.user.update({ where: { id: user.id }, data: { hearts: 1, heartsUpdatedAt: new Date() } });
+    const u = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+    const [first] = await firstLessons();
+    const { attemptId } = await startAttempt(u, first.id);
+    const target = (await lessonExercises(first.id)).find((e) => e.ex.type !== "match_pairs" && e.ex.type !== "speak")!;
+    await submitAnswer(u.id, attemptId, target.id, wrongAnswer(target.ex));
+    await expect(completeAttempt(u.id, attemptId)).rejects.toMatchObject({ code: "not_in_progress" });
+    expect(await db.gemTransaction.count({ where: { userId: user.id } })).toBe(0);
+    expect(await gemsOf()).toBe(0);
+    await expectLedgerConsistent(user.id);
+  });
+
+  it("a double completeAttempt credits once", async () => {
+    const [first] = await firstLessons();
+    const { attemptId } = await startAttempt(user, first.id);
+    for (const { id, ex } of await lessonExercises(first.id))
+      await submitAnswer(user.id, attemptId, id, correctAnswer(ex));
+    const settled = await Promise.allSettled([
+      completeAttempt(user.id, attemptId),
+      completeAttempt(user.id, attemptId),
+    ]);
+    expect(settled.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const rejected = settled.filter((r): r is PromiseRejectedResult => r.status === "rejected");
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0].reason).toMatchObject({ code: "not_in_progress" });
+    expect(await gemsOf()).toBe(GEM_RULES.lesson + GEM_RULES.perfect);
+    await expectLedgerConsistent(user.id);
+  });
+
+  it("reaching a 7-day streak pays the milestone once", async () => {
+    const now = new Date();
+    await db.user.update({
+      where: { id: user.id },
+      data: { currentStreak: 6, longestStreak: 6, lastStreakDay: dayKeyDaysAgo(now, 1, TZ) },
+    });
+    const [first] = await firstLessons();
+    const { result } = await playPerfect(first.id);
+    expect(result.streak).toBe(7);
+    expect(result.gems.lines.map((l) => l.amount)).toContain(milestone(7));
+    expect(await db.gemTransaction.count({ where: { userId: user.id, sourceKey: "streak:7" } })).toBe(1);
+    const again = (await playPerfect(first.id)).result;
+    expect(again.gems.total).toBe(0);
+    expect(await gemsOf()).toBe(GEM_RULES.lesson + GEM_RULES.perfect + milestone(7));
+    await expectLedgerConsistent(user.id);
+  });
+
+  it("a learner already at 40 days collects the 7 and 30-day milestones once", async () => {
+    await db.user.update({
+      where: { id: user.id },
+      data: { currentStreak: 39, longestStreak: 39, lastStreakDay: dayKeyDaysAgo(new Date(), 1, TZ) },
+    });
+    const [first] = await firstLessons();
+    const { result } = await playPerfect(first.id);
+    expect(result.streak).toBe(40);
+    expect(result.gems.total).toBe(GEM_RULES.lesson + GEM_RULES.perfect + milestone(7) + milestone(30));
+    await playPerfect(first.id);
+    expect(await db.gemTransaction.count({ where: { userId: user.id, reason: "STREAK_MILESTONE" } })).toBe(2);
+    await expectLedgerConsistent(user.id);
+  });
+
+  it("completion settles freezes first", async () => {
+    await db.user.update({
+      where: { id: user.id },
+      data: { currentStreak: 10, longestStreak: 10, streakFreezes: 1, lastStreakDay: dayKeyDaysAgo(new Date(), 2, TZ) },
+    });
+    const [first] = await firstLessons();
+    const { result } = await playPerfect(first.id);
+    expect(result.streak).toBe(11);
+    expect(await db.streakFreezeUse.count({ where: { userId: user.id } })).toBe(1);
+    expect((await db.user.findUniqueOrThrow({ where: { id: user.id } })).streakFreezes).toBe(0);
+    await expectLedgerConsistent(user.id);
+  });
+
+  it("a restarted streak clears the broken marker so a held freeze can bridge a later miss", async () => {
+    const now = new Date();
+    const today = dayKey(now, TZ);
+    // The streak was judged broken on tomorrow (the learner has since moved west, so today is a day earlier).
+    await db.user.update({
+      where: { id: user.id },
+      data: {
+        currentStreak: 5,
+        longestStreak: 5,
+        lastStreakDay: dayKeyDaysAgo(now, 5, TZ),
+        streakBrokenOn: dayKeyDaysAgo(now, -1, TZ),
+        streakFreezes: 1,
+      },
+    });
+    const [first] = await firstLessons();
+    const { result } = await playPerfect(first.id);
+    expect(result.streak).toBe(1);
+    const restarted = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+    expect(restarted).toMatchObject({ lastStreakDay: today, streakBrokenOn: null, streakFreezes: 1 });
+
+    // Missing tomorrow: two days on, one frozen day sits between the lesson and the next one.
+    const later = new Date(now.getTime() + 2 * 86_400_000);
+    const settled = await settleStreakFreezes(restarted, later);
+    expect(settled).toMatchObject({ streakFreezes: 0, currentStreak: 1 });
+    expect(await db.streakFreezeUse.count({ where: { userId: user.id } })).toBe(1);
+    await expectLedgerConsistent(user.id);
   });
 });
