@@ -4,6 +4,9 @@
 // and are the raw material the content generators turn into Exercises.
 // Learner state: User (hearts, streak, goal), LessonAttempt/AttemptAnswer (one play-through),
 // LessonProgress (unlocks), XpEvent (leaderboard + daily goal), DailyActivity (streak calendar).
+// Rewards: GemTransaction (append-only gem ledger; User.gems is its cached sum) and StreakFreezeUse
+// (days a streak freeze covered). Neither has a foreign key to content, so a content reload can't
+// cascade into the ledger.
 
 generator client {
   provider = "prisma-client"
@@ -29,21 +32,29 @@ model User {
   heartsUpdatedAt DateTime @default(now())
   currentStreak   Int      @default(0)
   longestStreak   Int      @default(0)
-  /// Last calendar day (YYYY-MM-DD, user's timezone) on which a lesson was completed.
+  /// Last calendar day the streak covers (YYYY-MM-DD, user's timezone): a lesson day or a frozen day.
   lastStreakDay   String?
+  /// Cached gem balance; always equals the sum of this learner's GemTransaction amounts.
+  gems            Int      @default(0)
+  /// Streak freezes held (0..MAX_STREAK_FREEZES, enforced in lib/game/shop).
+  streakFreezes   Int      @default(0)
+  /// Local day the server judged the current streak ended; blocks a later freeze from bridging that gap.
+  streakBrokenOn  String?
   /// Mascot colour used for the generated avatar.
   avatarHue       Int      @default(180)
   createdAt       DateTime @default(now())
 
-  attempts        LessonAttempt[]
-  progress        LessonProgress[]
-  xpEvents        XpEvent[]
-  dailyActivity   DailyActivity[]
-  reviewed        Exercise[]        @relation("ReviewedBy")
-  generationRuns  GenerationRun[]
-  patternProgress PatternProgress[]
-  cardFlags       CardFlag[]
-  reviewedVerbs   VerbTable[]
+  attempts         LessonAttempt[]
+  progress         LessonProgress[]
+  xpEvents         XpEvent[]
+  dailyActivity    DailyActivity[]
+  reviewed         Exercise[]        @relation("ReviewedBy")
+  generationRuns   GenerationRun[]
+  patternProgress  PatternProgress[]
+  cardFlags        CardFlag[]
+  reviewedVerbs    VerbTable[]
+  gemTransactions  GemTransaction[]
+  streakFreezeUses StreakFreezeUse[]
 }
 
 model Course {
@@ -384,4 +395,47 @@ model CardFlag {
   note       String
   createdAt  DateTime       @default(now())
   resolvedAt DateTime?
+}
+
+enum GemReason {
+  LESSON
+  PERFECT_LESSON
+  QUEST
+  STREAK_MILESTONE
+  /// Purchase (negative amount).
+  STREAK_FREEZE
+  /// Purchase (negative amount).
+  HEART_REFILL
+}
+
+/// Append-only gem ledger. Rows are never updated or deleted (except by cascade with the user).
+model GemTransaction {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Positive for credits, negative for purchases; never 0 (CHECK in the migration).
+  amount       Int
+  reason       GemReason
+  /// Idempotency key, unique per learner: lesson:<lessonId>:<day>, perfect:<lessonId>:<day>,
+  /// quest:<day>:<questKey>, streak:<days>, purchase:<requestId>.
+  sourceKey    String
+  /// Learner's local day (YYYY-MM-DD) when the row was written; used for the daily lesson cap.
+  day          String
+  /// Balance after this row; makes the ledger auditable row by row.
+  balanceAfter Int
+  createdAt    DateTime  @default(now())
+
+  @@unique([userId, sourceKey])
+  @@index([userId, day])
+  @@index([userId, createdAt])
+}
+
+/// A day the learner missed that a streak freeze covered.
+model StreakFreezeUse {
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    String
+  usedAt DateTime @default(now())
+
+  @@id([userId, day])
 }
