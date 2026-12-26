@@ -74,6 +74,8 @@ test.describe("page weight", () => {
       { label: "Log in", path: "/login", budgetKb: 160 },
       { label: "Skill path", path: "/learn", budgetKb: 165, prepare: logInAsDemo },
       { label: "Lesson", path: `/lesson/${lesson.id}`, budgetKb: 170, prepare: logInAsDemo },
+      // Measured 140 KB (rewards PR); budget is that plus 15%.
+      { label: "Shop", path: "/shop", budgetKb: 161, prepare: logInAsDemo },
       { label: "Skill page", path: "/skills/pagbati", budgetKb: 165, prepare: logInAsDemo },
       { label: "Leaderboard", path: "/leaderboard", budgetKb: 160, prepare: logInAsDemo },
       { label: "Studio", path: "/studio", budgetKb: 160, prepare: logInAsDemo },

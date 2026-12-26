@@ -41,7 +41,7 @@ test.describe("accessibility", () => {
   });
 
   test("signed-in pages", async ({ page }, testInfo) => {
-    test.slow(); // twelve pages, each loaded and scanned
+    test.slow(); // a dozen or more pages, each loaded and scanned
     await logInAsDemo(page);
     const [skill] = await query<{ id: string }>(`select id from "Skill" where slug = 'pagbati'`);
     const paths = [
@@ -49,6 +49,7 @@ test.describe("accessibility", () => {
       "/skills/pagbati",
       "/leaderboard",
       "/profile",
+      "/shop",
       "/chat",
       "/chat?scene=market",
       "/chat?scene=market-listening",
