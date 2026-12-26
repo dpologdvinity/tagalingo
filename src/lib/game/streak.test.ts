@@ -6,6 +6,8 @@ import {
   dayKeyDaysAgo,
   daysBetween,
   instantOnDayAgo,
+  startOfLocalDay,
+  withinToday,
   settleStreak,
   trailingFrozenDays,
   visibleStreak,
@@ -277,5 +279,32 @@ describe("settleStreak", () => {
     const first = settleStreak(held({ streakFreezes: 2 }), "2026-12-10");
     if (first.kind !== "bridged") throw new Error("expected bridged");
     expect(settleStreak(first.state, "2026-12-10")).toEqual({ kind: "none" });
+  });
+});
+
+describe("startOfLocalDay", () => {
+  it("is the first instant of the local day", () => {
+    const now = new Date("2026-12-26T00:00:30+08:00"); // Manila, just after midnight
+    const start = startOfLocalDay(now, "Asia/Manila");
+    expect(start.toISOString()).toBe("2026-12-25T16:00:00.000Z");
+    expect(dayKey(new Date(start.getTime() - 1), "Asia/Manila")).toBe("2026-12-25");
+  });
+});
+
+describe("withinToday", () => {
+  const MAX = 10 * 60_000;
+
+  it("is exactly the offset before now when the day has room", () => {
+    const now = new Date("2026-12-26T15:00:00+08:00");
+    expect(withinToday(now, "Asia/Manila", 5 * 60_000, MAX).getTime()).toBe(now.getTime() - 5 * 60_000);
+  });
+
+  it("stays on today, in order, when now is seconds after local midnight", () => {
+    const now = new Date("2026-12-26T00:00:30+08:00");
+    const offsets = [9 * 60_000, 5 * 60_000, 3 * 60_000, 60_000, 0];
+    const stamps = offsets.map((o) => withinToday(now, "Asia/Manila", o, MAX));
+    for (const s of stamps) expect(dayKey(s, "Asia/Manila")).toBe("2026-12-26");
+    for (let i = 1; i < stamps.length; i++) expect(stamps[i]!.getTime()).toBeGreaterThan(stamps[i - 1]!.getTime());
+    expect(stamps.at(-1)!.getTime()).toBeLessThanOrEqual(now.getTime());
   });
 });
