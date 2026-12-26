@@ -36,6 +36,12 @@ const SECURITY_OVERRIDES = [
     advisory: "ReDoS in Schema.TemplateLiteral (high)",
     fixedIn: [3, 22, 1] as Version,
   },
+  {
+    parent: "prisma",
+    dependency: "mysql2",
+    advisory: "SQL injection under NO_BACKSLASH_ESCAPES, GHSA-f763-mv98-7rv9 (high)",
+    fixedIn: [3, 25, 0] as Version,
+  },
 ];
 
 describe("lowestVersion / rangeIsFixed", () => {
