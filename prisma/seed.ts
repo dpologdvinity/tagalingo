@@ -82,6 +82,8 @@ async function wipe() {
   await prisma.skill.deleteMany();
   await prisma.unit.deleteMany();
   await prisma.course.deleteMany();
+  await prisma.streakFreezeUse.deleteMany();
+  await prisma.gemTransaction.deleteMany();
   await prisma.user.deleteMany();
 }
 
