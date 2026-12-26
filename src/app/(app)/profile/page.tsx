@@ -13,7 +13,15 @@ export const metadata: Metadata = { title: "Profile" };
 const WEEKS = 12;
 
 /** 12-week activity calendar, Monday-first columns, shaded by XP earned that day. */
-function ActivityCalendar({ days, today }: { days: Map<string, number>; today: string }) {
+function ActivityCalendar({
+  days,
+  frozen,
+  today,
+}: {
+  days: Map<string, number>;
+  frozen: ReadonlySet<string>;
+  today: string;
+}) {
   // Start on the Monday 11 weeks before this week's Monday.
   const weekday = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
   const start = addDays(today, -weekday - (WEEKS - 1) * 7);
@@ -29,22 +37,31 @@ function ActivityCalendar({ days, today }: { days: Map<string, number>; today: s
             ? "bg-mango"
             : "bg-mango-deep";
   const activeDays = [...days.values()].filter((x) => x > 0).length;
+  const frozenDays = [...frozen].filter((d) => d <= today).length;
   return (
     <figure>
       <div
         className="flex gap-1"
         role="img"
-        aria-label={`Activity calendar: ${activeDays} active days in the last ${WEEKS} weeks`}
+        aria-label={`Activity calendar: ${activeDays} active days in the last ${WEEKS} weeks${
+          frozenDays > 0 ? `, ${frozenDays} day${frozenDays === 1 ? "" : "s"} saved by a streak freeze` : ""
+        }`}
       >
         {cols.map((col, i) => (
           <div key={i} className="flex flex-1 flex-col gap-1">
             {col.map((day) => (
               <span
                 key={day}
-                title={day > today ? undefined : `${day}: ${days.get(day) ?? 0} XP`}
-                className={`aspect-square rounded-[4px] ${day > today ? "bg-transparent" : shade(days.get(day) ?? 0)} ${
-                  day === today ? "ring-2 ring-lagoon-bright" : ""
-                }`}
+                title={
+                  day > today
+                    ? undefined
+                    : frozen.has(day)
+                      ? `${day}: streak freeze`
+                      : `${day}: ${days.get(day) ?? 0} XP`
+                }
+                className={`aspect-square rounded-[4px] ${
+                  day > today ? "bg-transparent" : frozen.has(day) ? "bg-lagoon-bright" : shade(days.get(day) ?? 0)
+                } ${day === today ? "ring-2 ring-lagoon-bright" : ""}`}
               />
             ))}
           </div>
@@ -53,6 +70,16 @@ function ActivityCalendar({ days, today }: { days: Map<string, number>; today: s
       <figcaption className="mt-2 text-sm text-ink-soft">
         {activeDays} active day{activeDays === 1 ? "" : "s"} in the last {WEEKS} weeks
       </figcaption>
+      <ul className="mt-2 flex gap-4 text-sm text-ink-soft" aria-label="Calendar legend">
+        <li className="inline-flex items-center gap-1.5">
+          <span aria-hidden className="size-3 rounded-[3px] bg-mango" />
+          XP earned
+        </li>
+        <li className="inline-flex items-center gap-1.5">
+          <span aria-hidden className="size-3 rounded-[3px] bg-lagoon-bright" />
+          Saved by a streak freeze
+        </li>
+      </ul>
     </figure>
   );
 }
@@ -60,9 +87,13 @@ function ActivityCalendar({ days, today }: { days: Map<string, number>; today: s
 export default async function ProfilePage() {
   const user = await requireUser();
   const today = dayKey(new Date(), user.timezone);
-  const [stats, activity, lessonsDone] = await Promise.all([
+  const [stats, activity, frozenRows, lessonsDone] = await Promise.all([
     getLearnerStats(user),
     db.dailyActivity.findMany({ where: { userId: user.id, day: { gte: addDays(today, -WEEKS * 7) } } }),
+    db.streakFreezeUse.findMany({
+      where: { userId: user.id, day: { gte: addDays(today, -WEEKS * 7) } },
+      select: { day: true },
+    }),
     db.lessonProgress.count({ where: { userId: user.id } }),
   ]);
   const timezones = Intl.supportedValuesOf("timeZone");
@@ -105,7 +136,11 @@ export default async function ProfilePage() {
 
       <Card>
         <h2 className="mb-3 font-display text-2xl">Your days</h2>
-        <ActivityCalendar days={new Map(activity.map((a) => [a.day, a.xp]))} today={today} />
+        <ActivityCalendar
+          days={new Map(activity.map((a) => [a.day, a.xp]))}
+          frozen={new Set(frozenRows.map((r) => r.day))}
+          today={today}
+        />
       </Card>
 
       <Card>

@@ -122,3 +122,25 @@ export const BookIcon = (p: IconProps) => (
     />
   </Svg>
 );
+
+/** Gems: a cut stone. */
+export const GemIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path fill="currentColor" d="M7 3h10l5 6-10 12L2 9l5-6z" />
+    <path d="M2 9h20M9 9l3 12 3-12-2-6M11 3 9 9" stroke="var(--color-surface)" strokeWidth="1.3" fill="none" />
+  </Svg>
+);
+
+/** Streak freeze: a snowflake. */
+export const FreezeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path
+      d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
+  </Svg>
+);

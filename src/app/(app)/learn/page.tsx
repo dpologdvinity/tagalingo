@@ -6,6 +6,7 @@ import { getLearnerStats } from "@/server/learner";
 import { getDueReviewIds } from "@/server/review";
 import { requireUser } from "@/server/session";
 import { SkillPath } from "./skill-path";
+import { StreakNotice } from "./streak-notice";
 
 export const metadata: Metadata = { title: "Learn" };
 
@@ -29,6 +30,7 @@ export default async function LearnPage() {
   return (
     <>
       <h1 className="sr-only">{path.courseTitle}</h1>
+      {stats.streakNotice && <StreakNotice notice={stats.streakNotice} streak={stats.streak} />}
       {/* On narrow screens the side column is hidden, so the daily goal lives at the top of the path. */}
       <section
         aria-label="Daily goal"

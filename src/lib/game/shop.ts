@@ -43,3 +43,6 @@ export function canBuy(item: ShopItem, state: BuyState): BuyCheck {
   if (state.gems < price) return { ok: false, reason: "not_enough_gems", missing: price - state.gems };
   return { ok: true };
 }
+
+/** "1 streak freeze" / "2 streak freezes", for headers and notices. */
+export const freezeCount = (n: number): string => `${n} streak freeze${n === 1 ? "" : "s"}`;
