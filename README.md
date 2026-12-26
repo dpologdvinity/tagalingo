@@ -75,6 +75,20 @@ have a short card, and 18 verb tables list each verb's forms by aspect.
 - **Word lookup:** underlined verbs in grammar-card examples and Tala’s replies open the reviewed
   table with the root, affix and matching forms.
 
+### Added in 1.3: rewards
+
+- **Gems:** 5 for a lesson, +3 for a perfect one (at most 40 a day from lessons), and one-time
+  bonuses for your first 7, 30, 100 and 365-day streaks. Repeating a lesson on the same day pays
+  nothing, and practice pays only through quests and milestones.
+- **Daily quests:** three a day (easy, medium, hard) such as "Earn 30 XP" or "Get 3 grammar drills
+  right", worth 5, 10 and 15 gems when you claim them. Unclaimed quests expire at local midnight.
+- **Shop** (`/shop`): a **streak freeze** (75 gems, hold at most 2) covers a missed day, and a
+  **heart refill** (30 gems) fills your hearts. A freeze is only used when it can save the whole
+  streak, so it never burns for nothing, and the Learn page says what happened.
+- **Fair by construction:** every gem is a row in an append-only ledger and the balance is
+  checked against it, so gems can't be duplicated by double clicks or two tabs. The numbers are
+  constants in `src/lib/game/gems.ts`, `shop.ts` and `quests.ts`.
+
 ### Spaced review
 
 The Learn page brings back exercises from lessons you’ve finished. A missed first answer comes back

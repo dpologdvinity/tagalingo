@@ -150,7 +150,7 @@ The layout has a left sidebar on desktop and a bottom tab bar on mobile.
 - Audio (listening and speaking exercises), plus TTS and speech recognition.
 - OAuth providers, email verification, password reset and transactional email.
 - Tiered leagues with promotion and relegation; friends and following.
-- Streak freezes, gems or a shop, paid subscriptions and ads.
+- Paid subscriptions and ads. (Streak freezes, gems and a shop shipped in [version 1.3](#version-13-rewards-done).)
 - Push or email reminders.
 - Spaced-repetition practice; hearts are restored only by waiting.
 - Multiple courses and localising the UI.
@@ -256,3 +256,79 @@ gains an optional `patternId` (indexed) and a `weakGrammar` flag for the two new
 - Limit Studio pattern tags to the patterns each lesson teaches or revisits.
 - Open the verb reference from example sentences in grammar cards.
 - Load reviewed releases into live databases with `npm run content:load`, preserving learner history and existing reviews.
+
+## Version 1.3: rewards (done)
+
+**Request:** a reason to come back tomorrow beyond the streak number, and some protection for the
+streak on a bad day. Learners earn gems by learning, spend them on streak freezes and heart
+refills, and get three daily quests. The full design is in
+[`docs/superpowers/specs/2026-12-26-rewards-design.md`](docs/superpowers/specs/2026-12-26-rewards-design.md).
+
+**What shipped:**
+
+- **Gems** paid for lessons, perfect lessons, claimed quests and streak milestones, through an
+  append-only ledger with idempotency keys; a gem count in the header.
+- **Daily quests:** three a day (one per tier) from a pool of 11, measured from rows the app
+  already writes, claimed on `/learn`.
+- **`/shop`:** streak freeze and heart refill, with a per-render `requestId` so a double submit
+  buys once.
+- **Streak freezes:** settled lazily on every request and again under the lock on every write; a
+  frozen day shows on the calendar; a header indicator; an honest notice when a streak ended or
+  was saved.
+- **Gates:** `/shop` is in the axe, page-weight (161 KB budget, 140 KB measured, the reason is
+  in `e2e/performance.spec.ts`) and screenshot specs; `e2e/rewards.spec.ts` covers the flows.
+- **Demo seed:** a learner with 107 gems, one held freeze, a frozen day on the calendar and one
+  claimed quest, checked by a guard in `prisma/seed.ts`.
+
+**Data model changes:** `User` gains `gems`, `streakFreezes` and `streakBrokenOn`; new
+`GemTransaction` and `StreakFreezeUse` tables and a `GemReason` enum; an index on
+`LessonAttempt (userId, completedAt)`. The migrations are `20261226120000_rewards`,
+`20261226130000_lesson_attempt_completed_index` and `20261226140000_rewards_lapsed_streaks`, a
+data step that zeroes `currentStreak` for learners whose `lastStreakDay` is more than two days
+before the UTC date, so nobody sees a stale "your streak ended" notice for a streak the header
+has shown as 0 for weeks.
+
+**The economy** (every number is a constant in `src/lib/game`, one line to tune):
+
+| Source or item                    | Gems                | Constant                   | Bound                                   |
+| --------------------------------- | ------------------- | -------------------------- | --------------------------------------- |
+| Lesson completed                  | 5                   | `GEM_RULES.lesson`         | once per lesson per local day           |
+| Perfect lesson                    | +3                  | `GEM_RULES.perfect`        | once per lesson per local day           |
+| Lesson gems in total              | at most 40 a day    | `GEM_RULES.lessonDailyCap` | the last credit is trimmed              |
+| Practice / spaced review          | 0                   | none                       | pays through quests and milestones only |
+| Quests (easy / medium / hard)     | 5 / 10 / 15         | `QUEST_GEMS`               | once per quest per local day            |
+| Streak of 7 / 30 / 100 / 365 days | 20 / 75 / 200 / 500 | `STREAK_MILESTONES`        | once ever                               |
+| Streak freeze                     | costs 75            | `SHOP_ITEMS.streak_freeze` | hold at most 2 (`MAX_STREAK_FREEZES`)   |
+| Heart refill                      | costs 30            | `SHOP_ITEMS.heart_refill`  | unavailable at full hearts              |
+
+The most a day pays is 40 from lessons plus 30 from quests, 70, plus any milestone. The numbers
+are open for the owner to retune, as are milestones once ever, quests expiring at midnight and
+freezes never bridging a gap partly (spec, "Open questions for the owner").
+
+**Deviations from the spec:**
+
+- **Answers are bounded by the window's attempts.** `getDayActivity` reads answers only for
+  attempts started or completed in the last 48 hours (`QUEST_WINDOW_MS`), using the existing
+  `AttemptAnswer (attemptId)` index, which makes it one query more than the spec's three. Only
+  answers from an attempt left open for more than 48 hours are missed, until it completes.
+- **An index the spec didn't list:** `LessonAttempt (userId, completedAt)`.
+- **The ledger is stricter than specified:** a compare-and-swap on the balance, explicit strictly
+  increasing `createdAt`, validated amounts, and a refused reused `requestId` for a different item.
+- **Read-path settlement failure is logged and ignored,** because every write path settles again.
+- **`streakBrokenOn` is cleared whenever a lesson extends the streak,** not only when a new one
+  starts, so a westward timezone change after a break can't stop a held freeze later.
+- **The ended notice reports the freezes held when the streak broke** (freezes bought since then
+  are subtracted), and the frozen notice looks back `FROZEN_NOTICE_WINDOW_DAYS` (7) so a long run
+  of frozen days is counted correctly. The ended notice with no freezes links to the shop.
+- **A perfect same-day replay** shows "No other gems for a repeat today" next to its perfect bonus.
+- **The lapsed-streaks data migration** above isn't in the spec.
+- **The demo seed guard** recomputes today's quests with the pure rules over its own queries,
+  because the seed runs in plain Node and can't import `server-only` modules.
+
+**Rewards follow-up**
+
+- Restore keyboard focus after a shop purchase and after a failed quest claim.
+- Interpolate `MAX_STREAK_FREEZES` and `MAX_HEARTS` into the shop copy.
+- Cache `getLearnerStats` per request, as `getCurrentUser` is.
+- Type `dailyQuests` to return the pool's literal keys instead of casting.
+- Rename the `05-shop` screenshot (it shares a prefix with `05-profile`).
