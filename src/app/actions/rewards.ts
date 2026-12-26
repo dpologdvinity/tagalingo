@@ -1,0 +1,45 @@
+"use server";
+/**
+ * Rewards server actions: claiming daily quests and buying shop items. They are plain form actions
+ * (`useActionState`), so they validate their input with zod, re-check the session, and return a
+ * learner-facing message instead of throwing.
+ */
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { isQuestKey } from "@/lib/game/quests";
+import { claimQuest } from "@/server/quests";
+import { RewardsError } from "@/server/rewards-error";
+import { getCurrentUser } from "@/server/session";
+
+/** What a rewards form shows after submitting; null before the first submit. */
+export type RewardsActionState = { ok: boolean; message: string } | null;
+
+const GENERIC_FAILURE = "Something went wrong. Try again.";
+const SIGNED_OUT = "Your session has ended. Log in again.";
+
+/** Run `fn` for the signed-in learner and map its outcome to an action state. */
+async function run(fn: (userId: string) => Promise<string>): Promise<RewardsActionState> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, message: SIGNED_OUT };
+    const message = await fn(user.id);
+    revalidatePath("/", "layout"); // the balance, quests and header all changed
+    return { ok: true, message };
+  } catch (e) {
+    if (e instanceof RewardsError) return { ok: false, message: e.message };
+    console.error(e);
+    return { ok: false, message: GENERIC_FAILURE };
+  }
+}
+
+const claimInput = z.object({ questKey: z.string().refine(isQuestKey) });
+
+export async function claimQuestAction(_prev: RewardsActionState, formData: FormData): Promise<RewardsActionState> {
+  const parsed = claimInput.safeParse({ questKey: formData.get("questKey") });
+  if (!parsed.success || !isQuestKey(parsed.data.questKey)) return { ok: false, message: "That quest doesn't exist." };
+  const key = parsed.data.questKey;
+  return run(async (userId) => {
+    const { gems } = await claimQuest(userId, key);
+    return `+${gems} gems claimed.`;
+  });
+}
