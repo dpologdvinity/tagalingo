@@ -20,6 +20,24 @@ import type { GemCredit, GemReason } from "@/lib/game/gems";
 
 type LedgerUser = Pick<User, "id" | "gems">;
 
+/** Why a ledger write was refused; the transaction is rolled back by the caller's throw. */
+export class GemLedgerError extends Error {
+  constructor(
+    readonly code: "invalid_amount" | "stale_balance" | "insufficient" | "duplicate_key",
+    message: string,
+  ) {
+    super(message);
+    this.name = "GemLedgerError";
+  }
+}
+
+/** Amounts are whole, positive gems; the sign comes from which writer is called. */
+function assertAmount(amount: number): void {
+  if (!Number.isInteger(amount) || amount <= 0) {
+    throw new GemLedgerError("invalid_amount", `gem amount must be a positive integer, got ${amount}`);
+  }
+}
+
 /** First stamp to use for a new row: now, but strictly after the learner's latest row. */
 async function nextStamp(tx: Prisma.TransactionClient, userId: string): Promise<Date> {
   const last = await tx.gemTransaction.findFirst({
@@ -41,6 +59,7 @@ export async function creditGems(
   day: string,
   credits: readonly GemCredit[],
 ): Promise<{ credited: GemCredit[]; balance: number }> {
+  for (const credit of credits) assertAmount(credit.amount);
   const credited: GemCredit[] = [];
   let running = user.gems;
   if (credits.length === 0) return { credited, balance: running };
@@ -65,14 +84,19 @@ export async function creditGems(
     running += credit.amount;
     credited.push(credit);
   }
-  if (credited.length > 0) await tx.user.update({ where: { id: user.id }, data: { gems: running } });
+  if (credited.length > 0) {
+    // Compare-and-swap on the balance the rows were computed from, so row and balance cannot diverge.
+    const { count } = await tx.user.updateMany({ where: { id: user.id, gems: user.gems }, data: { gems: running } });
+    if (count === 0) throw new GemLedgerError("stale_balance", "gem balance changed under the lock");
+  }
   return { credited, balance: running };
 }
 
 /**
- * Spend gems: append the negative row, then lower the balance only if it still covers the price.
- * Throws (rolling back the insert) when it doesn't; the lock already rules that out, so this is the
- * second line of defence after the lock and before the database CHECK.
+ * Spend gems: append the negative row, then lower the balance only if it is still exactly the balance
+ * the row was computed from and still covers the price. Throws (the caller's transaction rolls back
+ * the insert) on a stale balance, too few gems, or a key already in the ledger; the lock and the
+ * caller's own checks rule these out, so this is the second line of defence before the database CHECK.
  */
 export async function debitGems(
   tx: Prisma.TransactionClient,
@@ -80,20 +104,26 @@ export async function debitGems(
   day: string,
   debit: { reason: Extract<GemReason, "STREAK_FREEZE" | "HEART_REFILL">; sourceKey: string; price: number },
 ): Promise<number> {
-  await tx.gemTransaction.create({
-    data: {
-      userId: user.id,
-      amount: -debit.price,
-      reason: debit.reason,
-      sourceKey: debit.sourceKey,
-      day,
-      balanceAfter: user.gems - debit.price,
-      createdAt: await nextStamp(tx, user.id),
-    },
+  assertAmount(debit.price);
+  const { count } = await tx.gemTransaction.createMany({
+    data: [
+      {
+        userId: user.id,
+        amount: -debit.price,
+        reason: debit.reason,
+        sourceKey: debit.sourceKey,
+        day,
+        balanceAfter: user.gems - debit.price,
+        createdAt: await nextStamp(tx, user.id),
+      },
+    ],
+    skipDuplicates: true,
   });
+  if (count === 0) throw new GemLedgerError("duplicate_key", `ledger key already used: ${debit.sourceKey}`);
   const changed = await tx.$executeRaw`
-    UPDATE "User" SET gems = gems - ${debit.price} WHERE id = ${user.id} AND gems >= ${debit.price}`;
-  if (changed === 0) throw new Error("gem balance changed under the lock");
+    UPDATE "User" SET gems = gems - ${debit.price}
+    WHERE id = ${user.id} AND gems = ${user.gems} AND gems >= ${debit.price}`;
+  if (changed === 0) throw new GemLedgerError("insufficient", "insufficient gems or stale balance");
   return user.gems - debit.price;
 }
 

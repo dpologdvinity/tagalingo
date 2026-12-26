@@ -9,7 +9,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import type { User } from "@/generated/prisma/client";
 import { canReview } from "@/lib/roles";
-import { settleStreakFreezes } from "./streak";
+import { settleStreakFreezesOrKeep } from "./streak";
 
 /**
  * The signed-in user, or null (no session, or session for a user that no longer exists).
@@ -22,7 +22,7 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
   const id = session?.user?.id;
   if (!id) return null;
   const user = await db.user.findUnique({ where: { id } });
-  return user ? settleStreakFreezes(user) : null;
+  return user ? settleStreakFreezesOrKeep(user) : null;
 });
 
 export async function requireUser(): Promise<User> {

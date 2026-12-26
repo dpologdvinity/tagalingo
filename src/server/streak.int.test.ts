@@ -47,12 +47,33 @@ describe("settleStreakFreezes", () => {
     expect((await fresh()).streakBrokenOn).toBe("2026-12-11");
   });
 
-  it("two parallel settlements write one set of freeze days", async () => {
+  it("a stale user never clobbers what committed since it was read", async () => {
+    await db.user.update({ where: { id: user.id }, data: { streakFreezes: 1 } });
+    const stale = await fresh();
+    await settleStreakFreezes(stale, at(9)); // settles Dec 8, freezes 1 -> 0
+    await db.user.update({ where: { id: user.id }, data: { streakFreezes: 1 } }); // a purchase lands
+
+    // The stale copy still says "bridge Dec 8 with the last freeze"; the re-read under the lock must win.
+    const result = await settleStreakFreezes(stale, at(9));
+    expect(result).toMatchObject({ streakFreezes: 1, lastStreakDay: "2026-12-08" });
+    expect(await fresh()).toMatchObject({ streakFreezes: 1, lastStreakDay: "2026-12-08" });
+    expect(await frozenDays()).toEqual(["2026-12-08"]);
+  });
+
+  it("parallel settlements agree with the stored row and write one set of freeze days", async () => {
     await db.user.update({ where: { id: user.id }, data: { streakFreezes: 2 } });
     const stale = await fresh();
-    await Promise.all([settleStreakFreezes(stale, at(10)), settleStreakFreezes(stale, at(10))]);
+    const results = await Promise.all([settleStreakFreezes(stale, at(10)), settleStreakFreezes(stale, at(10))]);
+    const stored = await fresh();
+    for (const r of results) expect(r).toMatchObject({ streakFreezes: 0, lastStreakDay: stored.lastStreakDay });
     expect(await frozenDays()).toEqual(["2026-12-08", "2026-12-09"]);
-    expect(await fresh()).toMatchObject({ streakFreezes: 0, lastStreakDay: "2026-12-09" });
+    expect(stored.streakFreezes).toBe(0);
+  });
+
+  it("returns null when the user was deleted meanwhile", async () => {
+    const stale = await fresh();
+    await db.user.delete({ where: { id: user.id } });
+    expect(await settleStreakFreezes({ ...stale, streakFreezes: 1 }, at(9))).toBeNull();
   });
 
   it("a settled learner costs no query", async () => {
