@@ -13,7 +13,7 @@ describe("shop", () => {
   });
 
   it("refuses a third freeze", () => {
-    expect(canBuy("streak_freeze", { gems: 500, streakFreezes: MAX_STREAK_FREEZES, hearts: 5 })).toEqual({
+    expect(canBuy("streak_freeze", { gems: 500, streakFreezes: MAX_STREAK_FREEZES, hearts: MAX_HEARTS })).toEqual({
       ok: false,
       reason: "max_freezes",
     });
@@ -27,7 +27,7 @@ describe("shop", () => {
   });
 
   it("reports how many gems are missing", () => {
-    expect(canBuy("streak_freeze", { gems: 44, streakFreezes: 0, hearts: 5 })).toEqual({
+    expect(canBuy("streak_freeze", { gems: 44, streakFreezes: 0, hearts: MAX_HEARTS })).toEqual({
       ok: false,
       reason: "not_enough_gems",
       missing: SHOP_ITEMS.streak_freeze.price - 44,
@@ -35,14 +35,22 @@ describe("shop", () => {
   });
 
   it("availability is checked before price", () => {
-    expect(canBuy("streak_freeze", { gems: 0, streakFreezes: MAX_STREAK_FREEZES, hearts: 5 })).toEqual({
+    expect(canBuy("streak_freeze", { gems: 0, streakFreezes: MAX_STREAK_FREEZES, hearts: MAX_HEARTS })).toEqual({
       ok: false,
       reason: "max_freezes",
     });
   });
 
   it("allows an affordable purchase", () => {
-    expect(canBuy("streak_freeze", { gems: 75, streakFreezes: 1, hearts: 5 })).toEqual({ ok: true });
-    expect(canBuy("heart_refill", { gems: 30, streakFreezes: 0, hearts: 2 })).toEqual({ ok: true });
+    expect(
+      canBuy("streak_freeze", {
+        gems: SHOP_ITEMS.streak_freeze.price,
+        streakFreezes: MAX_STREAK_FREEZES - 1,
+        hearts: MAX_HEARTS,
+      }),
+    ).toEqual({ ok: true });
+    expect(
+      canBuy("heart_refill", { gems: SHOP_ITEMS.heart_refill.price, streakFreezes: 0, hearts: MAX_HEARTS - 1 }),
+    ).toEqual({ ok: true });
   });
 });

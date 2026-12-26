@@ -73,7 +73,11 @@ export function dailyQuests(userId: string, day: string): QuestDef[] {
   });
 }
 
-/** Rows loaded for the quest window. `answers` hold correct answers only, flagged by exercise kind. */
+/**
+ * Rows loaded for the quest window. The pure tally trusts the caller to pre-filter: `attempts` are the
+ * learner's own `COMPLETED` attempts, `answers` are `correct = true` rows of the learner's own attempts
+ * (flagged by exercise kind), and `xpEvents` are the learner's own.
+ */
 export type ActivityRows = {
   xpEvents: { amount: number; createdAt: Date }[];
   attempts: { kind: "LESSON" | "PRACTICE"; mistakes: number; completedAt: Date }[];

@@ -3,6 +3,7 @@
  * (`src/server/shop.ts`) re-checks `canBuy` under the learner lock before debiting gems, so the
  * gem balance can never go negative and purchases can't exceed the caps below.
  */
+import type { GemReason } from "./gems";
 import { MAX_HEARTS } from "./hearts";
 
 /** Things a learner can buy. */
@@ -15,7 +16,10 @@ export const SHOP_ITEM_IDS: readonly ShopItem[] = ["streak_freeze", "heart_refil
 export const MAX_STREAK_FREEZES = 2;
 
 /** Price, learner-facing name and the ledger reason of each item. */
-export const SHOP_ITEMS: Record<ShopItem, { price: number; name: string; reason: "STREAK_FREEZE" | "HEART_REFILL" }> = {
+export const SHOP_ITEMS: Record<
+  ShopItem,
+  { price: number; name: string; reason: Extract<GemReason, "STREAK_FREEZE" | "HEART_REFILL"> }
+> = {
   streak_freeze: { price: 75, name: "Streak freeze", reason: "STREAK_FREEZE" },
   heart_refill: { price: 30, name: "Heart refill", reason: "HEART_REFILL" },
 };

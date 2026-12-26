@@ -122,17 +122,21 @@ describe("lessonGemCredits", () => {
 });
 
 describe("milestoneCredits", () => {
+  const [first, second, third] = STREAK_MILESTONES;
+
   it("milestones pay at and above their threshold", () => {
-    expect(milestoneCredits({ streak: 7, paidKeys: none }).map((c) => c.sourceKey)).toEqual(["streak:7"]);
-    const forty = milestoneCredits({ streak: 40, paidKeys: none });
-    expect(forty.map((c) => c.sourceKey)).toEqual(["streak:7", "streak:30"]);
-    expect(forty.map((c) => c.amount)).toEqual([20, 75]);
-    expect(forty[0]).toMatchObject({ reason: "STREAK_MILESTONE", label: "7-day streak milestone" });
-    expect(milestoneCredits({ streak: 6, paidKeys: none })).toEqual([]);
+    expect(milestoneCredits({ streak: first.days, paidKeys: none }).map((c) => c.sourceKey)).toEqual([
+      milestoneKey(first.days),
+    ]);
+    const between = milestoneCredits({ streak: third.days - 1, paidKeys: none });
+    expect(between.map((c) => c.sourceKey)).toEqual([milestoneKey(first.days), milestoneKey(second.days)]);
+    expect(between.map((c) => c.amount)).toEqual([first.gems, second.gems]);
+    expect(between[0]).toMatchObject({ reason: "STREAK_MILESTONE", label: `${first.days}-day streak milestone` });
+    expect(milestoneCredits({ streak: first.days - 1, paidKeys: none })).toEqual([]);
   });
 
   it("paid milestones are not paid again", () => {
-    const r = milestoneCredits({ streak: 40, paidKeys: new Set([milestoneKey(7)]) });
-    expect(r.map((c) => c.sourceKey)).toEqual(["streak:30"]);
+    const r = milestoneCredits({ streak: third.days - 1, paidKeys: new Set([milestoneKey(first.days)]) });
+    expect(r.map((c) => c.sourceKey)).toEqual([milestoneKey(second.days)]);
   });
 });
