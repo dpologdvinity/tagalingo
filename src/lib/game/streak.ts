@@ -1,6 +1,9 @@
 /**
  * Streaks are counted in calendar days of the learner's own timezone. Days are represented as
  * "YYYY-MM-DD" strings so they compare and store trivially and never drift with DST.
+ *
+ * `lastStreakDay` is the last day the streak covers: a lesson day or a frozen day. A frozen day keeps
+ * the streak alive without adding to `currentStreak`. Freezes are settled lazily by `settleStreak`.
  */
 
 export type StreakState = { currentStreak: number; longestStreak: number; lastStreakDay: string | null };
@@ -17,11 +20,19 @@ export function dayKey(instant: Date, timeZone: string): string {
   return fmt.format(instant);
 }
 
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
+
 /** Shift a YYYY-MM-DD day by `n` days. */
 export function addDays(day: string, n: number): string {
   const d = new Date(`${day}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
+}
+
+/** Calendar days from `from` to `to` (negative when `to` is earlier), computed on UTC dates like `addDays`. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 }
 
 /**
@@ -31,9 +42,6 @@ export function addDays(day: string, n: number): string {
 export function dayKeyDaysAgo(now: Date, daysAgo: number, timeZone: string): string {
   return addDays(dayKey(now, timeZone), -daysAgo);
 }
-
-const HOUR_MS = 3_600_000;
-const DAY_MS = 24 * HOUR_MS;
 
 /**
  * An instant on the calendar day `daysAgo` days before today's in `timeZone`, preferably
@@ -53,7 +61,7 @@ export function instantOnDayAgo(now: Date, daysAgo: number, timeZone: string, mi
 
 /** New streak state after completing a lesson on `today`. */
 export function applyLessonToStreak(state: StreakState, today: string): StreakState & { extended: boolean } {
-  if (state.lastStreakDay === today) return { ...state, extended: false };
+  if (state.lastStreakDay !== null && today <= state.lastStreakDay) return { ...state, extended: false };
   const continues = state.lastStreakDay === addDays(today, -1);
   const currentStreak = continues ? state.currentStreak + 1 : 1;
   return {
@@ -62,6 +70,49 @@ export function applyLessonToStreak(state: StreakState, today: string): StreakSt
     lastStreakDay: today,
     extended: true,
   };
+}
+
+/** A streak plus the freeze bookkeeping `settleStreak` needs. */
+export type FreezeState = StreakState & { streakFreezes: number; streakBrokenOn: string | null };
+
+/** What settling a day changed: nothing, freezes bridged missed days, or the streak ended. */
+export type StreakSettlement =
+  | { kind: "none" }
+  | { kind: "bridged"; frozenDays: string[]; state: FreezeState }
+  | { kind: "broken"; missedDays: number; state: FreezeState };
+
+/**
+ * Settle the days missed between `lastStreakDay` and `today`. If every missed day can be covered by a
+ * held freeze, consume one freeze per day and move `lastStreakDay` to yesterday (the streak itself is
+ * unchanged). Otherwise the streak is judged ended: nothing is consumed (a partial bridge would burn
+ * freezes and still leave a gap) and `streakBrokenOn` records the judgement so a freeze bought later
+ * cannot bridge the same gap. Idempotent: a settled state returns `none` for the same day.
+ */
+export function settleStreak(state: FreezeState, today: string): StreakSettlement {
+  const { lastStreakDay } = state;
+  if (state.currentStreak === 0 || lastStreakDay === null) return { kind: "none" };
+  if (state.streakBrokenOn !== null && state.streakBrokenOn > lastStreakDay) return { kind: "none" };
+  // Nothing missed yet; also covers today < lastStreakDay after a timezone change westwards.
+  if (today <= addDays(lastStreakDay, 1)) return { kind: "none" };
+
+  const missed = daysBetween(lastStreakDay, today) - 1;
+  if (missed <= state.streakFreezes) {
+    const frozenDays = Array.from({ length: missed }, (_, i) => addDays(lastStreakDay, i + 1));
+    return {
+      kind: "bridged",
+      frozenDays,
+      state: { ...state, lastStreakDay: addDays(today, -1), streakFreezes: state.streakFreezes - missed },
+    };
+  }
+  return { kind: "broken", missedDays: missed, state: { ...state, streakBrokenOn: today } };
+}
+
+/** Length of the run of consecutive frozen days ending at `yesterday`. */
+export function trailingFrozenDays(frozen: readonly string[], yesterday: string): number {
+  const days = new Set(frozen);
+  let run = 0;
+  while (days.has(addDays(yesterday, -run))) run++;
+  return run;
 }
 
 /** Streak to display: a streak survives until the end of the day after the last lesson. */
