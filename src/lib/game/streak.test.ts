@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { addDays, applyLessonToStreak, dayKey, dayKeyDaysAgo, instantOnDayAgo, visibleStreak } from "./streak";
+import {
+  addDays,
+  applyLessonToStreak,
+  dayKey,
+  dayKeyDaysAgo,
+  daysBetween,
+  instantOnDayAgo,
+  settleStreak,
+  trailingFrozenDays,
+  visibleStreak,
+  type FreezeState,
+} from "./streak";
 
 describe("dayKey", () => {
   it("uses the user's timezone to decide the calendar day", () => {
@@ -103,6 +114,13 @@ describe("applyLessonToStreak", () => {
   });
 });
 
+describe("applyLessonToStreak with a timezone change", () => {
+  it("keeps the streak when today is before lastStreakDay", () => {
+    const state = { currentStreak: 10, longestStreak: 12, lastStreakDay: "2026-12-29" };
+    expect(applyLessonToStreak(state, "2026-12-28")).toEqual({ ...state, extended: false });
+  });
+});
+
 describe("visibleStreak", () => {
   it("is still alive if the last lesson was yesterday", () => {
     expect(visibleStreak({ currentStreak: 5, lastStreakDay: "2026-11-06" }, "2026-11-07")).toBe(5);
@@ -110,5 +128,131 @@ describe("visibleStreak", () => {
 
   it("shows zero once a full day has been missed", () => {
     expect(visibleStreak({ currentStreak: 5, lastStreakDay: "2026-11-05" }, "2026-11-07")).toBe(0);
+  });
+});
+
+describe("daysBetween", () => {
+  it("counts calendar days across month and year boundaries", () => {
+    expect(daysBetween("2026-12-08", "2026-12-08")).toBe(0);
+    expect(daysBetween("2026-12-30", "2027-01-02")).toBe(3);
+    expect(daysBetween("2026-02-27", "2026-03-01")).toBe(2);
+  });
+
+  it("is negative when `to` is earlier", () => {
+    expect(daysBetween("2026-12-10", "2026-12-08")).toBe(-2);
+  });
+});
+
+describe("trailingFrozenDays", () => {
+  it("counts the run ending yesterday", () => {
+    expect(trailingFrozenDays(["2026-12-06", "2026-12-07", "2026-12-08"], "2026-12-08")).toBe(3);
+  });
+
+  it("is 0 when yesterday was not frozen", () => {
+    expect(trailingFrozenDays(["2026-12-06"], "2026-12-08")).toBe(0);
+    expect(trailingFrozenDays([], "2026-12-08")).toBe(0);
+  });
+
+  it("stops at a gap", () => {
+    expect(trailingFrozenDays(["2026-12-05", "2026-12-07", "2026-12-08"], "2026-12-08")).toBe(2);
+  });
+});
+
+describe("settleStreak", () => {
+  const held = (over: Partial<FreezeState> = {}): FreezeState => ({
+    currentStreak: 10,
+    longestStreak: 12,
+    lastStreakDay: "2026-12-07",
+    streakFreezes: 1,
+    streakBrokenOn: null,
+    ...over,
+  });
+
+  it("does nothing when nothing is missed yet", () => {
+    expect(settleStreak(held(), "2026-12-07")).toEqual({ kind: "none" });
+    expect(settleStreak(held(), "2026-12-08")).toEqual({ kind: "none" });
+  });
+
+  it("does nothing without a streak", () => {
+    expect(settleStreak(held({ currentStreak: 0 }), "2026-12-20")).toEqual({ kind: "none" });
+    expect(settleStreak(held({ lastStreakDay: null }), "2026-12-20")).toEqual({ kind: "none" });
+  });
+
+  it("bridges one missed day with one freeze", () => {
+    expect(settleStreak(held(), "2026-12-09")).toEqual({
+      kind: "bridged",
+      frozenDays: ["2026-12-08"],
+      state: held({ lastStreakDay: "2026-12-08", streakFreezes: 0 }),
+    });
+  });
+
+  it("bridges two missed days with two freezes", () => {
+    expect(settleStreak(held({ streakFreezes: 2 }), "2026-12-10")).toEqual({
+      kind: "bridged",
+      frozenDays: ["2026-12-08", "2026-12-09"],
+      state: held({ lastStreakDay: "2026-12-09", streakFreezes: 0 }),
+    });
+  });
+
+  it("never partly bridges: three missed days with two freezes ends the streak and keeps both", () => {
+    expect(settleStreak(held({ streakFreezes: 2 }), "2026-12-11")).toEqual({
+      kind: "broken",
+      missedDays: 3,
+      state: held({ streakFreezes: 2, streakBrokenOn: "2026-12-11" }),
+    });
+  });
+
+  it("a gap already judged broken stays broken when freezes are added", () => {
+    const first = settleStreak(held({ streakFreezes: 0 }), "2026-12-09");
+    if (first.kind !== "broken") throw new Error("expected broken");
+    expect(first.state.streakBrokenOn).toBe("2026-12-09");
+    expect(settleStreak({ ...first.state, streakFreezes: 1 }, "2026-12-09")).toEqual({ kind: "none" });
+    expect(settleStreak({ ...first.state, streakFreezes: 1 }, "2026-12-10")).toEqual({ kind: "none" });
+  });
+
+  it("a freeze held before the day ends covers it", () => {
+    // Bought on the 8th with no lesson, then the app is opened on the 9th.
+    const result = settleStreak(held({ streakFreezes: 1 }), "2026-12-09");
+    expect(result.kind).toBe("bridged");
+  });
+
+  it("counts calendar days across the end of DST", () => {
+    const today = dayKey(new Date("2026-11-02T05:30:00Z"), "America/New_York");
+    expect(today).toBe("2026-11-02");
+    expect(settleStreak(held({ lastStreakDay: "2026-10-31" }), today)).toMatchObject({
+      kind: "bridged",
+      frozenDays: ["2026-11-01"],
+    });
+  });
+
+  it("counts calendar days across the start of DST", () => {
+    const monday = dayKey(new Date("2027-03-15T04:10:00Z"), "America/New_York");
+    expect(monday).toBe("2027-03-15");
+    expect(settleStreak(held({ lastStreakDay: "2027-03-13" }), monday)).toMatchObject({
+      kind: "bridged",
+      frozenDays: ["2027-03-14"],
+    });
+    const sunday = dayKey(new Date("2027-03-15T03:30:00Z"), "America/New_York");
+    expect(sunday).toBe("2027-03-14");
+    expect(settleStreak(held({ lastStreakDay: "2027-03-13" }), sunday)).toEqual({ kind: "none" });
+  });
+
+  it("treats a day skipped by an eastward timezone change as missed", () => {
+    const today = dayKey(new Date("2026-12-29T04:00:00Z"), "Asia/Manila");
+    expect(today).toBe("2026-12-29");
+    expect(settleStreak(held({ lastStreakDay: "2026-12-27" }), today)).toMatchObject({
+      kind: "bridged",
+      frozenDays: ["2026-12-28"],
+    });
+  });
+
+  it("does nothing when today is before lastStreakDay", () => {
+    expect(settleStreak(held({ lastStreakDay: "2026-12-29" }), "2026-12-28")).toEqual({ kind: "none" });
+  });
+
+  it("is idempotent: settling a bridged state again returns none", () => {
+    const first = settleStreak(held({ streakFreezes: 2 }), "2026-12-10");
+    if (first.kind !== "bridged") throw new Error("expected bridged");
+    expect(settleStreak(first.state, "2026-12-10")).toEqual({ kind: "none" });
   });
 });
