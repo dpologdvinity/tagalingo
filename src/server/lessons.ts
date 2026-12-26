@@ -11,7 +11,9 @@
  *  - running out of hearts fails a lesson attempt;
  *  - completion is idempotent (the attempt flips IN_PROGRESS → COMPLETED exactly once);
  *  - the first answer to an exercise in an attempt (speak skips aside) updates the learner's
- *    strength in each grammar pattern it drills; completing a lesson unlocks the patterns it teaches.
+ *    strength in each grammar pattern it drills; completing a lesson unlocks the patterns it teaches;
+ *  - completion settles streak freezes first, then pays gems (lesson, perfect and streak-milestone
+ *    credits through the ledger in `gems.ts`) under the same per-learner lock, so a replay never pays twice.
  */
 import "server-only";
 import { db } from "@/lib/db";
@@ -466,9 +468,9 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
       : {};
 
     await tx.lessonAttempt.update({ where: { id: attemptId }, data: { xpAwarded: xp.total } });
-    // A new streak supersedes an earlier "broken" judgement, which would otherwise outlive the
-    // restart (e.g. after a westward timezone change) and stop a held freeze from bridging a later miss.
-    const startedStreak = streak.extended && streak.currentStreak === 1;
+    // A lesson that extends the streak supersedes an earlier "broken" judgement: the judged gap is covered
+    // or gone (e.g. after a westward timezone change), and a stale marker would stop a held freeze from
+    // bridging a later miss.
     const updated = await tx.user.update({
       where: { id: userId },
       data: {
@@ -476,7 +478,7 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
         currentStreak: streak.currentStreak,
         longestStreak: streak.longestStreak,
         lastStreakDay: streak.lastStreakDay,
-        ...(startedStreak ? { streakBrokenOn: null } : {}),
+        ...(streak.extended ? { streakBrokenOn: null } : {}),
         ...heartData,
       },
     });
