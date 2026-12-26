@@ -63,17 +63,23 @@ describe("rewards schema", () => {
 
   it("deleting a lesson leaves the ledger intact", async () => {
     const skill = await db.skill.findFirstOrThrow();
-    const lesson = await db.lesson.create({ data: { skillId: skill.id, order: 9999, title: "Throwaway" } });
-    const sourceKey = `lesson:${lesson.id}:2000-01-01`;
-    await db.gemTransaction.create({
-      data: { userId, amount: 5, reason: "LESSON", sourceKey, day: "2000-01-01", balanceAfter: 5 },
-    });
-    await db.user.update({ where: { id: userId }, data: { gems: 5 } });
+    // A unique order per run, and cleanup in finally: a leftover row must not wedge reruns.
+    const order = 100_000 + Math.floor(Math.random() * 1_000_000_000);
+    const lesson = await db.lesson.create({ data: { skillId: skill.id, order, title: "Throwaway" } });
+    try {
+      const sourceKey = `lesson:${lesson.id}:2000-01-01`;
+      await db.gemTransaction.create({
+        data: { userId, amount: 5, reason: "LESSON", sourceKey, day: "2000-01-01", balanceAfter: 5 },
+      });
+      await db.user.update({ where: { id: userId }, data: { gems: 5 } });
 
-    await db.lesson.delete({ where: { id: lesson.id } });
+      await db.lesson.delete({ where: { id: lesson.id } });
 
-    expect(await db.gemTransaction.count({ where: { userId, sourceKey } })).toBe(1);
-    await expectLedgerConsistent(userId);
+      expect(await db.gemTransaction.count({ where: { userId, sourceKey } })).toBe(1);
+      await expectLedgerConsistent(userId);
+    } finally {
+      await db.lesson.deleteMany({ where: { id: lesson.id } });
+    }
   });
 
   it("grantGems keeps the ledger consistent", async () => {
