@@ -7,8 +7,6 @@ import "server-only";
 import { db } from "@/lib/db";
 import type { Decision, Rule } from "@/lib/rate-limit";
 
-/** Roughly one consume in this many sweeps out old buckets, so no cron job is needed. */
-const PURGE_ONE_IN = 100;
 /** A bucket is only deleted this long after its window ended. */
 const PURGE_AFTER_MS = 24 * 3600 * 1000;
 
@@ -36,7 +34,9 @@ export async function consume(key: string, rule: Rule, now: Date = new Date()): 
   const retryAfterSeconds = allowed
     ? 0
     : Math.max(1, Math.ceil((windowStart.getTime() + windowMs - now.getTime()) / 1000));
-  if (Math.random() < 1 / PURGE_ONE_IN) void purgeExpiredBuckets().catch(() => undefined);
+  // Every consume sweeps out stale buckets (one indexed DELETE), so no cron job is needed and the
+  // privacy policy can state that counters are gone about a day after their last use.
+  await purgeExpiredBuckets(now).catch((e) => console.error("rate-limit purge failed", e));
   return { allowed, retryAfterSeconds, next: { count, windowStart } };
 }
 
@@ -45,7 +45,7 @@ export async function resetBucket(key: string): Promise<void> {
   await db.rateLimitBucket.deleteMany({ where: { key } });
 }
 
-/** Delete buckets whose last update is over a day old (every window is shorter than that). */
+/** Delete buckets whose last update is over a day old (every window is shorter than that), via the `updatedAt` index. */
 export async function purgeExpiredBuckets(now: Date = new Date()): Promise<number> {
   const { count } = await db.rateLimitBucket.deleteMany({
     where: { updatedAt: { lt: new Date(now.getTime() - PURGE_AFTER_MS) } },
