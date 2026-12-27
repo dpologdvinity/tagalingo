@@ -5,6 +5,8 @@ import type { NextConfig } from "next";
  * model is left off: pages render dynamically and server actions revalidate the paths they change.
  */
 const nextConfig: NextConfig = {
+  // Self-contained server bundle for the Docker image (see Dockerfile).
+  output: "standalone",
   typedRoutes: true,
   turbopack: {
     rules: {
