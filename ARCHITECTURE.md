@@ -294,6 +294,18 @@ production unless `DEMO_CAN_REVIEW=true`.
   There is no script CSP on purpose: Next.js inlines hydration scripts, so a useful policy needs
   per-request nonces, which is a project of its own.
 
+- **Error boundaries and 404s.** `app/error.tsx` and `app/(app)/error.tsx` (the latter keeps the
+  navigation around the message) share `components/error-screen.tsx`; `app/global-error.tsx` replaces
+  the root layout when that itself fails, so it carries inline styles. They log with `console.error`
+  and show only `error.digest` as "Reference: …", never the message or stack. `app/not-found.tsx` and
+  `app/(app)/not-found.tsx` share `components/not-found-screen.tsx`, which links to `/learn` when the
+  JWT has a user (no database read) and to `/` otherwise. Unknown URLs are redirected to `/login` by
+  the proxy when signed out, so the 404 is only seen signed in. The lesson player catches action
+  failures and shows them in-page with a link back to the path; a network failure mid-action (a
+  rejected promise in an event handler) does not reach an error boundary.
+- **Legal pages.** `/privacy` and `/terms` are public (`PUBLIC_PATHS` in `auth.config.ts`), draft-bannered,
+  and must be updated in the same change that alters what the app stores or sends to a third party.
+
 ## Technology choices
 
 - **Next.js App Router + server actions** — one deployable, no hand-written API layer, and
