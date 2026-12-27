@@ -95,7 +95,7 @@ have a short card, and 18 verb tables list each verb's forms by aspect.
   **Wildfire** (streak days), **Sage** (total XP), **Scholar** (lessons), **Sharpshooter** (perfect
   lessons), **Quest Master**, **Grammarian** (patterns mastered), **Wordsmith**, **Night Owl**,
   **Early Bird** and **Regular**. Each tier pays gems once. Progress is computed from what you have
-  already done, so existing learners get their badges (and gems) the first time they open the page.
+  already done, so existing learners get their badges (and gems) with their next lesson or quest claim.
 - **Celebrations:** finishing a lesson plays a short fanfare, a perfect lesson, a longer streak, a
   reached daily goal, a claimed quest or a new badge adds confetti, and new badges are listed on the
   results screen. Right and wrong answers have their own sounds. All sounds are generated in the

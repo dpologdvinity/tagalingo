@@ -11,9 +11,7 @@ test.describe("achievements", () => {
     const email = await signUpFreshLearner(page);
     await finishFirstLesson(page);
 
-    const unlocked = page
-      .getByRole("region", { name: "Achievement unlocked!" })
-      .or(page.getByRole("region", { name: "Achievements unlocked!" }));
+    const unlocked = page.getByRole("status").filter({ hasText: /Achievements? unlocked!/ });
     await expect(unlocked.getByText("Sharpshooter")).toBeVisible();
     await expect(unlocked.getByText("Tier 1").first()).toBeVisible();
     await expect(page.getByTestId("confetti")).toBeVisible(); // a perfect lesson earns a burst
@@ -32,14 +30,27 @@ test.describe("achievements", () => {
       "aria-valuenow",
       "1",
     );
-    // The page's own sync found nothing new: the gems were paid once, on the lesson.
-    await expect(page.getByTestId("just-unlocked")).toHaveCount(0);
+    // Nothing is waiting to be paid: the gems arrived with the lesson.
+    await expect(page.getByTestId("pending-gems")).toHaveCount(0);
     const [paid] = await query<{ n: string }>(
       `select count(*) as n from "GemTransaction" t join "User" u on u.id = t."userId"
        where u.email = $1 and t."sourceKey" = 'achievement:sharpshooter:1'`,
       [email],
     );
     expect(Number(paid.n)).toBe(1);
+  });
+
+  test("tiers reached but not yet paid show as pending, and loading the page pays nothing", async ({ page }) => {
+    const email = await signUpFreshLearner(page);
+    await query(`update "User" set "totalXp" = 600 where email = $1`, [email]);
+    await page.goto("/achievements");
+    await expect(page.getByTestId("pending-gems")).toContainText("15 gems");
+    await expect(page.getByRole("listitem").filter({ hasText: "Sage" })).toContainText("Tier 2 of 5");
+    const [row] = await query<{ n: string }>(
+      `select count(*) as n from "GemTransaction" t join "User" u on u.id = t."userId" where u.email = $1`,
+      [email],
+    );
+    expect(Number(row.n)).toBe(0);
   });
 
   test("a locked achievement shows no tier and is still listed", async ({ page }) => {

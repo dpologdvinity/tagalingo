@@ -344,9 +344,9 @@ CSS confetti; a "Sound effects" setting. Each tier pays gems once through the le
 
 **Decisions:** progress is derived from existing rows, not counted (see `ARCHITECTURE.md`); streak
 achievements use the longest streak so a broken streak keeps its badge; "words learned" counts the
-words of skills whose lessons are all finished; an unlock is never revoked; the first sync back-fills
+words of skills whose lessons are all finished (Wordsmith and Grammarian top tiers sit below what the course holds, checked by a test); page loads never write; an unlock is never revoked; the first completion or claim back-fills
 all earned tiers uncapped, because each is a one-time payout of something already done and the whole
-catalogue pays 1,070 gems; achievement gems are outside the daily lesson-gem cap; sounds are
+catalogue pays 1,130 gems; Wildfire's 7, 30 and 100-day tiers deliberately stack with the streak milestones; achievement gems are outside the daily lesson-gem cap; sounds are
 generated in the browser, never played before a user gesture, and confetti is hidden under
 `prefers-reduced-motion`. League promotion is not a celebration yet because leagues don't promote.
 

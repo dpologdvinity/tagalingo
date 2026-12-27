@@ -8,7 +8,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { createGrammarFixture, FIXTURE, removeGrammarFixture } from "./grammar-fixture";
-import { answerCurrent, dismissGrammarCard, logInAsDemo, query, signUpFreshLearner } from "./helpers";
+import {
+  answerCurrent,
+  dismissGrammarCard,
+  finishFirstLesson,
+  logInAsDemo,
+  query,
+  signUpFreshLearner,
+} from "./helpers";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -69,6 +76,15 @@ test.describe("accessibility", () => {
       await page.waitForLoadState("networkidle");
       await expectAccessible(page, testInfo, path);
     }
+  });
+
+  test("the results screen with an achievement unlocked", async ({ page }, testInfo) => {
+    test.slow();
+    await signUpFreshLearner(page);
+    await finishFirstLesson(page);
+    await expect(page.getByRole("heading", { name: /Achievements? unlocked!/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Lesson complete!" })).toBeFocused();
+    await expectAccessible(page, testInfo, "results-with-unlock");
   });
 
   test("spaced review caught-up screen", async ({ page }, testInfo) => {

@@ -5,7 +5,7 @@
  */
 import type { Route } from "next";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { celebrationFor } from "@/lib/game/celebrations";
 import type { SoundName } from "@/lib/sound";
 import type { LessonResult } from "@/server/lessons";
@@ -85,7 +85,8 @@ const SPARKLE_DELAY_MS = 900;
 function AchievementUnlocks({ unlocked }: { unlocked: LessonResult["achievements"] }) {
   if (unlocked.length === 0) return null;
   return (
-    <section aria-labelledby="achievements-unlocked" className="w-full space-y-2 text-left">
+    // A live region, so the unlock is read out along with the rest of the results.
+    <section aria-labelledby="achievements-unlocked" role="status" className="w-full space-y-2 text-left">
       <h2 id="achievements-unlocked" className="font-display text-2xl">
         {unlocked.length === 1 ? "Achievement unlocked!" : "Achievements unlocked!"}
       </h2>
@@ -133,6 +134,12 @@ export function LessonResults({
       .map((name, i) => setTimeout(() => play(name as SoundName), i * SPARKLE_DELAY_MS));
     return () => timers.forEach(clearTimeout);
   }, [soundKey, play]);
+  // The player tree was just replaced, so focus would fall to <body>: put it on the heading, which
+  // reads out the result.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
   const xp = useCountUp(result.xp.total);
   const accuracy = Math.round((total / (total + result.mistakes)) * 100);
   return (
@@ -140,7 +147,7 @@ export function LessonResults({
       {celebration.confetti && <Confetti />}
       <Tala size={132} mood="cheer" className="animate-hop" />
       <div>
-        <h1 className="font-display text-4xl text-lagoon">
+        <h1 ref={heading} tabIndex={-1} className="font-display text-4xl text-lagoon outline-none">
           {result.kind === "PRACTICE" ? "Practice complete!" : "Lesson complete!"}
         </h1>
         <p className="mt-1 text-lg text-ink-soft">

@@ -223,13 +223,14 @@ confetti that celebrate them.
 
 `AchievementUnlock (userId, achievementKey, tier, unlockedAt)` records each tier once; the tier's gems
 are one `ACHIEVEMENT` ledger row keyed `achievement:<key>:<tier>`. A sync runs under `lockLearner` at
-the end of `completeAttempt` and `claimQuest` (so the result carries `achievements`) and when the
-profile or `/achievements` loads. Unlock rows use `createMany({ skipDuplicates })` and the ledger
+the end of `completeAttempt` and `claimQuest` (so the result carries `achievements`); it is the only
+writer, and the profile and `/achievements` are read-only (tiers reached but not yet recorded show as
+pending, paid by the next completion or claim). Unlock rows use `createMany({ skipDuplicates })` and the ledger
 skips a key it has seen, so racing completions pay each tier once. Stats are derived (streak from
 `longestStreak`, quests from `QUEST` ledger rows, mastered patterns from decayed strength, words from
 skills whose lessons are all finished, Night Owl and Early Bird from `completedAt` in the learner's
-timezone); an unlock is never revoked when a stat later falls. The first sync back-fills every tier a
-learner's history already earned, paying it all at once (at most the catalogue's 1,070 gems, once).
+timezone); an unlock is never revoked when a stat later falls. The first completion or claim back-fills every tier a
+learner's history already earned, paying it all at once (at most the catalogue's 1,130 gems, once).
 `User.soundEffects` (default on) is the "Sound effects" setting; answers are never part of any
 achievement payload.
 

@@ -9,8 +9,10 @@ import { useEffect, useState } from "react";
 
 const PIECES = 36;
 const COLORS = ["bg-mango", "bg-lagoon-bright", "bg-gumamela", "bg-lagoon", "bg-mango-deep"] as const;
-/** How long the layer stays mounted: the longest delay plus the longest fall. */
-const LIFETIME_MS = 3600;
+/** Longest start delay and fall time a piece can get (see the style below); the layer outlives both. */
+const MAX_DELAY_MS = 600;
+const MAX_FALL_MS = 3200;
+const LIFETIME_MS = MAX_DELAY_MS + MAX_FALL_MS + 200;
 
 /** Pseudo-random in [0, 1) from the piece index, so server and client render the same markup. */
 const spread = (i: number, salt: number): number => {
@@ -39,8 +41,8 @@ export function Confetti() {
             left: `${Math.round(spread(i, 1) * 100)}%`,
             width: `${6 + Math.round(spread(i, 2) * 6)}px`,
             height: `${10 + Math.round(spread(i, 3) * 8)}px`,
-            animationDelay: `${Math.round(spread(i, 4) * 600)}ms`,
-            animationDuration: `${2200 + Math.round(spread(i, 5) * 1000)}ms`,
+            animationDelay: `${Math.round(spread(i, 4) * MAX_DELAY_MS)}ms`,
+            animationDuration: `${MAX_FALL_MS - 1000 + Math.round(spread(i, 5) * 1000)}ms`,
             // Per-piece sideways drift and spin, read by the keyframes.
             ["--drift" as string]: `${Math.round((spread(i, 6) - 0.5) * 160)}px`,
             ["--spin" as string]: `${Math.round((spread(i, 7) - 0.5) * 900)}deg`,
