@@ -34,7 +34,7 @@ touches the database is covered by integration tests (`*.int.test.ts`) and Playw
 See `prisma/schema.prisma` (commented) and PLAN.md. In short: `Course → Unit → Skill → Lesson →
 Exercise`, with `Word` rows hanging off `Skill`. Learner state is `User` (hearts, streak, goal),
 `LessonAttempt` + `AttemptAnswer` (one play-through), `LessonProgress` (unlocks), `XpEvent`
-(leaderboard + history) and `DailyActivity` (per-day XP for the goal ring and calendar).
+(weekly XP and history) and `DailyActivity` (per-day XP for the goal ring and calendar).
 
 Rewards add `User.gems` (a cached balance), `User.streakFreezes` and `User.streakBrokenOn`, plus
 two tables: `GemTransaction` (the append-only ledger: amount, reason, an idempotency `sourceKey`
@@ -174,8 +174,8 @@ VerbTable (APPROVED) ──► stub generator (--grammar-only or Generate drafts
   completed inside that window, so a quest answer from an attempt left open for more than 48 hours
   counts again once that attempt completes (completion is then inside the window). Unclaimed
   quests expire at local midnight.
-- **League weeks** run Monday 00:00 UTC to Monday 00:00 UTC for everyone; the leaderboard is a
-  `groupBy` over `XpEvent.createdAt`.
+- **League weeks** run Monday 00:00 UTC to Monday 00:00 UTC for everyone; weekly XP is a
+  `groupBy` over `XpEvent.createdAt`. Tiered leagues build on them (see below).
 
 ## Rewards (v1.3)
 
@@ -230,9 +230,37 @@ skips a key it has seen, so racing completions pay each tier once. Stats are der
 `longestStreak`, quests from `QUEST` ledger rows, mastered patterns from decayed strength, words from
 skills whose lessons are all finished, Night Owl and Early Bird from `completedAt` in the learner's
 timezone); an unlock is never revoked when a stat later falls. The first completion or claim back-fills every tier a
-learner's history already earned, paying it all at once (at most the catalogue's 1,130 gems, once).
+learner's history already earned, paying it all at once (at most the catalogue's 1,445 gems, once).
 `User.soundEffects` (default on) is the "Sound effects" setting; answers are never part of any
 achievement payload.
+
+## Tiered leagues (v1.5)
+
+Weekly cohorts of up to 30 learners in one of ten tiers.
+
+| Module                           | Role                                                                                                                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/game/league.ts`         | Pure rules: tier ladder, week keys, `rankMembers` (XP, then who got there first), `zoneSizes`, `outcomeFor`, `zoneOf`, `rewardFor`, constants (`COHORT_SIZE`, `SETTLE_GRACE_MS`, ...) |
+| `src/server/league.ts`           | `joinLeagueIfEarned`, `settleCohort` / `settleDueLeagues` (lazy settlement), `getLeagueView` (per request, cached), result card queries                                               |
+| `src/components/league*.tsx`     | `TierBadge`, ranked rows, the result card                                                                                                                                             |
+| `src/app/(app)/leaderboard/page` | Cohort table with zone headings; `?board=all` is the global board                                                                                                                     |
+
+Tables: `LeagueCohort (week, tier, size, settledAt)`, `LeagueMembership (userId, week, tier, cohortId)`
+and `LeagueResult (userId, week, rank, xp, outcome, fromTier, toTier, gems, seenAt)`; `User.leagueTier`
+is the current tier and only a settlement changes it.
+
+- **Joins** run in their own transaction (after `completeAttempt` commits, and on every league view)
+  under `pg_advisory_xact_lock(week, tier)`, then `lockLearner`. The advisory lock leaves one open cohort
+  per tier and week, filled to 30 before another opens; a CHECK constraint backs the cap. The tier is read
+  as a hint before locking and re-read after, so a settlement in between makes the join retry.
+- **Settlement** is lazy: the app layout calls `settleDueLeagues` on every request, which settles each
+  of the learner's unsettled cohorts whose week ended more than `SETTLE_GRACE_MS` ago. `settleCohort`
+  locks the cohort row `FOR UPDATE` and checks `settledAt`, so two members settling at once, or the same
+  call twice, do it once. It writes `LeagueResult`, moves tiers, pays the podium through the gem ledger
+  (`LEAGUE` rows keyed `league:<week>:<rank>`) and syncs achievements for winners and promoted learners.
+  It takes no advisory lock and only touches past weeks, so it cannot deadlock with joins.
+- A learner joins a new week only once their earlier cohorts are settled; the weekly standing is always
+  computed from `XpEvent` rows, never from a stored counter.
 
 ## Content pipeline
 
