@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.github
+.claude
+.superpowers
+e2e
+screenshots
+docs
+coverage
+test-results
+playwright-report
+.env*
+*.log
