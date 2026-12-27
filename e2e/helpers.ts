@@ -18,17 +18,16 @@ export async function query<T extends pg.QueryResultRow>(sql: string, params: un
 }
 
 /**
- * Give this page its own client address. The server rate-limits log-in and sign-up per IP, and the
- * whole suite shares one real address, so each flow claims a fresh (forged) `x-forwarded-for`.
- * Limits stay fully on; only the key differs.
+ * Forget the per-IP log-in and sign-up counts. The server rate-limits those per client address, and the
+ * whole suite shares one, so each flow starts from an empty IP bucket. The limits themselves stay on and
+ * the per-email limit is untouched. Safe because the suite runs with one worker.
  */
-export async function claimFreshClientIp(page: Page) {
-  const octet = () => Math.floor(Math.random() * 254) + 1;
-  await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}` });
+export async function clearIpBuckets() {
+  await query(`DELETE FROM "RateLimitBucket" WHERE key LIKE 'login:ip:%' OR key LIKE 'signup:ip:%'`);
 }
 
 export async function signUpFreshLearner(page: Page) {
-  await claimFreshClientIp(page);
+  await clearIpBuckets();
   const email = `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`;
   await page.goto("/signup");
   await page.getByLabel("Your name").fill("E2E Learner");
@@ -40,7 +39,7 @@ export async function signUpFreshLearner(page: Page) {
 }
 
 export async function logInAsDemo(page: Page) {
-  await claimFreshClientIp(page);
+  await clearIpBuckets();
   await page.goto("/login");
   await page.getByRole("button", { name: "Try the demo account" }).click();
   await page.waitForURL("**/learn");
