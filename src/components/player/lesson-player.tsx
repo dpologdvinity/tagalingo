@@ -16,6 +16,7 @@ import type { LessonCard } from "@/server/grammar";
 import type { AnswerFeedback, LessonResult, PracticeScope } from "@/server/lessons";
 import { CheckIcon, CloseIcon, HeartIcon } from "@/components/icons";
 import { Button } from "@/components/ui";
+import { useSound } from "@/components/use-sound";
 import {
   Dialogue,
   FillBlank,
@@ -50,13 +51,17 @@ export function LessonPlayer({
   hearts: initialHearts,
   nextHeartAt: initialNext,
   practiceHref = null,
+  soundEffects,
 }: {
   session: PlaySession;
   /** Where to practise for a heart when out of hearts (lessons only). */
   practiceHref?: Route | null;
   hearts: number;
   nextHeartAt: string | null;
+  /** The learner's "Sound effects" setting. */
+  soundEffects: boolean;
 }) {
+  const play = useSound(soundEffects);
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("starting");
   const [error, setError] = useState<string | null>(null);
@@ -116,11 +121,13 @@ export function LessonPlayer({
         return;
       }
       setFeedback(r.data);
+      // A speaking skip is neither right nor wrong, so it stays quiet.
+      if (!r.data.skipped) play(r.data.correct ? "correct" : "wrong");
       setHearts(r.data.hearts);
       setNextHeartAt(r.data.nextHeartAt);
       setPhase("feedback");
     },
-    [attemptId, current],
+    [attemptId, current, play],
   );
 
   const onMatchSolved = useCallback(() => void submit({ completed: true }), [submit]);
@@ -187,7 +194,8 @@ export function LessonPlayer({
 
   if (phase === "out_of_hearts") return <OutOfHearts nextHeartAt={nextHeartAt} practiceHref={practiceHref} />;
   if (phase === "review_caught_up") return <ReviewCaughtUp />;
-  if (phase === "done" && result) return <LessonResults result={result} total={exercises.length} />;
+  if (phase === "done" && result)
+    return <LessonResults result={result} total={exercises.length} soundEffects={soundEffects} />;
 
   const progress = totalSteps ? Math.round((solved / totalSteps) * 100) : 0;
   const locked = phase !== "answering";

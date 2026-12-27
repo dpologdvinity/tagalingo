@@ -26,6 +26,7 @@ export default async function LessonPage({ params }: PageProps<"/lesson/[lessonI
       practiceHref={practiceHref}
       hearts={stats.hearts}
       nextHeartAt={stats.nextHeartAt}
+      soundEffects={user.soundEffects}
     />
   );
 }

@@ -6,7 +6,7 @@ import { GemIcon } from "@/components/icons";
 import type { QuestView } from "@/server/quests";
 import { ClaimButton } from "./claim-button";
 
-export function QuestsPanel({ quests }: { quests: QuestView[] }) {
+export function QuestsPanel({ quests, soundEffects }: { quests: QuestView[]; soundEffects: boolean }) {
   return (
     <section
       id="quests"
@@ -44,7 +44,9 @@ export function QuestsPanel({ quests }: { quests: QuestView[] }) {
                 {q.gems} gems
               </p>
             </div>
-            {(q.complete || q.claimed) && <ClaimButton questKey={q.key} claimed={q.claimed} />}
+            {(q.complete || q.claimed) && (
+              <ClaimButton questKey={q.key} claimed={q.claimed} soundEffects={soundEffects} />
+            )}
           </li>
         ))}
       </ul>
