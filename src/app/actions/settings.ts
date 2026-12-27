@@ -1,5 +1,5 @@
 "use server";
-/** Profile settings: display name, daily XP goal, timezone. */
+/** Profile settings: display name, daily XP goal, timezone, sound effects. */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -19,6 +19,11 @@ const schema = z.object({
       return false;
     }
   }, "Pick a valid timezone."),
+  // A checkbox: "on" when ticked, absent from the form data when not.
+  soundEffects: z
+    .string()
+    .optional()
+    .transform((v) => v === "on"),
 });
 
 export async function updateSettingsAction(_: SettingsState, form: FormData): Promise<SettingsState> {
