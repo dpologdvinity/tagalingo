@@ -65,7 +65,7 @@ test.describe("page weight", () => {
   test.skip(({ isMobile }) => isMobile, "desktop only");
 
   test("key screens stay within their JavaScript budgets", async ({ browser }, testInfo) => {
-    test.slow(); // fourteen cold browser contexts, twelve of them signed in
+    test.slow(); // fifteen cold browser contexts, thirteen of them signed in
     const [lesson] = await query<{ id: string }>(
       `select l.id from "Lesson" l join "Skill" s on s.id = l."skillId" where s.slug = 'pagbati' and l."order" = 1`,
     );
@@ -76,6 +76,8 @@ test.describe("page weight", () => {
       { label: "Lesson", path: `/lesson/${lesson.id}`, budgetKb: 170, prepare: logInAsDemo },
       // Measured 140 KB (rewards PR); budget is that plus 15%.
       { label: "Shop", path: "/shop", budgetKb: 161, prepare: logInAsDemo },
+      // Measured 139 KB (achievements PR); budget is that plus 15%.
+      { label: "Achievements", path: "/achievements", budgetKb: 160, prepare: logInAsDemo },
       { label: "Skill page", path: "/skills/pagbati", budgetKb: 165, prepare: logInAsDemo },
       { label: "Leaderboard", path: "/leaderboard", budgetKb: 160, prepare: logInAsDemo },
       { label: "Studio", path: "/studio", budgetKb: 160, prepare: logInAsDemo },

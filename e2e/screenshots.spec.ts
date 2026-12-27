@@ -44,6 +44,8 @@ test.describe("screenshots", () => {
     await shoot(page, project, "05-profile");
     await page.goto("/shop");
     await shoot(page, project, "05-shop");
+    await page.goto("/achievements");
+    await shoot(page, project, "05-achievements");
     const [skill] = await query<{ id: string }>(`select id from "Skill" where slug = 'pagbati'`);
     await page.goto(`/studio/skills/${skill.id}`);
     await shoot(page, project, "06-studio");

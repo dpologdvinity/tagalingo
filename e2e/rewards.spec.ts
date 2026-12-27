@@ -9,7 +9,8 @@ test.describe("rewards", () => {
   test("a new learner earns gems for the first lesson", async ({ page }) => {
     await signUpFreshLearner(page);
     await finishFirstLesson(page);
-    await expect(page.getByText("+5 gems")).toBeVisible();
+    // The lesson's own line: a first perfect lesson also unlocks an achievement that pays 5 gems.
+    await expect(page.getByRole("listitem").filter({ hasText: "Lesson complete" }).getByText("+5 gems")).toBeVisible();
     await page.getByRole("link", { name: "Continue" }).click();
     await page.waitForURL("**/learn");
     // The first lesson pays at least its 5 lesson gems.
