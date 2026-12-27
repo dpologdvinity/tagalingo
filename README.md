@@ -257,12 +257,27 @@ fly postgres create --name tagalingo-db --region sin --vm-size shared-cpu-1x \
 fly postgres attach tagalingo-db --app tagalingo          # sets the DATABASE_URL secret
 openssl rand -base64 32 | fly secrets set AUTH_SECRET="$(cat)" --app tagalingo
 fly deploy --ha=false                                    # release_command runs prisma migrate deploy
-fly machine start --app tagalingo   # if auto-stopped
+fly machine start --app tagalingo   # the machine must be running; auto-stop stops it when idle
 fly ssh console --app tagalingo -C "npm run db:seed"      # once: course content + demo account
 ```
 
-`fly postgres attach` prints the connection string once; do not paste it anywhere. Backups: volume
-snapshots (`fly volumes snapshots list -a tagalingo-db`). Unmanaged Postgres was chosen for cost.
+`fly postgres attach` prints the connection string once; do not paste it anywhere. Unmanaged
+Postgres was chosen for cost.
+
+**Backups.** The DB volume has daily scheduled snapshots kept 7 days
+(`fly volumes update <vol-id> -a tagalingo-db --scheduled-snapshots --snapshot-retention 7`; the first
+snapshot appears within a day). List them with `fly volumes snapshots list <vol-id> -a tagalingo-db`.
+Restore by creating a new volume from one (`fly volumes create pg_data --snapshot-id <id> -a tagalingo-db
+--region sin`) and starting a machine on it, or use `fly postgres create --snapshot-id`. For a manual
+dump, proxy the database and run `pg_dump`:
+
+```bash
+fly proxy 15432:5432 -a tagalingo-db &    # then, with the app's DB credentials (fly ssh console -C env is not
+pg_dump "postgresql://<user>:<password>@localhost:15432/tagalingo" -Fc -f tagalingo.dump   # to be pasted anywhere)
+```
+
+Restore a dump with `pg_restore --clean -d <url> tagalingo.dump`. Take a manual dump before any risky
+migration.
 
 Redeploy with `fly deploy`; list releases with `fly releases` and roll back by deploying an
 earlier image (`fly deploy --image <ref from fly releases --image>`). A rollback does not revert the schema (migrations only go forward), so a destructive migration needs a
