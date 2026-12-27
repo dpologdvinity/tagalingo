@@ -245,6 +245,27 @@ Any Node host plus managed Postgres works. A straightforward setup:
    release. Sign up in the app, then grant yourself Studio access with
    `DATABASE_URL=... npm run user:make-reviewer -- --email you@example.org`.
 
+### Fly.io
+
+The repo ships a `Dockerfile` and `fly.toml` (one `shared-cpu-1x` 512 MB machine in `sin` that stops
+when idle, plus a one-node unmanaged Fly Postgres, roughly $2-5 a month). First deploy:
+
+```bash
+fly apps create tagalingo
+fly postgres create --name tagalingo-db --region sin --vm-size shared-cpu-1x \
+  --initial-cluster-size 1 --volume-size 1
+fly postgres attach tagalingo-db --app tagalingo          # sets the DATABASE_URL secret
+openssl rand -base64 32 | fly secrets set AUTH_SECRET="$(cat)" --app tagalingo
+fly deploy --ha=false                                    # release_command runs prisma migrate deploy
+fly ssh console --app tagalingo -C "npm run db:seed"      # once: course content + demo account
+```
+
+Redeploy with `fly deploy`; list releases with `fly releases` and roll back by deploying an
+earlier image (`fly deploy --image <ref from fly releases --image>`). Optional keys:
+`fly secrets set ANTHROPIC_API_KEY=... GOOGLE_TTS_API_KEY=...`. Custom domain: `fly certs add <domain>`.
+Seeding wipes the database and refuses to run once real accounts exist (see `SEED_FORCE`), so
+later content updates use `npm run content:load` instead.
+
 ## Continuous integration
 
 Every push and pull request to `master` runs the full pipeline in GitHub Actions. Most checks
