@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { DEV_AUTH_SECRET } from "./env-defaults";
-import { isTruthyFlag, parseEnv, validateEnv } from "./env";
+import { checkEnvAtBoot, isTruthyFlag, parseEnv, validateEnv } from "./env";
 
 const secret = "x".repeat(32);
 const prod = { NODE_ENV: "production", DATABASE_URL: "postgresql://u:p@db:5432/app", AUTH_SECRET: secret };
@@ -98,5 +98,43 @@ describe("isTruthyFlag", () => {
   it("accepts the usual spellings of true only", () => {
     expect(["true", "TRUE", "1", "Yes", " on "].map(isTruthyFlag)).toEqual([true, true, true, true, true]);
     expect(["false", "", "0", "maybe", undefined].map(isTruthyFlag)).toEqual([false, false, false, false, false]);
+  });
+});
+
+describe("checkEnvAtBoot", () => {
+  // process.exit never returns; the stand-in throws so the code after it cannot run either.
+  const fakeExit = () =>
+    vi.fn((): never => {
+      throw new Error("exit called");
+    });
+
+  it("logs the problems (names, no values) and exits 1 in production", () => {
+    const code = fakeExit();
+    const error = vi.fn();
+    expect(() =>
+      checkEnvAtBoot({ NODE_ENV: "production", AUTH_SECRET: "short-secret-value" }, code, { error }),
+    ).toThrow("exit called");
+    expect(code).toHaveBeenCalledWith(1);
+    const logged = String(error.mock.calls[0][0]);
+    expect(logged).toMatch(/DATABASE_URL: required[\s\S]*AUTH_SECRET: must be at least/);
+    expect(logged).not.toContain("short-secret-value");
+  });
+
+  it("does not exit when the environment is valid", () => {
+    const code = fakeExit();
+    checkEnvAtBoot(
+      { NODE_ENV: "production", DATABASE_URL: "postgresql://u:p@h:5432/d", AUTH_SECRET: "x".repeat(40) },
+      code,
+      { error: vi.fn() },
+    );
+    expect(code).not.toHaveBeenCalled();
+  });
+
+  it("throws instead of exiting outside production", () => {
+    const code = fakeExit();
+    expect(() => checkEnvAtBoot({ NODE_ENV: "development", DATABASE_URL: "not a url" }, code)).toThrow(
+      /Invalid environment/,
+    );
+    expect(code).not.toHaveBeenCalled();
   });
 });

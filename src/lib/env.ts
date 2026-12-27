@@ -107,13 +107,23 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
 }
 
 let cached: Env | null = null;
+const warned = new Set<string>();
+
+/** Log each env warning once per process, however many times the environment is parsed. */
+function warnOnce(warnings: string[]): void {
+  for (const w of warnings) {
+    if (warned.has(w)) continue;
+    warned.add(w);
+    console.warn(`[env] ${w}`);
+  }
+}
 
 /** The parsed environment, validated on first use. Throws, naming the broken variables. */
 export function getEnv(): Env {
   if (cached) return cached;
   const result = parseEnv(process.env);
   if (!result.ok) throw new Error(`Invalid environment: ${result.problems.join("; ")}`);
-  for (const w of result.warnings) console.warn(`[env] ${w}`);
+  warnOnce(result.warnings);
   cached = result.env;
   return cached;
 }
@@ -121,11 +131,32 @@ export function getEnv(): Env {
 /** Startup check used by `instrumentation.ts`: throw one error listing every problem. */
 export function validateEnv(source: Record<string, string | undefined> = process.env): Env {
   const result = parseEnv(source);
-  for (const w of result.warnings) console.warn(`[env] ${w}`);
-  if (!result.ok) {
-    throw new Error(`Invalid environment configuration:\n${result.problems.map((p) => `  - ${p}`).join("\n")}`);
-  }
+  warnOnce(result.warnings);
+  if (!result.ok) throw new Error(envProblemsMessage(result.problems));
   return result.env;
+}
+
+const envProblemsMessage = (problems: string[]) =>
+  `Invalid environment configuration:\n${problems.map((p) => `  - ${p}`).join("\n")}`;
+
+/**
+ * Boot-time check for `instrumentation.ts`. In production a fatal problem is logged (variable names
+ * and rules only, never values) and the process exits non-zero, so the platform sees a failed start
+ * instead of a server that answers 500 to everything. Outside production it throws, which `next dev`
+ * shows as an error overlay.
+ */
+export function checkEnvAtBoot(
+  source: Record<string, string | undefined> = process.env,
+  exit: (code: number) => never = process.exit,
+  log: Pick<Console, "error"> = console,
+): void {
+  const result = parseEnv(source);
+  warnOnce(result.warnings);
+  if (result.ok) return;
+  const message = envProblemsMessage(result.problems);
+  if (source.NODE_ENV !== "production") throw new Error(message);
+  log.error(`[env] ${message}\nRefusing to start.`);
+  exit(1);
 }
 
 export const heartRefillMs = () => getEnv().HEART_REFILL_MINUTES * 60_000;

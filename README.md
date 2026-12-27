@@ -167,7 +167,7 @@ override, create `.env` (it's git-ignored) with any of:
 
 ### Security and operations
 
-- **Startup check:** with `NODE_ENV=production` the server refuses to start unless `DATABASE_URL` is
+- **Startup check:** with `NODE_ENV=production` the server logs the problem and exits with code 1 unless `DATABASE_URL` is
   set and `AUTH_SECRET` is at least 32 characters (and not the development secret). The error lists
   the offending variable names, never their values.
 - **Rate limits** (Postgres-backed, shared across instances): log-in 10 attempts per 15 minutes per
