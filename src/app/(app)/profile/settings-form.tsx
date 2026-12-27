@@ -1,5 +1,5 @@
 "use client";
-/** Settings form: name, daily goal (radio cards) and timezone. */
+/** Settings form: name, daily goal (radio cards), timezone and sound effects. */
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { updateSettingsAction } from "@/app/actions/settings";
@@ -15,7 +15,13 @@ function Save() {
   );
 }
 
-export function SettingsForm(props: { name: string; dailyGoalXp: number; timezone: string; timezones: string[] }) {
+export function SettingsForm(props: {
+  name: string;
+  dailyGoalXp: number;
+  timezone: string;
+  timezones: string[];
+  soundEffects: boolean;
+}) {
   const [state, action] = useActionState(updateSettingsAction, undefined);
   const field = "w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 outline-none focus:border-lagoon-bright";
   return (
@@ -61,6 +67,22 @@ export function SettingsForm(props: { name: string; dailyGoalXp: number; timezon
             </option>
           ))}
         </select>
+      </label>
+
+      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-line px-4 py-3 has-[:checked]:border-lagoon-bright has-[:checked]:bg-lagoon-soft">
+        <input
+          type="checkbox"
+          name="soundEffects"
+          defaultChecked={props.soundEffects}
+          className="mt-1 size-4 accent-lagoon"
+        />
+        <span>
+          <span className="block font-bold">Sound effects</span>
+          <span className="text-sm text-ink-soft">
+            Chimes for right and wrong answers and little fanfares for finished lessons and achievements. Confetti and
+            other motion follow your device’s “reduce motion” setting.
+          </span>
+        </span>
       </label>
 
       <div className="flex items-center gap-4">
