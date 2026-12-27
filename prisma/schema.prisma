@@ -459,3 +459,11 @@ model AchievementUnlock {
 
   @@id([userId, achievementKey, tier])
 }
+
+/// Fixed-window counter behind login, sign-up and "Generate drafts" rate limits (see lib/rate-limit.ts).
+model RateLimitBucket {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+  updatedAt   DateTime @updatedAt
+}

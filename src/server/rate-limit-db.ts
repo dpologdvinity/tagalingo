@@ -1,0 +1,54 @@
+import "server-only";
+/**
+ * Postgres-backed fixed-window rate limiting shared by every server instance (rules live in
+ * `lib/rate-limit.ts`). Distinct from `server/rate-limit.ts`, the per-instance token bucket that
+ * guards chat and text-to-speech.
+ */
+import { db } from "@/lib/db";
+import type { Decision, Rule } from "@/lib/rate-limit";
+
+/** Roughly one consume in this many sweeps out old buckets, so no cron job is needed. */
+const PURGE_ONE_IN = 100;
+/** A bucket is only deleted this long after its window ended. */
+const PURGE_AFTER_MS = 24 * 3600 * 1000;
+
+type Row = { count: number; windowStart: Date };
+
+/**
+ * Record one attempt for `key` and say whether it is allowed. A single `INSERT … ON CONFLICT DO
+ * UPDATE` makes the read-modify-write atomic, so a parallel burst cannot slip past the limit; the
+ * CASE expressions mirror `decide` in `lib/rate-limit.ts`.
+ */
+export async function consume(key: string, rule: Rule, now: Date = new Date()): Promise<Decision> {
+  const windowMs = rule.windowSeconds * 1000;
+  const rows = await db.$queryRaw<Row[]>`
+    INSERT INTO "RateLimitBucket" ("key", "count", "windowStart", "updatedAt")
+    VALUES (${key}, 1, ${now}::timestamp, ${now}::timestamp)
+    ON CONFLICT ("key") DO UPDATE SET
+      "count" = CASE WHEN "RateLimitBucket"."windowStart" <= ${now}::timestamp - (${windowMs}::double precision * interval '1 millisecond')
+                     THEN 1 ELSE "RateLimitBucket"."count" + 1 END,
+      "windowStart" = CASE WHEN "RateLimitBucket"."windowStart" <= ${now}::timestamp - (${windowMs}::double precision * interval '1 millisecond')
+                           THEN ${now}::timestamp ELSE "RateLimitBucket"."windowStart" END,
+      "updatedAt" = ${now}::timestamp
+    RETURNING "count", "windowStart"`;
+  const { count, windowStart } = rows[0];
+  const allowed = count <= rule.limit;
+  const retryAfterSeconds = allowed
+    ? 0
+    : Math.max(1, Math.ceil((windowStart.getTime() + windowMs - now.getTime()) / 1000));
+  if (Math.random() < 1 / PURGE_ONE_IN) void purgeExpiredBuckets().catch(() => undefined);
+  return { allowed, retryAfterSeconds, next: { count, windowStart } };
+}
+
+/** Forget `key`, for example a successful login clearing that email's failed-attempt count. */
+export async function resetBucket(key: string): Promise<void> {
+  await db.rateLimitBucket.deleteMany({ where: { key } });
+}
+
+/** Delete buckets whose last update is over a day old (every window is shorter than that). */
+export async function purgeExpiredBuckets(now: Date = new Date()): Promise<number> {
+  const { count } = await db.rateLimitBucket.deleteMany({
+    where: { updatedAt: { lt: new Date(now.getTime() - PURGE_AFTER_MS) } },
+  });
+  return count;
+}
