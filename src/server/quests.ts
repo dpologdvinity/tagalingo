@@ -18,6 +18,7 @@ import {
   type QuestTier,
 } from "@/lib/game/quests";
 import { dayKey } from "@/lib/game/streak";
+import { syncAchievementsInTx, type UnlockedAchievement } from "./achievements";
 import { creditGems } from "./gems";
 import { lockLearner } from "./lock";
 import { RewardsError } from "./rewards-error";
@@ -134,7 +135,11 @@ export async function countQuestsReady(tx: Prisma.TransactionClient, user: User,
  * Pay one of today's completed quests. Under the learner lock, after settling the streak, so the
  * "today" it checks is the same one the lesson path uses. A second claim finds its ledger key taken.
  */
-export async function claimQuest(userId: string, key: QuestKey, now: Date = new Date()): Promise<{ gems: number }> {
+export async function claimQuest(
+  userId: string,
+  key: QuestKey,
+  now: Date = new Date(),
+): Promise<{ gems: number; achievements: UnlockedAchievement[] }> {
   return db.$transaction(async (tx) => {
     await lockLearner(tx, userId);
     const found = await tx.user.findUnique({ where: { id: userId } });
@@ -148,10 +153,12 @@ export async function claimQuest(userId: string, key: QuestKey, now: Date = new 
     if (!questProgress(quest, activity).complete) throw new RewardsError("not_complete", "Finish the quest first.");
 
     const gems = QUEST_GEMS[quest.tier];
-    const { credited } = await creditGems(tx, user, today, [
+    const { credited, balance } = await creditGems(tx, user, today, [
       { reason: "QUEST", sourceKey: questKey(today, key), amount: gems, label: quest.title },
     ]);
     if (credited.length === 0) throw new RewardsError("already_claimed", "You already claimed that quest.");
-    return { gems };
+    // The claim counts toward Quest Master, so check for a new tier in the same transaction.
+    const unlocks = await syncAchievementsInTx(tx, { id: userId, gems: balance, timezone: user.timezone }, now);
+    return { gems, achievements: unlocks.unlocked };
   });
 }

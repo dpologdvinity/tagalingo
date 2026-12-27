@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import type { User } from "@/generated/prisma/client";
 import { dailyQuests, QUEST_GEMS, QUEST_POOL, type QuestKey } from "@/lib/game/quests";
 import { dayKey } from "@/lib/game/streak";
+import { unlockAllAchievementsSilently } from "@/test/achievements";
 import { expectLedgerConsistent } from "@/test/ledger";
 import { completeAttempt } from "./lessons";
 import { claimQuest, getDailyQuests, getDayActivity } from "./quests";
@@ -94,6 +95,8 @@ afterAll(async () => {
 
 beforeEach(async () => {
   user = await userWithQuest("finish_session");
+  // These tests assert exact gem totals; achievements have their own tests.
+  await unlockAllAchievementsSilently(user.id);
 });
 
 describe("quest progress", () => {
@@ -192,7 +195,7 @@ describe("claiming", () => {
 
   it("claiming pays the tier's gems once", async () => {
     await finishSession();
-    expect(await claimQuest(user.id, "finish_session", NOW)).toEqual({ gems: QUEST_GEMS.easy });
+    expect(await claimQuest(user.id, "finish_session", NOW)).toEqual({ gems: QUEST_GEMS.easy, achievements: [] });
     expect(await gemsOf()).toBe(QUEST_GEMS.easy);
     expect(await refusal(claimQuest(user.id, "finish_session", NOW))).toBe("already_claimed");
     expect(await gemsOf()).toBe(QUEST_GEMS.easy);

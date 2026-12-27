@@ -8,6 +8,7 @@ import { getPathForUser } from "./course";
 import { getWeeklyLeaderboard } from "./leaderboard";
 import { GEM_RULES, STREAK_MILESTONES } from "@/lib/game/gems";
 import { dayKey, dayKeyDaysAgo } from "@/lib/game/streak";
+import { unlockAllAchievementsSilently } from "@/test/achievements";
 import { expectLedgerConsistent } from "@/test/ledger";
 import { settleStreakFreezes } from "./streak";
 
@@ -753,6 +754,10 @@ describe("grammar patterns", () => {
 
 describe("gems", () => {
   const TZ = "Asia/Manila";
+
+  // These tests assert exact gem totals; achievements have their own tests (achievements.int.test.ts).
+  beforeEach(() => unlockAllAchievementsSilently(user.id));
+
   const milestone = (days: number) => STREAK_MILESTONES.find((m) => m.days === days)!.gems;
 
   /** Answers everything correctly except one heart-costing exercise answered wrong first. */
