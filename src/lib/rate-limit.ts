@@ -31,14 +31,33 @@ export function decide(bucket: Bucket | null, now: Date, rule: Rule): Decision {
   return { allowed, retryAfterSeconds, next };
 }
 
+/** Key an IPv6 address by its /64 prefix, since one client usually controls a whole /64 and could rotate within it. */
+function ipv6Prefix(ip: string): string {
+  const [head, tail] = ip.toLowerCase().split("::");
+  const front = head ? head.split(":") : [];
+  const back = tail ? tail.split(":") : [];
+  const groups = ip.includes("::")
+    ? [...front, ...Array<string>(Math.max(0, 8 - front.length - back.length)).fill("0"), ...back]
+    : front;
+  return `${groups
+    .slice(0, 4)
+    .map((g) => g.replace(/^0+(?=.)/, ""))
+    .join(":")}::/64`;
+}
+
 /**
- * Client address for limiting only: the first `x-forwarded-for` entry, else `x-real-ip`, else
- * "unknown". Clients can forge these headers, so never use the result for anything but a rate key.
+ * Client address for limiting only. On Fly.io (`onFly`) it is `Fly-Client-IP`, which the edge sets and
+ * which is the only header there a client cannot choose: `x-forwarded-for` entries are client-written, so
+ * they are ignored. Elsewhere (dev, tests, other hosts) it is the first `x-forwarded-for` entry, else
+ * `x-real-ip`, which a client can forge: only a host that overwrites them makes that safe. Never use the
+ * result for anything but a rate key.
  */
-export function clientIp(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ip = forwarded || headers.get("x-real-ip")?.trim() || "unknown";
-  return ip.slice(0, 64);
+export function clientIp(headers: Headers, { onFly = false }: { onFly?: boolean } = {}): string {
+  const raw = onFly
+    ? headers.get("fly-client-ip")?.trim()
+    : headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip")?.trim();
+  const ip = (raw || "unknown").slice(0, 64);
+  return ip.includes(":") && !ip.includes(".") ? ipv6Prefix(ip) : ip;
 }
 
 /** Per-email login bucket key, normalized the way sign-in normalizes the email. */
@@ -47,8 +66,12 @@ export const loginIpKey = (ip: string) => `login:ip:${ip}`;
 export const signupIpKey = (ip: string) => `signup:ip:${ip}`;
 export const generateDraftsKey = (userId: string) => `generate:user:${userId}`;
 
-/** The copy shown on the log-in and sign-up forms; the same whether or not the email exists. */
-export function limitMessage(retryAfterSeconds: number): string {
+/** "N minute(s)", rounded up with a one-minute floor. */
+export function retryInMinutes(retryAfterSeconds: number): string {
   const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
-  return `Too many attempts. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
+  return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
 }
+
+/** The copy shown on the log-in and sign-up forms; the same whether or not the email exists. */
+export const limitMessage = (retryAfterSeconds: number) =>
+  `Too many attempts. Try again in ${retryInMinutes(retryAfterSeconds)}.`;

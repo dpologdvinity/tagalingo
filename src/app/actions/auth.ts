@@ -5,12 +5,13 @@
 import bcrypt from "bcryptjs";
 import { AuthError } from "next-auth";
 import { z } from "zod";
-import { headers } from "next/headers";
-import { RATE_LIMITED_PREFIX, signIn, signOut } from "@/auth";
+import { signIn, signOut } from "@/auth";
+import { RATE_LIMITED_PREFIX } from "@/server/credentials";
+import { requestClientIp } from "@/server/client-ip";
 import { db } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
 import { DEMO_ACCOUNT } from "@/lib/demo";
-import { RATE_LIMITS, clientIp, limitMessage, signupIpKey } from "@/lib/rate-limit";
+import { RATE_LIMITS, limitMessage, signupIpKey } from "@/lib/rate-limit";
 import { consume } from "@/server/rate-limit-db";
 
 export type AuthFormState = { error?: string; fields?: Record<string, string> } | undefined;
@@ -68,7 +69,7 @@ export async function signupAction(_: AuthFormState, form: FormData): Promise<Au
 
   // Counted after validation so typos don't burn the allowance; before the duplicate check so
   // probing for existing emails is limited too.
-  const limit = await consume(signupIpKey(clientIp(await headers())), RATE_LIMITS.signupIp);
+  const limit = await consume(signupIpKey(await requestClientIp()), RATE_LIMITS.signupIp);
   if (!limit.allowed) return { error: limitMessage(limit.retryAfterSeconds), fields };
 
   const { name, email, password, timezone } = parsed.data;

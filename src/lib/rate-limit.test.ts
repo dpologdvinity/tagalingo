@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { RATE_LIMITS, clientIp, decide, limitMessage, loginEmailKey, type Bucket, type Rule } from "./rate-limit";
+import {
+  RATE_LIMITS,
+  clientIp,
+  decide,
+  limitMessage,
+  loginEmailKey,
+  retryInMinutes,
+  type Bucket,
+  type Rule,
+} from "./rate-limit";
 
 const rule: Rule = { limit: 3, windowSeconds: 600 };
 const t0 = new Date("2026-12-27T10:00:00Z");
@@ -42,6 +51,39 @@ describe("clientIp", () => {
   });
   it("truncates absurdly long values so a key cannot grow without bound", () => {
     expect(clientIp(h({ "x-forwarded-for": "a".repeat(500) })).length).toBe(64);
+  });
+});
+
+describe("clientIp on Fly", () => {
+  const h = (o: Record<string, string>) => new Headers(o);
+  it("trusts only Fly-Client-IP and ignores forgeable headers", () => {
+    const headers = h({ "fly-client-ip": "203.0.113.7", "x-forwarded-for": "6.6.6.6", "x-real-ip": "7.7.7.7" });
+    expect(clientIp(headers, { onFly: true })).toBe("203.0.113.7");
+  });
+  it("does not fall back to x-forwarded-for when Fly-Client-IP is missing", () => {
+    expect(clientIp(h({ "x-forwarded-for": "6.6.6.6" }), { onFly: true })).toBe("unknown");
+  });
+  it("ignores Fly-Client-IP off Fly, where it is client-supplied", () => {
+    expect(clientIp(h({ "fly-client-ip": "6.6.6.6", "x-forwarded-for": "198.51.100.1" }))).toBe("198.51.100.1");
+  });
+});
+
+describe("clientIp IPv6", () => {
+  const ip = (v: string) => clientIp(new Headers({ "x-forwarded-for": v }));
+  it("keys an address by its /64 so a client cannot rotate through its own prefix", () => {
+    expect(ip("2001:db8:1:2:aaaa:bbbb:cccc:dddd")).toBe("2001:db8:1:2::/64");
+    expect(ip("2001:DB8:1:2:1::9")).toBe("2001:db8:1:2::/64");
+    expect(ip("2001:db8::1")).toBe("2001:db8:0:0::/64");
+  });
+  it("leaves IPv4 and IPv4-mapped addresses alone", () => {
+    expect(ip("::ffff:203.0.113.9")).toBe("::ffff:203.0.113.9");
+  });
+});
+
+describe("retryInMinutes", () => {
+  it("rounds up with a one-minute floor and pluralises", () => {
+    expect(retryInMinutes(1)).toBe("1 minute");
+    expect(retryInMinutes(61)).toBe("2 minutes");
   });
 });
 

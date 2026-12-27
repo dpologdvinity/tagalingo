@@ -1,16 +1,17 @@
 /**
  * Launch hardening: log-in rate limiting, the health route and security response headers.
- * Limits are fully on here (the suite runs `next start` in production mode); the test claims its
- * own client address so it never uses up another test's allowance.
+ * Limits are fully on here (the suite runs `next start` in production mode); tests clear the
+ * per-IP buckets first so they never use up another test's allowance.
  */
-import { expect, test } from "@playwright/test";
-import { claimFreshClientIp } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { clearIpBuckets, signUpFreshLearner } from "./helpers";
 
-test("eleven wrong passwords for one email trip the log-in limit", async ({ page }) => {
-  await claimFreshClientIp(page);
-  const email = `limit-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`;
+const LIMIT_COPY = /^Too many attempts\. Try again in \d+ minutes?\.$/;
+
+/** Eleven wrong passwords for `email` on a fresh page; returns the copy the eleventh attempt shows. */
+async function elevenWrongPasswords(page: Page, email: string) {
+  await clearIpBuckets();
   await page.goto("/login");
-  const genericError = page.getByText("That email and password don't match an account.");
   /** Submit one wrong password and wait for the server action to answer, so no attempt is dropped. */
   const attempt = async (n: number) => {
     await page.getByLabel("Email").fill(email);
@@ -20,11 +21,30 @@ test("eleven wrong passwords for one email trip the log-in limit", async ({ page
     await answered;
   };
   for (let n = 1; n <= 10; n++) await attempt(n);
-  await expect(genericError).toBeVisible();
+  await expect(page.getByText("That email and password don't match an account.")).toBeVisible();
   await attempt(11);
-  await expect(page.getByRole("alert").filter({ hasText: "Too many attempts" })).toHaveText(
-    /^Too many attempts\. Try again in \d+ minutes?\.$/,
+  const alert = page.getByRole("alert").filter({ hasText: "Too many attempts" });
+  await expect(alert).toHaveText(LIMIT_COPY);
+  return (await alert.textContent())?.replace(/\d+/, "N");
+}
+
+test("eleven wrong passwords trip the log-in limit with the same copy for a real and an unknown email", async ({
+  page,
+  browser,
+}) => {
+  const unknown = await elevenWrongPasswords(
+    page,
+    `limit-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`,
   );
+
+  const signedUp = await browser.newContext();
+  const learnerPage = await signedUp.newPage();
+  const email = await signUpFreshLearner(learnerPage);
+  await signedUp.clearCookies();
+  const known = await elevenWrongPasswords(learnerPage, email);
+  await signedUp.close();
+
+  expect(known).toBe(unknown);
 });
 
 test("the health route answers without a session", async ({ request }) => {

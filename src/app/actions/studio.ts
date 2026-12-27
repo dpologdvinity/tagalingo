@@ -14,7 +14,7 @@ import { COURSE_FILE } from "@/lib/content/paths";
 import { generateDraftsForLesson } from "@/lib/content/persist";
 import { ExerciseValidationError, parseExercise, type ExerciseType } from "@/lib/content/schema";
 import { getCurrentUser } from "@/server/session";
-import { RATE_LIMITS, generateDraftsKey } from "@/lib/rate-limit";
+import { RATE_LIMITS, generateDraftsKey, retryInMinutes } from "@/lib/rate-limit";
 import { consume } from "@/server/rate-limit-db";
 import {
   flagCard,
@@ -53,10 +53,9 @@ export async function generateDraftsAction(skillId: string, lessonOrder: number)
     const user = await reviewer();
     const limit = await consume(generateDraftsKey(user.id), RATE_LIMITS.generateDrafts);
     if (!limit.allowed) {
-      const minutes = Math.ceil(limit.retryAfterSeconds / 60);
       return {
         ok: false,
-        message: `Draft generation limit reached. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`,
+        message: `Draft generation limit reached. Try again in ${retryInMinutes(limit.retryAfterSeconds)}.`,
       };
     }
     const skill = await db.skill.findUniqueOrThrow({ where: { id: skillId } });

@@ -24,6 +24,8 @@ export default defineConfig({
     environment: "node",
     globalSetup: ["src/test/integration-setup.ts"],
     env: { DATABASE_URL: TEST_DATABASE_URL, HEART_REFILL_MINUTES: "30" },
+    // next-auth imports "next/server" without an extension, which plain Node ESM cannot resolve.
+    server: { deps: { inline: ["next-auth"] } },
     fileParallelism: false,
     testTimeout: 20_000,
     hookTimeout: 120_000,
