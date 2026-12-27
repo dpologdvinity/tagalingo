@@ -13,7 +13,8 @@
  *  - the first answer to an exercise in an attempt (speak skips aside) updates the learner's
  *    strength in each grammar pattern it drills; completing a lesson unlocks the patterns it teaches;
  *  - completion settles streak freezes first, then pays gems (lesson, perfect and streak-milestone
- *    credits through the ledger in `gems.ts`) under the same per-learner lock, so a replay never pays twice.
+ *    credits through the ledger in `gems.ts`) under the same per-learner lock, so a replay never pays twice;
+ *    it then records any achievement tiers the learner just reached (`achievements.ts`).
  */
 import "server-only";
 import { db } from "@/lib/db";
@@ -44,6 +45,7 @@ import { attemptGrammar, cardOf, weakestPatterns, type LessonCard } from "./gram
 import { getDueReviewIds } from "./review";
 import { creditGems, lessonGemsToday, paidKeys } from "./gems";
 import { countQuestsReady } from "./quests";
+import { syncAchievementsInTx, type UnlockedAchievement } from "./achievements";
 import { settleStreakInTx } from "./streak";
 
 export class LessonError extends Error {
@@ -410,6 +412,8 @@ export type LessonResult = {
   };
   /** Quests complete but unclaimed, counted after this completion. */
   questsReady: number;
+  /** Achievement tiers this completion unlocked (their gems are already in `gems.balance`). */
+  achievements: UnlockedAchievement[];
 };
 
 export async function completeAttempt(userId: string, attemptId: string, now = new Date()): Promise<LessonResult> {
@@ -525,7 +529,11 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
       repeat = lesson.repeat;
     }
     credits = [...credits, ...milestoneCredits({ streak: streak.currentStreak, paidKeys: paid })];
-    const { credited, balance } = await creditGems(tx, updated, today, credits);
+    const paidNow = await creditGems(tx, updated, today, credits);
+    const credited = paidNow.credited;
+    // Achievements read the rows written above, so they come last; their gems join the balance.
+    const unlocks = await syncAchievementsInTx(tx, { id: userId, gems: paidNow.balance, timezone: user.timezone }, now);
+    const balance = unlocks.balance;
 
     const before = activity.xp - xp.total;
     return {
@@ -546,6 +554,7 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
         repeat,
       },
       questsReady: await countQuestsReady(tx, updated, now),
+      achievements: unlocks.unlocked,
     };
   });
 }
