@@ -50,6 +50,7 @@ test.describe("accessibility", () => {
       "/leaderboard",
       "/profile",
       "/shop",
+      "/achievements",
       "/chat",
       "/chat?scene=market",
       "/chat?scene=market-listening",
