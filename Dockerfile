@@ -25,6 +25,10 @@ RUN npm ci --omit=dev
 
 FROM node:24-slim AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+# Build id reported by /api/health: `fly deploy --build-arg APP_VERSION=$(git rev-parse --short HEAD)`.
+# Left empty, the health route falls back to the package version.
+ARG APP_VERSION=
+ENV APP_VERSION=$APP_VERSION
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
