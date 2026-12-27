@@ -93,8 +93,8 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          The demo account is shared: its name, progress and chat are visible to anyone else who uses it. Don’t put
-          personal information in it.
+          The demo account is shared: its name and progress are visible to anyone else who uses it. Don’t put personal
+          information in it.
         </p>
         <p>We do not share your data with anyone else, except where the law requires it.</p>
       </Section>
