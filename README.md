@@ -284,7 +284,7 @@ fly postgres create --name tagalingo-db --region sin --vm-size shared-cpu-1x \
   --initial-cluster-size 1 --volume-size 1
 fly postgres attach tagalingo-db --app tagalingo          # sets the DATABASE_URL secret
 openssl rand -base64 32 | fly secrets set AUTH_SECRET="$(cat)" --app tagalingo
-fly deploy --ha=false                                    # release_command runs prisma migrate deploy
+fly deploy --ha=false --build-arg APP_VERSION=$(git rev-parse --short HEAD)  # release_command runs prisma migrate deploy
 fly machine start --app tagalingo   # the machine must be running; auto-stop stops it when idle
 fly ssh console --app tagalingo -C "npm run db:seed"      # once: course content + demo account
 ```
@@ -308,7 +308,7 @@ pg_dump "postgresql://<user>:<password>@localhost:15432/tagalingo" -Fc -f tagali
 Restore a dump with `pg_restore --clean -d <url> tagalingo.dump`. Take a manual dump before any risky
 migration.
 
-Redeploy with `fly deploy`; list releases with `fly releases` and roll back by deploying an
+Redeploy with `fly deploy --build-arg APP_VERSION=$(git rev-parse --short HEAD)` (the build id `/api/health` reports; without the argument it shows the package version); list releases with `fly releases` and roll back by deploying an
 earlier image (`fly deploy --image <ref from fly releases --image>`). A rollback does not revert the schema (migrations only go forward), so a destructive migration needs a
 DB restore. Optional keys:
 `fly secrets set ANTHROPIC_API_KEY=... GOOGLE_TTS_API_KEY=...`. Custom domain: `fly certs add <domain>`.

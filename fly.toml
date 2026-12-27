@@ -14,10 +14,10 @@ primary_region = "sin"
   auto_start_machines = true
   min_machines_running = 0
 
-  # TODO: switch to /api/health once the launch-readiness branch is on master.
+  # 200 only when the database answers `SELECT 1`; the grace period covers a cold start.
   [[http_service.checks]]
     method = "GET"
-    path = "/"
+    path = "/api/health"
     grace_period = "30s"
     interval = "30s"
     timeout = "10s"
