@@ -40,6 +40,8 @@ model User {
   streakFreezes   Int      @default(0)
   /// Local day the server judged the current streak ended; blocks a later freeze from bridging that gap.
   streakBrokenOn  String?
+  /// Weekly league tier, 0 (Bronze) to 9 (Diamond); only a settled week changes it (see lib/game/league).
+  leagueTier      Int      @default(0)
   /// Mascot colour used for the generated avatar.
   avatarHue       Int      @default(180)
   /// Whether lesson, reward and celebration sounds play (generated in the browser; default on).
@@ -58,6 +60,8 @@ model User {
   gemTransactions    GemTransaction[]
   streakFreezeUses   StreakFreezeUse[]
   achievementUnlocks AchievementUnlock[]
+  leagueMemberships  LeagueMembership[]
+  leagueResults      LeagueResult[]
 }
 
 model Course {
@@ -412,6 +416,8 @@ enum GemReason {
   HEART_REFILL
   /// Tier unlocked (positive amount).
   ACHIEVEMENT
+  /// Podium place in a settled league cohort (positive amount).
+  LEAGUE
 }
 
 /// Append-only gem ledger. Rows are never updated or deleted (except by cascade with the user).
@@ -469,4 +475,64 @@ model RateLimitBucket {
 
   /// Lets the purge on every consume find stale rows without scanning the table.
   @@index([updatedAt])
+}
+
+/// A group of up to 30 learners in one tier for one league week. Joins fill the newest open cohort under a
+/// per-(week, tier) advisory lock; `settledAt` is set once, under the row lock, when the week is settled.
+model LeagueCohort {
+  id        String             @id @default(cuid())
+  /// ISO date (UTC) of the week's Monday.
+  week      String
+  tier      Int
+  size      Int                @default(0)
+  createdAt DateTime           @default(now())
+  settledAt DateTime?
+  members   LeagueMembership[]
+  results   LeagueResult[]
+
+  @@index([week, tier, size])
+  @@index([settledAt, week])
+}
+
+/// A learner's seat in a cohort for one week; at most one per learner per week.
+model LeagueMembership {
+  userId   String
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  week     String
+  tier     Int
+  cohortId String
+  cohort   LeagueCohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  joinedAt DateTime     @default(now())
+
+  @@id([userId, week])
+  @@index([cohortId])
+}
+
+/// What a settled week did to one learner. `seenAt` is null until they dismiss the result card.
+model LeagueResult {
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  week       String
+  cohortId   String
+  cohort     LeagueCohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  fromTier   Int
+  toTier     Int
+  rank       Int
+  cohortSize Int
+  xp         Int
+  outcome    LeagueOutcome
+  /// Gems the podium paid (0 when none).
+  gems       Int          @default(0)
+  settledAt  DateTime     @default(now())
+  seenAt     DateTime?
+
+  @@id([userId, week])
+  @@index([cohortId])
+  @@index([userId, seenAt])
+}
+
+enum LeagueOutcome {
+  promoted
+  stayed
+  demoted
 }
