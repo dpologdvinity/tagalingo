@@ -8,7 +8,8 @@
  *     Lessons without reviewed exercises get stub-generated DRAFTs, waiting in /studio.
  *  4. A demo account (also a reviewer) with a 7-day streak (one day covered by a streak freeze) and
  *     partial progress, plus 24 other learners so the weekly leaderboard looks alive. The demo also
- *     has a gem ledger (107 gems, one freeze held) and a part-done quest day (rewards design §7).
+ *     has a gem ledger (107 gems from rewards, one freeze held, plus the gems of the achievement tiers
+ *     its history has reached) and a part-done quest day (rewards design §7).
  *
  * Demo login: demo@tagalingo.app / tagalingo-demo
  *
@@ -27,7 +28,9 @@ import {
   syncCourseStructure,
 } from "../src/lib/content/persist";
 import { COURSE_FILE, CONTENT_DIR } from "../src/lib/content/paths";
+import { loadAchievementStats } from "../src/server/achievement-stats";
 import { LOCAL_DATABASE_URL } from "../src/lib/env-defaults";
+import { achievementCredit, newlyReached } from "../src/lib/game/achievements";
 import { GEM_RULES, STREAK_MILESTONES, milestoneKey, perfectKey, questKey, lessonKey } from "../src/lib/game/gems";
 import type { GemReason } from "../src/lib/game/gems";
 import { weekStartUtc } from "../src/lib/game/league";
@@ -282,6 +285,60 @@ async function seedDemoRewards(demo: { id: string }, now: Date, timezone: string
 }
 
 /**
+ * Achievements for the demo learner: every tier their seeded history has reached, recorded as an unlock
+ * and paid through the ledger exactly as `syncAchievements` would on a first visit (same stats code, same
+ * `achievement:<key>:<tier>` keys). The rows are appended after the existing ledger, a second apart, so
+ * ledger order stays write order. Throws if the balance and the ledger drift apart.
+ */
+async function seedDemoAchievements(demo: { id: string }, now: Date, timezone: string) {
+  const stats = await loadAchievementStats(prisma, demo.id, now);
+  const reached = newlyReached(stats, new Set());
+  const last = await prisma.gemTransaction.findFirstOrThrow({
+    where: { userId: demo.id },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { createdAt: true, balanceAfter: true },
+  });
+  let balance = last.balanceAfter;
+  const ledger = reached.map((r, i) => {
+    const credit = achievementCredit(r);
+    balance += credit.amount;
+    const createdAt = new Date(Math.min(now.getTime(), last.createdAt.getTime() + (i + 1) * 1000));
+    return { r, createdAt, row: { ...credit, balanceAfter: balance } };
+  });
+  // Rows can't be stamped past `now`, so make sure each is still strictly later than the one before.
+  ledger.forEach((l, i) => {
+    const prev = i === 0 ? last.createdAt.getTime() : ledger[i - 1].createdAt.getTime();
+    if (l.createdAt.getTime() <= prev) l.createdAt = new Date(prev + 1);
+  });
+  await prisma.achievementUnlock.createMany({
+    data: ledger.map((l) => ({
+      userId: demo.id,
+      achievementKey: l.r.key,
+      tier: l.r.tier,
+      unlockedAt: l.createdAt,
+    })),
+  });
+  await prisma.gemTransaction.createMany({
+    data: ledger.map((l) => ({
+      userId: demo.id,
+      amount: l.row.amount,
+      reason: l.row.reason,
+      sourceKey: l.row.sourceKey,
+      day: dayKey(l.createdAt, timezone),
+      balanceAfter: l.row.balanceAfter,
+      createdAt: l.createdAt,
+    })),
+  });
+  await prisma.user.update({ where: { id: demo.id }, data: { gems: balance } });
+
+  const sum = (await prisma.gemTransaction.aggregate({ where: { userId: demo.id }, _sum: { amount: true } }))._sum
+    .amount;
+  const unlocks = await prisma.achievementUnlock.count({ where: { userId: demo.id } });
+  if (sum !== balance || unlocks !== reached.length || reached.length === 0)
+    throw new Error(`seed: demo achievements check failed (ledger ${sum}, balance ${balance}, unlocks ${unlocks})`);
+}
+
+/**
  * Guard for `seedDemoRewards`: recompute today's quests from the rows (the pure functions the app
  * uses, over the same query shape as `getDayActivity`) and throw unless the demo ends with 107
  * gems matching the ledger sum, one freeze held and exactly one quest claimed.
@@ -428,6 +485,7 @@ async function main() {
   const verbTables = await importVerbTables(prisma, course, CONTENT_DIR);
   const reviewed = await importApprovedExercises(prisma, CONTENT_DIR);
   if (demo) await seedDemoRewards(demo, now, timezone);
+  if (demo) await seedDemoAchievements(demo, now, timezone);
 
   // Anything without reviewed content starts life as stub drafts in the Studio review queue.
   const { drafts } = await generateDraftsForEmptyLessons(prisma, course);
