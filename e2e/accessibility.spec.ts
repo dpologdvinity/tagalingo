@@ -58,6 +58,7 @@ test.describe("accessibility", () => {
       "/skills/no-such-skill",
       "/skills/pagbati",
       "/leaderboard",
+      "/leaderboard?board=all",
       "/profile",
       "/shop",
       "/achievements",
