@@ -10,6 +10,7 @@ COPY prisma.config.ts ./
 COPY src/lib/env-defaults.ts ./src/lib/env-defaults.ts
 RUN npm ci
 COPY . .
+ENV NEXT_OUTPUT=standalone
 # `build` runs `prisma generate` first; DATABASE_URL is not needed to build.
 RUN npm run build
 
@@ -19,8 +20,8 @@ COPY package.json package-lock.json ./
 COPY prisma ./prisma
 COPY prisma.config.ts ./
 COPY src/lib/env-defaults.ts ./src/lib/env-defaults.ts
-# Production dependencies include the prisma CLI (release_command) and dotenv; tsx runs the seed.
-RUN npm ci --omit=dev && npm install --no-save --no-package-lock tsx@4
+# Production dependencies include the prisma CLI (release_command), dotenv and tsx (seed).
+RUN npm ci --omit=dev
 
 FROM node:24-slim AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0

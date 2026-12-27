@@ -257,11 +257,16 @@ fly postgres create --name tagalingo-db --region sin --vm-size shared-cpu-1x \
 fly postgres attach tagalingo-db --app tagalingo          # sets the DATABASE_URL secret
 openssl rand -base64 32 | fly secrets set AUTH_SECRET="$(cat)" --app tagalingo
 fly deploy --ha=false                                    # release_command runs prisma migrate deploy
+fly machine start --app tagalingo   # if auto-stopped
 fly ssh console --app tagalingo -C "npm run db:seed"      # once: course content + demo account
 ```
 
+`fly postgres attach` prints the connection string once; do not paste it anywhere. Backups: volume
+snapshots (`fly volumes snapshots list -a tagalingo-db`). Unmanaged Postgres was chosen for cost.
+
 Redeploy with `fly deploy`; list releases with `fly releases` and roll back by deploying an
-earlier image (`fly deploy --image <ref from fly releases --image>`). Optional keys:
+earlier image (`fly deploy --image <ref from fly releases --image>`). A rollback does not revert the schema (migrations only go forward), so a destructive migration needs a
+DB restore. Optional keys:
 `fly secrets set ANTHROPIC_API_KEY=... GOOGLE_TTS_API_KEY=...`. Custom domain: `fly certs add <domain>`.
 Seeding wipes the database and refuses to run once real accounts exist (see `SEED_FORCE`), so
 later content updates use `npm run content:load` instead.
