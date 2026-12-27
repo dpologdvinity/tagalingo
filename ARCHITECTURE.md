@@ -284,8 +284,10 @@ production unless `DEMO_CAN_REVIEW=true`.
   token bucket that guards chat and text-to-speech spend.
 - **Environment validation.** `lib/env.ts` parses every variable the app reads with zod. In
   production `DATABASE_URL` and an `AUTH_SECRET` of at least 32 characters are required.
-  `instrumentation.ts` runs `validateEnv()` when the server starts, so a bad deploy fails at boot with
-  a list of variable names (never values). Only `DATABASE_URL` and `AUTH_SECRET` are fatal; a bad optional value (for example `DEMO_CAN_REVIEW=maybe`) logs a warning and falls back to its default, so a typo in an optional secret cannot take the app down.
+  `instrumentation.ts` runs `checkEnvAtBoot()` when the server starts: in production a fatal problem is
+  logged as a list of variable names (never values) and the process exits with code 1, so the platform
+  sees a failed start instead of a server that answers 500 everywhere (outside production it throws).
+  Env warnings are logged once per process. Only `DATABASE_URL` and `AUTH_SECRET` are fatal; a bad optional value (for example `DEMO_CAN_REVIEW=maybe`) logs a warning and falls back to its default, so a typo in an optional secret cannot take the app down.
 - **Health route.** `GET /api/health` is public and uncached: `200 {"status":"ok","db":"ok","version"}`
   after a `SELECT 1` (2 s timeout), else `503 {"status":"error","db":"down"}`. `proxy.ts` skips `/api`.
 - **Security headers.** `lib/security-headers.ts`, applied in `next.config.ts`: `nosniff`, a strict
