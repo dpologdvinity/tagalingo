@@ -21,8 +21,8 @@ export default function PrivacyPage() {
       <Section title="What we collect">
         <ul className={list}>
           <li>
-            <strong>Account:</strong> your first name (or whatever name you enter), your email address and a password.
-            We store only a salted bcrypt hash of the password, never the password itself.
+            <strong>Account:</strong> your name (whatever you enter, up to 40 characters), your email address and a
+            password. We store only a salted bcrypt hash of the password, never the password itself.
           </li>
           <li>
             <strong>Settings:</strong> your daily XP goal and your timezone. Your browser tells us the timezone when you
@@ -42,14 +42,16 @@ export default function PrivacyPage() {
             processed to produce a reply (see “Who else handles it”).
           </li>
           <li>
-            <strong>Technical data:</strong> to slow down password guessing and sign-up abuse we keep a counter per IP
-            address and per email address for login attempts. These counters are deleted automatically within about a
-            day. Our hosting provider’s ordinary server logs may also include IP addresses.
+            <strong>Technical data:</strong> to slow down password guessing and sign-up abuse we keep counters per IP
+            address (log-in and sign-up attempts) and per email address (log-in attempts, including emails typed by
+            someone else). Each counter is deleted automatically about a day after its last use. Our hosting provider’s
+            ordinary server logs may also include IP addresses.
           </li>
         </ul>
         <p>
-          We do not run advertising or analytics scripts, and we do not sell your data. We do not ask for or store
-          anything from your microphone: if your browser offers speech recognition, it handles the audio itself.
+          We do not run advertising or analytics scripts, and we do not sell your data. We never receive audio from your
+          microphone: if your browser offers speech recognition, it handles the audio itself. In speaking exercises we
+          store the text your browser recognised, as your answer; dictated chat messages are handled like typed ones.
         </p>
       </Section>
 
@@ -71,16 +73,18 @@ export default function PrivacyPage() {
       <Section title="Who else handles it">
         <ul className={list}>
           <li>
-            <strong>Our hosting and database provider (Fly.io)</strong> runs the app and stores the database.
+            <strong>Our hosting and database provider (Fly.io)</strong> runs the app and stores the database. These
+            providers, Anthropic and Google may process data in countries other than your own.
           </li>
           <li>
-            <strong>Anthropic (only if the Tala chat tutor is switched on):</strong> your chat messages and first name
-            are sent to Anthropic’s Claude to write each reply. Don’t share anything private in chat.
+            <strong>Anthropic (only if the Tala chat tutor is switched on):</strong> your chat messages and name are
+            sent to Anthropic’s Claude to write each reply. Don’t share anything private in chat.
           </li>
           <li>
-            <strong>Google Cloud Text-to-Speech (only if server audio is switched on):</strong> the Tagalog phrase to be
-            spoken is sent to Google to make the audio. Your account details are not sent. Without it, your browser’s
-            own voices are used.
+            <strong>Google Cloud Text-to-Speech (only if server audio is switched on):</strong> the text to be spoken is
+            sent to Google to make the audio: lesson phrases, and Tala’s chat replies when you press play. A reply can
+            contain your name or repeat what you wrote. Your email and password are never sent. Without it, your
+            browser’s own voices are used.
           </li>
           <li>
             <strong>Your browser’s speech recognition:</strong> when you use a speaking exercise and your browser
@@ -88,13 +92,17 @@ export default function PrivacyPage() {
             is between you and your browser; it does not pass through us.
           </li>
         </ul>
+        <p>
+          The demo account is shared: its name, progress and chat are visible to anyone else who uses it. Don’t put
+          personal information in it.
+        </p>
         <p>We do not share your data with anyone else, except where the law requires it.</p>
       </Section>
 
       <Section title="How long we keep it">
         <p>
-          We keep your account and learning record until you ask us to delete the account. Login counters are deleted
-          within about a day.
+          We keep your account and learning record until you ask us to delete the account. Rate-limit counters are
+          deleted about a day after last use.
         </p>
       </Section>
 

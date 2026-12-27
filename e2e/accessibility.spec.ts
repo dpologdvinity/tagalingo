@@ -53,6 +53,9 @@ test.describe("accessibility", () => {
     const [skill] = await query<{ id: string }>(`select id from "Skill" where slug = 'pagbati'`);
     const paths = [
       "/learn",
+      // The 404 as signed-in learners see it: unknown URL (root) and unknown skill (inside the app frame).
+      "/no-such-page",
+      "/skills/no-such-skill",
       "/skills/pagbati",
       "/leaderboard",
       "/profile",
