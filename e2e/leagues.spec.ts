@@ -41,7 +41,8 @@ test.describe("leagues", () => {
     const me = standings.getByRole("listitem").filter({ hasText: "(you)" });
     await expect(me).toHaveAttribute("aria-current", "true");
     await expect(me).toContainText("XP");
-    await expect(page.getByText(/You are 1 of 1 this week/)).toBeVisible();
+    // Other learners of the same run share the Bronze cohort, so only the shape of the line is stable.
+    await expect(page.getByText(/You are \d+ of \d+ this week/)).toBeVisible();
   });
 
   test("the demo learner shares a Silver cohort with rivals and sees the zones", async ({ page }) => {
