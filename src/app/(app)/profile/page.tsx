@@ -93,7 +93,7 @@ function ActivityCalendar({
 export default async function ProfilePage() {
   const user = await requireUser();
   const today = dayKey(new Date(), user.timezone);
-  const [stats, activity, frozenRows, lessonsDone, { achievements }] = await Promise.all([
+  const [stats, activity, frozenRows, lessonsDone, achievements] = await Promise.all([
     getLearnerStats(user),
     db.dailyActivity.findMany({ where: { userId: user.id, day: { gte: addDays(today, -WEEKS * 7) } } }),
     db.streakFreezeUse.findMany({
