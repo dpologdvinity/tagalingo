@@ -65,9 +65,15 @@ const plural = (n: number, one: string, many = `${one}s`): string =>
   `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
 
 /**
- * The catalogue, in display order. Gem rewards grow with the tier; the whole catalogue pays
- * `CATALOGUE_GEMS` once per learner, which is what a long-time learner gets when their back-fill
- * runs on the first sync.
+ * The catalogue, in display order. Thresholds for stats the course bounds (words, grammar patterns) stay
+ * below what the course holds; a test checks them against `course.yaml`, so a content cut fails loudly.
+ * Mastery is read after decay, so Grammarian's top tier leaves headroom under the pattern count.
+ *
+ * Changing the timezone re-buckets history for Night Owl and Early Bird, since the current timezone is
+ * applied to every past completion. That can unlock one retroactively; it is accepted.
+ *
+ * Gem rewards grow with the tier; the whole catalogue pays `CATALOGUE_GEMS` once per learner, which is
+ * what a long-time learner collects at their first completion or quest claim after launch.
  */
 export const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
@@ -144,8 +150,9 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     goal: (n) => `Master ${plural(n, "grammar pattern")}`,
     tiers: [
       { at: 1, gems: 10 },
-      { at: 5, gems: 30 },
-      { at: 15, gems: 80 },
+      { at: 3, gems: 20 },
+      { at: 8, gems: 50 },
+      { at: 12, gems: 80 },
     ],
   },
   {
@@ -155,9 +162,10 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     stat: "words",
     goal: (n) => `Learn ${plural(n, "word")} from finished skills`,
     tiers: [
-      { at: 50, gems: 10 },
-      { at: 200, gems: 30 },
-      { at: 500, gems: 80 },
+      { at: 25, gems: 5 },
+      { at: 75, gems: 15 },
+      { at: 150, gems: 40 },
+      { at: 200, gems: 80 },
     ],
   },
   {
@@ -275,7 +283,11 @@ export function achievementCredit(r: ReachedTier): GemCredit {
 }
 
 /** An achievement with the time each tier was unlocked (null while locked), for display. */
-export type AchievementView = AchievementProgress & { unlockedAt: (Date | null)[] };
+export type AchievementView = AchievementProgress & {
+  unlockedAt: (Date | null)[];
+  /** Tiers the stats have reached whose unlock and gems are not recorded yet (paid at the next completion). */
+  pending: { tier: number; gems: number }[];
+};
 
 /**
  * The `count` achievements worth showing on the profile: the most recently unlocked first, then the
