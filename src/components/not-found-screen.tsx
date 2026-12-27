@@ -2,7 +2,8 @@
  * The 404 screen, shared by the root and app-group `not-found.tsx`.
  *
  * Signed-in learners are sent back to their path; everyone else to the landing page. Only the JWT
- * is checked (no database), so a 404 still renders when the database is down.
+ * is checked (no database), so a 404 still renders when the database is down. Signed-out visitors
+ * only reach this through `notFound()` on a public page: the proxy redirects unknown URLs to /login.
  */
 import { auth } from "@/auth";
 import { Tala } from "@/components/tala";
