@@ -42,19 +42,22 @@ model User {
   streakBrokenOn  String?
   /// Mascot colour used for the generated avatar.
   avatarHue       Int      @default(180)
+  /// Whether lesson, reward and celebration sounds play (generated in the browser; default on).
+  soundEffects    Boolean  @default(true)
   createdAt       DateTime @default(now())
 
-  attempts         LessonAttempt[]
-  progress         LessonProgress[]
-  xpEvents         XpEvent[]
-  dailyActivity    DailyActivity[]
-  reviewed         Exercise[]        @relation("ReviewedBy")
-  generationRuns   GenerationRun[]
-  patternProgress  PatternProgress[]
-  cardFlags        CardFlag[]
-  reviewedVerbs    VerbTable[]
-  gemTransactions  GemTransaction[]
-  streakFreezeUses StreakFreezeUse[]
+  attempts           LessonAttempt[]
+  progress           LessonProgress[]
+  xpEvents           XpEvent[]
+  dailyActivity      DailyActivity[]
+  reviewed           Exercise[]          @relation("ReviewedBy")
+  generationRuns     GenerationRun[]
+  patternProgress    PatternProgress[]
+  cardFlags          CardFlag[]
+  reviewedVerbs      VerbTable[]
+  gemTransactions    GemTransaction[]
+  streakFreezeUses   StreakFreezeUse[]
+  achievementUnlocks AchievementUnlock[]
 }
 
 model Course {
@@ -407,6 +410,8 @@ enum GemReason {
   STREAK_FREEZE
   /// Purchase (negative amount).
   HEART_REFILL
+  /// Tier unlocked (positive amount).
+  ACHIEVEMENT
 }
 
 /// Append-only gem ledger. Rows are never updated or deleted (except by cascade with the user).
@@ -439,4 +444,18 @@ model StreakFreezeUse {
   usedAt DateTime @default(now())
 
   @@id([userId, day])
+}
+
+/// One achievement tier a learner has reached. Written once, never updated: the unlock and its gem
+/// credit (`achievement:<key>:<tier>` in the ledger) are recorded together under the learner lock.
+/// Progress itself is derived from existing tables (see lib/game/achievements); no counters.
+model AchievementUnlock {
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementKey String
+  /// 1-based tier within the achievement.
+  tier           Int
+  unlockedAt     DateTime @default(now())
+
+  @@id([userId, achievementKey, tier])
 }

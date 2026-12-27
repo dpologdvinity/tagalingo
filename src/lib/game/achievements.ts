@@ -1,0 +1,275 @@
+/**
+ * Achievements: the catalogue of tiered badges and the arithmetic over a learner's stats. Pure; the
+ * server (`src/server/achievements.ts`) loads the stats, records unlocks and pays their gems.
+ *
+ * Nothing is counted separately. Every stat is derived from rows the app already writes:
+ *   - streakDays       User.longestStreak (never falls, so a broken streak keeps its badge)
+ *   - totalXp          User.totalXp
+ *   - lessons          LessonAttempt, COMPLETED, kind LESSON (repeats count)
+ *   - perfectLessons   the same with mistakes = 0
+ *   - quests           GemTransaction rows with reason QUEST (one per claim)
+ *   - grammarMastered  PatternProgress whose decayed strength currently labels "mastered"
+ *   - words            Word rows of every skill whose lessons are all finished
+ *   - nightLessons     lessons completed 22:00-03:59 in the learner's timezone
+ *   - morningLessons   lessons completed 05:00-07:59 in the learner's timezone
+ *   - practices        LessonAttempt, COMPLETED, kind PRACTICE
+ *
+ * A tier is "reached" when its stat is at or above the threshold. Reaching it is recorded once as an
+ * `AchievementUnlock` row and pays its gems once, keyed by `achievementCreditKey`, so a stat that later
+ * falls (grammar strength decays) never takes a badge away or pays it twice.
+ */
+import type { GemCredit } from "./gems";
+
+/** Every number an achievement can be measured against; see the module header for where each comes from. */
+export type AchievementStats = {
+  streakDays: number;
+  totalXp: number;
+  lessons: number;
+  perfectLessons: number;
+  quests: number;
+  grammarMastered: number;
+  words: number;
+  nightLessons: number;
+  morningLessons: number;
+  practices: number;
+};
+
+export type AchievementKey =
+  | "wildfire"
+  | "sage"
+  | "scholar"
+  | "sharpshooter"
+  | "quest_master"
+  | "grammarian"
+  | "wordsmith"
+  | "night_owl"
+  | "early_bird"
+  | "regular";
+
+/** One rung: reach `at` on the stat to earn `gems`. */
+export type AchievementTier = { at: number; gems: number };
+
+export type AchievementDef = {
+  key: AchievementKey;
+  title: string;
+  /** A Tagalog tagline, shown under the title. */
+  tagalog: string;
+  stat: keyof AchievementStats;
+  /** What reaching a threshold means, e.g. "Keep a 7-day streak". */
+  goal: (target: number) => string;
+  /** Ascending thresholds. */
+  tiers: readonly AchievementTier[];
+};
+
+const plural = (n: number, one: string, many = `${one}s`): string =>
+  `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
+
+/**
+ * The catalogue, in display order. Gem rewards grow with the tier; the whole catalogue pays
+ * `CATALOGUE_GEMS` once per learner, which is what a long-time learner gets when their back-fill
+ * runs on the first sync.
+ */
+export const ACHIEVEMENTS: readonly AchievementDef[] = [
+  {
+    key: "wildfire",
+    title: "Wildfire",
+    tagalog: "Apoy na hindi namamatay",
+    stat: "streakDays",
+    goal: (n) => `Keep a ${n}-day streak`,
+    tiers: [
+      { at: 3, gems: 5 },
+      { at: 7, gems: 10 },
+      { at: 14, gems: 20 },
+      { at: 30, gems: 40 },
+      { at: 100, gems: 100 },
+    ],
+  },
+  {
+    key: "sage",
+    title: "Sage",
+    tagalog: "Marunong",
+    stat: "totalXp",
+    goal: (n) => `Earn ${n.toLocaleString("en")} XP in total`,
+    tiers: [
+      { at: 100, gems: 5 },
+      { at: 500, gems: 10 },
+      { at: 1000, gems: 20 },
+      { at: 5000, gems: 50 },
+      { at: 10000, gems: 100 },
+    ],
+  },
+  {
+    key: "scholar",
+    title: "Scholar",
+    tagalog: "Masipag",
+    stat: "lessons",
+    goal: (n) => `Complete ${plural(n, "lesson")}`,
+    tiers: [
+      { at: 5, gems: 5 },
+      { at: 25, gems: 15 },
+      { at: 100, gems: 40 },
+      { at: 250, gems: 80 },
+    ],
+  },
+  {
+    key: "sharpshooter",
+    title: "Sharpshooter",
+    tagalog: "Walang mintis",
+    stat: "perfectLessons",
+    goal: (n) => `Finish ${plural(n, "lesson")} with no mistakes`,
+    tiers: [
+      { at: 1, gems: 5 },
+      { at: 10, gems: 15 },
+      { at: 50, gems: 40 },
+      { at: 100, gems: 80 },
+    ],
+  },
+  {
+    key: "quest_master",
+    title: "Quest Master",
+    tagalog: "Manlalakbay",
+    stat: "quests",
+    goal: (n) => `Claim ${plural(n, "daily quest")}`,
+    tiers: [
+      { at: 5, gems: 10 },
+      { at: 25, gems: 30 },
+      { at: 100, gems: 80 },
+    ],
+  },
+  {
+    key: "grammarian",
+    title: "Grammarian",
+    tagalog: "Dalubwika",
+    stat: "grammarMastered",
+    goal: (n) => `Master ${plural(n, "grammar pattern")}`,
+    tiers: [
+      { at: 1, gems: 10 },
+      { at: 5, gems: 30 },
+      { at: 15, gems: 80 },
+    ],
+  },
+  {
+    key: "wordsmith",
+    title: "Wordsmith",
+    tagalog: "Mayaman sa salita",
+    stat: "words",
+    goal: (n) => `Learn ${plural(n, "word")} from finished skills`,
+    tiers: [
+      { at: 50, gems: 10 },
+      { at: 200, gems: 30 },
+      { at: 500, gems: 80 },
+    ],
+  },
+  {
+    key: "night_owl",
+    title: "Night Owl",
+    tagalog: "Gising pa",
+    stat: "nightLessons",
+    goal: () => "Finish a lesson between 10 pm and 4 am",
+    tiers: [{ at: 1, gems: 10 }],
+  },
+  {
+    key: "early_bird",
+    title: "Early Bird",
+    tagalog: "Maagang ibon",
+    stat: "morningLessons",
+    goal: () => "Finish a lesson between 5 am and 8 am",
+    tiers: [{ at: 1, gems: 10 }],
+  },
+  {
+    key: "regular",
+    title: "Regular",
+    tagalog: "Suki",
+    stat: "practices",
+    goal: (n) => `Finish ${plural(n, "practice session")}`,
+    tiers: [
+      { at: 10, gems: 10 },
+      { at: 50, gems: 40 },
+    ],
+  },
+];
+
+/** Gems if every tier of every achievement is earned. */
+export const CATALOGUE_GEMS = ACHIEVEMENTS.reduce((sum, a) => sum + a.tiers.reduce((s, t) => s + t.gems, 0), 0);
+
+/** Local hours (0-23) that count for Night Owl and Early Bird; the server turns these into SQL. */
+export const NIGHT_HOURS = { from: 22, to: 4 } as const;
+export const MORNING_HOURS = { from: 5, to: 8 } as const;
+
+/** Ledger idempotency key for one tier's gems. Tiers are 1-based. */
+export const achievementCreditKey = (key: AchievementKey, tier: number): string => `achievement:${key}:${tier}`;
+
+/** One achievement as the learner sees it. */
+export type AchievementProgress = {
+  key: AchievementKey;
+  title: string;
+  tagalog: string;
+  /** Tiers reached, 0 to `tiers`. */
+  tier: number;
+  tiers: number;
+  /** The next rung, or null once the last is reached. */
+  next: AchievementTier | null;
+  /** The stat, capped at `target`. */
+  progress: number;
+  /** The next threshold, or the last one when complete. */
+  target: number;
+  complete: boolean;
+  /** Describes the next threshold (the last one when complete). */
+  goal: string;
+};
+
+/**
+ * Where each achievement stands. `floor` holds tiers already unlocked: a stat that has since fallen
+ * (decayed grammar strength) still shows the badge, aiming for the rung after it.
+ */
+export function achievementProgress(
+  stats: AchievementStats,
+  floor: Partial<Record<AchievementKey, number>> = {},
+): AchievementProgress[] {
+  return ACHIEVEMENTS.map((a) => {
+    const value = stats[a.stat];
+    const derived = a.tiers.filter((t) => value >= t.at).length;
+    const tier = Math.max(derived, Math.min(floor[a.key] ?? 0, a.tiers.length));
+    const next = a.tiers[tier] ?? null;
+    const target = (next ?? a.tiers[a.tiers.length - 1]).at;
+    return {
+      key: a.key,
+      title: a.title,
+      tagalog: a.tagalog,
+      tier,
+      tiers: a.tiers.length,
+      next,
+      progress: Math.min(value, target),
+      target,
+      complete: next === null,
+      goal: a.goal(target),
+    };
+  });
+}
+
+/** A tier the learner has reached, with the gems it pays. */
+export type ReachedTier = { key: AchievementKey; title: string; tier: number; gems: number };
+
+/** Every tier whose threshold the stats meet, achievement by achievement, lowest tier first. */
+export function reachedTiers(stats: AchievementStats): ReachedTier[] {
+  return ACHIEVEMENTS.flatMap((a) =>
+    a.tiers.flatMap((t, i) =>
+      stats[a.stat] >= t.at ? [{ key: a.key, title: a.title, tier: i + 1, gems: t.gems }] : [],
+    ),
+  );
+}
+
+/** Reached tiers not yet recorded; `unlocked` holds `"<key>:<tier>"` strings. */
+export function newlyReached(stats: AchievementStats, unlocked: ReadonlySet<string>): ReachedTier[] {
+  return reachedTiers(stats).filter((r) => !unlocked.has(`${r.key}:${r.tier}`));
+}
+
+/** The credit that pays one reached tier. */
+export function achievementCredit(r: ReachedTier): GemCredit {
+  return {
+    reason: "ACHIEVEMENT",
+    sourceKey: achievementCreditKey(r.key, r.tier),
+    amount: r.gems,
+    label: `${r.title}, tier ${r.tier}`,
+  };
+}

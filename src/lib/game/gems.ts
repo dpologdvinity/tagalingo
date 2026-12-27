@@ -11,7 +11,7 @@
  */
 
 /** Why a ledger row exists. Mirrors the Prisma `GemReason` enum (as `Affix` mirrors `VerbAffix`). */
-export type GemReason = "LESSON" | "PERFECT_LESSON" | "QUEST" | "STREAK_MILESTONE" | "STREAK_FREEZE" | "HEART_REFILL";
+export type GemReason = "LESSON" | "PERFECT_LESSON" | "QUEST" | "STREAK_MILESTONE" | "STREAK_FREEZE" | "HEART_REFILL" | "ACHIEVEMENT";
 
 /** Learner-facing label for each ledger reason (the shop's "Recent gems" list). */
 export const GEM_REASON_LABEL: Record<GemReason, string> = {
@@ -21,6 +21,7 @@ export const GEM_REASON_LABEL: Record<GemReason, string> = {
   STREAK_MILESTONE: "Streak milestone",
   STREAK_FREEZE: "Bought a streak freeze",
   HEART_REFILL: "Bought a heart refill",
+  ACHIEVEMENT: "Achievement unlocked",
 };
 
 /** Tunable earning numbers. Pinned by a test so a change is deliberate. */
