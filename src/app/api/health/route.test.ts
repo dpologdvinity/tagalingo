@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const queryRaw = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ db: { $queryRaw: queryRaw } }));
 
+import pkg from "../../../../package.json";
 import { GET } from "./route";
 
 afterEach(() => {
@@ -32,6 +33,6 @@ describe("GET /api/health when the database is unhealthy", () => {
   it("answers ok with the package version when the query succeeds", async () => {
     queryRaw.mockResolvedValue([{ "?column?": 1 }]);
     const body = await (await GET()).json();
-    expect(body).toMatchObject({ status: "ok", db: "ok" });
+    expect(body).toEqual({ status: "ok", db: "ok", version: pkg.version });
   });
 });

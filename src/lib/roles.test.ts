@@ -25,4 +25,9 @@ describe("canReview", () => {
   it("allows it in production only with an explicit opt-in", () => {
     expect(canReview(demo, { NODE_ENV: "production", DEMO_CAN_REVIEW: "true" })).toBe(true);
   });
+
+  it("reads the opt-in leniently, like startup validation does", () => {
+    expect(canReview(demo, { NODE_ENV: "production", DEMO_CAN_REVIEW: "TRUE" })).toBe(true);
+    expect(canReview(demo, { NODE_ENV: "production", DEMO_CAN_REVIEW: "nope" })).toBe(false);
+  });
 });

@@ -12,6 +12,16 @@ export const dynamic = "force-dynamic";
 const DB_TIMEOUT_MS = 2000;
 const NO_STORE = { "Cache-Control": "no-store" };
 
+/** Build id from the deploy (APP_VERSION, else the Vercel commit), else the package version. Never throws. */
+function buildVersion(): string {
+  try {
+    const env = getEnv();
+    return env.APP_VERSION ?? env.VERCEL_GIT_COMMIT_SHA ?? pkg.version;
+  } catch {
+    return pkg.version;
+  }
+}
+
 /** `SELECT 1`, abandoned after the timeout so a hung database still yields an answer. */
 async function dbIsUp(): Promise<boolean> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -32,6 +42,6 @@ export async function GET() {
   if (!(await dbIsUp())) {
     return Response.json({ status: "error", db: "down" }, { status: 503, headers: NO_STORE });
   }
-  const version = getEnv().VERCEL_GIT_COMMIT_SHA ?? pkg.version;
+  const version = buildVersion();
   return Response.json({ status: "ok", db: "ok", version }, { headers: NO_STORE });
 }
