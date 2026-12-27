@@ -65,13 +65,15 @@ test.describe("page weight", () => {
   test.skip(({ isMobile }) => isMobile, "desktop only");
 
   test("key screens stay within their JavaScript budgets", async ({ browser }, testInfo) => {
-    test.slow(); // fifteen cold browser contexts, thirteen of them signed in
+    test.slow(); // seventeen cold browser contexts, fourteen of them signed in
     const [lesson] = await query<{ id: string }>(
       `select l.id from "Lesson" l join "Skill" s on s.id = l."skillId" where s.slug = 'pagbati' and l."order" = 1`,
     );
     const pages: { label: string; path: string; budgetKb: number; prepare?: (page: Page) => Promise<void> }[] = [
       { label: "Landing", path: "/", budgetKb: 165 },
       { label: "Log in", path: "/login", budgetKb: 160 },
+      // Measured 144 KB (shared app shell, no page code); budget is that plus 15%.
+      { label: "Privacy policy", path: "/privacy", budgetKb: 166 },
       { label: "Skill path", path: "/learn", budgetKb: 165, prepare: logInAsDemo },
       { label: "Lesson", path: `/lesson/${lesson.id}`, budgetKb: 170, prepare: logInAsDemo },
       // Measured 140 KB (rewards PR); budget is that plus 15%.

@@ -3,6 +3,7 @@
  * Login and sign-up forms. Both post to server actions via useActionState, so they also work
  * before JavaScript loads.
  */
+import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { demoLoginAction, loginAction, signupAction, type AuthFormState } from "@/app/actions/auth";
@@ -106,6 +107,17 @@ export function SignupForm() {
         <span className="mt-1 block text-sm text-ink-soft">At least 8 characters.</span>
       </label>
       <Submit>Create account</Submit>
+      <p className="text-center text-sm text-ink-soft">
+        By signing up you agree to the{" "}
+        <Link href="/terms" className="font-bold text-lagoon underline">
+          Terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="font-bold text-lagoon underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </form>
   );
 }

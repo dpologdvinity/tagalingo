@@ -180,6 +180,15 @@ export default async function ProfilePage() {
           Log out
         </button>
       </form>
+
+      <p className="flex gap-6 text-sm font-bold text-lagoon">
+        <Link href="/privacy" className="hover:underline">
+          Privacy policy
+        </Link>
+        <Link href="/terms" className="hover:underline">
+          Terms
+        </Link>
+      </p>
     </div>
   );
 }

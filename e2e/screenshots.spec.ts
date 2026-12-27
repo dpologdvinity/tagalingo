@@ -34,6 +34,9 @@ test.describe("screenshots", () => {
     await page.goto("/");
     await shoot(page, project, "01-landing");
 
+    await page.goto("/privacy");
+    await shoot(page, project, "14-privacy");
+
     await logInAsDemo(page);
     await shoot(page, project, "02-learn");
     await page.goto("/skills/pagbati");
