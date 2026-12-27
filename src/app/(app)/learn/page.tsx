@@ -49,7 +49,7 @@ export default async function LearnPage() {
           </span>
         </p>
       </section>
-      <QuestsPanel quests={quests} />
+      <QuestsPanel quests={quests} soundEffects={user.soundEffects} />
       <section
         aria-labelledby="spaced-review"
         className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-line bg-surface p-4"

@@ -1,14 +1,20 @@
 /**
- * End-of-lesson screens (rendered inside the client LessonPlayer): results and out-of-hearts.
+ * End-of-lesson screens (rendered inside the client LessonPlayer): results and out-of-hearts. The
+ * results screen celebrates: the fanfare, confetti and any achievement unlocks (`celebrationFor`
+ * decides what; motion and sound both honour the learner's settings).
  */
 import type { Route } from "next";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { celebrationFor } from "@/lib/game/celebrations";
+import type { SoundName } from "@/lib/sound";
 import type { LessonResult } from "@/server/lessons";
-import { BoltIcon, GemIcon, HeartIcon, SunIcon } from "@/components/icons";
+import { Confetti } from "@/components/confetti";
+import { BoltIcon, GemIcon, HeartIcon, StarIcon, SunIcon } from "@/components/icons";
 import { GoalRing, useHeartCountdown } from "@/components/stats";
 import { Tala } from "@/components/tala";
 import { ButtonLink } from "@/components/ui";
+import { useSound } from "@/components/use-sound";
 
 /** Counts up to `to` once, unless the learner prefers reduced motion. */
 function useCountUp(to: number, ms = 900) {
@@ -72,11 +78,66 @@ function GemRows({ result }: { result: LessonResult }) {
   );
 }
 
-export function LessonResults({ result, total }: { result: LessonResult; total: number }) {
+/** Milliseconds between the fanfare and the sparkle that follows it. */
+const SPARKLE_DELAY_MS = 900;
+
+/** Unlock cards: one per achievement tier this completion reached, with its gems. */
+function AchievementUnlocks({ unlocked }: { unlocked: LessonResult["achievements"] }) {
+  if (unlocked.length === 0) return null;
+  return (
+    <section aria-labelledby="achievements-unlocked" className="w-full space-y-2 text-left">
+      <h2 id="achievements-unlocked" className="font-display text-2xl">
+        {unlocked.length === 1 ? "Achievement unlocked!" : "Achievements unlocked!"}
+      </h2>
+      <ul className="space-y-2">
+        {unlocked.map((a) => (
+          <li
+            key={`${a.key}:${a.tier}`}
+            className="flex items-center gap-3 rounded-2xl border-2 border-mango bg-mango-soft p-3"
+          >
+            <StarIcon size={32} className="shrink-0 text-mango-deep" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-bold">{a.title}</span>
+              <span className="text-sm text-ink-soft">Tier {a.tier}</span>
+            </span>
+            <span className="inline-flex items-center gap-1 font-bold text-lagoon">
+              <GemIcon size={16} className="text-lagoon-bright" />+{a.gems} gems
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Link href="/achievements" className="inline-block font-bold text-lagoon hover:underline">
+        See all achievements
+      </Link>
+    </section>
+  );
+}
+
+export function LessonResults({
+  result,
+  total,
+  soundEffects,
+}: {
+  result: LessonResult;
+  total: number;
+  soundEffects: boolean;
+}) {
+  const celebration = celebrationFor(result);
+  const play = useSound(soundEffects);
+  const soundKey = celebration.sounds.join(",");
+  useEffect(() => {
+    // Sounds are staggered; cleanup cancels pending ones, so React's double-run of effects in development
+    // plays each exactly once.
+    const timers = soundKey
+      .split(",")
+      .map((name, i) => setTimeout(() => play(name as SoundName), i * SPARKLE_DELAY_MS));
+    return () => timers.forEach(clearTimeout);
+  }, [soundKey, play]);
   const xp = useCountUp(result.xp.total);
   const accuracy = Math.round((total / (total + result.mistakes)) * 100);
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-8 px-5 py-10 text-center">
+      {celebration.confetti && <Confetti />}
       <Tala size={132} mood="cheer" className="animate-hop" />
       <div>
         <h1 className="font-display text-4xl text-lagoon">
@@ -126,6 +187,7 @@ export function LessonResults({ result, total }: { result: LessonResult; total: 
       </ul>
 
       <GemRows result={result} />
+      <AchievementUnlocks unlocked={result.achievements} />
 
       <div className="flex items-center gap-4 rounded-3xl border-2 border-line bg-surface p-4 text-left">
         <GoalRing xp={result.todayXp} goal={result.dailyGoalXp} size={72} />

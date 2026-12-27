@@ -14,19 +14,26 @@ import { getCurrentUser } from "@/server/session";
 import { buyShopItem } from "@/server/shop";
 
 /** What a rewards form shows after submitting; null before the first submit. */
-export type RewardsActionState = { ok: boolean; message: string } | null;
+export type RewardsActionState = {
+  ok: boolean;
+  message: string;
+  /** The claim also unlocked an achievement tier (celebrated with confetti). */
+  unlocked?: boolean;
+} | null;
 
 const GENERIC_FAILURE = "Something went wrong. Try again.";
 const SIGNED_OUT = "Your session has ended. Log in again.";
 
 /** Run `fn` for the signed-in learner and map its outcome to an action state. */
-async function run(fn: (userId: string) => Promise<string>): Promise<RewardsActionState> {
+async function run(
+  fn: (userId: string) => Promise<string | { message: string; unlocked: boolean }>,
+): Promise<RewardsActionState> {
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false, message: SIGNED_OUT };
-    const message = await fn(user.id);
+    const done = await fn(user.id);
     revalidatePath("/", "layout"); // the balance, quests and header all changed
-    return { ok: true, message };
+    return typeof done === "string" ? { ok: true, message: done } : { ok: true, ...done };
   } catch (e) {
     if (e instanceof RewardsError) return { ok: false, message: e.message };
     console.error(e);
@@ -41,8 +48,12 @@ export async function claimQuestAction(_prev: RewardsActionState, formData: Form
   if (!parsed.success || !isQuestKey(parsed.data.questKey)) return { ok: false, message: "That quest doesn't exist." };
   const key = parsed.data.questKey;
   return run(async (userId) => {
-    const { gems } = await claimQuest(userId, key);
-    return `+${gems} gems claimed.`;
+    const { gems, achievements } = await claimQuest(userId, key);
+    const unlocked = achievements.map((a) => `${a.title}, tier ${a.tier} (+${a.gems} gems)`);
+    return {
+      message: `+${gems} gems claimed.${unlocked.length > 0 ? ` Achievement unlocked: ${unlocked.join("; ")}.` : ""}`,
+      unlocked: unlocked.length > 0,
+    };
   });
 }
 

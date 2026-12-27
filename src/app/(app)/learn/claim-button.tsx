@@ -7,12 +7,31 @@
  */
 import { useActionState, useEffect, useRef } from "react";
 import { claimQuestAction, type RewardsActionState } from "@/app/actions/rewards";
+import { Confetti } from "@/components/confetti";
 import { Button } from "@/components/ui";
+import { useSound } from "@/components/use-sound";
 
-export function ClaimButton({ questKey, claimed }: { questKey: string; claimed: boolean }) {
+export function ClaimButton({
+  questKey,
+  claimed,
+  soundEffects,
+}: {
+  questKey: string;
+  claimed: boolean;
+  soundEffects: boolean;
+}) {
   const [state, formAction, pending] = useActionState<RewardsActionState, FormData>(claimQuestAction, null);
   const status = useRef<HTMLParagraphElement>(null);
   const wasClaimed = useRef(claimed);
+  const play = useSound(soundEffects);
+  // A claim that just succeeded gets confetti and a chime, or the sparkle when it also unlocked a badge.
+  const celebrate = state?.ok === true;
+  const celebrated = useRef<RewardsActionState>(null);
+  useEffect(() => {
+    if (!celebrate || celebrated.current === state) return;
+    celebrated.current = state;
+    play(state?.unlocked ? "unlock" : "claim");
+  }, [celebrate, state, play]);
   useEffect(() => {
     // The button the learner just pressed is gone: put focus on the message that replaced it.
     if (claimed && !wasClaimed.current) status.current?.focus();
@@ -20,6 +39,7 @@ export function ClaimButton({ questKey, claimed }: { questKey: string; claimed: 
   }, [claimed]);
   return (
     <form action={formAction} className="flex shrink-0 flex-col items-end gap-1">
+      {celebrate && <Confetti key={state?.message} />}
       <input type="hidden" name="questKey" value={questKey} />
       {claimed ? (
         <span className="inline-flex items-center gap-1 font-bold text-lagoon">

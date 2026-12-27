@@ -28,5 +28,12 @@ export default async function PracticePage({ searchParams }: PageProps<"/practic
   if (!scope) redirect("/learn");
   const user = await requireUser();
   const stats = await getLearnerStats(user);
-  return <LessonPlayer session={{ kind: "practice", scope }} hearts={stats.hearts} nextHeartAt={stats.nextHeartAt} />;
+  return (
+    <LessonPlayer
+      session={{ kind: "practice", scope }}
+      hearts={stats.hearts}
+      nextHeartAt={stats.nextHeartAt}
+      soundEffects={user.soundEffects}
+    />
+  );
 }
