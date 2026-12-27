@@ -272,6 +272,29 @@ used by `proxy.ts` for a cheap redirect; pages and actions call `requireUser()` 
 Reviewer rights go through `canReview()`: the public demo account is never a reviewer in
 production unless `DEMO_CAN_REVIEW=true`.
 
+## Hardening (launch readiness)
+
+- **Rate limiting.** `lib/rate-limit.ts` holds the pure rules (`RATE_LIMITS`, `decide`, the client-IP
+  parser); `server/rate-limit-db.ts` `consume()` applies them with one atomic upsert (`INSERT … ON CONFLICT DO UPDATE`) on the `RateLimitBucket` table, so concurrent requests cannot slip past a limit and every
+  server instance shares the count. Log-in is limited in `authorize` (10 / 15 min per email, 30 / 15 min
+  per IP; a successful login clears the email's bucket), sign-up per IP (5 / hour) and "Generate
+  drafts" per reviewer (20 / hour). A limited login shows the same copy whether or not the email
+  exists. Expired buckets are deleted opportunistically (about 1 in 100 consumes), so there is no cron
+  job. The client IP comes from `x-forwarded-for` / `x-real-ip`, which a client can forge: it only keys
+  a bucket and is never trusted for anything else. `server/rate-limit.ts` is a different, per-instance
+  token bucket that guards chat and text-to-speech spend.
+- **Environment validation.** `lib/env.ts` parses every variable the app reads with zod. In
+  production `DATABASE_URL` and an `AUTH_SECRET` of at least 32 characters are required.
+  `instrumentation.ts` runs `validateEnv()` when the server starts, so a bad deploy fails at boot with
+  a list of variable names (never values).
+- **Health route.** `GET /api/health` is public and uncached: `200 {"status":"ok","db":"ok","version"}`
+  after a `SELECT 1` (2 s timeout), else `503 {"status":"error","db":"down"}`. `proxy.ts` skips `/api`.
+- **Security headers.** `lib/security-headers.ts`, applied in `next.config.ts`: `nosniff`, a strict
+  referrer policy, `X-Frame-Options: DENY` with CSP `frame-ancestors 'none'`, a Permissions-Policy
+  that allows only the microphone (speech exercises) for our own origin, and HSTS in production.
+  There is no script CSP on purpose: Next.js inlines hydration scripts, so a useful policy needs
+  per-request nonces, which is a project of its own.
+
 ## Technology choices
 
 - **Next.js App Router + server actions** — one deployable, no hand-written API layer, and
