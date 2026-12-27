@@ -41,6 +41,16 @@ describe("consume", () => {
   });
 });
 
+describe("retention", () => {
+  it("every consume deletes buckets idle for over a day, so counters do not linger", async () => {
+    const stale = key();
+    const old = new Date(Date.now() - 2 * 24 * 3600 * 1000);
+    await db.rateLimitBucket.create({ data: { key: stale, count: 1, windowStart: old, updatedAt: old } });
+    await consume(key(), rule, new Date());
+    expect(await db.rateLimitBucket.findUnique({ where: { key: stale } })).toBeNull();
+  });
+});
+
 describe("resetBucket and purgeExpiredBuckets", () => {
   it("resetBucket forgets the count", async () => {
     const k = key();

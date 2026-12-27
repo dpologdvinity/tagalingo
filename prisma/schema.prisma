@@ -466,4 +466,7 @@ model RateLimitBucket {
   count       Int
   windowStart DateTime
   updatedAt   DateTime @updatedAt
+
+  /// Lets the purge on every consume find stale rows without scanning the table.
+  @@index([updatedAt])
 }
