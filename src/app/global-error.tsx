@@ -4,7 +4,6 @@
  * styles (the layout's CSS and fonts may not have loaded). Colours match the design tokens and pass
  * 4.5:1 (ink #17233b on #eef5f4; white on #0b6e75). Shows only the digest, never the message.
  */
-import Link from "next/link";
 import { useEffect } from "react";
 
 export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
@@ -48,9 +47,24 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
           >
             Try again
           </button>{" "}
-          <Link href="/" style={{ color: "#0b6e75", fontWeight: 700, marginLeft: 12 }}>
+          {/* A full page load: after a global error the router state can't be trusted. */}
+          <button
+            type="button"
+            onClick={() => window.location.assign("/")}
+            style={{
+              background: "none",
+              border: 0,
+              color: "#0b6e75",
+              fontSize: 16,
+              fontWeight: 700,
+              marginLeft: 12,
+              padding: "12px 4px",
+              textDecoration: "underline",
+              cursor: "pointer",
+            }}
+          >
             Back home
-          </Link>
+          </button>
           {error.digest && <p style={{ fontSize: 14, marginTop: 24 }}>Reference: {error.digest}</p>}
         </main>
       </body>
