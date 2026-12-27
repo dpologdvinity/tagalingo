@@ -19,7 +19,7 @@ export default async function setup() {
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
   try {
     await prisma.$executeRawUnsafe(
-      'TRUNCATE "AttemptAnswer","LessonAttempt","LessonProgress","XpEvent","DailyActivity","Exercise","GenerationRun","Word","Lesson","Skill","Unit","Course","User" CASCADE',
+      'TRUNCATE "AttemptAnswer","LessonAttempt","LessonProgress","XpEvent","DailyActivity","Exercise","GenerationRun","Word","Lesson","Skill","Unit","Course","User","LeagueCohort" CASCADE',
     );
     const course = loadCourseFile(COURSE_FILE);
     await syncCourseStructure(prisma, course);
