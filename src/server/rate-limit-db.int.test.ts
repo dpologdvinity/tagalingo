@@ -1,0 +1,60 @@
+/**
+ * Integration tests for the Postgres rate-limit store: counting, window expiry, reset, cleanup and
+ * a parallel burst that must not slip past the limit.
+ */
+import { describe, expect, it } from "vitest";
+import { db } from "@/lib/db";
+import type { Rule } from "@/lib/rate-limit";
+import { consume, purgeExpiredBuckets, resetBucket } from "./rate-limit-db";
+
+const rule: Rule = { limit: 3, windowSeconds: 600 };
+const t0 = new Date("2026-12-27T10:00:00Z");
+const at = (s: number) => new Date(t0.getTime() + s * 1000);
+let n = 0;
+const key = () => `test:${Date.now()}-${n++}`;
+
+describe("consume", () => {
+  it("allows up to the limit and then reports the time left", async () => {
+    const k = key();
+    const results = [];
+    for (const s of [0, 10, 20, 30]) results.push(await consume(k, rule, at(s)));
+    expect(results.map((r) => r.allowed)).toEqual([true, true, true, false]);
+    expect(results[3].retryAfterSeconds).toBe(570);
+  });
+
+  it("starts a new window after expiry", async () => {
+    const k = key();
+    for (const s of [0, 1, 2, 3]) await consume(k, rule, at(s));
+    expect((await consume(k, rule, at(601))).allowed).toBe(true);
+  });
+
+  it("keeps keys independent", async () => {
+    const [a, b] = [key(), key()];
+    for (const s of [0, 1, 2, 3]) await consume(a, rule, at(s));
+    expect((await consume(b, rule, at(4))).allowed).toBe(true);
+  });
+
+  it("lets exactly `limit` of a parallel burst through", async () => {
+    const k = key();
+    const burst = await Promise.all(Array.from({ length: 20 }, () => consume(k, rule, t0)));
+    expect(burst.filter((r) => r.allowed)).toHaveLength(rule.limit);
+  });
+});
+
+describe("resetBucket and purgeExpiredBuckets", () => {
+  it("resetBucket forgets the count", async () => {
+    const k = key();
+    for (const s of [0, 1, 2, 3]) await consume(k, rule, at(s));
+    await resetBucket(k);
+    expect((await consume(k, rule, at(4))).allowed).toBe(true);
+  });
+
+  it("purgeExpiredBuckets deletes only buckets whose window ended over a day ago", async () => {
+    const [old, recent] = [key(), key()];
+    await consume(old, rule, new Date(Date.now() - 3 * 24 * 3600 * 1000));
+    await consume(recent, rule, new Date());
+    await purgeExpiredBuckets();
+    expect(await db.rateLimitBucket.findUnique({ where: { key: old } })).toBeNull();
+    expect(await db.rateLimitBucket.findUnique({ where: { key: recent } })).not.toBeNull();
+  });
+});

@@ -5,10 +5,13 @@
 import bcrypt from "bcryptjs";
 import { AuthError } from "next-auth";
 import { z } from "zod";
-import { signIn, signOut } from "@/auth";
+import { headers } from "next/headers";
+import { RATE_LIMITED_PREFIX, signIn, signOut } from "@/auth";
 import { db } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
 import { DEMO_ACCOUNT } from "@/lib/demo";
+import { RATE_LIMITS, clientIp, limitMessage, signupIpKey } from "@/lib/rate-limit";
+import { consume } from "@/server/rate-limit-db";
 
 export type AuthFormState = { error?: string; fields?: Record<string, string> } | undefined;
 
@@ -17,6 +20,11 @@ async function signInOrError(email: string, password: string): Promise<AuthFormS
     await signIn("credentials", { email, password, redirectTo: "/learn" });
   } catch (e) {
     // signIn throws a redirect on success; only AuthErrors mean "wrong credentials".
+    if (e instanceof AuthError) {
+      const code = (e as AuthError & { code?: string }).code ?? "";
+      if (code.startsWith(RATE_LIMITED_PREFIX))
+        return { error: limitMessage(Number(code.slice(RATE_LIMITED_PREFIX.length)) || 60) };
+    }
     if (e instanceof AuthError) return { error: "That email and password don't match an account." };
     throw e;
   }
@@ -57,6 +65,11 @@ export async function signupAction(_: AuthFormState, form: FormData): Promise<Au
   const fields = { name: raw.name, email: raw.email };
   const parsed = signupSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields };
+
+  // Counted after validation so typos don't burn the allowance; before the duplicate check so
+  // probing for existing emails is limited too.
+  const limit = await consume(signupIpKey(clientIp(await headers())), RATE_LIMITS.signupIp);
+  if (!limit.allowed) return { error: limitMessage(limit.retryAfterSeconds), fields };
 
   const { name, email, password, timezone } = parsed.data;
   if (await db.user.findUnique({ where: { email } })) {

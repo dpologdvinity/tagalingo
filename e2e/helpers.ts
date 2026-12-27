@@ -17,7 +17,18 @@ export async function query<T extends pg.QueryResultRow>(sql: string, params: un
   }
 }
 
+/**
+ * Give this page its own client address. The server rate-limits log-in and sign-up per IP, and the
+ * whole suite shares one real address, so each flow claims a fresh (forged) `x-forwarded-for`.
+ * Limits stay fully on; only the key differs.
+ */
+export async function claimFreshClientIp(page: Page) {
+  const octet = () => Math.floor(Math.random() * 254) + 1;
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}` });
+}
+
 export async function signUpFreshLearner(page: Page) {
+  await claimFreshClientIp(page);
   const email = `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`;
   await page.goto("/signup");
   await page.getByLabel("Your name").fill("E2E Learner");
@@ -29,6 +40,7 @@ export async function signUpFreshLearner(page: Page) {
 }
 
 export async function logInAsDemo(page: Page) {
+  await claimFreshClientIp(page);
   await page.goto("/login");
   await page.getByRole("button", { name: "Try the demo account" }).click();
   await page.waitForURL("**/learn");
