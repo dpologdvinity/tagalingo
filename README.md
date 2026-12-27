@@ -23,7 +23,10 @@ morphology engine, and every verb table is reviewed by hand before a drill may u
   punctuation, accents and a single typo. Mistakes come back at the end of the lesson.
 - **Streaks and daily goals:** the streak counts calendar days in your own timezone. Pick a goal
   of 10, 20, 30 or 50 XP per day.
-- **XP and a weekly leaderboard:** everyone's XP since Monday 00:00 UTC, ranked.
+- **XP and tiered weekly leagues:** earn XP and you join a cohort of up to 30 learners in your tier
+  (ten tiers, Bronze to Diamond). The week runs Monday 00:00 to Monday 00:00 UTC; afterwards the top
+  seven move up, the bottom five move down (cohorts under ten never demote), and first to third place
+  earn 20, 15 and 10 gems. `/leaderboard` shows your cohort with its zones, plus an "All learners" board.
 - **Skill path:** 8 units and 21 skills; stops unlock in order. Skills whose content is still in
   review show as locked until it's approved.
 - **Hearts:** 5 maximum. A wrong answer costs one, and one comes back every 30 minutes.
@@ -91,10 +94,10 @@ have a short card, and 18 verb tables list each verb's forms by aspect.
 
 ### Added in 1.4: achievements and celebrations
 
-- **Achievements** (`/achievements`, and a card on your profile): ten tiered badges such as
+- **Achievements** (`/achievements`, and a card on your profile): twelve tiered badges such as
   **Wildfire** (streak days), **Sage** (total XP), **Scholar** (lessons), **Sharpshooter** (perfect
   lessons), **Quest Master**, **Grammarian** (patterns mastered), **Wordsmith**, **Night Owl**,
-  **Early Bird** and **Regular**. Each tier pays gems once. Progress is computed from what you have
+  **Early Bird**, **Regular**, **Barkada Champion** (league wins) and **Climber** (league tier). Each tier pays gems once. Progress is computed from what you have
   already done, so existing learners get their badges (and gems) with their next lesson or quest claim.
 - **Celebrations:** finishing a lesson plays a short fanfare, a perfect lesson, a longer streak, a
   reached daily goal, a claimed quest or a new badge adds confetti, and new badges are listed on the

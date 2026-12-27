@@ -15,7 +15,7 @@ on a fresh machine with no third-party accounts.
 - The target language is Tagalog, because the folder is named `tagalingo`.
 - One course, for English speakers.
 - The demo account doubles as a content reviewer, so every screen can be clicked through.
-- All learners share one global weekly leaderboard; there are no tiered leagues in v1.
+- v1 shipped one global weekly leaderboard; tiered leagues came in [version 1.5](#version-15-tiered-leagues-done).
 
 ## Brand
 
@@ -128,7 +128,7 @@ content/tagalog/exercises/*.json  (approved, version-controlled, loaded by the s
 | `not-found`, `error`       | Friendly 404 and error screens (`global-error` is the last resort); the error screen shows only a digest reference    |
 | `/learn`                   | Winding skill path grouped by unit, with stats (streak, hearts, XP), daily-goal ring and leaderboard teaser           |
 | `/lesson/[lessonId]`       | Full-screen lesson player: progress bar, hearts, check/continue footer, mistakes re-queued at the end, results screen |
-| `/leaderboard`             | Weekly Barkada League with a reset countdown                                                                          |
+| `/leaderboard`             | The learner's weekly league cohort (zones, tier badge, countdown) and an "All learners" board                         |
 | `/profile`                 | Stats, 12-week streak calendar, daily goal and timezone settings, sign-out                                            |
 | `/studio`                  | Reviewer dashboard: per-skill counts of draft, approved and rejected exercises                                        |
 | `/studio/skills/[skillId]` | Word list, "Generate drafts", and a review queue with a live preview, an editor and approve/reject                    |
@@ -151,7 +151,7 @@ The layout has a left sidebar on desktop and a bottom tab bar on mobile.
 
 - Audio (listening and speaking exercises), plus TTS and speech recognition.
 - OAuth providers, email verification, password reset and transactional email.
-- Tiered leagues with promotion and relegation; friends and following.
+- Friends and following. (Tiered leagues shipped in [version 1.5](#version-15-tiered-leagues-done).)
 - Paid subscriptions and ads. (Streak freezes, gems and a shop shipped in [version 1.3](#version-13-rewards-done).)
 - Push or email reminders.
 - Spaced-repetition practice; hearts are restored only by waiting.
@@ -340,7 +340,7 @@ freezes never bridging a gap partly (spec, "Open questions for the owner").
 **Request:** more to chase than a streak number, and a lesson that feels good to finish.
 
 **What shipped:** ten tiered achievements (Wildfire, Sage, Scholar, Sharpshooter, Quest Master,
-Grammarian, Wordsmith, Night Owl, Early Bird, Regular) at `/achievements` and as a profile card;
+Grammarian, Wordsmith, Night Owl, Early Bird, Regular; two league ones came in 1.5) at `/achievements` and as a profile card;
 unlock panels on the results screen; synthesised sounds (correct, wrong, fanfare, sparkle, claim) and
 CSS confetti; a "Sound effects" setting. Each tier pays gems once through the ledger.
 
@@ -350,7 +350,32 @@ words of skills whose lessons are all finished (Wordsmith and Grammarian top tie
 all earned tiers uncapped, because each is a one-time payout of something already done and the whole
 catalogue pays 1,130 gems; Wildfire's 7, 30 and 100-day tiers deliberately stack with the streak milestones; achievement gems are outside the daily lesson-gem cap; sounds are
 generated in the browser, never played before a user gesture, and confetti is hidden under
-`prefers-reduced-motion`. League promotion is not a celebration yet because leagues don't promote.
+`prefers-reduced-motion`.
 
 **Data model changes:** `User.soundEffects`, the `AchievementUnlock` table and an `ACHIEVEMENT`
 `GemReason` (migration `20261227120000_achievements`).
+
+## Version 1.5: tiered leagues (done)
+
+**Request:** a reason to come back every week, with a race you can actually win.
+
+**What shipped:** ten tiers (Bronze, Silver, Gold, Sapphire, Ruby, Emerald, Amethyst, Pearl, Obsidian,
+Diamond). A learner with XP in a league week sits in a cohort of at most 30 in their tier. Once the
+week is over the cohort is ranked, the top zone promotes, the bottom zone demotes and the podium earns
+gems. `/leaderboard` is the cohort table with zone headings, the tier badge and a countdown; "All learners"
+keeps the global board. The first app screen after a settled week shows a result card (confetti if
+promoted). Two achievements: **Barkada Champion** (wins, 1/3/10) and **Climber** (reach Gold, Emerald, Diamond).
+
+**Decisions (the owner delegated the design):**
+
+- Tiers are plain English gem names, readable in any language; the Tagalog flavour stays in the _Barkada League_ name and the achievement taglines.
+- Zones: promote `min(7, floor(size / 2))`, so a learner alone never climbs and tiny cohorts still move; demote nobody under 10 learners, then `min(5, floor((size - promoted) / 2))`, so the zones never overlap. Top tier stays on top and Bronze never drops.
+- Ranking is strict (1..n): more XP first, then whoever reached the total earlier, then user id.
+- Learners with 0 XP in a week join no cohort and keep their tier. There is no inactivity demotion; it would punish a holiday for no gain.
+- Podium gems (20/15/10) need a cohort of at least 5 and at least 20 XP for that learner, so a one-person cohort cannot farm gems. Key `league:<week>:<rank>`, paid once at settlement. A "win" for the achievement uses the same eligibility.
+- Joining happens right after the lesson that earned the XP commits (its own transaction) and again on every league view. The week's standing counts every XP event, so a missed or deferred join loses nothing.
+- Settlement is lazy and runs five minutes after the week ends (`SETTLE_GRACE_MS`) so a lesson in flight at the boundary still counts. A learner joins a new week only after their earlier cohorts are settled, so tiers change in week order.
+- The result card is an inline status region with a "Got it" button, not a modal: it never traps focus or blocks a lesson.
+- The seeded demo learner is in a Silver cohort with 20 rivals, and last week's result is already seen so the card does not interrupt tests.
+
+**Data model changes:** `User.leagueTier`, `LeagueCohort`, `LeagueMembership`, `LeagueResult`, `LeagueOutcome`, a `LEAGUE` `GemReason` and a `size <= 30` CHECK (migration `20261228120000_leagues`).
