@@ -50,7 +50,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
           {/* A full page load: after a global error the router state can't be trusted. */}
           <button
             type="button"
-            onClick={() => window.location.assign("/")}
+            onClick={() => window.location.assign(new URL("/", window.location.origin).toString())}
             style={{
               background: "none",
               border: 0,
