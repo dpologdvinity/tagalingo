@@ -3,12 +3,12 @@
  * gems through the ledger, keyed `achievement:<key>:<tier>`.
  *
  * `syncAchievementsInTx` runs inside a transaction that already holds `lockLearner` (lesson
- * completion, quest claims); `syncAchievements` takes the lock itself (profile and achievements page
- * loads). Both are idempotent twice over: unlock rows use `createMany skipDuplicates` and the ledger
+ * completion, quest claims) and is the only writer. Page loads are read-only (`getAchievements`). It is
+ * idempotent twice over: unlock rows use `createMany skipDuplicates` and the ledger
  * skips a key it has seen, so two racing syncs, or a retry, pay each tier once.
  *
- * First sync for an existing learner back-fills every tier their history already earned, and pays all
- * of it at once. That is deliberate: the payout is one-time and bounded by `CATALOGUE_GEMS`, and each
+ * The first completion or claim for an existing learner back-fills every tier their history already
+ * earned, and pays all of it at once, on the results screen that celebrates it. That is deliberate: the payout is one-time and bounded by `CATALOGUE_GEMS`, and each
  * tier is something they genuinely did. Capping it would leave a learner with a badge but no gems.
  */
 import "server-only";
@@ -16,6 +16,7 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import {
   achievementCredit,
+  achievementCreditKey,
   achievementProgress,
   newlyReached,
   type AchievementKey,
@@ -24,7 +25,6 @@ import {
 import { dayKey } from "@/lib/game/streak";
 import { loadAchievementStats } from "./achievement-stats";
 import { creditGems } from "./gems";
-import { lockLearner } from "./lock";
 
 /** A tier unlocked by one sync: answer-free, safe to send to the browser. */
 export type UnlockedAchievement = { key: AchievementKey; title: string; tier: number; gems: number };
@@ -49,31 +49,24 @@ export async function syncAchievementsInTx(
     data: fresh.map((r) => ({ userId: user.id, achievementKey: r.key, tier: r.tier, unlockedAt: now })),
     skipDuplicates: true,
   });
-  const { balance } = await creditGems(tx, user, dayKey(now, user.timezone), fresh.map(achievementCredit));
+  const { balance, credited } = await creditGems(tx, user, dayKey(now, user.timezone), fresh.map(achievementCredit));
+  // Report only tiers whose gems landed, so the results screen never celebrates an unpaid unlock.
+  const paid = new Set(credited.map((c) => c.sourceKey));
   return {
-    unlocked: fresh.map(({ key, title, tier, gems }) => ({ key, title, tier, gems })),
+    unlocked: fresh
+      .filter((r) => paid.has(achievementCreditKey(r.key, r.tier)))
+      .map(({ key, title, tier, gems }) => ({ key, title, tier, gems })),
     balance,
   };
 }
 
-/** Lock the learner and sync; returns what this call unlocked. */
-export async function syncAchievements(userId: string, now: Date = new Date()): Promise<UnlockedAchievement[]> {
-  return db.$transaction(async (tx) => {
-    await lockLearner(tx, userId);
-    const user = await tx.user.findUniqueOrThrow({
-      where: { id: userId },
-      select: { id: true, gems: true, timezone: true },
-    });
-    return (await syncAchievementsInTx(tx, user, now)).unlocked;
-  });
-}
-
-/** Sync, then every achievement's progress and unlock dates, for the achievements page and profile card. */
-export async function getAchievements(
-  userId: string,
-  now: Date = new Date(),
-): Promise<{ achievements: AchievementView[]; justUnlocked: UnlockedAchievement[] }> {
-  const justUnlocked = await syncAchievements(userId, now);
+/**
+ * Every achievement's progress, unlock dates and pending tiers, for the achievements page and profile
+ * card. Read-only: a page load never writes or pays. Tiers the stats have reached but no completion or
+ * claim has recorded yet (a learner from before achievements, or a pattern mastered in an abandoned
+ * lesson) are shown as reached with `pending` gems, paid by the next `completeAttempt` or `claimQuest`.
+ */
+export async function getAchievements(userId: string, now: Date = new Date()): Promise<AchievementView[]> {
   const [stats, rows] = await Promise.all([
     loadAchievementStats(db, userId, now),
     db.achievementUnlock.findMany({
@@ -86,12 +79,13 @@ export async function getAchievements(
     const key = r.achievementKey as AchievementKey;
     floor[key] = Math.max(floor[key] ?? 0, r.tier);
   }
-  const achievements = achievementProgress(stats, floor).map((p) => ({
+  const pending = newlyReached(stats, new Set(rows.map((r) => `${r.achievementKey}:${r.tier}`)));
+  return achievementProgress(stats, floor).map((p) => ({
     ...p,
     unlockedAt: Array.from(
       { length: p.tiers },
       (_, i) => rows.find((r) => r.achievementKey === p.key && r.tier === i + 1)?.unlockedAt ?? null,
     ),
+    pending: pending.filter((r) => r.key === p.key).map(({ tier, gems }) => ({ tier, gems })),
   }));
-  return { achievements, justUnlocked };
 }

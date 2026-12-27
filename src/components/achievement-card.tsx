@@ -11,6 +11,7 @@ const date = (d: Date, timeZone: string): string =>
 
 export function AchievementCard({ a, timeZone }: { a: AchievementView; timeZone: string }) {
   const unlocked = a.tier > 0;
+  const pendingGems = a.pending.reduce((sum, p) => sum + p.gems, 0);
   const latest = a.unlockedAt[a.tier - 1] ?? null;
   return (
     <li
@@ -29,6 +30,7 @@ export function AchievementCard({ a, timeZone }: { a: AchievementView; timeZone:
         <p className="text-sm text-ink-soft">
           {unlocked ? `Tier ${a.tier} of ${a.tiers}` : "Locked"}
           {latest && ` · unlocked ${date(latest, timeZone)}`}
+          {unlocked && !latest && ` · ${pendingGems} gems arrive after your next lesson`}
         </p>
         <p className="mt-1">{a.goal}</p>
         <div className="mt-2 flex items-center gap-2">

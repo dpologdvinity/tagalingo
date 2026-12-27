@@ -9,7 +9,8 @@ import { dailyQuests } from "@/lib/game/quests";
 import { dayKey } from "@/lib/game/streak";
 import { expectLedgerConsistent, grantGems } from "@/test/ledger";
 import { loadAchievementStats } from "./achievement-stats";
-import { getAchievements, syncAchievements } from "./achievements";
+import { getAchievements, syncAchievementsInTx } from "./achievements";
+import { lockLearner } from "./lock";
 import { completeAttempt } from "./lessons";
 import { claimQuest } from "./quests";
 
@@ -39,6 +40,17 @@ afterAll(async () => {
   await db.lesson.delete({ where: { id: lessonId } });
   await db.$disconnect();
 });
+
+/** What `completeAttempt` and `claimQuest` do at their end: lock, read the user, sync. */
+const syncAchievements = (userId: string, now: Date = new Date()) =>
+  db.$transaction(async (tx) => {
+    await lockLearner(tx, userId);
+    const u = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { id: true, gems: true, timezone: true },
+    });
+    return (await syncAchievementsInTx(tx, u, now)).unlocked;
+  });
 
 const unlockKeys = async (userId: string) =>
   (
@@ -98,6 +110,78 @@ describe("loadAchievementStats", () => {
     expect(stats).toMatchObject({ nightLessons: 2, morningLessons: 1 });
   });
 
+  it("counts words only for skills whose every lesson is finished, and none for a skill without lessons", async () => {
+    const skill = await db.skill.findFirstOrThrow({
+      where: { lessons: { some: {} }, words: { some: {} } },
+      include: { lessons: true, _count: { select: { words: true } } },
+    });
+    // Finishing only part of the skill counts nothing (the suite's fixture lesson may be one of them).
+    const mine = skill.lessons;
+    if (mine.length < 2) throw new Error("test needs a skill with at least two lessons");
+    const finish = (id: string) => db.lessonProgress.create({ data: { userId: user.id, lessonId: id } });
+    const base = (await loadAchievementStats(db, user.id)).words;
+    await finish(mine[0].id);
+    expect((await loadAchievementStats(db, user.id)).words).toBe(base);
+    for (const l of mine.slice(1)) await finish(l.id);
+    expect((await loadAchievementStats(db, user.id)).words).toBe(base + skill._count.words);
+
+    // A skill with words but no lessons is never "finished".
+    const empty = await db.skill.create({
+      data: {
+        unitId: skill.unitId,
+        order: 8000 + Math.floor(Math.random() * 90_000),
+        slug: `ach-${Date.now()}`,
+        title: "Empty",
+        emoji: "x",
+        description: "x",
+      },
+    });
+    await db.word.create({ data: { skillId: empty.id, tagalog: "wala", english: "none", partOfSpeech: "adv" } });
+    try {
+      expect((await loadAchievementStats(db, user.id)).words).toBe(base + skill._count.words);
+    } finally {
+      await db.skill.delete({ where: { id: empty.id } });
+    }
+  });
+
+  it("counts a mastered pattern, not one decayed past mastery, and keeps its unlock", async () => {
+    const skill = await db.skill.findFirstOrThrow({ include: { unit: true } });
+    const pattern = await db.grammarPattern.create({
+      data: {
+        courseId: skill.unit.courseId,
+        slug: `ach-pattern-${Date.now()}`,
+        order: 9000 + Math.floor(Math.random() * 90_000),
+        title: "Fixture",
+        card: {},
+        lessonId,
+      },
+    });
+    try {
+      const now = new Date("2026-06-15T10:00:00Z");
+      const progress = { userId: user.id, patternId: pattern.id, attempts: 10, strength: 0.95 };
+      await db.patternProgress.create({ data: { ...progress, lastPracticedAt: now } });
+      expect((await loadAchievementStats(db, user.id, now)).grammarMastered).toBe(1);
+      await syncAchievements(user.id, now);
+      expect(await unlockKeys(user.id)).toContain("grammarian:1");
+
+      // 200 days on, strength has decayed far below "mastered": the stat falls, the badge stays.
+      const later = new Date(now.getTime() + 200 * 86_400_000);
+      expect((await loadAchievementStats(db, user.id, later)).grammarMastered).toBe(0);
+      expect(await syncAchievements(user.id, later)).toEqual([]);
+      const g = (await getAchievements(user.id, later)).find((a) => a.key === "grammarian")!;
+      expect(g.tier).toBe(1);
+
+      // Too few attempts is never mastered, however strong.
+      await db.patternProgress.update({
+        where: { userId_patternId: { userId: user.id, patternId: pattern.id } },
+        data: { attempts: 3, lastPracticedAt: later },
+      });
+      expect((await loadAchievementStats(db, user.id, later)).grammarMastered).toBe(0);
+    } finally {
+      await db.grammarPattern.delete({ where: { id: pattern.id } });
+    }
+  });
+
   it("takes the longer of the current and longest streak and counts quest claims from the ledger", async () => {
     await db.user.update({ where: { id: user.id }, data: { currentStreak: 9, longestStreak: 4, totalXp: 42 } });
     await grantGems(user.id, 5);
@@ -148,8 +232,30 @@ describe("syncAchievements", () => {
     await syncAchievements(user.id);
     await db.user.update({ where: { id: user.id }, data: { totalXp: 10 } });
     expect(await syncAchievements(user.id)).toEqual([]);
-    const { achievements } = await getAchievements(user.id);
+    const achievements = await getAchievements(user.id);
     expect(achievements.find((a) => a.key === "sage")).toMatchObject({ tier: 1, target: 500 });
+  });
+});
+
+describe("getAchievements", () => {
+  it("is read-only: reached tiers show as pending and nothing is written or paid", async () => {
+    await db.user.update({ where: { id: user.id }, data: { totalXp: 600 } });
+    const achievements = await getAchievements(user.id);
+    const sage = achievements.find((a) => a.key === "sage")!;
+    expect(sage).toMatchObject({ tier: 2, target: 1000 });
+    expect(sage.pending.map((p) => p.tier)).toEqual([1, 2]);
+    expect(sage.unlockedAt).toEqual([null, null, null, null, null]);
+    expect(await unlockKeys(user.id)).toEqual([]);
+    expect(await gemsOf(user.id)).toBe(0);
+    expect(await db.gemTransaction.count({ where: { userId: user.id } })).toBe(0);
+  });
+
+  it("stops listing a tier as pending once a sync records it", async () => {
+    await db.user.update({ where: { id: user.id }, data: { totalXp: 120 } });
+    await syncAchievements(user.id);
+    const sage = (await getAchievements(user.id)).find((a) => a.key === "sage")!;
+    expect(sage.pending).toEqual([]);
+    expect(sage.unlockedAt[0]).toBeInstanceOf(Date);
   });
 });
 
