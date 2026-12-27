@@ -164,6 +164,19 @@ override, create `.env` (it's git-ignored) with any of:
 | `HEART_REFILL_MINUTES` | no                     | `30`                                                        | Minutes per heart                                                                        |
 | `DEMO_CAN_REVIEW`      | no                     | demo is a reviewer outside production                       | Set `true` to let the public demo account use the Studio in production (not recommended) |
 
+### Security and operations
+
+- **Startup check:** with `NODE_ENV=production` the server refuses to start unless `DATABASE_URL` is
+  set and `AUTH_SECRET` is at least 32 characters (and not the development secret). The error lists
+  the offending variable names, never their values.
+- **Rate limits** (Postgres-backed, shared across instances): log-in 10 attempts per 15 minutes per
+  email and 30 per 15 minutes per IP, sign-up 5 per hour per IP, "Generate drafts" 20 per hour per
+  reviewer. Behind a proxy, make sure it sets `x-forwarded-for` (Vercel does).
+- **Health check:** point the host's probe at `GET /api/health` (200 when the app and database
+  respond, 503 otherwise).
+- **Headers:** `nosniff`, a strict referrer policy, no framing, a Permissions-Policy that allows only
+  the microphone, and HSTS in production. There is no script CSP; see ARCHITECTURE.md.
+
 ## Writing lesson content
 
 1. Edit the word list in [`content/tagalog/course.yaml`](content/tagalog/course.yaml): each word
