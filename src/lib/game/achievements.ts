@@ -13,12 +13,15 @@
  *   - nightLessons     lessons completed 22:00-03:59 in the learner's timezone
  *   - morningLessons   lessons completed 05:00-07:59 in the learner's timezone
  *   - practices        LessonAttempt, COMPLETED, kind PRACTICE
+ *   - leagueWins       LeagueResult rows ranked first in a cohort that paid the podium (see `rewardFor`)
+ *   - leagueTier       the highest league tier index reached (settled results and the current tier)
  *
  * A tier is "reached" when its stat is at or above the threshold. Reaching it is recorded once as an
  * `AchievementUnlock` row and pays its gems once, keyed by `achievementCreditKey`, so a stat that later
  * falls (grammar strength decays) never takes a badge away or pays it twice.
  */
 import type { GemCredit } from "./gems";
+import { tierName } from "./league";
 
 /** Every number an achievement can be measured against; see the module header for where each comes from. */
 export type AchievementStats = {
@@ -32,6 +35,8 @@ export type AchievementStats = {
   nightLessons: number;
   morningLessons: number;
   practices: number;
+  leagueWins: number;
+  leagueTier: number;
 };
 
 export type AchievementKey =
@@ -44,7 +49,9 @@ export type AchievementKey =
   | "wordsmith"
   | "night_owl"
   | "early_bird"
-  | "regular";
+  | "regular"
+  | "league_champion"
+  | "league_climber";
 
 /** One rung: reach `at` on the stat to earn `gems`. */
 export type AchievementTier = { at: number; gems: number };
@@ -193,6 +200,31 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     tiers: [
       { at: 10, gems: 10 },
       { at: 50, gems: 40 },
+    ],
+  },
+  {
+    key: "league_champion",
+    title: "Barkada Champion",
+    tagalog: "Kampeon ng barkada",
+    stat: "leagueWins",
+    goal: (n) => `Finish first in ${plural(n, "weekly league")}`,
+    tiers: [
+      { at: 1, gems: 20 },
+      { at: 3, gems: 40 },
+      { at: 10, gems: 100 },
+    ],
+  },
+  {
+    key: "league_climber",
+    title: "Climber",
+    tagalog: "Paakyat",
+    stat: "leagueTier",
+    goal: (n) => `Reach the ${tierName(n)} league`,
+    // Tier indexes: Gold, Emerald, Diamond. The last rung is the top tier, so every rung is reachable.
+    tiers: [
+      { at: 2, gems: 15 },
+      { at: 5, gems: 40 },
+      { at: 9, gems: 100 },
     ],
   },
 ];

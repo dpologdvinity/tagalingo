@@ -88,6 +88,8 @@ describe("loadAchievementStats", () => {
       nightLessons: 0,
       morningLessons: 0,
       practices: 0,
+      leagueWins: 0,
+      leagueTier: 0,
     });
   });
 

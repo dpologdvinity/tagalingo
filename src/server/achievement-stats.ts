@@ -6,6 +6,7 @@
  */
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { MORNING_HOURS, NIGHT_HOURS, type AchievementStats } from "@/lib/game/achievements";
+import { REWARD_MIN_COHORT, REWARD_MIN_XP } from "@/lib/game/league";
 import { effectiveStrength, strengthLabel } from "@/lib/game/strength";
 
 type Client = Prisma.TransactionClient | PrismaClient;
@@ -56,18 +57,23 @@ export async function loadAchievementStats(
 ): Promise<AchievementStats> {
   const user = await client.user.findUniqueOrThrow({
     where: { id: userId },
-    select: { timezone: true, longestStreak: true, currentStreak: true, totalXp: true },
+    select: { timezone: true, longestStreak: true, currentStreak: true, totalXp: true, leagueTier: true },
   });
   const completed = { userId, status: "COMPLETED" } as const;
-  const [lessons, perfectLessons, practices, quests, grammarMastered, words, timeOfDay] = await Promise.all([
-    client.lessonAttempt.count({ where: { ...completed, kind: "LESSON" } }),
-    client.lessonAttempt.count({ where: { ...completed, kind: "LESSON", mistakes: 0 } }),
-    client.lessonAttempt.count({ where: { ...completed, kind: "PRACTICE" } }),
-    client.gemTransaction.count({ where: { userId, reason: "QUEST" } }),
-    masteredPatterns(client, userId, now),
-    wordsLearned(client, userId),
-    timeOfDayLessons(client, userId, user.timezone),
-  ]);
+  const [lessons, perfectLessons, practices, quests, grammarMastered, words, timeOfDay, leagueWins, bestTier] =
+    await Promise.all([
+      client.lessonAttempt.count({ where: { ...completed, kind: "LESSON" } }),
+      client.lessonAttempt.count({ where: { ...completed, kind: "LESSON", mistakes: 0 } }),
+      client.lessonAttempt.count({ where: { ...completed, kind: "PRACTICE" } }),
+      client.gemTransaction.count({ where: { userId, reason: "QUEST" } }),
+      masteredPatterns(client, userId, now),
+      wordsLearned(client, userId),
+      timeOfDayLessons(client, userId, user.timezone),
+      client.leagueResult.count({
+        where: { userId, rank: 1, cohortSize: { gte: REWARD_MIN_COHORT }, xp: { gte: REWARD_MIN_XP } },
+      }),
+      client.leagueResult.aggregate({ where: { userId }, _max: { toTier: true } }),
+    ]);
   return {
     streakDays: Math.max(user.longestStreak, user.currentStreak),
     totalXp: user.totalXp,
@@ -79,5 +85,7 @@ export async function loadAchievementStats(
     nightLessons: timeOfDay.night,
     morningLessons: timeOfDay.morning,
     practices,
+    leagueWins,
+    leagueTier: Math.max(user.leagueTier, bestTier._max.toTier ?? 0),
   };
 }
