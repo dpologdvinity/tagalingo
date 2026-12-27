@@ -162,6 +162,7 @@ override, create `.env` (it's git-ignored) with any of:
 | `GOOGLE_TTS_API_KEY`   | no                     | unset (browser voices)                                      | Server-side Tagalog audio via Google Cloud TTS                                           |
 | `CHAT_TUTOR`           | no                     | `claude` if a key is set, else `stub`                       | Force the Chat with Tala tutor                                                           |
 | `HEART_REFILL_MINUTES` | no                     | `30`                                                        | Minutes per heart                                                                        |
+| `APP_VERSION`          | no                     | package version                                             | Build id returned by `/api/health` (falls back to `VERCEL_GIT_COMMIT_SHA`)               |
 | `DEMO_CAN_REVIEW`      | no                     | demo is a reviewer outside production                       | Set `true` to let the public demo account use the Studio in production (not recommended) |
 
 ### Security and operations
@@ -171,7 +172,7 @@ override, create `.env` (it's git-ignored) with any of:
   the offending variable names, never their values.
 - **Rate limits** (Postgres-backed, shared across instances): log-in 10 attempts per 15 minutes per
   email and 30 per 15 minutes per IP, sign-up 5 per hour per IP, "Generate drafts" 20 per hour per
-  reviewer. Behind a proxy, make sure it sets `x-forwarded-for` (Vercel does).
+  reviewer. The client address is `Fly-Client-IP` on Fly.io (detected by `FLY_APP_NAME`); elsewhere it is the first `x-forwarded-for` entry, which only a host that overwrites that header makes trustworthy. Optional variables with a bad value log a warning and use their default; only `DATABASE_URL` and `AUTH_SECRET` can stop startup.
 - **Health check:** point the host's probe at `GET /api/health` (200 when the app and database
   respond, 503 otherwise).
 - **Headers:** `nosniff`, a strict referrer policy, no framing, a Permissions-Policy that allows only

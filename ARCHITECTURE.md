@@ -280,13 +280,12 @@ production unless `DEMO_CAN_REVIEW=true`.
   per IP; a successful login clears the email's bucket), sign-up per IP (5 / hour) and "Generate
   drafts" per reviewer (20 / hour). A limited login shows the same copy whether or not the email
   exists. Expired buckets are deleted opportunistically (about 1 in 100 consumes), so there is no cron
-  job. The client IP comes from `x-forwarded-for` / `x-real-ip`, which a client can forge: it only keys
-  a bucket and is never trusted for anything else. `server/rate-limit.ts` is a different, per-instance
+  job. The client IP (`clientIp`) is `Fly-Client-IP` when `FLY_APP_NAME` is set, since the edge sets it and `x-forwarded-for` is client-written there; elsewhere it falls back to `x-forwarded-for` / `x-real-ip`, which a client can forge. IPv6 addresses are keyed by their /64. It only keys a bucket and is never trusted for anything else. **Check once after the first Fly deploy** that a request carrying a forged `Fly-Client-IP` header is keyed by your real IP (`SELECT key FROM "RateLimitBucket" WHERE key LIKE 'login:ip:%'`). The demo account skips the per-email bucket (its password is public, so ten bad attempts would otherwise lock it for everyone) but keeps the IP one. Trade-offs: an attacker can lock one real account for 15 minutes with ten bad passwords, and a shared NAT gets 30 logins per 15 minutes because successes count against the IP. `server/rate-limit.ts` is a different, per-instance
   token bucket that guards chat and text-to-speech spend.
 - **Environment validation.** `lib/env.ts` parses every variable the app reads with zod. In
   production `DATABASE_URL` and an `AUTH_SECRET` of at least 32 characters are required.
   `instrumentation.ts` runs `validateEnv()` when the server starts, so a bad deploy fails at boot with
-  a list of variable names (never values).
+  a list of variable names (never values). Only `DATABASE_URL` and `AUTH_SECRET` are fatal; a bad optional value (for example `DEMO_CAN_REVIEW=maybe`) logs a warning and falls back to its default, so a typo in an optional secret cannot take the app down.
 - **Health route.** `GET /api/health` is public and uncached: `200 {"status":"ok","db":"ok","version"}`
   after a `SELECT 1` (2 s timeout), else `503 {"status":"error","db":"down"}`. `proxy.ts` skips `/api`.
 - **Security headers.** `lib/security-headers.ts`, applied in `next.config.ts`: `nosniff`, a strict
