@@ -89,6 +89,20 @@ have a short card, and 18 verb tables list each verb's forms by aspect.
   checked against it, so gems can't be duplicated by double clicks or two tabs. The numbers are
   constants in `src/lib/game/gems.ts`, `shop.ts` and `quests.ts`.
 
+### Added in 1.4: achievements and celebrations
+
+- **Achievements** (`/achievements`, and a card on your profile): ten tiered badges such as
+  **Wildfire** (streak days), **Sage** (total XP), **Scholar** (lessons), **Sharpshooter** (perfect
+  lessons), **Quest Master**, **Grammarian** (patterns mastered), **Wordsmith**, **Night Owl**,
+  **Early Bird** and **Regular**. Each tier pays gems once. Progress is computed from what you have
+  already done, so existing learners get their badges (and gems) the first time they open the page.
+- **Celebrations:** finishing a lesson plays a short fanfare, a perfect lesson, a longer streak, a
+  reached daily goal, a claimed quest or a new badge adds confetti, and new badges are listed on the
+  results screen. Right and wrong answers have their own sounds. All sounds are generated in the
+  browser (no audio files), start only after you have interacted with the page, and can be turned
+  off under **Sound effects** in your profile settings. Confetti and other motion follow your
+  device's "reduce motion" setting.
+
 ### Spaced review
 
 The Learn page brings back exercises from lessons you’ve finished. A missed first answer comes back

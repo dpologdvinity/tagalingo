@@ -207,6 +207,32 @@ in `src/test/ledger.ts` checks the invariant after every concurrency test.
 Gem payloads (`LessonResult.gems`, `QuestView`, `ShopView`) carry only labels and numbers, never
 answers.
 
+## Achievements and celebrations (v1.4)
+
+Tiered badges whose progress is derived from existing tables (no counters), plus the sounds and
+confetti that celebrate them.
+
+| Module                                            | Role                                                                                                                                                                       |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/game/achievements.ts`                    | The catalogue (`ACHIEVEMENTS`: key, Tagalog tagline, stat, tiers with thresholds and gems), `achievementProgress`, `reachedTiers` / `newlyReached`, `featuredAchievements` |
+| `src/lib/game/celebrations.ts`                    | `celebrationFor(result)`: whether confetti bursts and which sounds play                                                                                                    |
+| `src/lib/sound.ts`, `src/components/use-sound.ts` | Sounds as data (tones) and the `useSound(enabled)` hook that plays them with the Web Audio API after a user gesture                                                        |
+| `src/components/confetti.tsx`                     | CSS-only confetti; hidden under `prefers-reduced-motion`                                                                                                                   |
+| `src/server/achievement-stats.ts`                 | `loadAchievementStats(client, userId)`: a few aggregate queries. Takes the client as an argument (no `server-only`) so the seed can run it                                 |
+| `src/server/achievements.ts`                      | `syncAchievementsInTx` / `syncAchievements` (record newly reached tiers, pay their gems) and `getAchievements` for the page and profile card                               |
+
+`AchievementUnlock (userId, achievementKey, tier, unlockedAt)` records each tier once; the tier's gems
+are one `ACHIEVEMENT` ledger row keyed `achievement:<key>:<tier>`. A sync runs under `lockLearner` at
+the end of `completeAttempt` and `claimQuest` (so the result carries `achievements`) and when the
+profile or `/achievements` loads. Unlock rows use `createMany({ skipDuplicates })` and the ledger
+skips a key it has seen, so racing completions pay each tier once. Stats are derived (streak from
+`longestStreak`, quests from `QUEST` ledger rows, mastered patterns from decayed strength, words from
+skills whose lessons are all finished, Night Owl and Early Bird from `completedAt` in the learner's
+timezone); an unlock is never revoked when a stat later falls. The first sync back-fills every tier a
+learner's history already earned, paying it all at once (at most the catalogue's 1,070 gems, once).
+`User.soundEffects` (default on) is the "Sound effects" setting; answers are never part of any
+achievement payload.
+
 ## Content pipeline
 
 ```

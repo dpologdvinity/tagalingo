@@ -332,3 +332,23 @@ freezes never bridging a gap partly (spec, "Open questions for the owner").
 - Cache `getLearnerStats` per request, as `getCurrentUser` is.
 - Type `dailyQuests` to return the pool's literal keys instead of casting.
 - Rename the `05-shop` screenshot (it shares a prefix with `05-profile`).
+
+## Version 1.4: achievements and celebrations (done)
+
+**Request:** more to chase than a streak number, and a lesson that feels good to finish.
+
+**What shipped:** ten tiered achievements (Wildfire, Sage, Scholar, Sharpshooter, Quest Master,
+Grammarian, Wordsmith, Night Owl, Early Bird, Regular) at `/achievements` and as a profile card;
+unlock panels on the results screen; synthesised sounds (correct, wrong, fanfare, sparkle, claim) and
+CSS confetti; a "Sound effects" setting. Each tier pays gems once through the ledger.
+
+**Decisions:** progress is derived from existing rows, not counted (see `ARCHITECTURE.md`); streak
+achievements use the longest streak so a broken streak keeps its badge; "words learned" counts the
+words of skills whose lessons are all finished; an unlock is never revoked; the first sync back-fills
+all earned tiers uncapped, because each is a one-time payout of something already done and the whole
+catalogue pays 1,070 gems; achievement gems are outside the daily lesson-gem cap; sounds are
+generated in the browser, never played before a user gesture, and confetti is hidden under
+`prefers-reduced-motion`. League promotion is not a celebration yet because leagues don't promote.
+
+**Data model changes:** `User.soundEffects`, the `AchievementUnlock` table and an `ACHIEVEMENT`
+`GemReason` (migration `20261227120000_achievements`).
