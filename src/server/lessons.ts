@@ -39,6 +39,7 @@ import { xpForLesson, xpForPractice, type XpAward } from "@/lib/game/xp";
 import type { VerbForm } from "@/lib/grammar/types";
 import { hash, rng, shuffle } from "@/lib/random";
 import type { Prisma, User } from "@/generated/prisma/client";
+import { joinLeagueIfEarned } from "./league";
 import { lockLearner } from "./lock";
 import { canPlayLesson } from "./course";
 import { attemptGrammar, cardOf, weakestPatterns, type LessonCard } from "./grammar";
@@ -417,7 +418,7 @@ export type LessonResult = {
 };
 
 export async function completeAttempt(userId: string, attemptId: string, now = new Date()): Promise<LessonResult> {
-  return db.$transaction(async (tx) => {
+  const result: LessonResult = await db.$transaction(async (tx) => {
     await lockLearner(tx, userId);
     const attempt = await tx.lessonAttempt.findFirst({ where: { id: attemptId, userId }, include: { user: true } });
     if (!attempt || attempt.status !== "IN_PROGRESS")
@@ -557,4 +558,8 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
       achievements: unlocks.unlocked,
     };
   });
+  // The first XP of a league week seats the learner in a cohort. It is its own transaction after the
+  // lesson committed, so a failure here never loses the lesson; the next page load joins instead.
+  await joinLeagueIfEarned(userId, now).catch((e) => console.error("league join failed", e));
+  return result;
 }

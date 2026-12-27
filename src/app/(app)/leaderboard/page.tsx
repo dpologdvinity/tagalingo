@@ -1,7 +1,14 @@
+/**
+ * The league page. "My league" is the learner's weekly cohort with promotion and demotion zones; "All
+ * learners" (`?board=all`) is the old global XP board, kept as a secondary view.
+ */
 import type { Metadata } from "next";
-import { Avatar } from "@/components/ui";
+import Link from "next/link";
+import { LeagueRowItem, TierBadge } from "@/components/league";
 import { TrophyIcon } from "@/components/icons";
-import { getWeeklyLeaderboard, type LeaderboardRow } from "@/server/leaderboard";
+import { tierName } from "@/lib/game/league";
+import { getLeagueView, type LeagueRow, type LeagueView } from "@/server/league";
+import { getWeeklyLeaderboard } from "@/server/leaderboard";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Barkada League" };
@@ -14,62 +21,144 @@ function timeUntil(iso: string, now = new Date()) {
   return `${hours} hr ${Math.max(0, Math.floor((ms % 3_600_000) / 60_000))} min`;
 }
 
-const PODIUM = ["bg-mango text-ink", "bg-[#c9d3df] text-ink", "bg-[#d99a5e] text-white"];
-
-function Row({ row }: { row: LeaderboardRow }) {
+/** A zone's heading inside the list: text and an arrow, so colour is never the only signal. */
+function ZoneHeading({ zone, count, tier }: { zone: "promote" | "demote"; count: number; tier: number }) {
+  const up = zone === "promote";
   return (
     <li
-      className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 sm:gap-4 ${row.isMe ? "bg-lagoon-soft ring-2 ring-lagoon-bright" : ""}`}
-      aria-current={row.isMe ? "true" : undefined}
+      className={`rounded-xl px-3 py-1.5 text-sm font-bold ${up ? "bg-lagoon-soft text-lagoon" : "bg-gumamela-soft text-gumamela"}`}
     >
-      <span
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-bold ${
-          row.rank <= 3 ? PODIUM[row.rank - 1] : "text-ink-soft"
-        }`}
-      >
-        {row.rank}
-      </span>
-      <Avatar name={row.name} hue={row.avatarHue} size={44} />
-      <span className="min-w-0 flex-1 truncate text-lg font-bold">{row.isMe ? `${row.name} (you)` : row.name}</span>
-      <span className="shrink-0 font-bold text-ink-soft">{row.xp} XP</span>
+      <span aria-hidden>{up ? "▲ " : "▼ "}</span>
+      {up
+        ? `Promotion zone: the top ${count} move up to ${tierName(tier + 1)}`
+        : `Demotion zone: the bottom ${count} drop to ${tierName(tier - 1)}`}
     </li>
   );
 }
 
-export default async function LeaderboardPage() {
+/** The cohort table, with a heading at the start of each zone that applies to this tier. */
+function CohortList({ league }: { league: LeagueView }) {
+  const items: React.ReactNode[] = [];
+  let previous: LeagueRow["zone"] | null = null;
+  for (const row of league.rows) {
+    if (row.zone !== previous) {
+      if (row.zone === "promote")
+        items.push(<ZoneHeading key="promote" zone="promote" count={league.promote} tier={league.tier} />);
+      if (row.zone === "demote")
+        items.push(<ZoneHeading key="demote" zone="demote" count={league.demote} tier={league.tier} />);
+      if (row.zone === "stay" && previous !== null)
+        items.push(
+          <li key="stay" className="px-3 py-1.5 text-sm font-bold text-ink-soft">
+            Safe zone: you stay in {league.tierName}
+          </li>,
+        );
+      previous = row.zone;
+    }
+    items.push(<LeagueRowItem key={row.userId} row={row} />);
+  }
+  return (
+    <ol
+      aria-label={`${league.tierName} League standings`}
+      className="space-y-1 rounded-3xl border-2 border-line bg-surface p-2 sm:p-3"
+    >
+      {items}
+    </ol>
+  );
+}
+
+function Tabs({ board }: { board: "league" | "all" }) {
+  const link = (active: boolean) =>
+    `rounded-2xl px-4 py-2 font-bold ${active ? "bg-lagoon-soft text-lagoon" : "text-ink-soft hover:bg-seaglass"}`;
+  return (
+    <nav aria-label="League boards" className="flex gap-2">
+      <Link
+        href="/leaderboard"
+        className={link(board === "league")}
+        aria-current={board === "league" ? "page" : undefined}
+      >
+        My league
+      </Link>
+      <Link
+        href="/leaderboard?board=all"
+        className={link(board === "all")}
+        aria-current={board === "all" ? "page" : undefined}
+      >
+        All learners
+      </Link>
+    </nav>
+  );
+}
+
+export default async function LeaderboardPage({ searchParams }: PageProps<"/leaderboard">) {
   const user = await requireUser();
-  const board = await getWeeklyLeaderboard(user.id);
+  const { board: boardParam } = await searchParams;
+  const board = boardParam === "all" ? "all" : "league";
+
+  if (board === "all") {
+    const all = await getWeeklyLeaderboard(user.id);
+    return (
+      <div className="space-y-6">
+        <header className="flex items-center gap-4">
+          <TrophyIcon size={56} className="text-mango" />
+          <div>
+            <h1 className="font-display text-4xl">Barkada League</h1>
+            <p className="text-ink-soft">Everyone’s XP since Monday. It resets in {timeUntil(all.resetsAt)}.</p>
+          </div>
+        </header>
+        <Tabs board="all" />
+        {all.rows.length === 0 ? (
+          <p className="rounded-3xl border-2 border-dashed border-line p-8 text-center text-ink-soft">
+            Nobody has earned XP this week yet. Finish a lesson to take first place.
+          </p>
+        ) : (
+          <ol
+            aria-label="All learners this week"
+            className="space-y-1 rounded-3xl border-2 border-line bg-surface p-2 sm:p-3"
+          >
+            {all.rows.map((r) => (
+              <LeagueRowItem key={r.userId} row={{ ...r, zone: "stay" }} />
+            ))}
+          </ol>
+        )}
+        {all.me && (
+          <div>
+            <p className="mb-2 px-3 text-ink-soft">
+              {all.me.xp === 0 ? "You haven’t earned XP this week yet." : "Your position"}
+            </p>
+            <ol aria-label="Your position" className="rounded-3xl border-2 border-line bg-surface p-2 sm:p-3">
+              <LeagueRowItem row={{ ...all.me, zone: "stay" }} />
+            </ol>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const league = await getLeagueView(user.id);
   return (
     <div className="space-y-6">
       <header className="flex items-center gap-4">
-        <TrophyIcon size={56} className="text-mango" />
+        <TierBadge tier={league.tier} size={64} />
         <div>
           <h1 className="font-display text-4xl">Barkada League</h1>
-          <p className="text-ink-soft">Everyone’s XP since Monday. The board resets in {timeUntil(board.resetsAt)}.</p>
+          <p className="text-lg font-bold">{league.tierName} tier</p>
+          <p className="text-ink-soft">The week ends in {timeUntil(league.resetsAt)}.</p>
         </div>
       </header>
-
-      {board.rows.length === 0 ? (
-        <p className="rounded-3xl border-2 border-dashed border-line p-8 text-center text-ink-soft">
-          Nobody has earned XP this week yet. Finish a lesson to take first place.
-        </p>
-      ) : (
-        <ol className="space-y-1 rounded-3xl border-2 border-line bg-surface p-2 sm:p-3">
-          {board.rows.map((r) => (
-            <Row key={r.userId} row={r} />
-          ))}
-        </ol>
-      )}
-
-      {board.me && (
-        <div>
-          <p className="mb-2 px-3 text-ink-soft">
-            {board.me.xp === 0 ? "You haven’t earned XP this week yet." : "Your position"}
+      <Tabs board="league" />
+      {league.joined ? (
+        <>
+          <p className="text-ink-soft">
+            You are {league.myRank} of {league.size} this week.
+            {league.promote > 0 && ` The top ${league.promote} move up to ${tierName(league.tier + 1)}.`}
           </p>
-          <ol className="rounded-3xl border-2 border-line bg-surface p-2 sm:p-3">
-            <Row row={board.me} />
-          </ol>
-        </div>
+          <CohortList league={league} />
+        </>
+      ) : (
+        <p className="rounded-3xl border-2 border-dashed border-line p-8 text-center text-ink-soft">
+          Join by earning XP this week. Finish a lesson to take a seat in a {league.tierName} league of up to 30
+          learners.
+        </p>
       )}
     </div>
   );

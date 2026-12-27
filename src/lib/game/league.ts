@@ -123,7 +123,6 @@ export function rewardFor(input: { rank: number; size: number; xp: number }): nu
 /** Ledger idempotency key for the podium gems of `rank` in `week`; the ledger is per learner, so this is unique. */
 export const leagueSourceKey = (week: string, rank: number): string => `league:${week}:${rank}`;
 
-
 /** Start of the league week containing `now`. */
 export function weekStartUtc(now: Date): Date {
   const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));

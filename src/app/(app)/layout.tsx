@@ -1,18 +1,24 @@
 /**
  * Signed-in app frame: navigation, the stat strip and (on wide screens) a side column with the
  * daily goal and league position. Every page below this is per-learner and rendered dynamically.
+ * Rendering the frame also settles any finished league week (see `server/league`) and, once, shows
+ * the learner what it did to their tier.
  */
 import Link from "next/link";
 import { BottomNav, SideNav } from "@/components/app-nav";
+import { LeagueResultCard } from "@/components/league-result-card";
 import { StatStrip } from "@/components/stats";
 import { Tala } from "@/components/tala";
 import { getLearnerStats } from "@/server/learner";
+import { getLeagueView, getUnseenLeagueResult } from "@/server/league";
 import { requireUser } from "@/server/session";
 import { SidePanel } from "./side-panel";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
   const stats = await getLearnerStats(user);
+  await getLeagueView(user.id); // settles a finished week before its result is read
+  const leagueResult = await getUnseenLeagueResult(user.id);
   return (
     <div className="flex min-h-screen">
       <SideNav isReviewer={stats.isReviewer} />
@@ -24,7 +30,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           <StatStrip stats={stats} />
         </header>
         <div className="flex flex-1 justify-center gap-10 px-4 pb-28 pt-4 lg:px-8 lg:pb-12">
-          <main className="w-full max-w-xl min-w-0">{children}</main>
+          <main className="w-full max-w-xl min-w-0">
+            {leagueResult && <LeagueResultCard result={leagueResult} />}
+            {children}
+          </main>
           <aside className="hidden w-80 shrink-0 xl:block">
             <SidePanel userId={user.id} stats={stats} />
           </aside>
