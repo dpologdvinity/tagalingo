@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { TOP_TIER } from "./league";
 import { loadCourseFile } from "@/lib/content/course";
 import { COURSE_FILE } from "@/lib/content/paths";
 import {
@@ -23,6 +24,8 @@ const zero: AchievementStats = {
   nightLessons: 0,
   morningLessons: 0,
   practices: 0,
+  leagueWins: 0,
+  leagueTier: 0,
 };
 
 const find = (stats: AchievementStats, key: string) => achievementProgress(stats).find((p) => p.key === key)!;
@@ -40,6 +43,8 @@ describe("catalogue", () => {
       ["night_owl", [1]],
       ["early_bird", [1]],
       ["regular", [10, 50]],
+      ["league_champion", [1, 3, 10]],
+      ["league_climber", [2, 5, 9]],
     ]);
   });
 
@@ -70,6 +75,18 @@ describe("catalogue against the shipped course", () => {
   it("never asks for more words than the course teaches", () => {
     const words = course.units.flatMap((u) => u.skills).reduce((sum, s) => sum + s.words.length, 0);
     expect(top("wordsmith")).toBeLessThanOrEqual(words);
+  });
+
+  it("never asks for a league tier above Diamond", () => {
+    expect(top("league_climber")).toBeLessThanOrEqual(TOP_TIER);
+    // Reaching the top tier is the last rung: every tier below it is a rung or a step on the way.
+    expect(top("league_climber")).toBe(TOP_TIER);
+  });
+
+  it("names the league tier each rung asks for", () => {
+    const climber = ACHIEVEMENTS.find((a) => a.key === "league_climber")!;
+    expect(climber.goal(2)).toBe("Reach the Gold league");
+    expect(climber.goal(9)).toBe("Reach the Diamond league");
   });
 
   it("never asks for more grammar patterns than the course has, with room for decay", () => {
