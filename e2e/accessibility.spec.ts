@@ -40,7 +40,7 @@ async function expectAccessible(page: Page, testInfo: TestInfo, label: string) {
 
 test.describe("accessibility", () => {
   test("public pages", async ({ page }, testInfo) => {
-    for (const path of ["/", "/login", "/signup"] as const) {
+    for (const path of ["/", "/login", "/signup", "/privacy", "/terms"] as const) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       await expectAccessible(page, testInfo, path);

@@ -1,0 +1,128 @@
+/**
+ * Privacy policy (draft). Every statement here was checked against the code: the schema in
+ * prisma/schema.prisma, src/auth.ts, src/app/actions/chat.ts, src/app/api/tts/route.ts and
+ * src/lib/speech. Update it in the same change that alters what is stored or sent.
+ */
+import type { Metadata } from "next";
+import { LegalPage, Section } from "@/components/legal-page";
+
+export const metadata: Metadata = { title: "Privacy policy" };
+
+const list = "list-disc space-y-1 pl-6";
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage title="Privacy policy">
+      <p>
+        Tagalingo is a small independent project for learning Tagalog. This page says what we keep about you, why, who
+        else sees it, and how to get it removed.
+      </p>
+
+      <Section title="What we collect">
+        <ul className={list}>
+          <li>
+            <strong>Account:</strong> your first name (or whatever name you enter), your email address and a password.
+            We store only a salted bcrypt hash of the password, never the password itself.
+          </li>
+          <li>
+            <strong>Settings:</strong> your daily XP goal and your timezone. Your browser tells us the timezone when you
+            sign up, so streaks count days where you live.
+          </li>
+          <li>
+            <strong>Learning record:</strong> lessons started and finished, each answer you gave and whether it was
+            right, XP, hearts, streak, gems and what you spent them on, your spaced-review and grammar progress, and the
+            days you were active.
+          </li>
+          <li>
+            <strong>Leaderboard:</strong> your name, avatar colour and this week’s XP are visible to other signed-in
+            learners in the weekly league. Your email is never shown to them.
+          </li>
+          <li>
+            <strong>Chat with Tala:</strong> the conversation stays in your browser. We do not save it. Each message is
+            processed to produce a reply (see “Who else handles it”).
+          </li>
+          <li>
+            <strong>Technical data:</strong> to slow down password guessing and sign-up abuse we keep a counter per IP
+            address and per email address for login attempts. These counters are deleted automatically within about a
+            day. Our hosting provider’s ordinary server logs may also include IP addresses.
+          </li>
+        </ul>
+        <p>
+          We do not run advertising or analytics scripts, and we do not sell your data. We do not ask for or store
+          anything from your microphone: if your browser offers speech recognition, it handles the audio itself.
+        </p>
+      </Section>
+
+      <Section title="Cookies">
+        <p>
+          We set only the cookies that keep you signed in and protect the login form (the Auth.js session, CSRF and
+          callback cookies). The session cookie lasts up to 30 days. We use no tracking or advertising cookies, so there
+          is no cookie banner.
+        </p>
+      </Section>
+
+      <Section title="Why we use it">
+        <p>
+          To run the app: sign you in, save your progress, keep your streak, rank the weekly league, protect the service
+          from abuse and fix problems. We do not use your data for anything else.
+        </p>
+      </Section>
+
+      <Section title="Who else handles it">
+        <ul className={list}>
+          <li>
+            <strong>Our hosting and database provider (Fly.io)</strong> runs the app and stores the database.
+          </li>
+          <li>
+            <strong>Anthropic (only if the Tala chat tutor is switched on):</strong> your chat messages and first name
+            are sent to Anthropic’s Claude to write each reply. Don’t share anything private in chat.
+          </li>
+          <li>
+            <strong>Google Cloud Text-to-Speech (only if server audio is switched on):</strong> the Tagalog phrase to be
+            spoken is sent to Google to make the audio. Your account details are not sent. Without it, your browser’s
+            own voices are used.
+          </li>
+          <li>
+            <strong>Your browser’s speech recognition:</strong> when you use a speaking exercise and your browser
+            supports it, your browser (for example Chrome, through Google) may send your voice to its own service. That
+            is between you and your browser; it does not pass through us.
+          </li>
+        </ul>
+        <p>We do not share your data with anyone else, except where the law requires it.</p>
+      </Section>
+
+      <Section title="How long we keep it">
+        <p>
+          We keep your account and learning record until you ask us to delete the account. Login counters are deleted
+          within about a day.
+        </p>
+      </Section>
+
+      <Section title="Deleting your account and your rights">
+        <p>
+          There is no delete button yet. Email us at [contact email] from your account’s address and we will delete your
+          account and learning record. You can also ask for a copy of your data or a correction. You can edit your name,
+          goal and timezone yourself on your profile page.
+        </p>
+      </Section>
+
+      <Section title="Children">
+        <p>
+          Tagalingo is not directed at children under 13, and we do not knowingly collect their data. If you think a
+          child has signed up, email us and we will remove the account.
+        </p>
+      </Section>
+
+      <Section title="Changes">
+        <p>
+          If we change this policy in a way that matters, we will update the date above and, where we can, tell you in
+          the app.
+        </p>
+      </Section>
+
+      <Section title="Contact">
+        <p>Questions or requests: [contact email].</p>
+      </Section>
+    </LegalPage>
+  );
+}

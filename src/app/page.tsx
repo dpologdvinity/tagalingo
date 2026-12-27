@@ -129,8 +129,16 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="mx-auto max-w-6xl px-5 py-8 text-ink-soft">
+      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-8 text-ink-soft">
         <p>Tagalingo is an independent project for learning Tagalog (Filipino).</p>
+        <nav aria-label="Legal" className="flex gap-6 font-bold text-lagoon">
+          <Link href="/privacy" className="hover:underline">
+            Privacy
+          </Link>
+          <Link href="/terms" className="hover:underline">
+            Terms
+          </Link>
+        </nav>
       </footer>
     </div>
   );
