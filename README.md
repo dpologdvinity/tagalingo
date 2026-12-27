@@ -269,11 +269,12 @@ Postgres was chosen for cost.
 snapshot appears within a day). List them with `fly volumes snapshots list <vol-id> -a tagalingo-db`.
 Restore by creating a new volume from one (`fly volumes create pg_data --snapshot-id <id> -a tagalingo-db
 --region sin`) and starting a machine on it, or use `fly postgres create --snapshot-id`. For a manual
-dump, proxy the database and run `pg_dump`:
+dump, proxy the database and run `pg_dump` with the DB user's credentials (from the attach step; never
+commit or paste them):
 
 ```bash
-fly proxy 15432:5432 -a tagalingo-db &    # then, with the app's DB credentials (fly ssh console -C env is not
-pg_dump "postgresql://<user>:<password>@localhost:15432/tagalingo" -Fc -f tagalingo.dump   # to be pasted anywhere)
+fly proxy 15432:5432 -a tagalingo-db &
+pg_dump "postgresql://<user>:<password>@localhost:15432/tagalingo" -Fc -f tagalingo.dump
 ```
 
 Restore a dump with `pg_restore --clean -d <url> tagalingo.dump`. Take a manual dump before any risky
