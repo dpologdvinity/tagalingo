@@ -34,9 +34,9 @@ export async function consume(key: string, rule: Rule, now: Date = new Date()): 
   const retryAfterSeconds = allowed
     ? 0
     : Math.max(1, Math.ceil((windowStart.getTime() + windowMs - now.getTime()) / 1000));
-  // Every consume sweeps out stale buckets (one indexed DELETE), so no cron job is needed and the
-  // privacy policy can state that counters are gone about a day after their last use.
-  await purgeExpiredBuckets(now).catch((e) => console.error("rate-limit purge failed", e));
+  // Every consume sweeps out stale buckets (one indexed DELETE, not awaited so a log-in never waits on it),
+  // so no cron job is needed and the privacy policy can state that counters are gone about a day after last use.
+  void purgeExpiredBuckets(now).catch((e) => console.error("rate-limit purge failed", e));
   return { allowed, retryAfterSeconds, next: { count, windowStart } };
 }
 
