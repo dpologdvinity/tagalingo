@@ -33,7 +33,7 @@ import { LOCAL_DATABASE_URL } from "../src/lib/env-defaults";
 import { achievementCredit, newlyReached } from "../src/lib/game/achievements";
 import { GEM_RULES, STREAK_MILESTONES, milestoneKey, perfectKey, questKey, lessonKey } from "../src/lib/game/gems";
 import type { GemReason } from "../src/lib/game/gems";
-import { weekStartUtc } from "../src/lib/game/league";
+import { weekKey, weekStartUtc } from "../src/lib/game/league";
 import { QUEST_GEMS, QUEST_WINDOW_MS, dailyQuests, questProgress, tallyDayActivity } from "../src/lib/game/quests";
 import { SHOP_ITEMS } from "../src/lib/game/shop";
 import { addDays, dayKey, dayKeyDaysAgo, instantOnDayAgo, withinToday } from "../src/lib/game/streak";
@@ -97,6 +97,7 @@ async function wipe() {
   await prisma.course.deleteMany();
   await prisma.streakFreezeUse.deleteMany();
   await prisma.gemTransaction.deleteMany();
+  await prisma.leagueCohort.deleteMany(); // memberships and results go with it
   await prisma.user.deleteMany();
 }
 
@@ -400,7 +401,8 @@ async function assertDemoRewards(userId: string, now: Date, timezone: string) {
   if (problems.length > 0) throw new Error(`seed: demo rewards check failed: ${problems.join("; ")}`);
 }
 
-async function seedRivals(now: Date) {
+async function seedRivals(now: Date): Promise<string[]> {
+  const ids: string[] = [];
   const weekStart = weekStartUtc(now).getTime();
   const passwordHash = await bcrypt.hash(`rival-${hash(String(now.getTime()))}`, 4); // never used to log in
   for (const [i, name] of RIVALS.entries()) {
@@ -419,6 +421,7 @@ async function seedRivals(now: Date) {
         createdAt: new Date(now.getTime() - between(20, 400) * DAY),
       },
     });
+    ids.push(user.id);
     // Weekly XP between ~10 and ~420, skewed so a few people lead.
     const sessions = Math.max(1, Math.round(Math.pow(rand(), 1.6) * 22));
     let total = 0;
@@ -452,6 +455,53 @@ async function seedRivals(now: Date) {
       },
     });
   }
+  return ids;
+}
+
+/**
+ * League: the demo learner sits in a Silver cohort with 20 rivals this week, and last week they were
+ * promoted out of a four-person Bronze cohort. The old result is already seen (no card on first login),
+ * and it pays no gems, so the demo ledger stays as `seedDemoRewards` checked it.
+ */
+async function seedLeague(demo: { id: string }, rivalIds: string[], now: Date) {
+  const week = weekKey(now);
+  const lastWeek = weekKey(new Date(weekStartUtc(now).getTime() - 1));
+  const [promotedRival, stayedA, stayedB, ...others] = rivalIds;
+  const current = [promotedRival, ...others.slice(0, 19)];
+
+  await prisma.user.updateMany({ where: { id: { in: [demo.id, ...current] } }, data: { leagueTier: 1 } });
+  const cohort = await prisma.leagueCohort.create({ data: { week, tier: 1, size: current.length + 1 } });
+  await prisma.leagueMembership.createMany({
+    data: [demo.id, ...current].map((userId) => ({ userId, week, tier: 1, cohortId: cohort.id })),
+  });
+
+  const past = await prisma.leagueCohort.create({
+    data: { week: lastWeek, tier: 0, size: 4, settledAt: weekStartUtc(now) },
+  });
+  const finish = [
+    { userId: promotedRival, rank: 1, xp: 310, outcome: "promoted" as const, toTier: 1 },
+    { userId: demo.id, rank: 2, xp: 180, outcome: "promoted" as const, toTier: 1 },
+    { userId: stayedA, rank: 3, xp: 95, outcome: "stayed" as const, toTier: 0 },
+    { userId: stayedB, rank: 4, xp: 40, outcome: "stayed" as const, toTier: 0 },
+  ];
+  await prisma.leagueMembership.createMany({
+    data: finish.map((f) => ({ userId: f.userId, week: lastWeek, tier: 0, cohortId: past.id })),
+  });
+  await prisma.leagueResult.createMany({
+    data: finish.map((f) => ({
+      userId: f.userId,
+      week: lastWeek,
+      cohortId: past.id,
+      fromTier: 0,
+      toTier: f.toTier,
+      rank: f.rank,
+      cohortSize: 4,
+      xp: f.xp,
+      outcome: f.outcome,
+      settledAt: weekStartUtc(now),
+      seenAt: weekStartUtc(now),
+    })),
+  });
 }
 
 /** Refuse to wipe a database that holds real learners, unless explicitly forced. */
@@ -490,7 +540,8 @@ async function main() {
   // Anything without reviewed content starts life as stub drafts in the Studio review queue.
   const { drafts } = await generateDraftsForEmptyLessons(prisma, course);
 
-  if (withDemo) await seedRivals(now);
+  if (demo) await seedLeague(demo, await seedRivals(now), now);
+  else if (withDemo) await seedRivals(now);
 
   const approved = await prisma.exercise.count({ where: { status: "APPROVED" } });
   const patterns = await prisma.grammarPattern.count();
