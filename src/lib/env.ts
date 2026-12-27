@@ -10,54 +10,58 @@
 import { z } from "zod";
 import { DEV_AUTH_SECRET, LOCAL_DATABASE_URL } from "./env-defaults";
 
-/** Trimmed optional string; an empty value counts as unset. */
-const optionalText = z
-  .string()
-  .trim()
-  .optional()
-  .transform((v) => v || undefined);
+/** The usual spellings of "on" for a boolean flag; anything else is off. */
+export function isTruthyFlag(value: string | undefined): boolean {
+  return ["true", "1", "yes", "on"].includes((value ?? "").trim().toLowerCase());
+}
 
-/** Case-insensitive choice, matching how the selectors read these variables. */
-const choice = <T extends [string, ...string[]]>(values: T) =>
-  z.string().trim().toLowerCase().pipe(z.enum(values)).optional();
-
-const schema = z.object({
+/** The variables whose failure to parse is fatal; every other variable falls back to its default with a warning. */
+const requiredSchema = z.object({
   DATABASE_URL: z.url().default(LOCAL_DATABASE_URL),
   AUTH_SECRET: z.string().default(DEV_AUTH_SECRET),
-  HEART_REFILL_MINUTES: z.coerce
-    .number()
-    .int()
-    .positive()
-    .max(24 * 60)
-    .default(30),
-  ANTHROPIC_API_KEY: optionalText,
-  ANTHROPIC_MODEL: optionalText,
-  CONTENT_GENERATOR: choice(["claude", "stub"]),
-  CHAT_TUTOR: choice(["claude", "stub"]),
-  GOOGLE_TTS_API_KEY: optionalText,
-  DEMO_CAN_REVIEW: z.enum(["true", "false"]).optional(),
-  VERCEL_GIT_COMMIT_SHA: optionalText,
 });
 
-export type Env = z.infer<typeof schema>;
+export type Env = z.infer<typeof requiredSchema> & {
+  HEART_REFILL_MINUTES: number;
+  ANTHROPIC_API_KEY?: string;
+  ANTHROPIC_MODEL?: string;
+  CONTENT_GENERATOR?: "claude" | "stub";
+  CHAT_TUTOR?: "claude" | "stub";
+  GOOGLE_TTS_API_KEY?: string;
+  /** Lets the public demo account use the Studio in production. */
+  DEMO_CAN_REVIEW: boolean;
+  /** Build identifier shown by /api/health. */
+  APP_VERSION?: string;
+  VERCEL_GIT_COMMIT_SHA?: string;
+  /** Set by Fly.io on every machine; switches client-IP detection to the trusted header. */
+  FLY_APP_NAME?: string;
+};
 
-export type EnvResult = { ok: true; env: Env } | { ok: false; problems: string[] };
+export type EnvResult =
+  { ok: true; env: Env; warnings: string[] } | { ok: false; problems: string[]; warnings: string[] };
 
 /** Smallest AUTH_SECRET accepted in production (`npx auth secret` makes 44). */
 export const MIN_PRODUCTION_SECRET_LENGTH = 32;
 
 /**
- * Validate `source` as the process environment. Problems name the variable and the rule it broke,
- * never its value, so they are safe to log.
+ * Validate `source` as the process environment. Problems (fatal) and warnings (a bad optional value
+ * that was dropped for its default) name the variable and the rule, never the value, so both are safe
+ * to log. Only `DATABASE_URL` and, in production, `AUTH_SECRET` can stop the app: a typo in an
+ * optional secret must not turn a restart into an outage.
  */
 export function parseEnv(source: Record<string, string | undefined>, nodeEnv = source.NODE_ENV): EnvResult {
   const isProd = nodeEnv === "production";
-  const present = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v !== ""));
-  const parsed = schema.safeParse(present);
-  const problems: string[] = parsed.success
-    ? []
-    : parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message.replace(/^Invalid input: /, "")}`);
+  const present = Object.fromEntries(
+    Object.entries(source)
+      .filter(([, v]) => v !== undefined && v.trim() !== "")
+      .map(([k, v]) => [k, v!.trim()]),
+  );
+  const warnings: string[] = [];
 
+  const required = requiredSchema.safeParse(present);
+  const problems: string[] = required.success
+    ? []
+    : required.error.issues.map((i) => `${i.path.join(".")}: ${i.message.replace(/^Invalid input: /, "")}`);
   if (isProd) {
     if (!present.DATABASE_URL) problems.push("DATABASE_URL: required in production");
     if (!present.AUTH_SECRET) problems.push("AUTH_SECRET: required in production");
@@ -66,7 +70,40 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
       problems.push(`AUTH_SECRET: must be at least ${MIN_PRODUCTION_SECRET_LENGTH} characters`);
     }
   }
-  return problems.length || !parsed.success ? { ok: false, problems } : { ok: true, env: parsed.data };
+
+  const choice = (name: "CONTENT_GENERATOR" | "CHAT_TUTOR") => {
+    const v = present[name]?.toLowerCase();
+    if (v === undefined) return undefined;
+    if (v === "claude" || v === "stub") return v;
+    warnings.push(`${name}: expected "claude" or "stub"; ignoring it`);
+    return undefined;
+  };
+  const minutes = Number(present.HEART_REFILL_MINUTES ?? 30);
+  const minutesOk = Number.isInteger(minutes) && minutes > 0 && minutes <= 24 * 60;
+  if (!minutesOk) warnings.push("HEART_REFILL_MINUTES: expected a whole number of minutes up to 1440; using 30");
+  const demoRaw = present.DEMO_CAN_REVIEW;
+  if (demoRaw !== undefined && !["true", "false", "1", "0", "yes", "no", "on", "off"].includes(demoRaw.toLowerCase())) {
+    warnings.push("DEMO_CAN_REVIEW: expected true or false; treating it as false");
+  }
+
+  if (problems.length || !required.success) return { ok: false, problems, warnings };
+  return {
+    ok: true,
+    warnings,
+    env: {
+      ...required.data,
+      HEART_REFILL_MINUTES: minutesOk ? minutes : 30,
+      ANTHROPIC_API_KEY: present.ANTHROPIC_API_KEY,
+      ANTHROPIC_MODEL: present.ANTHROPIC_MODEL,
+      CONTENT_GENERATOR: choice("CONTENT_GENERATOR"),
+      CHAT_TUTOR: choice("CHAT_TUTOR"),
+      GOOGLE_TTS_API_KEY: present.GOOGLE_TTS_API_KEY,
+      DEMO_CAN_REVIEW: isTruthyFlag(demoRaw),
+      APP_VERSION: present.APP_VERSION,
+      VERCEL_GIT_COMMIT_SHA: present.VERCEL_GIT_COMMIT_SHA,
+      FLY_APP_NAME: present.FLY_APP_NAME,
+    },
+  };
 }
 
 let cached: Env | null = null;
@@ -76,6 +113,7 @@ export function getEnv(): Env {
   if (cached) return cached;
   const result = parseEnv(process.env);
   if (!result.ok) throw new Error(`Invalid environment: ${result.problems.join("; ")}`);
+  for (const w of result.warnings) console.warn(`[env] ${w}`);
   cached = result.env;
   return cached;
 }
@@ -83,6 +121,7 @@ export function getEnv(): Env {
 /** Startup check used by `instrumentation.ts`: throw one error listing every problem. */
 export function validateEnv(source: Record<string, string | undefined> = process.env): Env {
   const result = parseEnv(source);
+  for (const w of result.warnings) console.warn(`[env] ${w}`);
   if (!result.ok) {
     throw new Error(`Invalid environment configuration:\n${result.problems.map((p) => `  - ${p}`).join("\n")}`);
   }

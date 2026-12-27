@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEV_AUTH_SECRET } from "./env-defaults";
-import { parseEnv, validateEnv } from "./env";
+import { isTruthyFlag, parseEnv, validateEnv } from "./env";
 
 const secret = "x".repeat(32);
 const prod = { NODE_ENV: "production", DATABASE_URL: "postgresql://u:p@db:5432/app", AUTH_SECRET: secret };
@@ -14,13 +14,14 @@ describe("parseEnv in production", () => {
     const r = parseEnv({ NODE_ENV: "production" });
     expect(r).toEqual({
       ok: false,
+      warnings: [],
       problems: ["DATABASE_URL: required in production", "AUTH_SECRET: required in production"],
     });
   });
 
   it("rejects a short or development AUTH_SECRET without echoing it", () => {
     const short = parseEnv({ ...prod, AUTH_SECRET: "short-secret-value" });
-    expect(short).toEqual({ ok: false, problems: ["AUTH_SECRET: must be at least 32 characters"] });
+    expect(short).toEqual({ ok: false, warnings: [], problems: ["AUTH_SECRET: must be at least 32 characters"] });
     expect(JSON.stringify(short)).not.toContain("short-secret-value");
     expect(parseEnv({ ...prod, AUTH_SECRET: DEV_AUTH_SECRET }).ok).toBe(false);
   });
@@ -43,19 +44,59 @@ describe("parseEnv in development", () => {
 });
 
 describe("optional keys", () => {
-  it("types the optional keys and rejects bad enum values and numbers", () => {
-    const ok = parseEnv({ ...prod, ANTHROPIC_API_KEY: " sk-test ", CONTENT_GENERATOR: "stub" });
+  it("types the optional keys", () => {
+    const ok = parseEnv({
+      ...prod,
+      ANTHROPIC_API_KEY: " sk-test ",
+      CONTENT_GENERATOR: " Stub ",
+      APP_VERSION: "abc123",
+    });
     expect(ok.ok && ok.env.ANTHROPIC_API_KEY).toBe("sk-test");
-    const bad = parseEnv({ ...prod, CONTENT_GENERATOR: "gpt", HEART_REFILL_MINUTES: "soon" });
-    expect(!bad.ok && bad.problems.map((p) => p.split(":")[0]).sort()).toEqual([
+    expect(ok.ok && ok.env.CONTENT_GENERATOR).toBe("stub");
+    expect(ok.ok && ok.env.APP_VERSION).toBe("abc123");
+  });
+
+  it("never fails a production boot over an optional value: it warns by name and falls back", () => {
+    const r = parseEnv({
+      ...prod,
+      CHAT_TUTOR: "gpt",
+      CONTENT_GENERATOR: "x",
+      HEART_REFILL_MINUTES: "soon",
+      DEMO_CAN_REVIEW: "maybe",
+    });
+    expect(r.ok).toBe(true);
+    expect(r.warnings.map((w) => w.split(":")[0]).sort()).toEqual([
+      "CHAT_TUTOR",
       "CONTENT_GENERATOR",
+      "DEMO_CAN_REVIEW",
       "HEART_REFILL_MINUTES",
     ]);
+    expect(JSON.stringify(r.warnings)).not.toMatch(/gpt|soon|maybe/);
+    expect(r.ok && r.env.CHAT_TUTOR).toBeUndefined();
+    expect(r.ok && r.env.HEART_REFILL_MINUTES).toBe(30);
+    expect(r.ok && r.env.DEMO_CAN_REVIEW).toBe(false);
+  });
+
+  it.each(["true", "TRUE", "True", "1", " yes "])("reads DEMO_CAN_REVIEW=%s as true", (v) => {
+    const r = parseEnv({ ...prod, DEMO_CAN_REVIEW: v });
+    expect(r.ok && r.env.DEMO_CAN_REVIEW).toBe(true);
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("still makes a bad DATABASE_URL fatal", () => {
+    expect(parseEnv({ ...prod, DATABASE_URL: "not a url" }).ok).toBe(false);
   });
 });
 
 describe("validateEnv", () => {
   it("throws one error naming each problem", () => {
     expect(() => validateEnv({ NODE_ENV: "production" })).toThrow(/DATABASE_URL: required[\s\S]*AUTH_SECRET: required/);
+  });
+});
+
+describe("isTruthyFlag", () => {
+  it("accepts the usual spellings of true only", () => {
+    expect(["true", "TRUE", "1", "Yes", " on "].map(isTruthyFlag)).toEqual([true, true, true, true, true]);
+    expect(["false", "", "0", "maybe", undefined].map(isTruthyFlag)).toEqual([false, false, false, false, false]);
   });
 });
