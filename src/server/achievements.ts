@@ -19,7 +19,7 @@ import {
   achievementProgress,
   newlyReached,
   type AchievementKey,
-  type AchievementProgress,
+  type AchievementView,
 } from "@/lib/game/achievements";
 import { dayKey } from "@/lib/game/streak";
 import { loadAchievementStats } from "./achievement-stats";
@@ -67,9 +67,6 @@ export async function syncAchievements(userId: string, now: Date = new Date()): 
     return (await syncAchievementsInTx(tx, user, now)).unlocked;
   });
 }
-
-/** An achievement with when each of its tiers was unlocked. */
-export type AchievementView = AchievementProgress & { unlockedAt: (Date | null)[] };
 
 /** Sync, then every achievement's progress and unlock dates, for the achievements page and profile card. */
 export async function getAchievements(

@@ -3,6 +3,8 @@ import {
   ACHIEVEMENTS,
   achievementCreditKey,
   achievementProgress,
+  featuredAchievements,
+  type AchievementView,
   newlyReached,
   reachedTiers,
   type AchievementStats,
@@ -125,5 +127,28 @@ describe("reachedTiers and newlyReached", () => {
 
   it("is empty for a brand-new learner", () => {
     expect(reachedTiers(zero)).toEqual([]);
+  });
+});
+
+describe("featuredAchievements", () => {
+  const view = (stats: AchievementStats, unlocked: Record<string, string>): AchievementView[] =>
+    achievementProgress(stats).map((p) => ({
+      ...p,
+      unlockedAt: Array.from({ length: p.tiers }, (_, i) => {
+        const at = unlocked[`${p.key}:${i + 1}`];
+        return at ? new Date(at) : null;
+      }),
+    }));
+
+  it("puts the most recent unlocks first, then the closest to a next tier", () => {
+    const views = view(
+      { ...zero, totalXp: 100, streakDays: 3, lessons: 4, practices: 9 },
+      { "sage:1": "2026-12-01T00:00:00Z", "wildfire:1": "2026-12-20T00:00:00Z" },
+    );
+    expect(featuredAchievements(views, 3).map((v) => v.key)).toEqual(["wildfire", "sage", "regular"]);
+  });
+
+  it("returns fewer than asked when there are fewer achievements", () => {
+    expect(featuredAchievements(view(zero, {}).slice(0, 2), 3)).toHaveLength(2);
   });
 });

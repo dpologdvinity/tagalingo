@@ -273,3 +273,18 @@ export function achievementCredit(r: ReachedTier): GemCredit {
     label: `${r.title}, tier ${r.tier}`,
   };
 }
+
+/** An achievement with the time each tier was unlocked (null while locked), for display. */
+export type AchievementView = AchievementProgress & { unlockedAt: (Date | null)[] };
+
+/**
+ * The `count` achievements worth showing on the profile: the most recently unlocked first, then the
+ * ones closest to their next tier. An achievement that is finished and old makes way for fresh ones.
+ */
+export function featuredAchievements<T extends AchievementView>(views: readonly T[], count: number): T[] {
+  const latest = (v: T): number => Math.max(0, ...v.unlockedAt.map((d) => d?.getTime() ?? 0));
+  const closeness = (v: T): number => (v.complete ? 0 : v.progress / v.target);
+  const recent = views.filter((v) => latest(v) > 0).sort((a, b) => latest(b) - latest(a));
+  const rest = views.filter((v) => latest(v) === 0).sort((a, b) => closeness(b) - closeness(a));
+  return [...recent, ...rest].slice(0, count);
+}

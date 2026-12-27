@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { db } from "@/lib/db";
+import { featuredAchievements } from "@/lib/game/achievements";
 import { addDays, dayKey } from "@/lib/game/streak";
 import { BoltIcon, StarIcon, SunIcon, TrophyIcon } from "@/components/icons";
+import { AchievementCard } from "@/components/achievement-card";
 import { Avatar, Card } from "@/components/ui";
+import { getAchievements } from "@/server/achievements";
 import { getLearnerStats } from "@/server/learner";
 import { requireUser } from "@/server/session";
 import { logoutAction } from "@/app/actions/auth";
@@ -89,7 +93,7 @@ function ActivityCalendar({
 export default async function ProfilePage() {
   const user = await requireUser();
   const today = dayKey(new Date(), user.timezone);
-  const [stats, activity, frozenRows, lessonsDone] = await Promise.all([
+  const [stats, activity, frozenRows, lessonsDone, { achievements }] = await Promise.all([
     getLearnerStats(user),
     db.dailyActivity.findMany({ where: { userId: user.id, day: { gte: addDays(today, -WEEKS * 7) } } }),
     db.streakFreezeUse.findMany({
@@ -97,6 +101,7 @@ export default async function ProfilePage() {
       select: { day: true },
     }),
     db.lessonProgress.count({ where: { userId: user.id } }),
+    getAchievements(user.id),
   ]);
   const timezones = Intl.supportedValuesOf("timeZone");
 
@@ -146,8 +151,28 @@ export default async function ProfilePage() {
       </Card>
 
       <Card>
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 className="font-display text-2xl">Achievements</h2>
+          <Link href="/achievements" className="font-bold text-lagoon hover:underline">
+            See all
+          </Link>
+        </div>
+        <ul className="grid gap-3">
+          {featuredAchievements(achievements, 3).map((a) => (
+            <AchievementCard key={a.key} a={a} timeZone={user.timezone} />
+          ))}
+        </ul>
+      </Card>
+
+      <Card>
         <h2 className="mb-4 font-display text-2xl">Settings</h2>
-        <SettingsForm name={user.name} dailyGoalXp={user.dailyGoalXp} timezone={user.timezone} timezones={timezones} />
+        <SettingsForm
+          name={user.name}
+          dailyGoalXp={user.dailyGoalXp}
+          timezone={user.timezone}
+          timezones={timezones}
+          soundEffects={user.soundEffects}
+        />
       </Card>
 
       <form action={logoutAction}>
