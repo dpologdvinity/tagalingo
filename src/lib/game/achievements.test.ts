@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { loadCourseFile } from "@/lib/content/course";
+import { COURSE_FILE } from "@/lib/content/paths";
 import {
   ACHIEVEMENTS,
   achievementCreditKey,
@@ -33,8 +35,8 @@ describe("catalogue", () => {
       ["scholar", [5, 25, 100, 250]],
       ["sharpshooter", [1, 10, 50, 100]],
       ["quest_master", [5, 25, 100]],
-      ["grammarian", [1, 5, 15]],
-      ["wordsmith", [50, 200, 500]],
+      ["grammarian", [1, 3, 8, 12]],
+      ["wordsmith", [25, 75, 150, 200]],
       ["night_owl", [1]],
       ["early_bird", [1]],
       ["regular", [10, 50]],
@@ -58,6 +60,21 @@ describe("catalogue", () => {
         if (i > 0) expect(t.gems).toBeGreaterThanOrEqual(a.tiers[i - 1].gems);
       });
     }
+  });
+});
+
+describe("catalogue against the shipped course", () => {
+  const course = loadCourseFile(COURSE_FILE);
+  const top = (key: string) => ACHIEVEMENTS.find((a) => a.key === key)!.tiers.at(-1)!.at;
+
+  it("never asks for more words than the course teaches", () => {
+    const words = course.units.flatMap((u) => u.skills).reduce((sum, s) => sum + s.words.length, 0);
+    expect(top("wordsmith")).toBeLessThanOrEqual(words);
+  });
+
+  it("never asks for more grammar patterns than the course has, with room for decay", () => {
+    // Mastery is read after decay, so the top tier must not need every pattern mastered at once.
+    expect(top("grammarian")).toBeLessThan(course.grammar.length);
   });
 });
 
@@ -92,14 +109,14 @@ describe("achievementProgress", () => {
       (x) => x.key === "grammarian",
     );
     expect(p.tier).toBe(2);
-    expect(p.target).toBe(15);
+    expect(p.target).toBe(8);
   });
 
   it("a floor lower than the derived tier changes nothing", () => {
-    const p = achievementProgress({ ...zero, grammarMastered: 15 }, { grammarian: 1 }).find(
+    const p = achievementProgress({ ...zero, grammarMastered: 12 }, { grammarian: 1 }).find(
       (x) => x.key === "grammarian",
     )!;
-    expect(p.tier).toBe(3);
+    expect(p.tier).toBe(4);
   });
 });
 
@@ -134,6 +151,7 @@ describe("featuredAchievements", () => {
   const view = (stats: AchievementStats, unlocked: Record<string, string>): AchievementView[] =>
     achievementProgress(stats).map((p) => ({
       ...p,
+      pending: [],
       unlockedAt: Array.from({ length: p.tiers }, (_, i) => {
         const at = unlocked[`${p.key}:${i + 1}`];
         return at ? new Date(at) : null;
