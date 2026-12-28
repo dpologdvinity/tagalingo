@@ -118,6 +118,14 @@
               "kumain"
             ],
             "prompt": "Let's pray before we eat.",
+            "alternates": [
+              [
+                "bago",
+                "kumain",
+                "magdasal",
+                "tayo"
+              ]
+            ],
             "promptLang": "en",
             "distractors": [
               "nagdasal",
@@ -373,7 +381,7 @@
             "distractors": [
               "umaga",
               "suwerte",
-              "ng"
+              "kumain"
             ]
           },
           "source": "STUB",

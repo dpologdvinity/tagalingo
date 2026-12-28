@@ -360,6 +360,12 @@
               "iyo"
             ],
             "prompt": "I'll make it up to you.",
+            "alternates": [
+              [
+                "babawi",
+                "ako"
+              ]
+            ],
             "promptLang": "en",
             "distractors": [
               "bumawi",
@@ -477,7 +483,11 @@
             "prompt": "elders",
             "answers": [
               "nakatatanda",
-              "matatanda"
+              "mga nakatatanda",
+              "nakakatanda",
+              "mga nakakatanda",
+              "matatanda",
+              "mga matatanda"
             ],
             "promptLang": "en"
           },

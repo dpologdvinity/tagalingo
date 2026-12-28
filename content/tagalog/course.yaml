@@ -7098,7 +7098,7 @@ units:
               en: Spaniard,
               accept: [Spanish, Spaniards, the Spanish],
               pos: noun,
-              note: "Spain ruled the Philippines for over 300 years, from 1565 to 1898. Many Tagalog words come from Spanish: mesa, kutsara, bintana.",
+              note: "Magellan's Spanish expedition arrived in 1521. Spain ruled the Philippines for over 300 years, from 1565 to 1898. Many Tagalog words come from Spanish: mesa, kutsara, bintana.",
               ex: ["Dumating ang mga Kastila noong 1521.", "The Spanish arrived in 1521."],
               exAccept: ["The Spaniards arrived in 1521."],
             }
@@ -7129,7 +7129,7 @@ units:
             }
         tips:
           - "Jose Rizal (1861–1896) is honoured as the national hero. His novels Noli Me Tangere and El Filibusterismo criticised Spanish rule, and he was executed in Bagumbayan, now Luneta, on 30 December, Rizal Day."
-          - "Andres Bonifacio founded the Katipunan, which began the revolution against Spain in 1896. Bonifacio Day is 30 November."
+          - "Andres Bonifacio helped found the Katipunan in 1892; it began the revolution against Spain in 1896. Bonifacio Day is 30 November."
           - "Araw ng Kalayaan (Independence Day) is 12 June, for Emilio Aguinaldo's declaration in Kawit, Cavite, in 1898."
           - "Ipinanganak (was born) and ipinagdiriwang (is celebrated) look long, but the person or thing in focus still takes si or ang: Ipinanganak si Rizal sa Calamba."
         dialogues:
@@ -7345,7 +7345,7 @@ units:
               en: Mass,
               accept: [church service, mass],
               pos: noun,
-              note: "Simbang Gabi (Unit 13) is the dawn Mass before Christmas.",
+              note: "Simbang Gabi (Unit 13) is the nine dawn Masses before Christmas.",
               ex: ["Mahaba ang misa ngayon.", "Mass is long today."],
               exAccept: ["The Mass is long today."],
             }
@@ -7557,7 +7557,7 @@ units:
               accept: [the elderly, older people, seniors],
               pos: noun,
               note: "A respectful word for older people. Matanda (Unit 13) is old.",
-              ex: ["Nagmamano kami sa nakatatanda.", "We ask our elders for their blessing."],
+              ex: ["Nagmamano kami sa mga nakatatanda.", "We ask our elders for their blessing."],
             }
           - {
               tl: kapalit,
@@ -7962,7 +7962,7 @@ units:
         verbs:
           # Courting, not losing one's way: ligaw/ma (Unit 20) is naligaw, got lost.
           - { root: ligaw, en: court (someone), affixes: [mang] }
-          - { root: sagot, en: say yes to (a suitor), affixes: [in] }
+          - { root: sagot, en: "answer (something); say yes to (a suitor)", affixes: [in] }
 
       - slug: selos-at-tampo
         title: Selos at Tampo
@@ -9112,9 +9112,10 @@ grammar:
       - [Hindi ko mabasa ang sulat., "I can't read the letter."]
     notes:
       - "In everyday speech the present and the future double the ka: nakakapunta (gets to go), makakapunta (will get to go). Writing repeats the root's first syllable instead: nakapupunta, makapupunta."
-      - "Puwede (Unit 5) is about being allowed. Maka- is about being able, or managing: Hindi ako makapasok means something stopped you."
+      - "Puwede (Unit 5) asks what is allowed or possible. Maka- says someone is able, or managed: Hindi ako makapasok means something stopped you."
       - "Nakapunta ka na ba sa …? (Have you ever been to …?) is the everyday way to ask about experience."
       - "Ma- verbs such as makita (see) and mabasa (read) keep the doer as ko, mo or ni Ana, just like -in verbs: Nakita ko ang monumento."
+      - "Compare Nakakita ako ng isda (I saw a fish; Unit 20) with Nakita ko ang isda (I saw the fish): ang marks the one in focus."
     mistakes:
       - [Hindi ko nakarating., "Maka- verbs take ako, not ko: Hindi ako nakarating."]
       - [Hindi ako mabasa ang sulat., "With ma- the thing is in focus and the doer is ko: Hindi ko mabasa ang sulat."]
@@ -9188,6 +9189,7 @@ grammar:
       - [Nakakahiya ang nangyari., What happened was embarrassing.]
     notes:
       - "Formal writing repeats the root's first syllable instead of doubling ka: nakatutuwa, nakaiinis."
+      - "It's the same nakaka- as nakakapunta (Unit 25). With an action root, ang is the one who can: Nakakapunta ako. With a feeling root, ang is what causes the feeling: Nakakainis ang trapik."
       - "Naman or talaga makes it stronger: Nakakainis naman! Nakakatakot talaga."
       - "Don't mix up nakakatuwa (delightful, from tuwa) and nakakatawa (funny, from tawa)."
       - "Nakakahiya (naman) is also a polite way to say a kindness is too much."

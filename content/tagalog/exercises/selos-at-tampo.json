@@ -249,6 +249,22 @@
               "annoying"
             ],
             "prompt": "Nakakainis ang trapik kahapon.",
+            "alternates": [
+              [
+                "the",
+                "traffic",
+                "was",
+                "annoying",
+                "yesterday"
+              ],
+              [
+                "yesterday",
+                "the",
+                "traffic",
+                "was",
+                "annoying"
+              ]
+            ],
             "promptLang": "tl",
             "distractors": [
               "delightful",
@@ -296,7 +312,8 @@
             "prompt": "annoying",
             "answers": [
               "nakakainis",
-              "nakakaasar"
+              "nakakaasar",
+              "nakaiinis"
             ],
             "promptLang": "en"
           },
