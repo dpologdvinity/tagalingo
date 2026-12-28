@@ -282,3 +282,26 @@ export async function failSkill(email: string, slug: string) {
     [email, slug],
   );
 }
+
+/** Sign out by dropping the session cookie, so the next flow starts as a stranger. */
+export async function signOut(page: Page) {
+  await page.context().clearCookies();
+}
+
+/** Log in with the password `signUpFreshLearner` uses. */
+export async function logInAs(page: Page, email: string) {
+  await clearIpBuckets();
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("correct-horse-battery");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await page.waitForURL("**/learn");
+}
+
+/** Give a learner a distinct, searchable username (the app generates `e2elearner` plus digits for everyone). */
+export async function setUsername(email: string, username: string) {
+  await query(`update "User" set username = $2 where email = $1`, [email, username]);
+}
+
+/** A username no earlier run used: `prefix` plus a random suffix, 20 characters at most. */
+export const uniqueUsername = (prefix: string) => `${prefix}${randomUUID().replaceAll("-", "").slice(0, 8)}`;
