@@ -137,18 +137,10 @@
               "pinto"
             ],
             "prompt": "The door is blue.",
-            "alternates": [
-              [
-                "ang",
-                "pinto",
-                "ay",
-                "asul"
-              ]
-            ],
             "promptLang": "en",
             "distractors": [
               "pula",
-              "ay",
+              "ng",
               "berde"
             ]
           },
@@ -376,7 +368,7 @@
             "sourceEn": "Your car is black.",
             "distractors": [
               "ka",
-              "po"
+              "ng"
             ],
             "instruction": "Make it a yes/no question"
           },

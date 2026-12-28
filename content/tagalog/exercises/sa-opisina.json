@@ -178,40 +178,11 @@
               "office"
             ],
             "prompt": "Kasamahan ko sa opisina si Dina.",
-            "alternates": [
-              [
-                "Dina",
-                "is",
-                "my",
-                "colleague",
-                "at",
-                "the",
-                "office"
-              ],
-              [
-                "Dina",
-                "is",
-                "my",
-                "coworker",
-                "in",
-                "the",
-                "office"
-              ],
-              [
-                "Dina",
-                "is",
-                "my",
-                "colleague",
-                "in",
-                "the",
-                "office"
-              ]
-            ],
             "promptLang": "tl",
             "distractors": [
-              "colleague",
               "friend",
-              "in"
+              "school",
+              "her"
             ]
           },
           "source": "STUB",
@@ -430,19 +401,11 @@
               "magsimula"
             ],
             "prompt": "We can start now.",
-            "alternates": [
-              [
-                "puwede",
-                "na",
-                "kaming",
-                "magsimula"
-              ]
-            ],
             "promptLang": "en",
             "distractors": [
               "nagsimula",
               "ba",
-              "kaming"
+              "sila"
             ]
           },
           "source": "STUB",
@@ -498,22 +461,11 @@
               "meeting"
             ],
             "prompt": "Puwede ka bang magtala sa pulong?",
-            "alternates": [
-              [
-                "can",
-                "you",
-                "take",
-                "notes",
-                "in",
-                "the",
-                "meeting"
-              ]
-            ],
             "promptLang": "tl",
             "distractors": [
-              "in",
               "report",
-              "I"
+              "I",
+              "on"
             ]
           },
           "source": "STUB",

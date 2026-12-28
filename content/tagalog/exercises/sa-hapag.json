@@ -176,12 +176,12 @@
               }
             ],
             "options": [
-              "Wala pong yelo ang inumin.",
               "Masarap po ang ulam.",
-              "Opo. Heto po ang kutsara."
+              "Opo. Ito po ang kutsara.",
+              "Wala pong yelo ang inumin."
             ],
             "replyEn": "Yes. Here's the spoon.",
-            "answerIndex": 2
+            "answerIndex": 1
           },
           "source": "STUB",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
@@ -385,14 +385,14 @@
             "why": [
               "Oo is the casual yes. To a customer, use the polite opo.",
               null,
-              "Po on its own doesn't mean yes, and it never starts a sentence."
+              "Po on its own doesn't mean yes. It comes after the first word, never at the start."
             ],
             "options": [
               "Oo",
               "Opo",
               "Po"
             ],
-            "sentence": "___, kasama po ang inumin.",
+            "sentence": "___, kasama ang inumin.",
             "answerIndex": 1,
             "translation": "Yes, the drink is included. (to a customer)"
           },
@@ -488,37 +488,11 @@
               "please"
             ],
             "prompt": "Pahingi na po ng bill.",
-            "alternates": [
-              [
-                "may",
-                "I",
-                "have",
-                "the",
-                "bill",
-                "please"
-              ],
-              [
-                "can",
-                "we",
-                "have",
-                "the",
-                "bill",
-                "please"
-              ],
-              [
-                "can",
-                "I",
-                "have",
-                "the",
-                "bill",
-                "please"
-              ]
-            ],
             "promptLang": "tl",
             "distractors": [
-              "I",
-              "can",
-              "receipt"
+              "receipt",
+              "a",
+              "pay"
             ]
           },
           "source": "STUB",

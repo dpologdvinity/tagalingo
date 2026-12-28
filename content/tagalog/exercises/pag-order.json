@@ -403,8 +403,7 @@
               "can",
               "may",
               "possible",
-              "allowed",
-              "allowed or possible"
+              "allowed"
             ],
             "promptLang": "tl"
           },
@@ -448,22 +447,7 @@
             "prompt": "Pahingi po ng sabaw.",
             "alternates": [
               [
-                "can",
-                "I",
-                "have",
-                "some",
-                "soup",
-                "please"
-              ],
-              [
                 "may",
-                "I",
-                "have",
-                "some",
-                "soup"
-              ],
-              [
-                "can",
                 "I",
                 "have",
                 "some",
@@ -472,9 +456,9 @@
             ],
             "promptLang": "tl",
             "distractors": [
-              "can",
               "the",
-              "is"
+              "is",
+              "want"
             ]
           },
           "source": "STUB",
@@ -484,7 +468,7 @@
         {
           "type": "speak",
           "payload": {
-            "text": "Walang sili po.",
+            "text": "Wala pong sili.",
             "translation": "No chili, please."
           },
           "source": "CLAUDE",

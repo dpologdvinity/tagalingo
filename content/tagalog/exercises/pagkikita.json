@@ -227,25 +227,14 @@
               "at",
               "the",
               "bus",
-              "waiting",
-              "area"
+              "stop"
             ],
             "prompt": "Nasa hintayan ng bus si Ana.",
-            "alternates": [
-              [
-                "Ana",
-                "is",
-                "at",
-                "the",
-                "bus",
-                "stop"
-              ]
-            ],
             "promptLang": "tl",
             "distractors": [
-              "stop",
               "in",
-              "entrance"
+              "entrance",
+              "car"
             ]
           },
           "source": "STUB",
@@ -472,20 +461,11 @@
               "market"
             ],
             "prompt": "Papunta na ako sa palengke.",
-            "alternates": [
-              [
-                "I'm",
-                "heading",
-                "to",
-                "the",
-                "market"
-              ]
-            ],
             "promptLang": "tl",
             "distractors": [
-              "heading",
               "late",
-              "at"
+              "at",
+              "from"
             ]
           },
           "source": "STUB",
