@@ -231,7 +231,7 @@ skips a key it has seen, so racing completions pay each tier once. Stats are der
 `longestStreak`, quests from `QUEST` ledger rows, mastered patterns from decayed strength, words from
 words whose introducing lesson is finished, Night Owl and Early Bird from `completedAt` in the learner's
 timezone); an unlock is never revoked when a stat later falls. The first completion or claim back-fills every tier a
-learner's history already earned, paying it all at once (at most the catalogue's 1,575 gems, once).
+learner's history already earned, paying it all at once (at most the catalogue's 1,600 gems, once).
 `User.soundEffects` (default on) is the "Sound effects" setting; answers are never part of any
 achievement payload.
 

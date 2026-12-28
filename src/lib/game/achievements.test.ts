@@ -1,3 +1,4 @@
+import { checkpointableUnits, playableWords } from "@/test/shipped-content";
 import { describe, expect, it } from "vitest";
 import { CHALLENGE } from "./challenge";
 import { TOP_TIER } from "./league";
@@ -44,7 +45,7 @@ describe("catalogue", () => {
       ["sharpshooter", [1, 10, 50, 100]],
       ["quest_master", [5, 25, 100]],
       ["grammarian", [1, 3, 8, 12]],
-      ["wordsmith", [25, 75, 150, 200]],
+      ["wordsmith", [25, 50, 100]],
       ["night_owl", [1]],
       ["early_bird", [1]],
       ["regular", [10, 50]],
@@ -53,7 +54,7 @@ describe("catalogue", () => {
       ["friendly", [1, 5, 10]],
       ["speedster", [10, 20, 30]],
       ["overdrive", [1, 5, 20]],
-      ["unit_champion", [1, 3, 6]],
+      ["unit_champion", [1, 2, 3]],
     ]);
   });
 
@@ -81,12 +82,9 @@ describe("catalogue against the shipped course", () => {
   const course = loadCourseFile(COURSE_FILE);
   const top = (key: string) => ACHIEVEMENTS.find((a) => a.key === key)!.tiers.at(-1)!.at;
 
-  it("never asks for more words than the course's lessons teach", () => {
-    // A word counts as learned only when some lesson introduces it, so count distinct lesson words.
-    const taught = course.units
-      .flatMap((u) => u.skills)
-      .reduce((sum, s) => sum + new Set(s.lessons.flatMap((l) => l.words)).size, 0);
-    expect(top("wordsmith")).toBeLessThanOrEqual(taught);
+  it("never asks for more words than the shipped lessons teach", () => {
+    // Only lessons with exercises can be finished, so words from unshipped units don't count.
+    expect(top("wordsmith")).toBeLessThanOrEqual(playableWords());
   });
 
   it("never asks for more pairs than a human round allows, with a wide margin", () => {
@@ -94,8 +92,8 @@ describe("catalogue against the shipped course", () => {
     expect(top("speedster")).toBeLessThanOrEqual(ceiling / 2);
   });
 
-  it("never asks for more crowned units than the course has", () => {
-    expect(top("unit_champion")).toBeLessThanOrEqual(course.units.length);
+  it("never asks for more crowned units than shipped units can host a checkpoint", () => {
+    expect(top("unit_champion")).toBeLessThanOrEqual(checkpointableUnits());
   });
 
   it("never asks for a league tier above Diamond", () => {
