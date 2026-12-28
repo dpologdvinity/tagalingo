@@ -1,0 +1,566 @@
+{
+  "skill": "sa-doktor",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Fever and colds",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "doctor",
+            "options": [
+              "may sakit",
+              "sipon",
+              "doktor",
+              "nars"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "lagnat",
+            "options": [
+              "pharmacy",
+              "prescription",
+              "fever",
+              "get well soon"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "ubo",
+            "options": [
+              "fever",
+              "doctor",
+              "get well soon",
+              "cough"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "doctor",
+                "tl": "doktor"
+              },
+              {
+                "en": "fever",
+                "tl": "lagnat"
+              },
+              {
+                "en": "cough",
+                "tl": "ubo"
+              },
+              {
+                "en": "a cold",
+                "tl": "sipon"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Po adds respect, but it doesn't make a question.",
+              "Ang goes before a noun, so it can't end the sentence."
+            ],
+            "options": [
+              "ba",
+              "po",
+              "ang"
+            ],
+            "sentence": "Estudyante ka ___?",
+            "answerIndex": 0,
+            "translation": "Are you a student?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "reseta",
+              "klinika",
+              "ubo"
+            ],
+            "sentence": "May ___ ka ba?",
+            "answerIndex": 2,
+            "translation": "Do you have a cough?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "may",
+              "sipon",
+              "ang",
+              "anak",
+              "ko"
+            ],
+            "prompt": "My child has a cold.",
+            "promptLang": "en",
+            "distractors": [
+              "magpagaling",
+              "ka",
+              "Kuya"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "gamot",
+            "answers": [
+              "medicine",
+              "medication"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Do you have a fever?",
+                "tl": "May lagnat ka ba?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Nasa paaralan si Kuya.",
+              "Oo, masarap.",
+              "Wala, sipon lang."
+            ],
+            "replyEn": "No, just a cold.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I'm",
+              "going",
+              "to",
+              "the",
+              "doctor",
+              "tomorrow"
+            ],
+            "prompt": "Pupunta ako sa doktor bukas.",
+            "alternates": [
+              [
+                "I",
+                "will",
+                "go",
+                "to",
+                "the",
+                "doctor",
+                "tomorrow"
+              ],
+              [
+                "I'll",
+                "go",
+                "to",
+                "the",
+                "doctor",
+                "tomorrow"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "have",
+              "a",
+              "fever"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "May lagnat ako.",
+            "translation": "I have a fever."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Uminom ka ng gamot.",
+            "options": [
+              "My older sister is a nurse.",
+              "Take some medicine.",
+              "The clinic is close to our house."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "May sakit",
+              "Ubo",
+              "Reseta"
+            ],
+            "sentence": "___ si Lola.",
+            "answerIndex": 0,
+            "translation": "Grandma is sick."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "cough",
+            "answers": [
+              "ubo"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Seeing the doctor",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "see a doctor",
+            "options": [
+              "doktor",
+              "sipon",
+              "botika",
+              "magpatingin"
+            ],
+            "promptLang": "en",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "klinika",
+            "options": [
+              "sick",
+              "prescription",
+              "clinic",
+              "cough"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "nars",
+            "options": [
+              "nurse",
+              "fever",
+              "medicine",
+              "prescription"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "see a doctor",
+                "tl": "magpatingin"
+              },
+              {
+                "en": "clinic",
+                "tl": "klinika"
+              },
+              {
+                "en": "nurse",
+                "tl": "nars"
+              },
+              {
+                "en": "prescription",
+                "tl": "reseta"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Oo means “yes”; it doesn't add respect.",
+              "Opo is a polite “yes” on its own. After salamat, add po.",
+              null
+            ],
+            "options": [
+              "oo",
+              "opo",
+              "po"
+            ],
+            "sentence": "Salamat ___.",
+            "answerIndex": 2,
+            "translation": "Thank you. (to your grandmother)"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Nars",
+              "Botika",
+              "Reseta"
+            ],
+            "sentence": "___ ang ate ko.",
+            "answerIndex": 0,
+            "translation": "My older sister is a nurse."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "ito",
+              "ang",
+              "reseta",
+              "mo"
+            ],
+            "prompt": "Here's your prescription.",
+            "promptLang": "en",
+            "distractors": [
+              "magpatingin",
+              "ka",
+              "na"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "botika",
+            "answers": [
+              "pharmacy",
+              "drugstore",
+              "chemist"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Good morning. Could I see the doctor?",
+                "tl": "Magandang umaga po. Puwede po bang magpatingin?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Malapit ang dagat.",
+              "Kumain na ako.",
+              "Opo. Umupo po muna kayo."
+            ],
+            "replyEn": "Yes. Please have a seat first.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "you",
+              "should",
+              "see",
+              "a",
+              "doctor",
+              "now"
+            ],
+            "prompt": "Magpatingin ka na sa doktor.",
+            "alternates": [
+              [
+                "go",
+                "see",
+                "a",
+                "doctor",
+                "now"
+              ],
+              [
+                "you'd",
+                "better",
+                "see",
+                "a",
+                "doctor"
+              ],
+              [
+                "go",
+                "see",
+                "a",
+                "doctor"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "get",
+              "well",
+              "soon"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Malapit lang ang klinika sa bahay namin.",
+            "translation": "The clinic is close to our house."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Bumili ako ng gamot sa botika.",
+            "options": [
+              "Do you have a cough?",
+              "I'm going to the doctor tomorrow.",
+              "I bought medicine at the pharmacy."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Reseta",
+              "Sipon",
+              "Magpagaling ka"
+            ],
+            "sentence": "___, Kuya!",
+            "answerIndex": 2,
+            "translation": "Get well soon, Kuya!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "nurse",
+            "answers": [
+              "nars"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

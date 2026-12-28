@@ -164,6 +164,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "hugas",
+      "affix": "an",
+      "en": "wash",
+      "forms": {
+        "infinitive": [
+          "hugasan"
+        ],
+        "completed": [
+          "hinugasan"
+        ],
+        "incompleted": [
+          "hinuhugasan"
+        ],
+        "contemplated": [
+          "huhugasan"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "inom",
       "affix": "um",
       "en": "drink",
@@ -641,6 +662,27 @@
         "recent": [
           "katatala",
           "kakatala"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "tingin",
+      "affix": "magpa",
+      "en": "see a doctor",
+      "forms": {
+        "infinitive": [
+          "magpatingin"
+        ],
+        "completed": [
+          "nagpatingin"
+        ],
+        "incompleted": [
+          "nagpapatingin"
+        ],
+        "contemplated": [
+          "magpapatingin"
         ]
       },
       "irregular": [],
