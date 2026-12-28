@@ -65,6 +65,8 @@ export async function loadAchievementStats(
     leagueWins,
     bestTier,
     following,
+    best,
+    boosts,
   ] = await Promise.all([
     client.lessonAttempt.count({ where: { ...completed, kind: "LESSON" } }),
     client.lessonAttempt.count({ where: { ...completed, kind: "LESSON", mistakes: 0 } }),
@@ -79,6 +81,8 @@ export async function loadAchievementStats(
     }),
     client.leagueResult.aggregate({ where: { userId }, _max: { toTier: true } }),
     client.follow.count({ where: { followerId: userId } }),
+    client.challengeRound.aggregate({ where: { userId, finishedAt: { not: null } }, _max: { score: true } }),
+    client.xpBoostGrant.count({ where: { userId } }),
   ]);
   return {
     streakDays: Math.max(user.longestStreak, user.currentStreak),
@@ -94,5 +98,7 @@ export async function loadAchievementStats(
     leagueWins,
     leagueTier: Math.max(user.leagueTier, bestTier._max.toTier ?? 0),
     following,
+    challengeBest: best._max.score ?? 0,
+    boosts,
   };
 }

@@ -12,6 +12,7 @@ import {
   answerCurrent,
   dismissGrammarCard,
   finishFirstLesson,
+  finishSkill,
   logInAsDemo,
   query,
   signUpFreshLearner,
@@ -81,6 +82,7 @@ test.describe("accessibility", () => {
       "/guide",
       "/grammar",
       "/words",
+      "/practice/challenge",
       "/studio",
       "/studio/grammar",
       "/studio/verbs",
@@ -102,6 +104,18 @@ test.describe("accessibility", () => {
     await expect(page.getByRole("heading", { name: /Achievements? unlocked!/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Lesson complete!" })).toBeFocused();
     await expectAccessible(page, testInfo, "results-with-unlock");
+  });
+
+  test("the speed round board and its results", async ({ page }, testInfo) => {
+    test.setTimeout(150_000);
+    const email = await signUpFreshLearner(page);
+    await finishSkill(email, "pagbati");
+    await page.goto("/practice/challenge");
+    await page.getByRole("button", { name: "Start" }).click();
+    await expect(page.locator("button[lang=tl]").first()).toBeVisible();
+    await expectAccessible(page, testInfo, "speed-round-board");
+    await expect(page.getByRole("heading", { name: "Time’s up!" })).toBeVisible({ timeout: 90_000 });
+    await expectAccessible(page, testInfo, "speed-round-results");
   });
 
   test("spaced review caught-up screen", async ({ page }, testInfo) => {

@@ -90,6 +90,8 @@ test.describe("page weight", () => {
       // Measured 152 KB of script (Words PR, demo learner); budget is that plus 15%. The row props travel in the
       // HTML, which this check does not count (see ARCHITECTURE "Words page").
       { label: "Words", path: "/words", budgetKb: 175, prepare: logInAsDemo },
+      // Measured 156 KB (speed round PR, demo learner, intro screen); budget is that plus 15%.
+      { label: "Speed round", path: "/practice/challenge", budgetKb: 179, prepare: logInAsDemo },
       { label: "Market role-play", path: "/chat?scene=market", budgetKb: 203, prepare: logInAsDemo },
       { label: "Market listening", path: "/chat?scene=market-listening", budgetKb: 205, prepare: logInAsDemo },
       { label: "Bus-stop listening", path: "/chat?scene=bus-stop-listening", budgetKb: 205, prepare: logInAsDemo },

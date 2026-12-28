@@ -82,7 +82,7 @@ function GemRows({ result }: { result: LessonResult }) {
 const SPARKLE_DELAY_MS = 900;
 
 /** Unlock cards: one per achievement tier this completion reached, with its gems. */
-function AchievementUnlocks({ unlocked }: { unlocked: LessonResult["achievements"] }) {
+export function AchievementUnlocks({ unlocked }: { unlocked: LessonResult["achievements"] }) {
   if (unlocked.length === 0) return null;
   return (
     // A live region, so the unlock is read out along with the rest of the results.
@@ -140,7 +140,7 @@ export function LessonResults({
   useEffect(() => {
     heading.current?.focus();
   }, []);
-  const xp = useCountUp(result.xp.total);
+  const xp = useCountUp(result.xp.total + result.boostBonus);
   const accuracy = Math.round((total / (total + result.mistakes)) * 100);
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-8 px-5 py-10 text-center">
@@ -183,6 +183,15 @@ export function LessonResults({
             <span className="font-bold">+{b.amount} XP</span>
           </li>
         ))}
+        {result.boostBonus > 0 && (
+          <li className="flex justify-between rounded-xl px-3 py-1.5 odd:bg-seaglass">
+            <span className="inline-flex items-center gap-1.5 text-mango-deep">
+              <BoltIcon size={16} className="text-mango" />
+              2× XP boost
+            </span>
+            <span className="font-bold">+{result.boostBonus} XP</span>
+          </li>
+        )}
         {result.heartsRestored > 0 && (
           <li className="flex justify-between rounded-xl px-3 py-1.5 odd:bg-seaglass">
             <span>Heart won back</span>

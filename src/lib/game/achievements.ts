@@ -16,6 +16,8 @@
  *   - leagueWins       LeagueResult rows ranked first in a cohort that paid the podium (see `rewardFor`)
  *   - leagueTier       the highest league tier index reached (settled results and the current tier)
  *   - following        Follow rows where the learner is the follower
+ *   - challengeBest    the best score (pairs matched) of any accepted speed round
+ *   - boosts           XpBoostGrant rows: Double XP boosts bought or earned from quests (a grant that extends a running boost counts)
  *
  * A tier is "reached" when its stat is at or above the threshold. Reaching it is recorded once as an
  * `AchievementUnlock` row and pays its gems once, keyed by `achievementCreditKey`, so a stat that later
@@ -39,6 +41,8 @@ export type AchievementStats = {
   leagueWins: number;
   leagueTier: number;
   following: number;
+  challengeBest: number;
+  boosts: number;
 };
 
 export type AchievementKey =
@@ -54,7 +58,9 @@ export type AchievementKey =
   | "regular"
   | "league_champion"
   | "league_climber"
-  | "friendly";
+  | "friendly"
+  | "speedster"
+  | "overdrive";
 
 /** One rung: reach `at` on the stat to earn `gems`. */
 export type AchievementTier = { at: number; gems: number };
@@ -240,6 +246,31 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
       { at: 1, gems: 5 },
       { at: 5, gems: 10 },
       { at: 10, gems: 20 },
+    ],
+  },
+  {
+    key: "speedster",
+    title: "Speedster",
+    tagalog: "Mabilis",
+    stat: "challengeBest",
+    goal: (n) => `Match ${plural(n, "pair")} in one speed round`,
+    // The server caps a 60 s round at 150 pairs (`CHALLENGE.minMsPerPair`); a test keeps the top rung well below.
+    tiers: [
+      { at: 10, gems: 10 },
+      { at: 20, gems: 20 },
+      { at: 30, gems: 40 },
+    ],
+  },
+  {
+    key: "overdrive",
+    title: "Overdrive",
+    tagalog: "Doble-sigla",
+    stat: "boosts",
+    goal: (n) => `Buy or earn ${plural(n, "Double XP boost")}`,
+    tiers: [
+      { at: 1, gems: 5 },
+      { at: 5, gems: 15 },
+      { at: 20, gems: 40 },
     ],
   },
 ];

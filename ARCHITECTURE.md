@@ -327,6 +327,31 @@ migration backfills a handle for every existing learner (name letters plus six h
 - **Friendly** counts `Follow` rows by the learner. Following syncs achievements straight away under
   `lockLearner`; a failure there is logged and the follow stands.
 
+## Double XP and speed rounds
+
+**Boost.** `User.xpBoostUntil` is the live window; `XpBoostGrant` (unique per learner and `sourceKey`:
+`purchase:<requestId>` or `quests:<day>`) records every grant and is what Overdrive counts. The window
+rules are pure (`src/lib/game/boost.ts`); `src/server/boost.ts` grants a window (`grantBoostInTx`) and
+writes XP events (`recordXpEvents`). The window is judged at the instant XP is awarded: `completeAttempt`
+and `finishRound` write the base `XpEvent` and, inside the window, a second `XpEvent` with reason
+`boost` equal to the base. `totalXp`, `DailyActivity.xp`, the weekly league sum and the quest XP metric
+all read those rows, so the bonus counts everywhere. Buying runs through `buyShopItem` like the other
+items (CAS debit under `lockLearner`, `XP_BOOST` ledger reason) and is refused while a window runs;
+`claimQuest` grants the free window when the third quest of the day is claimed (idempotent by day) and
+extends a running window.
+
+**Speed round.** `ChallengeRound` is written when a round starts (`startRound`: server `startedAt`, the
+length in force) and finished once (`finishRound`, under the learner lock, compare-and-swap on
+`finishedAt`; a repeat returns the stored result). `validateFinish` (`src/lib/game/challenge.ts`) rejects
+a finish before the window could have ended or later than window plus grace, and caps the score at one
+pair per 400 ms. Words are the learner's learned words (`learnedWordRows`), deduplicated so no two tiles
+share text, and are public course data. The board (`challenge-board.ts`) is pure and the client component
+only renders it and runs the clock; it sends the round id and its score and nothing else is trusted.
+The length is `CHALLENGE_SECONDS` (server environment, so a client can't change it); the end-to-end
+specs run with 10 and read the length from the screen. Personal best is the maximum `score` of finished
+rounds, not a stored column. No quest was added for rounds: the quest metrics are derived from attempts,
+XP rows and answers, and a rounds metric would be a new row type for little gain.
+
 ## Content pipeline
 
 ```

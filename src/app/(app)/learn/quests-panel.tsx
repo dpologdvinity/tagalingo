@@ -3,6 +3,7 @@
  * Claim button once complete. Server component; the claim button is the only client part.
  */
 import { GemIcon } from "@/components/icons";
+import { BOOST } from "@/lib/game/boost";
 import type { QuestView } from "@/server/quests";
 import { ClaimButton } from "./claim-button";
 
@@ -16,6 +17,7 @@ export function QuestsPanel({ quests, soundEffects }: { quests: QuestView[]; sou
       <h2 id="daily-quests" className="font-display text-xl">
         Daily quests
       </h2>
+      <p className="text-sm text-ink-soft">Claim all three for {BOOST.questMinutes} minutes of Double XP.</p>
       <ul className="mt-3 space-y-4">
         {quests.map((q) => (
           <li key={q.key} className="flex items-center gap-3">

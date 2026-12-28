@@ -18,41 +18,43 @@ datasource db {
 }
 
 model User {
-  id              String   @id @default(cuid())
-  email           String   @unique
+  id              String    @id @default(cuid())
+  email           String    @unique
   name            String
   passwordHash    String
-  isReviewer      Boolean  @default(false)
+  isReviewer      Boolean   @default(false)
   /// IANA timezone used to decide what "today" means for streaks and daily goals.
-  timezone        String   @default("UTC")
-  dailyGoalXp     Int      @default(20)
-  totalXp         Int      @default(0)
+  timezone        String    @default("UTC")
+  dailyGoalXp     Int       @default(20)
+  totalXp         Int       @default(0)
   /// Hearts as of `heartsUpdatedAt`; the live value is computed lazily (see lib/game/hearts).
-  hearts          Int      @default(5)
-  heartsUpdatedAt DateTime @default(now())
-  currentStreak   Int      @default(0)
-  longestStreak   Int      @default(0)
+  hearts          Int       @default(5)
+  heartsUpdatedAt DateTime  @default(now())
+  currentStreak   Int       @default(0)
+  longestStreak   Int       @default(0)
   /// Last calendar day the streak covers (YYYY-MM-DD, user's timezone): a lesson day or a frozen day.
   lastStreakDay   String?
   /// Cached gem balance; always equals the sum of this learner's GemTransaction amounts.
-  gems            Int      @default(0)
+  gems            Int       @default(0)
   /// Streak freezes held (0..MAX_STREAK_FREEZES, enforced in lib/game/shop).
-  streakFreezes   Int      @default(0)
+  streakFreezes   Int       @default(0)
   /// Local day the server judged the current streak ended; blocks a later freeze from bridging that gap.
   streakBrokenOn  String?
   /// Weekly league tier, 0 (Bronze) to 9 (Diamond); only a settled week changes it (see lib/game/league).
-  leagueTier      Int      @default(0)
+  leagueTier      Int       @default(0)
   /// Mascot colour used for the generated avatar.
-  avatarHue       Int      @default(180)
+  avatarHue       Int       @default(180)
+  /// End of the running Double XP boost; XP earned while it is in the future is doubled (see lib/game/boost).
+  xpBoostUntil    DateTime?
   /// Whether lesson, reward and celebration sounds play (generated in the browser; default on).
-  soundEffects    Boolean  @default(true)
+  soundEffects    Boolean   @default(true)
   /// Public handle: 3-20 characters of a-z, 0-9 and _, stored lowercase (rules in lib/social/username).
   /// Null only for rows made outside the app (test fixtures); sign-up and the backfill always set it.
-  username        String?  @unique
+  username        String?   @unique
   /// A private profile shows only name and username to others, and is left out of search, lists, the
   /// friends board and the feed.
-  profilePrivate  Boolean  @default(false)
-  createdAt       DateTime @default(now())
+  profilePrivate  Boolean   @default(false)
+  createdAt       DateTime  @default(now())
 
   attempts           LessonAttempt[]
   progress           LessonProgress[]
@@ -64,6 +66,8 @@ model User {
   cardFlags          CardFlag[]
   reviewedVerbs      VerbTable[]
   gemTransactions    GemTransaction[]
+  xpBoostGrants      XpBoostGrant[]
+  challengeRounds    ChallengeRound[]
   streakFreezeUses   StreakFreezeUse[]
   achievementUnlocks AchievementUnlock[]
   leagueMemberships  LeagueMembership[]
@@ -433,6 +437,8 @@ enum GemReason {
   ACHIEVEMENT
   /// Podium place in a settled league cohort (positive amount).
   LEAGUE
+  /// Purchase of a Double XP boost (negative amount).
+  XP_BOOST
 }
 
 /// Append-only gem ledger. Rows are never updated or deleted (except by cascade with the user).
@@ -526,10 +532,10 @@ model LeagueMembership {
 /// What a settled week did to one learner. `seenAt` is null until they dismiss the result card.
 model LeagueResult {
   userId     String
-  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   week       String
   cohortId   String
-  cohort     LeagueCohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  cohort     LeagueCohort  @relation(fields: [cohortId], references: [id], onDelete: Cascade)
   fromTier   Int
   toTier     Int
   rank       Int
@@ -537,8 +543,8 @@ model LeagueResult {
   xp         Int
   outcome    LeagueOutcome
   /// Gems the podium paid (0 when none).
-  gems       Int          @default(0)
-  settledAt  DateTime     @default(now())
+  gems       Int           @default(0)
+  settledAt  DateTime      @default(now())
   seenAt     DateTime?
 
   @@id([userId, week])
@@ -578,4 +584,38 @@ model ProfileReport {
 
   @@unique([reporterId, reportedId])
   @@index([createdAt])
+}
+
+/// One Double XP boost the learner started (bought, or earned by claiming every daily quest). The row
+/// is the audit trail and the Overdrive achievement's count; `User.xpBoostUntil` is the live window.
+model XpBoostGrant {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Idempotency key, unique per learner: purchase:<requestId> or quests:<day>.
+  sourceKey String
+  /// Minutes the grant added to the window.
+  minutes   Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, sourceKey])
+}
+
+/// One timed word-match round. The server records `startedAt`; the finish is validated against it
+/// (see lib/game/challenge). `finishedAt` is set once, by a compare-and-swap, so a round pays once.
+model ChallengeRound {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt  DateTime
+  /// Round length in ms as served to the client (from CHALLENGE_SECONDS), so a later change to the setting can't re-judge it.
+  durationMs Int
+  finishedAt DateTime?
+  /// Pairs matched, after the server's plausibility cap; null until the round is finished and accepted.
+  score      Int?
+  /// Base XP the round paid, and the Double XP bonus on top (both also written as XpEvents).
+  xpAwarded  Int       @default(0)
+  xpBonus    Int       @default(0)
+
+  @@index([userId, score])
 }

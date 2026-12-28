@@ -177,7 +177,7 @@ describe("getShopView", () => {
     const view = await getShopView(await fresh(), NOW);
     expect(view).toMatchObject({ gems: 40, streakFreezes: 1, maxStreakFreezes: MAX_STREAK_FREEZES, hearts: 2 });
     expect(view.maxHearts).toBe(MAX_HEARTS);
-    expect(view.items.map((i) => i.id)).toEqual(["streak_freeze", "heart_refill"]);
+    expect(view.items.map((i) => i.id)).toEqual(["streak_freeze", "heart_refill", "xp_boost"]);
     expect(view.items[0]!.check).toEqual({ ok: false, reason: "not_enough_gems", missing: FREEZE - 40 });
     expect(view.items[1]!.check).toEqual({ ok: true });
     expect(view.history).toHaveLength(1);

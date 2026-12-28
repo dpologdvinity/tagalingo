@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { GoalRing } from "@/components/stats";
 import { ButtonLink } from "@/components/ui";
+import { getChallengeCard } from "@/server/challenge";
 import { getPathForUser } from "@/server/course";
 import { getLearnerStats } from "@/server/learner";
 import { getDueReviewIds } from "@/server/review";
@@ -14,11 +15,12 @@ export const metadata: Metadata = { title: "Learn" };
 
 export default async function LearnPage() {
   const user = await requireUser();
-  const [path, stats, due, quests] = await Promise.all([
+  const [path, stats, due, quests, challenge] = await Promise.all([
     getPathForUser(user.id),
     getLearnerStats(user),
     getDueReviewIds(user.id),
     getDailyQuests(user),
+    getChallengeCard(user.id),
   ]);
   if (!path) {
     return (
@@ -63,6 +65,22 @@ export default async function LearnPage() {
           </p>
         </div>
         {due.length > 0 && <ButtonLink href="/practice?review=due">Review now</ButtonLink>}
+      </section>
+      <section
+        aria-labelledby="speed-round"
+        className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-line bg-surface p-4"
+      >
+        <div>
+          <h2 id="speed-round" className="font-display text-xl">
+            Speed round
+          </h2>
+          <p className="text-ink-soft">
+            {challenge.canPlay
+              ? `Match words in ${challenge.seconds} seconds.${challenge.best > 0 ? ` Your best: ${challenge.best}.` : ""}`
+              : "Learn a few more words to unlock it."}
+          </p>
+        </div>
+        {challenge.canPlay && <ButtonLink href="/practice/challenge">Play</ButtonLink>}
       </section>
       <SkillPath path={path} />
     </>

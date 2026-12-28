@@ -359,7 +359,12 @@ describe("loadLiveContent", () => {
         (l) => [l.id, l.title],
       ),
       words: (await db.word.findMany({ where: { skill: { slug: skill.slug } }, orderBy: { tagalog: "asc" } })).map(
-        ({ lessonOrder: _unused, ...rest }) => rest,
+        // lessonOrder is backfilled by the content load, so it is left out of the comparison.
+        (w) => {
+          const { lessonOrder, ...rest } = w;
+          void lessonOrder;
+          return rest;
+        },
       ),
       verbs: (await db.verbTable.findMany({ where: { course: { slug } }, orderBy: { id: "asc" } })).map((v) => [
         v.id,

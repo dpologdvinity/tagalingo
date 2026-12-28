@@ -4,8 +4,10 @@
  * server render so a double submit of one render charges once and a new render gets a new id.
  */
 import type { Metadata } from "next";
-import { FreezeIcon, GemIcon, HeartIcon } from "@/components/icons";
+import { BoltIcon, FreezeIcon, GemIcon, HeartIcon } from "@/components/icons";
+import { BoostChip } from "@/components/stats";
 import { Card } from "@/components/ui";
+import { BOOST } from "@/lib/game/boost";
 import { GEM_REASON_LABEL, GEM_RULES, STREAK_MILESTONES } from "@/lib/game/gems";
 import { QUEST_GEMS } from "@/lib/game/quests";
 import type { BuyCheck, ShopItem } from "@/lib/game/shop";
@@ -23,6 +25,8 @@ function disabledReason(check: BuyCheck): string | null {
       return "You're holding the most you can";
     case "hearts_full":
       return "Your hearts are full";
+    case "boost_running":
+      return "Your boost is already running";
     case "not_enough_gems":
       return `You need ${check.missing} more gems`;
   }
@@ -31,6 +35,7 @@ function disabledReason(check: BuyCheck): string | null {
 const DESCRIPTION: Record<ShopItem, string> = {
   streak_freeze: "Covers one missed day. You can hold 2.",
   heart_refill: "Fill your hearts to 5 now.",
+  xp_boost: `Every XP you earn counts twice for ${BOOST.minutes} minutes: lessons, practice and speed rounds.`,
 };
 
 export default async function ShopPage() {
@@ -51,12 +56,24 @@ export default async function ShopPage() {
           <div className="flex items-start gap-3">
             {item.id === "streak_freeze" ? (
               <FreezeIcon size={36} className="shrink-0 text-lagoon-bright" />
+            ) : item.id === "xp_boost" ? (
+              <BoltIcon size={36} className="shrink-0 text-mango" />
             ) : (
               <HeartIcon size={36} className="shrink-0 text-gumamela" />
             )}
             <div>
               <h2 className="font-display text-2xl">{item.name}</h2>
               <p className="text-ink-soft">{DESCRIPTION[item.id]}</p>
+              {item.id === "xp_boost" && (
+                <p className="mt-1 text-sm text-ink-soft">
+                  Claim all three daily quests and you get {BOOST.questMinutes} minutes free.
+                </p>
+              )}
+              {item.id === "xp_boost" && view.xpBoostUntil && (
+                <p className="mt-2">
+                  <BoostChip until={view.xpBoostUntil} link={false} />
+                </p>
+              )}
               {item.id === "streak_freeze" && (
                 <>
                   <p className="mt-1 font-bold">

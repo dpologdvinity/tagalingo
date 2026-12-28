@@ -49,7 +49,7 @@ data, use your own port and database, and drop the database when you're done:
 ```bash
 docker exec tagalingo-db-1 createdb -U tagalingo tagalingo_mytask
 export DATABASE_URL=postgresql://tagalingo:tagalingo@localhost:5433/tagalingo_mytask \
-  AUTH_SECRET="$(openssl rand -base64 32)" DEMO_CAN_REVIEW=true CONTENT_GENERATOR=stub \
+  AUTH_SECRET="$(openssl rand -base64 32)" DEMO_CAN_REVIEW=true CONTENT_GENERATOR=stub CHALLENGE_SECONDS=10 \
   PORT=3100 E2E_BASE_URL=http://localhost:3100
 npx prisma migrate deploy && npm run db:seed && npm run build && npm run test:e2e
 ```

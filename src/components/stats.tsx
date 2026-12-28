@@ -36,11 +36,62 @@ export function useHeartCountdown(nextHeartAt: string | null) {
   return remaining === null ? null : formatCountdown(remaining);
 }
 
+/**
+ * Milliseconds left in a Double XP window (null before the first client tick or with no window).
+ * Refreshes the page data when it runs out, so the chip and the shop drop it.
+ */
+export function useBoostRemaining(until: string | null): number | null {
+  const router = useRouter();
+  const nowSec = useSyncExternalStore(subscribeToClock, clockSnapshot, serverClockSnapshot);
+  const remaining = until && nowSec !== null ? new Date(until).getTime() - nowSec * 1000 : null;
+  const over = remaining !== null && remaining <= 0;
+  useEffect(() => {
+    if (over) router.refresh();
+  }, [over, router]);
+  return remaining === null ? null : Math.max(0, remaining);
+}
+
+/** Whole minutes left, rounded up, as words for assistive tech ("12 minutes left"). */
+export function minutesLeft(ms: number): string {
+  const m = Math.max(1, Math.ceil(ms / 60_000));
+  return `${m} minute${m === 1 ? "" : "s"} left`;
+}
+
+/**
+ * "2× XP · 12:34" while a boost runs. The seconds tick for sighted users only (aria-hidden); the
+ * accessible name changes once a minute and the chip is not a live region, so a screen reader is
+ * not interrupted every second.
+ */
+export function BoostChip({ until, link = true }: { until: string; link?: boolean }) {
+  const remaining = useBoostRemaining(until);
+  if (remaining !== null && remaining <= 0) return null;
+  const label = `Double XP boost${remaining === null ? "" : `, ${minutesLeft(remaining)}`}`;
+  const className =
+    "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-mango-soft px-2 py-0.5 text-sm text-mango-deep sm:px-2.5 sm:text-base";
+  const inner = (
+    <>
+      <BoltIcon size={18} className="hidden text-mango sm:block" />
+      <span aria-hidden>2× XP{remaining === null ? "" : ` · ${formatCountdown(remaining)}`}</span>
+    </>
+  );
+  // On /shop the chip sits beside the item, so it is plain text there rather than a second link to /shop.
+  return link ? (
+    <Link href="/shop" aria-label={label} title={label} className={className}>
+      {inner}
+    </Link>
+  ) : (
+    <span role="img" aria-label={label} className={className}>
+      {inner}
+    </span>
+  );
+}
+
 export function StatStrip({ stats }: { stats: LearnerStats }) {
   const countdown = useHeartCountdown(stats.nextHeartAt);
   const streakLabel = `${stats.streak}-day streak${stats.streakFreezes > 0 ? `, ${freezeCount(stats.streakFreezes)}` : ""}`;
   return (
-    <div className="flex items-center gap-4 text-lg font-bold">
+    <div className="flex items-center gap-2.5 text-base font-bold sm:gap-4 sm:text-lg">
+      {stats.xpBoostUntil && <BoostChip until={stats.xpBoostUntil} />}
       <span className="inline-flex items-center gap-1.5 text-mango-deep" title={streakLabel}>
         <SunIcon size={24} className={stats.streakSafeToday ? "text-mango" : "text-line"} />
         <span className={stats.streakSafeToday ? "" : "text-ink-soft"}>{stats.streak}</span>

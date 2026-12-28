@@ -4,6 +4,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { heartRefillMs } from "@/lib/env";
+import { boostActive } from "@/lib/game/boost";
 import { liveHearts, MAX_HEARTS } from "@/lib/game/hearts";
 import { weekStartUtc } from "@/lib/game/league";
 import { MAX_STREAK_FREEZES } from "@/lib/game/shop";
@@ -30,6 +31,8 @@ export type LearnerStats = {
   gems: number;
   streakFreezes: number;
   maxStreakFreezes: number;
+  /** ISO end of the running Double XP boost, or null when none runs (the header chip counts down to it). */
+  xpBoostUntil: string | null;
   /** What the settlement did to the streak today, for the notice on /learn (null when nothing to say). */
   streakNotice: StreakNotice | null;
 };
@@ -74,6 +77,7 @@ export async function getLearnerStats(user: User, now = new Date()): Promise<Lea
     gems: user.gems,
     streakFreezes: user.streakFreezes,
     maxStreakFreezes: MAX_STREAK_FREEZES,
+    xpBoostUntil: boostActive(user.xpBoostUntil, now) ? user.xpBoostUntil.toISOString() : null,
     streakNotice,
   };
 }

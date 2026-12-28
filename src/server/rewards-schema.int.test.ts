@@ -34,6 +34,7 @@ describe("rewards schema", () => {
       HEART_REFILL: true,
       ACHIEVEMENT: true,
       LEAGUE: true,
+      XP_BOOST: true,
     };
     expect(Object.values(PrismaGemReason).sort()).toEqual(Object.keys(union).sort());
   });
