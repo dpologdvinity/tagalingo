@@ -380,7 +380,7 @@
     {
       "root": "paalam",
       "affix": "mag",
-      "en": "ask permission",
+      "en": "ask permission; say goodbye",
       "forms": {
         "infinitive": [
           "magpaalam"
@@ -405,7 +405,7 @@
     {
       "root": "palit",
       "affix": "mag",
-      "en": "switch",
+      "en": "change, swap",
       "forms": {
         "infinitive": [
           "magpalit"
@@ -436,16 +436,21 @@
           "ipasa"
         ],
         "completed": [
-          "ipinasa"
+          "ipinasa",
+          "pinasa"
         ],
         "incompleted": [
-          "ipinapasa"
+          "ipinapasa",
+          "pinapasa"
         ],
         "contemplated": [
           "ipapasa"
         ]
       },
-      "irregular": [],
+      "irregular": [
+        "completed",
+        "incompleted"
+      ],
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
@@ -599,22 +604,27 @@
           "isulat"
         ],
         "completed": [
-          "isinulat"
+          "isinulat",
+          "sinulat"
         ],
         "incompleted": [
-          "isinusulat"
+          "isinusulat",
+          "sinusulat"
         ],
         "contemplated": [
           "isusulat"
         ]
       },
-      "irregular": [],
+      "irregular": [
+        "completed",
+        "incompleted"
+      ],
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
       "root": "tala",
       "affix": "mag",
-      "en": "make a note",
+      "en": "take notes",
       "forms": {
         "infinitive": [
           "magtala"
