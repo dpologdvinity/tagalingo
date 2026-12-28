@@ -236,7 +236,8 @@
             "prompt": "famous",
             "answers": [
               "sikat",
-              "kilala"
+              "kilala",
+              "tanyag"
             ],
             "promptLang": "en"
           },
@@ -560,7 +561,8 @@
             "prompt": "if",
             "answers": [
               "kung",
-              "kapag"
+              "kapag",
+              "pag"
             ],
             "promptLang": "en"
           },

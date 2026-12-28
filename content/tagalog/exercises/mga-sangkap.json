@@ -334,7 +334,7 @@
             "sourceEn": "We still have vinegar.",
             "distractors": [
               "ang",
-              "ay"
+              "ng"
             ],
             "instruction": "Make it a yes/no question"
           },

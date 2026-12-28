@@ -125,7 +125,7 @@
             "distractors": [
               "ang",
               "lumipat",
-              "tayo"
+              "siya"
             ]
           },
           "source": "STUB",
@@ -501,7 +501,8 @@
           "payload": {
             "prompt": "fix",
             "answers": [
-              "ayusin"
+              "ayusin",
+              "kumpunihin"
             ],
             "promptLang": "en"
           },

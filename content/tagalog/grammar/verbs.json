@@ -1627,13 +1627,13 @@
           "iprito"
         ],
         "completed": [
-          "ipinrito",
           "ipinirito",
-          "iprinito"
+          "iprinito",
+          "ipinrito"
         ],
         "incompleted": [
-          "ipiniprito",
-          "ipinipirito"
+          "ipinipirito",
+          "ipiniprito"
         ],
         "contemplated": [
           "ipiprito"
@@ -2034,7 +2034,7 @@
     {
       "root": "talo",
       "affix": "mang",
-      "en": "win",
+      "en": "win (talo alone means lost)",
       "forms": {
         "infinitive": [
           "manalo"
@@ -2268,7 +2268,7 @@
     {
       "root": "trabaho",
       "affix": "mag",
-      "en": "work",
+      "en": "work (at a job)",
       "forms": {
         "infinitive": [
           "magtrabaho"
