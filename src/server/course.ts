@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { loadApprovedVerbTables } from "@/lib/content/grammar-persist";
 import type { ClientCard } from "@/lib/content/grammar-schema";
 import { MIN_TEST_POOL } from "@/lib/game/assessment";
-import { buildPath, type LessonState, type SkillState } from "@/lib/game/path";
+import { buildPath, isPlayableLesson, type LessonState, type SkillState } from "@/lib/game/path";
 import type { StrengthLabel } from "@/lib/game/strength";
 import type { VerbTableData } from "@/lib/grammar/analyse";
 import { getGrammarOverview } from "./grammar";
@@ -87,7 +87,10 @@ export async function getPathForUser(userId: string): Promise<PathView | null> {
 
   const skills = course.units.flatMap((u) => u.skills);
   const path = buildPath(
-    skills.map((s) => ({ id: s.id, lessons: s.lessons.map((l) => ({ id: l.id, playable: l._count.exercises > 0 })) })),
+    skills.map((s) => ({
+      id: s.id,
+      lessons: s.lessons.map((l) => ({ id: l.id, playable: isPlayableLesson(l._count.exercises) })),
+    })),
     new Set(progress.map((p) => p.lessonId)),
   );
   const stateById = new Map(path.map((p) => [p.id, p]));

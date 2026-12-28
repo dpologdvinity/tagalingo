@@ -8,6 +8,12 @@
  *   (content is still in review), so learners never hit an empty lesson.
  */
 
+/**
+ * Does a lesson with this many APPROVED exercises count as content? The one definition the path, placement,
+ * test-outs and checkpoints share, so a unit is "empty" to all of them or to none.
+ */
+export const isPlayableLesson = (approvedExercises: number): boolean => approvedExercises > 0;
+
 export type PathSkillInput = {
   id: string;
   lessons: { id: string; /** has at least one APPROVED exercise */ playable: boolean }[];
