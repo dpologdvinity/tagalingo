@@ -1,0 +1,546 @@
+{
+  "skill": "hayop-at-halaman",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Animals",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "aso",
+            "options": [
+              "bird",
+              "dog",
+              "animal",
+              "flower"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "pusa",
+            "options": [
+              "not allowed",
+              "cat",
+              "dog",
+              "tree"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "animal",
+                "tl": "hayop"
+              },
+              {
+                "en": "dog",
+                "tl": "aso"
+              },
+              {
+                "en": "cat",
+                "tl": "pusa"
+              },
+              {
+                "en": "bird",
+                "tl": "ibon"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Ay can't go here. In a yes/no question, ba comes after the first phrase, before kayo.",
+              "Ang marks a noun, and kayo is already the subject. The question needs ba."
+            ],
+            "options": [
+              "ba",
+              "ay",
+              "ang"
+            ],
+            "sentence": "May pusa ___ kayo?",
+            "answerIndex": 0,
+            "translation": "Do you have a cat?"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "pusa",
+              "kahapon",
+              "ngayon"
+            ],
+            "sentence": "Natutulog ang ___ sa kama.",
+            "answerIndex": 0,
+            "translation": "The cat is sleeping on the bed."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "may",
+              "ibon",
+              "sa",
+              "bintana"
+            ],
+            "prompt": "There's a bird at the window.",
+            "promptLang": "en",
+            "distractors": [
+              "aso",
+              "kami",
+              "bumili"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "kalabaw",
+            "answers": [
+              "water buffalo",
+              "carabao",
+              "buffalo"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Do you have a dog?",
+                "tl": "May aso ba kayo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Lowbat na ako.",
+              "Oo, at may pusa rin kami.",
+              "Sa Linggo ang pista namin."
+            ],
+            "replyEn": "Yes, and we have a cat too.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I'm",
+              "fond",
+              "of",
+              "animals"
+            ],
+            "prompt": "Mahilig ako sa mga hayop.",
+            "alternates": [
+              [
+                "I",
+                "love",
+                "animals"
+              ],
+              [
+                "I",
+                "like",
+                "animals"
+              ],
+              [
+                "I",
+                "am",
+                "fond",
+                "of",
+                "animals"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "there's",
+              "trash",
+              "in"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "May aso kami.",
+            "translation": "We have a dog."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Malakas ang kalabaw.",
+            "options": [
+              "There's a mango tree at our house.",
+              "The water buffalo is strong.",
+              "Throw away the trash."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "kahapon",
+              "malapit",
+              "baboy"
+            ],
+            "sentence": "Kumakain ka ba ng ___?",
+            "answerIndex": 2,
+            "translation": "Do you eat pork?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "cat",
+            "answers": [
+              "pusa"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Caring for nature",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "bulaklak",
+            "options": [
+              "trash",
+              "water buffalo",
+              "flower",
+              "bird"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "magtanim",
+            "options": [
+              "cat",
+              "plant",
+              "trash",
+              "dog"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "tree",
+                "tl": "puno"
+              },
+              {
+                "en": "flower",
+                "tl": "bulaklak"
+              },
+              {
+                "en": "plant",
+                "tl": "magtanim"
+              },
+              {
+                "en": "trash",
+                "tl": "basura"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Nagtanim is the past (planted), but this is bukas, tomorrow.",
+              "Nagtatanim is the present (is planting). Tomorrow needs the future: magtatanim."
+            ],
+            "options": [
+              "Magtatanim",
+              "Nagtanim",
+              "Nagtatanim"
+            ],
+            "sentence": "___ kami ng puno bukas.",
+            "answerIndex": 0,
+            "translation": "We'll plant a tree tomorrow."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "infinitive",
+            "root": "tapon",
+            "affix": "i",
+            "answers": [
+              "itapon"
+            ],
+            "mistakes": [
+              {
+                "why": "Itinapon is the past (threw away). A command uses the plain i- form: itapon.",
+                "answer": "itinapon"
+              },
+              {
+                "why": "Itatapon is the future (will throw away). A command uses the plain i- form.",
+                "answer": "itatapon"
+              }
+            ],
+            "sentence": "___ mo na ang basura.",
+            "translation": "Throw the trash away now."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "magtanim",
+              "basura",
+              "kahapon"
+            ],
+            "sentence": "May ___ sa dagat.",
+            "answerIndex": 1,
+            "translation": "There's trash in the sea."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "itapon",
+              "mo",
+              "ang",
+              "basura"
+            ],
+            "prompt": "Throw away the trash.",
+            "promptLang": "en",
+            "distractors": [
+              "bawal",
+              "kumain",
+              "puno"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "itapon",
+            "answers": [
+              "throw away",
+              "throw out",
+              "dispose of",
+              "throw"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Let's plant a tree.",
+                "tl": "Magtanim tayo ng puno.",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sige! Saan tayo magtatanim?",
+              "Hindi gumagana ang Wi-Fi.",
+              "Busog na ako, salamat."
+            ],
+            "replyEn": "Okay! Where shall we plant it?",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "there's",
+              "a",
+              "mango",
+              "tree",
+              "at",
+              "our",
+              "house"
+            ],
+            "prompt": "May puno ng mangga sa bahay namin.",
+            "alternates": [
+              [
+                "we",
+                "have",
+                "a",
+                "mango",
+                "tree",
+                "at",
+                "our",
+                "house"
+              ],
+              [
+                "there",
+                "is",
+                "a",
+                "mango",
+                "tree",
+                "at",
+                "our",
+                "house"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "let's",
+              "plant",
+              "the"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Bumili si Tatay ng bulaklak.",
+            "translation": "Dad bought flowers."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Bawal kumain dito.",
+            "options": [
+              "No eating here.",
+              "The cat is sleeping on the bed.",
+              "We have a dog."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "plant",
+            "answers": [
+              "magtanim"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
