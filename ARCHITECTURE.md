@@ -249,6 +249,10 @@ Tables: `LeagueCohort (week, tier, size, settledAt)`, `LeagueMembership (userId,
 and `LeagueResult (userId, week, rank, xp, outcome, fromTier, toTier, gems, seenAt)`; `User.leagueTier`
 is the current tier and only a settlement changes it.
 
+- **Reads are lock-free.** `getLeagueView` (cached per request) settles only when a cohort is due, and a
+  seated learner, or one with no XP, costs plain reads and no transaction (an integration test spies on
+  `$transaction` and the raw lock calls). A settlement error is logged and retried by the next request, never a 500. Because the shared layout does not re-render on soft navigation, the result card appears on the next full
+  load, refresh or action; `/leaderboard` settles on its own.
 - **Joins** run in their own transaction (after `completeAttempt` commits, and on every league view)
   under `pg_advisory_xact_lock(week, tier)`, then `lockLearner`. The advisory lock leaves one open cohort
   per tier and week, filled to 30 before another opens; a CHECK constraint backs the cap. The tier is read
