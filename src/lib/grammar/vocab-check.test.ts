@@ -66,6 +66,18 @@ describe("unknownWords", () => {
     expect(unknownWords("Kumain ka na. Reyes ay kumain.", known, tables)).toEqual(["reyes"]);
   });
 
+  it("ends the sentence after a short word that is not a listed abbreviation", () => {
+    // "Opo." / "Ako." are ordinary words; the next capitalised word starts a sentence and is checked.
+    expect(unknownWords("Opo. Heto po.", known, tables)).toEqual(["heto"]);
+    expect(unknownWords("Ako. Heto na.", known, tables)).toEqual(["heto"]);
+  });
+
+  it("keeps listed abbreviations from ending a sentence", () => {
+    expect(unknownWords("Si Dr. Cruz ay kumain.", known, tables)).toEqual([]);
+    expect(unknownWords("Si Gng. Santos ay kumain.", known, tables)).toEqual([]);
+    expect(unknownWords("Si Sr. Cruz at si Jr. Reyes ay kumain.", known, tables)).toEqual([]);
+  });
+
   it("treats the word after an opening quote or a colon as sentence-initial, and closing quotes end a sentence", () => {
     const withSabi = new Set(["isda", "sabi"]);
     expect(unknownWords('Sabi niya: "Kumusta po."', withSabi, tables)).toEqual(["kumusta"]);

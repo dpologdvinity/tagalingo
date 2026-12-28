@@ -34,14 +34,31 @@ const isCapitalised = (s: string) => /^\p{Lu}/u.test(s);
 const CLOSING_QUOTES = `"\u201D\u2019'`;
 /** Quotes that open quoted speech. A bare apostrophe is not listed: it also starts contractions ('yan). */
 const OPENING_QUOTE = /^["\u201C\u2018]/u;
-/** A capitalised abbreviation or initial such as "Gng.", "Bb.", "G.", "Dr.", "A."; it does not end a sentence. */
-const ABBREVIATION = /^\p{Lu}\p{L}{0,2}\.$/u;
+/**
+ * Abbreviations that do not end a sentence: titles and suffixes. An explicit list, not a shape rule,
+ * because short ordinary words ("Opo.", "Oo.", "Ako.") must still end one. Single capital letters
+ * ("A.", "G.") are initials and are matched separately.
+ */
+const ABBREVIATIONS: ReadonlySet<string> = new Set([
+  "Gng.",
+  "Bb.",
+  "Dr.",
+  "Dra.",
+  "Sr.",
+  "Jr.",
+  "St.",
+  "Atty.",
+  "Engr.",
+]);
+const INITIAL = /^\p{Lu}\.$/u;
 const SENTENCE_END = new RegExp(`[.!?\u2026][${CLOSING_QUOTES}]*$`, "u");
+
+const isAbbreviation = (token: string) => ABBREVIATIONS.has(token) || INITIAL.test(token);
 
 /** True when the raw whitespace-delimited token closes a sentence (and is not an abbreviation). */
 function endsSentence(raw: string): boolean {
   const bare = raw.replace(new RegExp(`[${CLOSING_QUOTES}]+$`, "u"), "");
-  return SENTENCE_END.test(raw) && !ABBREVIATION.test(bare.replace(/^["\u201C\u2018(]+/u, ""));
+  return SENTENCE_END.test(raw) && !isAbbreviation(bare.replace(/^["\u201C\u2018(]+/u, ""));
 }
 
 /**
