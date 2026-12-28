@@ -1,0 +1,565 @@
+{
+  "skill": "mga-hilig",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Music and dance",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "fond of",
+            "options": [
+              "maglakad",
+              "pelikula",
+              "mahilig",
+              "gitara"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "musika",
+            "options": [
+              "walk",
+              "basketball",
+              "fond of",
+              "music"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "kumanta",
+            "options": [
+              "every",
+              "music",
+              "guitar",
+              "sing"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "fond of",
+                "tl": "mahilig"
+              },
+              {
+                "en": "music",
+                "tl": "musika"
+              },
+              {
+                "en": "sing",
+                "tl": "kumanta"
+              },
+              {
+                "en": "danced",
+                "tl": "sumayaw"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "paradigm",
+          "payload": {
+            "en": "sing",
+            "root": "kanta",
+            "affix": "um",
+            "cells": [
+              {
+                "form": "infinitive",
+                "value": "kumanta",
+                "hidden": false
+              },
+              {
+                "form": "completed",
+                "value": "kumanta",
+                "hidden": false
+              },
+              {
+                "form": "incompleted",
+                "value": "kumakanta",
+                "hidden": true
+              },
+              {
+                "form": "contemplated",
+                "value": "kakanta",
+                "hidden": true
+              }
+            ],
+            "distractors": [
+              "sumasakay",
+              "iinom"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "musika",
+              "gitara",
+              "kumanta"
+            ],
+            "sentence": "Mahilig ___ si Lola.",
+            "answerIndex": 2,
+            "translation": "Grandma loves to sing."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "sumayaw",
+              "si",
+              "Ate",
+              "sa",
+              "paaralan"
+            ],
+            "prompt": "My older sister danced at school.",
+            "promptLang": "en",
+            "distractors": [
+              "mahilig",
+              "ako",
+              "musika"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "tumugtog",
+            "answers": [
+              "played music",
+              "play music",
+              "played an instrument",
+              "play an instrument"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Do you like singing?",
+                "tl": "Mahilig ka bang kumanta?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "May lagnat si Lola.",
+              "Malamig sa Baguio.",
+              "Oo! Kumakanta ako sa simbahan."
+            ],
+            "replyEn": "Yes! I sing at church.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I",
+              "love",
+              "music"
+            ],
+            "prompt": "Mahilig ako sa musika.",
+            "alternates": [
+              [
+                "I'm",
+                "into",
+                "music"
+              ],
+              [
+                "I'm",
+                "fond",
+                "of",
+                "music"
+              ],
+              [
+                "I",
+                "like",
+                "music"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "let's",
+              "go",
+              "for"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Anong musika ang gusto mo?",
+            "translation": "What music do you like?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Tumugtog si Kuya ng gitara.",
+            "options": [
+              "Let's go for a walk this afternoon.",
+              "Was the film good?",
+              "My older brother played the guitar."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "tuwing",
+              "gitara",
+              "mahilig"
+            ],
+            "sentence": "May ___ ka ba?",
+            "answerIndex": 1,
+            "translation": "Do you have a guitar?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sing",
+            "answers": [
+              "kumanta"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Games and films",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "hobby",
+            "options": [
+              "maglakad",
+              "gitara",
+              "musika",
+              "libangan"
+            ],
+            "promptLang": "en",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "basketbol",
+            "options": [
+              "walk",
+              "film",
+              "basketball",
+              "guitar"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "tuwing",
+            "options": [
+              "music",
+              "every",
+              "walk",
+              "played music"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "hobby",
+                "tl": "libangan"
+              },
+              {
+                "en": "basketball",
+                "tl": "basketbol"
+              },
+              {
+                "en": "every",
+                "tl": "tuwing"
+              },
+              {
+                "en": "film",
+                "tl": "pelikula"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Nag-aaral is the present (is studying). The future keeps m-: mag-aaral.",
+              "Nag-aral is the past (studied), but this is tomorrow."
+            ],
+            "options": [
+              "Mag-aaral",
+              "Nag-aaral",
+              "Nag-aral"
+            ],
+            "sentence": "___ ako ng Tagalog bukas.",
+            "answerIndex": 0,
+            "translation": "I'll study Tagalog tomorrow."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "incompleted",
+            "root": "lakad",
+            "affix": "mag",
+            "answers": [
+              "naglalakad"
+            ],
+            "mistakes": [
+              {
+                "why": "Naglakad is the past (walked). A habit, every morning, takes the ongoing form.",
+                "answer": "naglakad"
+              },
+              {
+                "why": "Maglalakad is the future (will walk). A habit takes the ongoing form.",
+                "answer": "maglalakad"
+              }
+            ],
+            "sentence": "___ si Lolo tuwing umaga.",
+            "translation": "Grandpa walks every morning."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "pelikula",
+              "tuwing",
+              "musika"
+            ],
+            "sentence": "Nanonood kami ng sine ___ Biyernes.",
+            "answerIndex": 1,
+            "translation": "We watch a movie every Friday."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "maganda",
+              "ba",
+              "ang",
+              "pelikula"
+            ],
+            "prompt": "Was the film good?",
+            "promptLang": "en",
+            "distractors": [
+              "sumayaw",
+              "si",
+              "Ate"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "maglakad",
+            "answers": [
+              "walk",
+              "go for a walk"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What's your hobby?",
+                "tl": "Ano ang libangan mo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Ayaw ko ng maanghang.",
+              "Naglalaro ako ng basketbol.",
+              "Nasa botika ang nars."
+            ],
+            "replyEn": "I play basketball.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Filipinos",
+              "love",
+              "basketball"
+            ],
+            "prompt": "Mahilig sa basketbol ang mga Pilipino.",
+            "alternates": [
+              [
+                "Filipinos",
+                "are",
+                "into",
+                "basketball"
+              ],
+              [
+                "Filipinos",
+                "are",
+                "fond",
+                "of",
+                "basketball"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "my",
+              "older",
+              "brother"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Maglakad tayo mamayang hapon.",
+            "translation": "Let's go for a walk this afternoon."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "every",
+            "answers": [
+              "tuwing"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

@@ -189,6 +189,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "hinga",
+      "affix": "magpa",
+      "en": "take a rest",
+      "forms": {
+        "infinitive": [
+          "magpahinga"
+        ],
+        "completed": [
+          "nagpahinga"
+        ],
+        "incompleted": [
+          "nagpapahinga"
+        ],
+        "contemplated": [
+          "magpapahinga"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "hugas",
       "affix": "an",
       "en": "wash",
@@ -307,6 +328,30 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "kanta",
+      "affix": "um",
+      "en": "sing",
+      "forms": {
+        "infinitive": [
+          "kumanta"
+        ],
+        "completed": [
+          "kumanta"
+        ],
+        "incompleted": [
+          "kumakanta"
+        ],
+        "contemplated": [
+          "kakanta"
+        ],
+        "recent": [
+          "kakakanta"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "kilala",
       "affix": "ma_obj",
       "en": "meet (for the first time)",
@@ -353,6 +398,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "lakad",
+      "affix": "mag",
+      "en": "walk",
+      "forms": {
+        "infinitive": [
+          "maglakad"
+        ],
+        "completed": [
+          "naglakad"
+        ],
+        "incompleted": [
+          "naglalakad"
+        ],
+        "contemplated": [
+          "maglalakad"
+        ],
+        "recent": [
+          "kalalakad",
+          "kakalakad"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "laro",
       "affix": "mag",
       "en": "play",
@@ -372,6 +442,31 @@
         "recent": [
           "kalalaro",
           "kakalaro"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "linis",
+      "affix": "mag",
+      "en": "clean",
+      "forms": {
+        "infinitive": [
+          "maglinis"
+        ],
+        "completed": [
+          "naglinis"
+        ],
+        "incompleted": [
+          "naglilinis"
+        ],
+        "contemplated": [
+          "maglilinis"
+        ],
+        "recent": [
+          "kalilinis",
+          "kakalinis"
         ]
       },
       "irregular": [],
@@ -500,6 +595,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "pasyal",
+      "affix": "mang",
+      "en": "go out",
+      "forms": {
+        "infinitive": [
+          "mamasyal"
+        ],
+        "completed": [
+          "namasyal"
+        ],
+        "incompleted": [
+          "namamasyal"
+        ],
+        "contemplated": [
+          "mamamasyal"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "patay",
       "affix": "in",
       "en": "turn off",
@@ -617,6 +733,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "sayaw",
+      "affix": "um",
+      "en": "dance",
+      "forms": {
+        "infinitive": [
+          "sumayaw"
+        ],
+        "completed": [
+          "sumayaw"
+        ],
+        "incompleted": [
+          "sumasayaw"
+        ],
+        "contemplated": [
+          "sasayaw"
+        ],
+        "recent": [
+          "kasasayaw",
+          "kakasayaw"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "simula",
       "affix": "mag",
       "en": "start",
@@ -708,6 +849,31 @@
         ],
         "contemplated": [
           "magpapatingin"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "tugtog",
+      "affix": "um",
+      "en": "play music",
+      "forms": {
+        "infinitive": [
+          "tumugtog"
+        ],
+        "completed": [
+          "tumugtog"
+        ],
+        "incompleted": [
+          "tumutugtog"
+        ],
+        "contemplated": [
+          "tutugtog"
+        ],
+        "recent": [
+          "katutugtog",
+          "kakatugtog"
         ]
       },
       "irregular": [],

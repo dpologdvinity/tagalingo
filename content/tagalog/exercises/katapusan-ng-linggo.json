@@ -1,0 +1,551 @@
+{
+  "skill": "katapusan-ng-linggo",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Weekend plans",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "weekend",
+            "options": [
+              "maglinis",
+              "katapusan ng linggo",
+              "regalo",
+              "mall"
+            ],
+            "promptLang": "en",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "mamasyal",
+            "options": [
+              "clean",
+              "gift",
+              "go out",
+              "mall"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "magpahinga",
+            "options": [
+              "clean",
+              "take a rest",
+              "go out",
+              "maybe"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "weekend",
+                "tl": "katapusan ng linggo"
+              },
+              {
+                "en": "go out",
+                "tl": "mamasyal"
+              },
+              {
+                "en": "mall",
+                "tl": "mall"
+              },
+              {
+                "en": "take a rest",
+                "tl": "magpahinga"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Nagluto ako ng manok.",
+            "answers": [
+              [
+                "magluluto",
+                "ako",
+                "ng",
+                "manok"
+              ]
+            ],
+            "sourceEn": "I cooked chicken.",
+            "distractors": [
+              "magluto",
+              "nagluto",
+              "nagluluto"
+            ],
+            "instruction": "Make it future: “I will cook chicken.”"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "magpahinga",
+              "mall",
+              "mamasyal"
+            ],
+            "sentence": "Pumunta kami sa ___ kahapon.",
+            "answerIndex": 1,
+            "translation": "We went to the mall yesterday."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "magpapahinga",
+              "lang",
+              "ako",
+              "sa",
+              "bahay"
+            ],
+            "prompt": "I'll just rest at home.",
+            "promptLang": "en",
+            "distractors": [
+              "maglinis",
+              "ng",
+              "Sabado"
+            ]
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "maglinis",
+            "answers": [
+              "clean",
+              "clean up",
+              "tidy up"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Are you free this weekend?",
+                "tl": "Libre ka ba sa katapusan ng linggo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Hindi, maglilinis ako ng bahay.",
+              "Nasa kanto ang jeep.",
+              "Malamig ang kape."
+            ],
+            "replyEn": "No, I'm cleaning the house.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "do",
+              "you",
+              "want",
+              "to",
+              "go",
+              "out",
+              "tomorrow"
+            ],
+            "prompt": "Gusto mo bang mamasyal bukas?",
+            "alternates": [
+              [
+                "would",
+                "you",
+                "like",
+                "to",
+                "go",
+                "out",
+                "tomorrow"
+              ],
+              [
+                "do",
+                "you",
+                "want",
+                "to",
+                "hang",
+                "out",
+                "tomorrow"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "let's",
+              "clean",
+              "the"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Maglinis tayo ng bahay sa Sabado.",
+            "translation": "Let's clean the house on Saturday."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Baka umulan mamaya.",
+            "options": [
+              "Sorry. Maybe next time.",
+              "Okay, I'll come.",
+              "It might rain later."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "maybe",
+            "answers": [
+              "baka"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Party invitations",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "birthday",
+            "options": [
+              "sa susunod na lang",
+              "kaarawan",
+              "maglinis",
+              "magpahinga"
+            ],
+            "promptLang": "en",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "handaan",
+            "options": [
+              "too bad",
+              "maybe",
+              "clean",
+              "party"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "sige",
+            "options": [
+              "gift",
+              "go out",
+              "okay",
+              "take a rest"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "birthday",
+                "tl": "kaarawan"
+              },
+              {
+                "en": "party",
+                "tl": "handaan"
+              },
+              {
+                "en": "okay",
+                "tl": "sige"
+              },
+              {
+                "en": "too bad",
+                "tl": "sayang"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Tayo would include you, but you aren't a student.",
+              "Sila means “they”, not “we”.",
+              null
+            ],
+            "options": [
+              "tayo",
+              "sila",
+              "kami"
+            ],
+            "sentence": "Hindi ka estudyante. Estudyante ___.",
+            "answerIndex": 2,
+            "translation": "You're not a student. We are."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kami-tayo"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Magpahinga",
+              "Maglinis",
+              "Sige"
+            ],
+            "sentence": "___, pupunta ako.",
+            "answerIndex": 2,
+            "translation": "Okay, I'll come."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "sayang",
+              "hindi",
+              "ako",
+              "puwede",
+              "sa",
+              "Sabado"
+            ],
+            "prompt": "Too bad, I can't make it on Saturday.",
+            "promptLang": "en",
+            "distractors": [
+              "kaarawan",
+              "ni",
+              "Lola"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sa susunod na lang",
+            "answers": [
+              "maybe next time",
+              "next time",
+              "some other time"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "We're having a party at our house on Saturday. Will you come?",
+                "tl": "May handaan sa bahay namin sa Sabado. Pupunta ka ba?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Naglalakad si Lolo tuwing umaga.",
+              "Sayang, hindi ako puwede. Sa susunod na lang.",
+              "Malamig sa Baguio."
+            ],
+            "replyEn": "Too bad, I can't make it. Maybe next time.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "it's",
+              "Grandma's",
+              "birthday",
+              "on",
+              "Sunday"
+            ],
+            "prompt": "Kaarawan ni Lola sa Linggo.",
+            "alternates": [
+              [
+                "Grandma's",
+                "birthday",
+                "is",
+                "on",
+                "Sunday"
+              ],
+              [
+                "Grandma's",
+                "birthday",
+                "is",
+                "Sunday"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "too",
+              "bad",
+              "I"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "May handaan sa bahay namin sa Sabado.",
+            "translation": "There's a party at our house on Saturday."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kami-tayo"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Pasensya na. Sa susunod na lang.",
+            "options": [
+              "Do you want to go out tomorrow?",
+              "We went to the mall yesterday.",
+              "Sorry. Maybe next time."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "maglinis",
+              "regalo",
+              "sige"
+            ],
+            "sentence": "May ___ ako para sa iyo.",
+            "answerIndex": 1,
+            "translation": "I have a gift for you."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "okay",
+            "answers": [
+              "sige"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

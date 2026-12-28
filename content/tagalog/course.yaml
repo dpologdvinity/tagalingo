@@ -2889,6 +2889,284 @@ units:
               - [B, "Oo, salamat. Inaantok pa ako.", "Yes, thanks. I'm still sleepy."]
             wrong: [Malakas ang hangin sa labas., Masakit ang paa ko.]
 
+  - slug: libangan
+    title: Libangan
+    subtitle: Share your hobbies and make weekend plans.
+    color: "#A23B52"
+    skills:
+      - slug: mga-hilig
+        title: Mga Hilig
+        emoji: "🎨"
+        description: Hobbies and what you love doing
+        lessons:
+          - title: Music and dance
+            words: [mahilig, musika, kumanta, sumayaw, tumugtog, gitara]
+            uses: [um-aspect]
+          - title: Games and films
+            words: [libangan, basketbol, tuwing, pelikula, maglakad]
+            uses: [mag-aspect]
+        words:
+          - {
+              tl: mahilig,
+              en: fond of,
+              accept: [keen on, into],
+              pos: adjective,
+              note: "Mahilig sa + a thing: Mahilig ako sa musika. Mahilig + a verb: Mahilig kumanta si Lola.",
+              ex: ["Mahilig ako sa musika.", "I love music."],
+              exAccept: ["I'm into music.", "I'm fond of music.", "I like music."],
+            }
+          - {
+              tl: musika,
+              en: music,
+              pos: noun,
+              ex: ["Anong musika ang gusto mo?", "What music do you like?"],
+              exAccept: ["What kind of music do you like?"],
+              pic: 🎵,
+            }
+          - {
+              tl: kumanta,
+              en: sing,
+              accept: [sang],
+              pos: verb,
+              ex: ["Mahilig kumanta si Lola.", "Grandma loves to sing."],
+              exAccept: ["Grandma loves singing.", "Grandma likes to sing.", "Grandmother loves to sing."],
+              pic: 🎤,
+            }
+          - {
+              tl: sumayaw,
+              en: danced,
+              accept: [dance],
+              pos: verb,
+              ex: ["Sumayaw si Ate sa paaralan.", "My older sister danced at school."],
+              exAccept: ["Ate danced at school.", "My big sister danced at school."],
+              pic: 💃,
+            }
+          - {
+              tl: tumugtog,
+              en: played music,
+              accept: [play music, played an instrument, play an instrument],
+              pos: verb,
+              note: "Use tumugtog for instruments and maglaro for games and sports.",
+              ex: ["Tumugtog si Kuya ng gitara.", "My older brother played the guitar."],
+              exAccept:
+                ["Kuya played the guitar.", "My big brother played the guitar.", "My older brother played guitar."],
+            }
+          - {
+              tl: gitara,
+              en: guitar,
+              pos: noun,
+              ex: ["May gitara ka ba?", "Do you have a guitar?"],
+              exAccept: ["Have you got a guitar?"],
+              pic: 🎸,
+            }
+          - {
+              tl: libangan,
+              en: hobby,
+              accept: [pastime],
+              pos: noun,
+              ex: ["Ano ang libangan mo?", "What's your hobby?"],
+              exAccept: ["What is your hobby?", "What do you do for fun?"],
+            }
+          - {
+              tl: basketbol,
+              en: basketball,
+              pos: noun,
+              ex: ["Mahilig sa basketbol ang mga Pilipino.", "Filipinos love basketball."],
+              exAccept: ["Filipinos are into basketball.", "Filipinos are fond of basketball."],
+              pic: 🏀,
+            }
+          - {
+              tl: tuwing,
+              en: every,
+              accept: [whenever, every time],
+              pos: particle,
+              ex: ["Nanonood kami ng sine tuwing Biyernes.", "We watch a movie every Friday."],
+              exAccept: ["We watch movies every Friday.", "We go to the movies every Friday."],
+            }
+          - {
+              tl: pelikula,
+              en: film,
+              accept: [movie],
+              pos: noun,
+              note: "Sine is the cinema or a movie you go out to see; pelikula is the film itself.",
+              ex: ["Maganda ba ang pelikula?", "Was the film good?"],
+              exAccept: ["Is the film good?", "Was the movie good?", "Is the movie good?"],
+              pic: 🎬,
+            }
+          - {
+              tl: maglakad,
+              en: walk,
+              accept: [go for a walk],
+              pos: verb,
+              ex: ["Maglakad tayo mamayang hapon.", "Let's go for a walk this afternoon."],
+              exAccept: ["Let's take a walk this afternoon.", "Let's walk this afternoon."],
+              pic: 🚶,
+            }
+        tips:
+          - "Mahilig sa + a thing says what you're into: Mahilig ako sa musika (I love music). Mahilig + a verb says what you love doing: Mahilig kumanta si Lola (Grandma loves to sing)."
+          - "Tumugtog is for playing music. For games and sports, use maglaro: Naglalaro kami ng basketbol (We play basketball)."
+          - "Tuwing + a day or time means every: tuwing Sabado (every Saturday), tuwing umaga (every morning)."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Mahilig ka bang kumanta?", "Do you like singing?"]
+              - [B, "Oo! Kumakanta ako sa simbahan.", "Yes! I sing at church."]
+            wrong: [May lagnat si Lola., Malamig sa Baguio.]
+          - lesson: 2
+            lines:
+              - [A, "Ano ang libangan mo?", "What's your hobby?"]
+              - [B, "Naglalaro ako ng basketbol.", "I play basketball."]
+            wrong: [Ayaw ko ng maanghang., Nasa botika ang nars.]
+        verbs:
+          - { root: kanta, en: sing, affixes: [um] }
+          - { root: sayaw, en: dance, affixes: [um] }
+          - { root: tugtog, en: play music, affixes: [um] }
+          - { root: lakad, en: walk, affixes: [mag] }
+
+      - slug: katapusan-ng-linggo
+        title: Katapusan ng Linggo
+        emoji: "🏖️"
+        description: Weekend plans and party invitations
+        lessons:
+          - title: Weekend plans
+            words: [katapusan ng linggo, mamasyal, mall, magpahinga, maglinis, baka]
+            uses: [mag-aspect]
+          - title: Party invitations
+            words: [kaarawan, handaan, sige, sayang, sa susunod na lang, regalo]
+            uses: [kami-tayo]
+        words:
+          - {
+              tl: katapusan ng linggo,
+              en: weekend,
+              accept: [the weekend],
+              pos: phrase,
+              note: "Literally “end of the week”. Many people just say weekend.",
+              ex: ["Libre ka ba sa katapusan ng linggo?", "Are you free this weekend?"],
+              exAccept: ["Are you free on the weekend?", "Are you free at the weekend?"],
+            }
+          - {
+              tl: mamasyal,
+              en: go out,
+              accept: [go for a stroll, hang out, stroll],
+              pos: verb,
+              note: "Going out for fun: a walk in the park, a trip to the mall or a drive.",
+              ex: ["Gusto mo bang mamasyal bukas?", "Do you want to go out tomorrow?"],
+              exAccept: ["Would you like to go out tomorrow?", "Do you want to hang out tomorrow?"],
+            }
+          - {
+              tl: mall,
+              en: mall,
+              accept: [shopping mall],
+              pos: noun,
+              note: "A trip to the mall is a favourite weekend outing in the Philippines.",
+              ex: ["Pumunta kami sa mall kahapon.", "We went to the mall yesterday."],
+              pic: 🛍️,
+            }
+          - {
+              tl: magpahinga,
+              en: take a rest,
+              accept: [rest, relax],
+              pos: verb,
+              note: "The verb for pahinga (rest).",
+              ex: ["Pagod ka na. Magpahinga ka na.", "You're tired. Get some rest."],
+              exAccept: ["You're tired. Go and rest.", "You are tired. Get some rest.", "You're tired. Take a rest."],
+            }
+          - {
+              tl: maglinis,
+              en: clean,
+              accept: [clean up, tidy up],
+              pos: verb,
+              ex: ["Maglinis tayo ng bahay sa Sabado.", "Let's clean the house on Saturday."],
+              pic: 🧹,
+            }
+          - {
+              tl: baka,
+              en: maybe,
+              accept: [might, perhaps],
+              pos: adverb,
+              note: "Baka + a verb says something might happen, often something you'd rather avoid.",
+              ex: ["Baka umulan mamaya.", "It might rain later."],
+              exAccept: ["Maybe it'll rain later.", "It may rain later."],
+            }
+          - {
+              tl: kaarawan,
+              en: birthday,
+              pos: noun,
+              note: "In everyday speech many people just say birthday.",
+              ex: ["Kaarawan ni Lola sa Linggo.", "It's Grandma's birthday on Sunday."],
+              exAccept: ["Grandma's birthday is on Sunday.", "Grandma's birthday is Sunday."],
+              pic: 🎂,
+            }
+          - {
+              tl: handaan,
+              en: party,
+              accept: [celebration, feast],
+              pos: noun,
+              note: "From handa, the food prepared for a celebration.",
+              ex: ["May handaan sa bahay namin sa Sabado.", "There's a party at our house on Saturday."],
+              exAccept:
+                ["We're having a party at our house on Saturday.", "There is a party at our house on Saturday."],
+              pic: 🎉,
+            }
+          - {
+              tl: sige,
+              en: okay,
+              accept: [sure, all right, alright, ok],
+              pos: particle,
+              note: "Sige also ends a conversation: Sige, ingat! (Okay, take care!)",
+              ex: ["Sige, pupunta ako.", "Okay, I'll come."],
+              exAccept: ["Sure, I'll come.", "Okay, I'll go.", "Sure, I'll go.", "All right, I'll come."],
+            }
+          - {
+              tl: sayang,
+              en: too bad,
+              accept: [what a shame, what a pity],
+              pos: phrase,
+              ex: ["Sayang, hindi ako puwede sa Sabado.", "Too bad, I can't make it on Saturday."],
+              exAccept: ["What a shame, I can't make it on Saturday.", "Too bad, I can't on Saturday."],
+            }
+          - {
+              tl: sa susunod na lang,
+              en: maybe next time,
+              accept: [next time, some other time],
+              pos: phrase,
+              ex: ["Pasensya na. Sa susunod na lang.", "Sorry. Maybe next time."],
+              exAccept: ["Sorry about that. Maybe next time.", "Sorry. Next time."],
+            }
+          - {
+              tl: regalo,
+              en: gift,
+              accept: [present],
+              pos: noun,
+              ex: ["May regalo ako para sa iyo.", "I have a gift for you."],
+              exAccept: ["I have a present for you.", "I've got a present for you.", "I've got a gift for you."],
+              pic: 🎁,
+            }
+        tips:
+          - "Katapusan ng linggo means “end of the week”. In everyday speech many Filipinos just say weekend."
+          - "Sige means okay or sure. It also closes a conversation: Sige, ingat! (Okay, take care!)"
+          - "To turn down an invitation kindly, say Sayang! or Pasensya na, then Sa susunod na lang (Maybe next time)."
+          - "Baka + a verb means something might happen: Baka umulan mamaya (It might rain later)."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Libre ka ba sa katapusan ng linggo?", "Are you free this weekend?"]
+              - [B, "Hindi, maglilinis ako ng bahay.", "No, I'm cleaning the house."]
+            wrong: [Malamig ang kape., Nasa kanto ang jeep.]
+          - lesson: 2
+            lines:
+              - [
+                  A,
+                  "May handaan sa bahay namin sa Sabado. Pupunta ka ba?",
+                  "We're having a party at our house on Saturday. Will you come?",
+                ]
+              - [B, "Sayang, hindi ako puwede. Sa susunod na lang.", "Too bad, I can't make it. Maybe next time."]
+            wrong: [Malamig sa Baguio., Naglalakad si Lolo tuwing umaga.]
+        verbs:
+          - { root: pasyal, en: go out, affixes: [mang] }
+          - { root: hinga, en: take a rest, affixes: [magpa] }
+          - { root: linis, en: clean, affixes: [mag] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read
