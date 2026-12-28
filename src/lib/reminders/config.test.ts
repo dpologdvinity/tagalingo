@@ -16,8 +16,9 @@ describe("vapidFromEnv", () => {
       config: { publicKey, privateKey, subject: "mailto:hello@example.org" },
       warnings: [],
     });
-    expect(vapidFromEnv({ ...full, VAPID_SUBJECT: "https://tagalingo.example" }).config?.subject).toBe(
-      "https://tagalingo.example",
+    // The documented production value: the site itself, so no personal address goes to the push services.
+    expect(vapidFromEnv({ ...full, VAPID_SUBJECT: "https://tagalingo.fly.dev" }).config?.subject).toBe(
+      "https://tagalingo.fly.dev",
     );
   });
 

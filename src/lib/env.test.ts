@@ -204,3 +204,21 @@ describe("VAPID keys", () => {
     expect(result.warnings).toEqual(["VAPID_PRIVATE_KEY, VAPID_SUBJECT: missing; reminders are off"]);
   });
 });
+
+describe("CRON_SECRET", () => {
+  it("is optional: the cron route stays closed without it", () => {
+    const result = parseEnv(prod);
+    expect(result.ok && result.env.CRON_SECRET).toBeUndefined();
+  });
+
+  it("is used when it is long enough to resist guessing", () => {
+    const result = parseEnv({ ...prod, CRON_SECRET: "c".repeat(32) });
+    expect(result.ok && result.env.CRON_SECRET).toBe("c".repeat(32));
+  });
+
+  it("is ignored, with a warning that doesn't echo it, when short", () => {
+    const result = parseEnv({ ...prod, CRON_SECRET: "short-secret" });
+    expect(result.ok && result.env.CRON_SECRET).toBeUndefined();
+    expect(result.warnings).toEqual(["CRON_SECRET: must be at least 32 characters; the cron route stays closed"]);
+  });
+});
