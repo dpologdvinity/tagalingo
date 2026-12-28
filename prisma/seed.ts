@@ -39,6 +39,7 @@ import { SHOP_ITEMS } from "../src/lib/game/shop";
 import { addDays, dayKey, dayKeyDaysAgo, instantOnDayAgo, withinToday } from "../src/lib/game/streak";
 import { hash, rng } from "../src/lib/random";
 import { DEMO_ACCOUNT } from "../src/lib/demo";
+import { suggestUsername } from "../src/lib/social/username";
 
 const { email: DEMO_EMAIL, password: DEMO_PASSWORD } = DEMO_ACCOUNT;
 
@@ -112,6 +113,7 @@ async function seedDemoLearner(now: Date, timezone: string) {
     data: {
       email: DEMO_EMAIL,
       name: "Demo Learner",
+      username: "demo_learner",
       passwordHash,
       isReviewer: true,
       timezone,
@@ -414,6 +416,7 @@ async function seedRivals(now: Date): Promise<string[]> {
           .replace(/[^a-z ]/g, "")
           .replace(/ /g, ".")}@example.com`,
         name,
+        username: suggestUsername(name, 100 + i),
         passwordHash,
         avatarHue: (i * 47) % 360,
         dailyGoalXp: [10, 20, 30, 50][i % 4],
@@ -504,6 +507,31 @@ async function seedLeague(demo: { id: string }, rivalIds: string[], now: Date) {
   });
 }
 
+/**
+ * Friends: the demo follows four league rivals (so the Friends board and feed have people) and one rival
+ * follows the demo back. Two followed rivals have recent achievements to show in the feed; the league
+ * promotion of the first one comes from `seedLeague`. Their unlock rows carry no gems: rivals never sign in.
+ */
+async function seedFriends(demo: { id: string }, rivalIds: string[], now: Date) {
+  const followed = rivalIds.slice(0, 4);
+  await prisma.follow.createMany({
+    data: [
+      ...followed.map((followeeId, i) => ({
+        followerId: demo.id,
+        followeeId,
+        createdAt: new Date(now.getTime() - (i + 1) * DAY),
+      })),
+      { followerId: rivalIds[4], followeeId: demo.id, createdAt: new Date(now.getTime() - 2 * DAY) },
+    ],
+  });
+  await prisma.achievementUnlock.createMany({
+    data: [
+      { userId: followed[0], achievementKey: "wildfire", tier: 3, unlockedAt: new Date(now.getTime() - 1 * DAY) },
+      { userId: followed[1], achievementKey: "sage", tier: 2, unlockedAt: new Date(now.getTime() - 3 * DAY) },
+    ],
+  });
+}
+
 /** Refuse to wipe a database that holds real learners, unless explicitly forced. */
 async function assertSafeToWipe() {
   const real = await prisma.user.count({
@@ -535,13 +563,15 @@ async function main() {
   const verbTables = await importVerbTables(prisma, course, CONTENT_DIR);
   const reviewed = await importApprovedExercises(prisma, CONTENT_DIR);
   if (demo) await seedDemoRewards(demo, now, timezone);
+  // Rivals and the demo's follows come before its achievements, which count what it follows (Friendly).
+  const rivalIds = withDemo ? await seedRivals(now) : [];
+  if (demo) await seedFriends(demo, rivalIds, now);
   if (demo) await seedDemoAchievements(demo, now, timezone);
 
   // Anything without reviewed content starts life as stub drafts in the Studio review queue.
   const { drafts } = await generateDraftsForEmptyLessons(prisma, course);
 
-  if (demo) await seedLeague(demo, await seedRivals(now), now);
-  else if (withDemo) await seedRivals(now);
+  if (demo) await seedLeague(demo, rivalIds, now);
 
   const approved = await prisma.exercise.count({ where: { status: "APPROVED" } });
   const patterns = await prisma.grammarPattern.count();
