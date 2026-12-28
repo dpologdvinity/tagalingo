@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { Button, ButtonLink } from "@/components/ui";
 import { listWords } from "@/server/words";
 import { requireUser } from "@/server/session";
-import { WordList } from "./word-list";
+import { WordList, type ListWord } from "./word-list";
 
 export const metadata: Metadata = { title: "Words" };
 
@@ -15,6 +15,20 @@ export default async function WordsPage() {
   const user = await requireUser();
   const words = await listWords(user.id, new Date());
   const weak = words.filter((w) => w.label === "weak").length;
+  // Skills go once, rows carry an index: a long list repeats nothing per row.
+  const skills = [...new Map(words.map((w) => [w.skill.slug, w.skill])).values()];
+  const rows: ListWord[] = words.map((w) => ({
+    id: w.id,
+    tagalog: w.tagalog,
+    english: w.english,
+    partOfSpeech: w.partOfSpeech,
+    pic: w.pic,
+    skill: skills.findIndex((k) => k.slug === w.skill.slug),
+    label: w.label,
+    strength: w.strength,
+    learnedAt: w.learnedAt.getTime(),
+    ...(w.verbForm ? { verbForm: w.verbForm } : {}),
+  }));
 
   return (
     <div className="space-y-6">
@@ -46,7 +60,7 @@ export default async function WordsPage() {
               </>
             )}
           </div>
-          <WordList words={words.map((w) => ({ ...w, learnedAt: w.learnedAt.getTime() }))} />
+          <WordList words={rows} skills={skills} />
         </>
       )}
     </div>
