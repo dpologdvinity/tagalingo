@@ -31,8 +31,7 @@ export const CHALLENGE = {
 } as const;
 
 export type FinishCheck =
-  | { ok: true; score: number; capped: boolean }
-  | { ok: false; code: "too_early" | "too_late" | "invalid" };
+  { ok: true; score: number; capped: boolean } | { ok: false; code: "too_early" | "too_late" | "invalid" };
 
 /** Judge a finish: timing against the server-recorded start, then cap the claimed score. */
 export function validateFinish(input: {

@@ -91,6 +91,8 @@ describe("loadAchievementStats", () => {
       leagueWins: 0,
       leagueTier: 0,
       following: 0,
+      challengeBest: 0,
+      boosts: 0,
     });
   });
 
