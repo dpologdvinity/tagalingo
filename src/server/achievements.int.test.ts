@@ -93,6 +93,7 @@ describe("loadAchievementStats", () => {
       following: 0,
       challengeBest: 0,
       boosts: 0,
+      crownedUnits: 0,
     });
   });
 

@@ -20,7 +20,8 @@ export type GemReason =
   | "HEART_REFILL"
   | "ACHIEVEMENT"
   | "LEAGUE"
-  | "XP_BOOST";
+  | "XP_BOOST"
+  | "CHECKPOINT";
 
 /** Learner-facing label for each ledger reason (the shop's "Recent gems" list). */
 export const GEM_REASON_LABEL: Record<GemReason, string> = {
@@ -33,10 +34,14 @@ export const GEM_REASON_LABEL: Record<GemReason, string> = {
   ACHIEVEMENT: "Achievement unlocked",
   LEAGUE: "League podium",
   XP_BOOST: "Bought Double XP",
+  CHECKPOINT: "Unit checkpoint",
 };
 
 /** Tunable earning numbers. Pinned by a test so a change is deliberate. */
 export const GEM_RULES = { lesson: 5, perfect: 3, lessonDailyCap: 40 } as const;
+
+/** Gems for passing a unit's checkpoint the first time. Outside the daily lesson cap: it pays once per unit, ever. */
+export const CHECKPOINT_GEMS = 20;
 
 /** Streak lengths that pay a one-time bonus, ascending. */
 export const STREAK_MILESTONES = [
@@ -53,6 +58,8 @@ export type GemCredit = { reason: GemReason; sourceKey: string; amount: number; 
 export const lessonKey = (lessonId: string, day: string): string => `lesson:${lessonId}:${day}`;
 /** Key for the perfect-lesson credit of `lessonId` on local `day`. */
 export const perfectKey = (lessonId: string, day: string): string => `perfect:${lessonId}:${day}`;
+/** Key for the one-time checkpoint bonus of `unitId`. */
+export const checkpointKey = (unitId: string): string => `checkpoint:${unitId}`;
 /** Key for claiming quest `key` on local `day`. */
 export const questKey = (day: string, key: string): string => `quest:${day}:${key}`;
 /** Key for the streak milestone at `days` (once ever). */
@@ -108,4 +115,14 @@ export function milestoneCredits(input: { streak: number; paidKeys: ReadonlySet<
       label: `${m.days}-day streak milestone`,
     }),
   );
+}
+
+/** The one-time bonus for crowning a unit; the ledger drops it if `unitId` was already paid. */
+export function checkpointCredit(unitId: string, unitTitle: string): GemCredit {
+  return {
+    reason: "CHECKPOINT",
+    sourceKey: checkpointKey(unitId),
+    amount: CHECKPOINT_GEMS,
+    label: `Unit checkpoint: ${unitTitle}`,
+  };
 }
