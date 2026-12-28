@@ -48,7 +48,7 @@ describe("subscribeToReminders", () => {
     });
     expect(await subscribeToReminders(userId, browserSub(), "25:00")).toEqual({
       ok: false,
-      error: "Pick a time for the reminder.",
+      error: "Pick a time from 00:00 to 23:00.",
     });
     expect(await db.pushSubscription.count({ where: { userId } })).toBe(0);
   });
@@ -91,7 +91,9 @@ describe("turning reminders off and changing the time", () => {
     await subscribeToReminders(userId, browserSub(), "19:00");
     expect(await setReminderTime(userId, "06:30")).toEqual({ ok: true });
     expect(await reminderSettings(userId)).toMatchObject({ minutes: 390 });
-    expect(await setReminderTime(userId, "6:30pm")).toEqual({ ok: false, error: "Pick a time for the reminder." });
+    expect(await setReminderTime(userId, "6:30pm")).toEqual({ ok: false, error: "Pick a time from 00:00 to 23:00." });
+    // After 23:00 the scheduler might not run again before midnight.
+    expect(await setReminderTime(userId, "23:30")).toEqual({ ok: false, error: "Pick a time from 00:00 to 23:00." });
   });
 });
 

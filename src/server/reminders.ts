@@ -21,7 +21,7 @@ export const MAX_SUBSCRIPTIONS_PER_LEARNER = 10;
 
 export type ReminderResult = { ok: true } | { ok: false; error: string };
 
-const BAD_TIME: ReminderResult = { ok: false, error: "Pick a time for the reminder." };
+const BAD_TIME: ReminderResult = { ok: false, error: "Pick a time from 00:00 to 23:00." };
 
 /** Count one change against the learner's allowance; the refusal to show when it is spent. */
 async function spend(userId: string): Promise<ReminderResult | null> {

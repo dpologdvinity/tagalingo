@@ -13,7 +13,7 @@ import { setReminderTimeAction, turnOffRemindersAction, turnOnRemindersAction } 
 import { Button } from "@/components/ui";
 import { registerServiceWorker, SERVICE_WORKER_ENABLED } from "@/components/service-worker-register";
 import { applicationServerKey, isSameKey } from "@/lib/reminders/browser-key";
-import { formatReminderTime } from "@/lib/reminders/schedule";
+import { formatReminderTime, LATEST_REMINDER_MINUTES } from "@/lib/reminders/schedule";
 
 type Support = "checking" | "demo" | "unsupported" | "development" | "denied" | "ready";
 
@@ -179,12 +179,15 @@ export function ReminderSettings(props: {
             <label className="block">
               <span className="mb-1 block font-bold">Reminder time</span>
               <span id="reminder-time-hint" className="mb-2 block text-sm text-ink-soft">
-                At or soon after this time, in your timezone ({props.timezone.replace(/_/g, " ")}).
+                At or soon after this time, in your timezone ({props.timezone.replace(/_/g, " ")}). Any time up to
+                23:00.
               </span>
               <input
                 type="time"
                 name="reminderTime"
                 required
+                min="00:00"
+                max={formatReminderTime(LATEST_REMINDER_MINUTES)}
                 value={time}
                 onChange={(e) => {
                   setTime(e.target.value);
