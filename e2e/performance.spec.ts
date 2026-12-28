@@ -19,7 +19,8 @@ type Measurement = { label: string; path: string; jsKb: number; budgetKb: number
 
 /** Load `path` cold in a new context and sum the compressed size of every script it fetched. */
 async function measure(browser: Browser, path: string, prepare?: (page: Page) => Promise<void>) {
-  const context = await browser.newContext();
+  // No service worker: one that answers from its cache would report script sizes as unknown (-1), hiding growth.
+  const context = await browser.newContext({ serviceWorkers: "block" });
   const page = await context.newPage();
   if (prepare) await prepare(page);
   // A new page in the same context still shares the HTTP cache, so clear it after signing in.
@@ -75,6 +76,10 @@ test.describe("page weight", () => {
       { label: "Log in", path: "/login", budgetKb: 160 },
       // Measured 144 KB (shared app shell, no page code); budget is that plus 15%.
       { label: "Privacy policy", path: "/privacy", budgetKb: 166 },
+      // Measured 143 KB (settings PR: shared shell only); budget is that plus 15%.
+      { label: "Offline page", path: "/offline", budgetKb: 165 },
+      // Measured 151 KB (settings PR, demo learner); budget is that plus 15%.
+      { label: "Profile", path: "/profile", budgetKb: 174, prepare: logInAsDemo },
       { label: "Skill path", path: "/learn", budgetKb: 165, prepare: logInAsDemo },
       { label: "Lesson", path: `/lesson/${lesson.id}`, budgetKb: 170, prepare: logInAsDemo },
       // Measured 140 KB (rewards PR); budget is that plus 15%.
@@ -117,7 +122,6 @@ test.describe("page weight", () => {
       const { jsKb, requests } = await measure(browser, p.path, p.prepare);
       results.push({ label: p.label, path: p.path, jsKb, budgetKb: p.budgetKb, requests });
     }
-
     await testInfo.attach("page-weight.json", {
       body: JSON.stringify(results, null, 2),
       contentType: "application/json",
