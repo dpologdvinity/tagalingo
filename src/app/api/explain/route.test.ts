@@ -40,6 +40,12 @@ describe("POST /api/explain", () => {
     expect((await post({ ...body, requestId: "x".repeat(65) })).status).toBe(400);
     const notJson = await POST(new Request("http://localhost/api/explain", { method: "POST", body: "{" }));
     expect(notJson.status).toBe(400);
+    const huge = new Request("http://localhost/api/explain", {
+      method: "POST",
+      headers: { "content-length": "5000" },
+      body: JSON.stringify({ ...body, pad: "x".repeat(4900) }),
+    });
+    expect((await POST(huge)).status).toBe(413);
     expect(explainAnswer).not.toHaveBeenCalled();
   });
 
