@@ -1,19 +1,18 @@
 /**
- * Scheduled housekeeping: send the daily reminders that are due, and prune old cached explanations.
+ * Send the daily reminders that are due.
  * Safe to run at any interval and concurrently with itself (see src/lib/reminders/run.ts); on Fly it runs
  * hourly on a scheduled machine (README, "Daily reminders").
  *
  *   npm run reminders:send
  *   npm run reminders:send -- --outbox pushes.jsonl   # write each push to a file instead of sending it (tests)
  *
- * Without VAPID keys reminders are off and only the prune runs. Logs counts only, never endpoints or learners.
+ * Without VAPID keys reminders are off and it does nothing. Logs counts only, never endpoints or learners.
  */
 import "dotenv/config";
 import { appendFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { pruneOldExplanations } from "../src/lib/explain/prune";
 import { LOCAL_DATABASE_URL } from "../src/lib/env-defaults";
 import { vapidFromEnv } from "../src/lib/reminders/config";
 import { sendDueReminders, type PushSender } from "../src/lib/reminders/run";
@@ -35,7 +34,6 @@ async function main() {
     adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL || LOCAL_DATABASE_URL }),
   });
   try {
-    console.log(`explanations: pruned ${await pruneOldExplanations(prisma)}`);
     const { config, warnings } = vapidFromEnv(process.env);
     for (const w of warnings) console.warn(`[env] ${w}`);
     if (!config) {
