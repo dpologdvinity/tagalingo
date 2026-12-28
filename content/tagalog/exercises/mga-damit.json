@@ -96,8 +96,8 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "palda",
-              "sumbrero",
+              "magsuot",
+              "nagsuot",
               "sapatos"
             ],
             "sentence": "Nasaan ang ___ ko?",
@@ -137,9 +137,7 @@
             "answers": [
               "clothes",
               "clothing",
-              "dress",
-              "shirt",
-              "outfit"
+              "dress"
             ],
             "promptLang": "tl"
           },
@@ -221,8 +219,8 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "sapatos",
-              "pantalon",
+              "magdala",
+              "magsuot",
               "damit"
             ],
             "sentence": "Puti ang ___ niya.",
@@ -339,13 +337,13 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "Maliit",
+              "Masikip",
               "Maluwag",
-              "Masikip"
+              "Maliit"
             ],
-            "sentence": "___ ang palda ko.",
+            "sentence": "Malaki sa akin ang palda. ___ ito.",
             "answerIndex": 1,
-            "translation": "My skirt is loose."
+            "translation": "The skirt is big on me. It's loose."
           },
           "source": "STUB",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
@@ -477,13 +475,13 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "pera",
+              "isukat",
               "sukat",
-              "bahay"
+              "masikip"
             ],
-            "sentence": "May malaking ___ po ba kayo?",
+            "sentence": "Hindi ito ang ___ ko.",
             "answerIndex": 1,
-            "translation": "Do you have a large size?"
+            "translation": "This isn't my size."
           },
           "source": "STUB",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",

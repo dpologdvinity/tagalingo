@@ -92,7 +92,7 @@
           "payload": {
             "options": [
               "pinsan",
-              "tito",
+              "bunso",
               "panganay"
             ],
             "sentence": "Marami akong ___.",
@@ -228,11 +228,11 @@
             "options": [
               "panganay",
               "bunso",
-              "pinsan"
+              "kumain"
             ],
-            "sentence": "Ako ang ___.",
+            "sentence": "Ako ang ___ at si Mia ang bunso.",
             "answerIndex": 0,
-            "translation": "I'm the eldest."
+            "translation": "I'm the eldest and Mia is the youngest."
           },
           "source": "STUB",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
@@ -476,7 +476,7 @@
           "payload": {
             "options": [
               "Kamukha",
-              "Asawa",
+              "Apo",
               "Magulang"
             ],
             "sentence": "___ ni Ate si Bunso.",

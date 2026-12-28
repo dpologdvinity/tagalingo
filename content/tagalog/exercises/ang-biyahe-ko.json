@@ -96,8 +96,8 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "Nagbakasyon",
-              "Una",
+              "Sa wakas",
+              "Pagkatapos",
               "Naligaw"
             ],
             "sentence": "___ kami sa Maynila.",
@@ -231,8 +231,8 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "Una",
-              "Pagkatapos",
+              "Naligaw",
+              "Nagbakasyon",
               "Sa wakas"
             ],
             "sentence": "___, dumating din kami!",
@@ -510,9 +510,9 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "eroplano",
+              "tanawin",
               "bangka",
-              "tanawin"
+              "sulit"
             ],
             "sentence": "Sumakay kami ng ___ papunta sa isla.",
             "answerIndex": 1,
