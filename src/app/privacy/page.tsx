@@ -1,7 +1,8 @@
 /**
  * Privacy policy (draft). Every statement here was checked against the code: the schema in
  * prisma/schema.prisma, src/auth.ts, src/app/actions/chat.ts, src/app/actions/account.ts, src/server/account.ts,
- * src/server/export.ts, src/app/api/tts/route.ts, public/sw.js and src/lib/speech. Update it in the same change that alters what is stored or sent.
+ * src/server/export.ts, src/app/api/tts/route.ts, public/sw.js, src/lib/speech, src/server/reminders.ts and
+ * src/lib/reminders (run.ts, web-push-sender.ts). Update it in the same change that alters what is stored or sent.
  */
 import type { Metadata } from "next";
 import { LegalPage, Section } from "@/components/legal-page";
@@ -50,6 +51,14 @@ export default function PrivacyPage() {
             reason they chose), so we can look into abuse.
           </li>
           <li>
+            <strong>Daily reminders (only if you turn them on):</strong> the time you chose and when we last sent you
+            one. For each browser you turned them on in, what that browser gives us to reach it: the address of its push
+            service (a long, random-looking web address from your browser’s maker), two encryption keys the browser made
+            for it, when a reminder last reached it and how many attempts in a row failed. Turning reminders off deletes
+            them for every browser. On a shared device, turn reminders off before you sign out: a browser receives the
+            reminders of whoever turned them on in it.
+          </li>
+          <li>
             <strong>Chat with Tala:</strong> the conversation stays in your browser. We do not save it. Each message is
             processed to produce a reply (see “Who else handles it”).
           </li>
@@ -63,7 +72,8 @@ export default function PrivacyPage() {
         <p>
           If you install Tagalingo as an app or visit it in a supporting browser, the browser keeps a small offline page
           and the app’s own script and style files on your device so the app loads faster and can tell you when you are
-          offline. That copy holds no personal data, and pages with your progress are never stored there.
+          offline. That copy holds no personal data, and pages with your progress are never stored there. With reminders
+          on, the same script shows each reminder as a notification; it keeps nothing from them.
         </p>
         <p>
           We do not run advertising or analytics scripts, and we do not sell your data. We never receive audio from your
@@ -108,6 +118,15 @@ export default function PrivacyPage() {
             browser’s own voices are used.
           </li>
           <li>
+            <strong>Your browser’s push service (only if you turn on reminders):</strong> Google for Chrome and most
+            other Chromium browsers, Mozilla for Firefox, Apple for Safari, Microsoft for Edge. We send each reminder to
+            the push address your browser gave us. Its text (a Tagalog phrase, your streak length and whether a streak
+            freeze would cover the day) is encrypted with your browser’s keys, so only your device can read it. The push
+            service sees the push address, when we sent it, how long to hold it (4 hours), a label that lets a newer
+            reminder replace one not yet delivered, our public key and our contact address, and delivers it to your
+            device. Your name and email are never sent.
+          </li>
+          <li>
             <strong>Your browser’s speech recognition:</strong> when you use a speaking exercise and your browser
             supports it, your browser (for example Chrome, through Google) may send your voice to its own service. That
             is between you and your browser; it does not pass through us.
@@ -124,7 +143,9 @@ export default function PrivacyPage() {
         <p>
           We keep your account and learning record until you delete the account. Rate-limit counters are deleted about a
           day after last use, or sooner when you delete your account. Saved Claude explanations of your answers are
-          deleted about 90 days after they were last written, or sooner when you delete your account.
+          deleted about 90 days after they were last written, or sooner when you delete your account. A reminder
+          subscription is deleted when you turn reminders off, when the push service says it no longer exists, after
+          seven failed deliveries in a row, or with your account.
         </p>
       </Section>
 
@@ -133,18 +154,19 @@ export default function PrivacyPage() {
           <strong>Delete it yourself:</strong> on your profile page, open “Delete account” under “Your data”, type
           DELETE (or your email) and confirm. We then permanently delete your account and everything linked to it: your
           name, email, password hash, settings, learning record, answers, XP, gems, achievements, streaks, league
-          places, who you follow and who follows you, saved explanations of your answers, and the rate-limit counters
-          kept for your email address. It cannot be undone and you are signed out straight away. Two things stay,
-          without your name: a report you sent about another profile (we keep the report so we can act on it, but it no
-          longer says who sent it), and the course content you reviewed or generated. Counters kept per IP address
-          expire by themselves about a day after last use, and our hosting provider’s own server logs follow its
-          retention.
+          places, who you follow and who follows you, saved explanations of your answers, your reminder settings and
+          subscriptions, and the rate-limit counters kept for your email address. It cannot be undone and you are signed
+          out straight away. Two things stay, without your name: a report you sent about another profile (we keep the
+          report so we can act on it, but it no longer says who sent it), and the course content you reviewed or
+          generated. Counters kept per IP address expire by themselves about a day after last use, and our hosting
+          provider’s own server logs follow its retention.
         </p>
         <p>
           <strong>Get a copy:</strong> on the same page, “Download my data” gives you one JSON file with your profile,
           settings, learning record, answers, saved explanations of your answers, XP and gem history, achievements,
-          league history, the reports you sent and the public profiles you follow and who follow you. Followers and
-          people you follow who have private profiles are counted but not named.
+          league history, your reminder time and devices (push addresses and dates; the browsers’ encryption keys are
+          left out), the reports you sent and the public profiles you follow and who follow you. Followers and people
+          you follow who have private profiles are counted but not named.
         </p>
         <p>
           You can also edit your name, username, goal, timezone and theme yourself on your profile page. To ask for a
