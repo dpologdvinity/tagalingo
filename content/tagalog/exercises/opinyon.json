@@ -1,0 +1,505 @@
+{
+  "skill": "opinyon",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "I agree",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "sigurado",
+            "options": [
+              "wrong",
+              "right",
+              "opinion",
+              "sure"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "sang-ayon",
+            "options": [
+              "sure",
+              "wrong",
+              "agree",
+              "opinion"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "opinion",
+                "tl": "opinyon"
+              },
+              {
+                "en": "right",
+                "tl": "tama"
+              },
+              {
+                "en": "wrong",
+                "tl": "mali"
+              },
+              {
+                "en": "in my opinion",
+                "tl": "sa palagay ko"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Sigurado ka sa sagot mo.",
+            "answers": [
+              [
+                "sigurado",
+                "ka",
+                "ba",
+                "sa",
+                "sagot",
+                "mo"
+              ]
+            ],
+            "sourceEn": "You're sure of your answer.",
+            "distractors": [
+              "ang",
+              "ay"
+            ],
+            "instruction": "Make it a yes/no question"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "opinyon",
+              "tama",
+              "sang-ayon"
+            ],
+            "sentence": "Hindi ako ___ sa iyo.",
+            "answerIndex": 2,
+            "translation": "I don't agree with you."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "sa",
+              "palagay",
+              "ko",
+              "mali",
+              "ang",
+              "sagot"
+            ],
+            "prompt": "I think the answer is wrong.",
+            "alternates": [
+              [
+                "mali",
+                "ang",
+                "sagot",
+                "sa",
+                "palagay",
+                "ko"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "tama",
+              "ba",
+              "sigurado"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sang-ayon",
+            "answers": [
+              "agree",
+              "agreed",
+              "agrees",
+              "in agreement",
+              "I agree"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Do you agree with me?",
+                "tl": "Sang-ayon ka ba sa akin?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Bumili si Lolo ng diyaryo.",
+              "Oo, sa palagay ko tama ka.",
+              "Dumating na ang trak ng basura."
+            ],
+            "replyEn": "Yes, I think you're right.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I'm",
+              "not",
+              "sure"
+            ],
+            "prompt": "Hindi ako sigurado.",
+            "promptLang": "tl",
+            "distractors": [
+              "right",
+              "agree",
+              "you're"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Sang-ayon po ako sa inyo.",
+            "translation": "I agree with you. (politely)"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Tama ka, mali ako.",
+            "options": [
+              "You're right, I'm wrong.",
+              "You're wrong, I'm right.",
+              "You're sure, I'm not."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "mali",
+              "sang-ayon",
+              "palagay"
+            ],
+            "sentence": "Sa ___ ko, tama si Ana.",
+            "answerIndex": 2,
+            "translation": "In my opinion, Ana is right."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "wrong",
+            "answers": [
+              "mali"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Disagreeing politely",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "medyo",
+            "options": [
+              "it depends",
+              "a bit",
+              "really",
+              "true"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "totoo",
+            "options": [
+              "true",
+              "point",
+              "really",
+              "because"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "really",
+                "tl": "talaga"
+              },
+              {
+                "en": "because",
+                "tl": "dahil"
+              },
+              {
+                "en": "point",
+                "tl": "punto"
+              },
+              {
+                "en": "it depends",
+                "tl": "depende"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Dahil goes before a reason, but no school is the result of the typhoon.",
+              "Pero means but, and no school is no surprise when there's a typhoon.",
+              null
+            ],
+            "options": [
+              "dahil",
+              "pero",
+              "kaya"
+            ],
+            "sentence": "May bagyo, ___ walang pasok bukas.",
+            "answerIndex": 2,
+            "translation": "There's a typhoon, so there's no school tomorrow."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "depende",
+              "talaga",
+              "medyo"
+            ],
+            "sentence": "Masarap ___ ang luto mo!",
+            "answerIndex": 1,
+            "translation": "Your cooking is really good!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "may",
+              "punto",
+              "ka",
+              "pero",
+              "hindi",
+              "ako",
+              "sang-ayon"
+            ],
+            "prompt": "You have a point, but I don't agree.",
+            "promptLang": "en",
+            "distractors": [
+              "kaya",
+              "ba",
+              "totoo"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "depende",
+            "answers": [
+              "it depends",
+              "depends",
+              "depending",
+              "that depends"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Is it true that electricity is going up?",
+                "tl": "Totoo ba na tataas ang presyo ng kuryente?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Depende. Hindi pa sigurado.",
+              "Ilaga mo ang itlog.",
+              "Tumawag kami ng tanod."
+            ],
+            "replyEn": "It depends. It's not certain yet.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "the",
+              "news",
+              "isn't",
+              "true"
+            ],
+            "prompt": "Hindi totoo ang balita.",
+            "promptLang": "tl",
+            "distractors": [
+              "is",
+              "really",
+              "price"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Medyo hindi ako sang-ayon.",
+            "translation": "I don't quite agree."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Talaga? Totoo ba iyan?",
+            "options": [
+              "Really? Is that wrong?",
+              "It depends. Is that true?",
+              "Really? Is that true?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Totoo",
+              "Depende",
+              "Talaga"
+            ],
+            "sentence": "Hindi ako sigurado. ___ sa presyo.",
+            "answerIndex": 1,
+            "translation": "I'm not sure. It depends on the price."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "true (real)",
+            "answers": [
+              "totoo"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
