@@ -66,6 +66,8 @@ export function ReminderSettings(props: {
 }) {
   const [support, setSupport] = useState<Support>("checking");
   const [on, setOn] = useState(false);
+  // Devices other than this browser that get this learner's reminders (so "off" here isn't mistaken for off).
+  const [otherDevices, setOtherDevices] = useState(0);
   const [time, setTime] = useState(formatReminderTime(props.minutes));
   const [savedTime, setSavedTime] = useState(time);
   const [busy, setBusy] = useState(false);
@@ -76,6 +78,7 @@ export function ReminderSettings(props: {
     (async () => {
       let next: Support;
       let subscribed = false;
+      let others = 0;
       if (props.isDemo) next = "demo";
       else if (!pushSupported()) next = "unsupported";
       else if (!SERVICE_WORKER_ENABLED) next = "development";
@@ -84,10 +87,12 @@ export function ReminderSettings(props: {
         next = "ready";
         const sub = await currentSubscription().catch(() => null);
         subscribed = Notification.permission === "granted" && !!sub && props.savedEndpoints.includes(sub.endpoint);
+        others = props.savedEndpoints.filter((endpoint) => endpoint !== sub?.endpoint).length;
       }
       if (!live) return;
       setSupport(next);
       setOn(subscribed);
+      setOtherDevices(others);
     })();
     return () => {
       live = false;
@@ -110,7 +115,9 @@ export function ReminderSettings(props: {
     if (!result.ok) return setMessage({ text: result.error, error: true });
     setOn(true);
     setSavedTime(time);
-    setMessage({ text: `Reminders are on. They come at ${time} on days you haven’t reached your daily goal.` });
+    setMessage({
+      text: `Reminders are on. They come at or soon after ${time} on days you haven’t reached your daily goal.`,
+    });
   }
 
   async function turnOff() {
@@ -119,6 +126,7 @@ export function ReminderSettings(props: {
     // The server has forgotten every device; dropping this browser's subscription too is tidy, not required.
     await (await currentSubscription().catch(() => null))?.unsubscribe().catch(() => false);
     setOn(false);
+    setOtherDevices(0);
     setMessage({ text: "Reminders are off on all your devices." });
   }
 
@@ -143,7 +151,7 @@ export function ReminderSettings(props: {
     const result = await setReminderTimeAction(time);
     if (!result.ok) return setMessage({ text: result.error, error: true });
     setSavedTime(time);
-    setMessage({ text: `Saved. Reminders now come at ${time}.` });
+    setMessage({ text: `Saved. Reminders now come at or soon after ${time}.` });
   }
 
   const explanation = EXPLANATIONS[support] ?? null;
@@ -174,6 +182,17 @@ export function ReminderSettings(props: {
               <span className="text-sm text-ink-soft">Turning it off stops reminders on all your devices.</span>
             </span>
           </label>
+
+          {!on && otherDevices > 0 && (
+            <div className="flex flex-wrap items-center gap-3">
+              <p>
+                Reminders are on for {otherDevices} other {otherDevices === 1 ? "device" : "devices"}.
+              </p>
+              <Button type="button" variant="secondary" aria-disabled={busy} onClick={() => run(turnOff)}>
+                Turn off on all devices
+              </Button>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-end gap-3">
             <label className="block">

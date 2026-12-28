@@ -11,7 +11,7 @@ import { mkdtempSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { logInAsDemo, query, signUpFreshLearner } from "./helpers";
+import { logInAs, logInAsDemo, query, signUpFreshLearner } from "./helpers";
 import { stubPushApi } from "./push-stub";
 
 /** Run `npm run reminders:send` against the e2e database, writing pushes to `outbox`; returns its log. */
@@ -44,10 +44,14 @@ test("turn reminders on, get one reminder a day, turn them off", async ({ page, 
   await page.goto("/profile");
 
   await expect(reminderSwitch(page)).not.toBeChecked();
+  // Times stop at 23:00, so the scheduler always has a run left before midnight.
+  await expect(page.getByLabel("Reminder time")).toHaveAttribute("max", "23:00");
   // Midnight has always passed, so the reminder is due as soon as the sender runs.
   await page.getByLabel("Reminder time").fill("00:00");
   await reminderSwitch(page).click();
-  await expect(page.getByRole("status").filter({ hasText: "Reminders are on." })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Reminders are on. They come at or soon after 00:00" }),
+  ).toBeVisible();
 
   const [row] = await query<{ endpoint: string; reminderMinutes: number; failureCount: number }>(
     `select s.endpoint, u."reminderMinutes", s."failureCount"
@@ -106,7 +110,9 @@ test("the reminder time can be changed while reminders are on", async ({ page })
   }
   await expect(save).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("status").filter({ hasText: "Saved. Reminders now come at 07:30." })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved. Reminders now come at or soon after 07:30." }),
+  ).toBeVisible();
   const [{ reminderMinutes }] = await query<{ reminderMinutes: number }>(
     `select "reminderMinutes" from "User" where email = $1`,
     [email],
@@ -139,4 +145,34 @@ test("the shared demo account explains that it can't get reminders", async ({ pa
   await page.goto("/profile");
   await expect(page.getByText("The shared demo account can’t get reminders.")).toBeVisible();
   await expect(reminderSwitch(page)).toHaveCount(0);
+});
+
+test("another browser sees that reminders are on elsewhere, and can turn them off everywhere", async ({
+  page,
+  browser,
+}) => {
+  await stubPushApi(page, { permission: "granted" });
+  const email = await signUpFreshLearner(page);
+  await page.goto("/profile");
+  await reminderSwitch(page).click();
+  await expect(page.getByRole("status").filter({ hasText: "Reminders are on." })).toBeVisible();
+
+  const other = await browser.newContext();
+  try {
+    const second = await other.newPage();
+    await stubPushApi(second, { permission: "granted" });
+    await logInAs(second, email);
+    await second.goto("/profile");
+    await expect(second.getByText("Reminders are on for 1 other device.")).toBeVisible();
+    await expect(reminderSwitch(second)).not.toBeChecked();
+    await second.getByRole("button", { name: "Turn off on all devices" }).click();
+    await expect(
+      second.getByRole("status").filter({ hasText: "Reminders are off on all your devices." }),
+    ).toBeVisible();
+    expect(
+      await query(`select 1 from "PushSubscription" s join "User" u on u.id = s."userId" where u.email = $1`, [email]),
+    ).toEqual([]);
+  } finally {
+    await other.close();
+  }
 });
