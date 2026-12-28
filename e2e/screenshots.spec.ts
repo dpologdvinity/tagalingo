@@ -43,6 +43,12 @@ test.describe("screenshots", () => {
     await shoot(page, project, "03-skill");
     await page.goto("/leaderboard");
     await shoot(page, project, "04-leaderboard");
+    await page.goto("/leaderboard?board=friends");
+    await shoot(page, project, "04-friends-league");
+    await page.goto("/friends");
+    await shoot(page, project, "04-friends");
+    await page.goto("/u/demo_learner");
+    await shoot(page, project, "04-public-profile");
     await page.goto("/profile");
     await shoot(page, project, "05-profile");
     await page.goto("/shop");

@@ -51,6 +51,11 @@ test.describe("accessibility", () => {
     test.slow(); // a dozen or more pages, each loaded and scanned
     await logInAsDemo(page);
     const [skill] = await query<{ id: string }>(`select id from "Skill" where slug = 'pagbati'`);
+    // A rival the demo follows, so the profile, its follower list and a search result have real people in them.
+    const [friend] = await query<{ username: string }>(
+      `select u.username from "Follow" f join "User" u on u.id = f."followeeId" join "User" d on d.id = f."followerId"
+       where d.email = 'demo@tagalingo.app' order by f."createdAt" desc limit 1`,
+    );
     const paths = [
       "/learn",
       // The 404 as signed-in learners see it: unknown URL (root) and unknown skill (inside the app frame).
@@ -59,6 +64,13 @@ test.describe("accessibility", () => {
       "/skills/pagbati",
       "/leaderboard",
       "/leaderboard?board=all",
+      "/leaderboard?board=friends",
+      "/friends",
+      "/friends?q=li",
+      `/u/${friend.username}`,
+      `/u/${friend.username}/followers`,
+      "/u/demo_learner",
+      "/u/demo_learner/following",
       "/profile",
       "/shop",
       "/achievements",
