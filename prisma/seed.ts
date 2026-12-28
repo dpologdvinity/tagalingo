@@ -31,7 +31,15 @@ import { COURSE_FILE, CONTENT_DIR } from "../src/lib/content/paths";
 import { loadAchievementStats } from "../src/server/achievement-stats";
 import { LOCAL_DATABASE_URL } from "../src/lib/env-defaults";
 import { achievementCredit, newlyReached } from "../src/lib/game/achievements";
-import { GEM_RULES, STREAK_MILESTONES, milestoneKey, perfectKey, questKey, lessonKey } from "../src/lib/game/gems";
+import {
+  GEM_RULES,
+  STREAK_MILESTONES,
+  checkpointCredit,
+  milestoneKey,
+  perfectKey,
+  questKey,
+  lessonKey,
+} from "../src/lib/game/gems";
 import type { GemReason } from "../src/lib/game/gems";
 import { weekKey, weekStartUtc } from "../src/lib/game/league";
 import { QUEST_GEMS, QUEST_WINDOW_MS, dailyQuests, questProgress, tallyDayActivity } from "../src/lib/game/quests";
@@ -122,13 +130,15 @@ async function seedDemoLearner(now: Date, timezone: string) {
       heartsUpdatedAt: new Date(now.getTime() - 12 * 60_000), // next heart in ~18 min
       avatarHue: 175,
       createdAt: new Date(now.getTime() - 60 * DAY), // history below goes back 41 days
+      onboardedAt: new Date(now.getTime() - 60 * DAY + 5 * 60_000), // the demo has been through onboarding
+      learningReason: "culture",
     },
   });
 
   // Finished: the first three skills and the first lesson of the fourth.
   const skills = await prisma.skill.findMany({
     orderBy: [{ unit: { order: "asc" } }, { order: "asc" }],
-    include: { lessons: { orderBy: { order: "asc" } } },
+    include: { lessons: { orderBy: { order: "asc" } }, unit: { select: { id: true, order: true } } },
   });
   const finished = [...skills.slice(0, 3).flatMap((s) => s.lessons), ...(skills[3]?.lessons.slice(0, 1) ?? [])];
 
@@ -158,6 +168,26 @@ async function seedDemoLearner(now: Date, timezone: string) {
       timesCompleted: 1 + (i % 3),
     })),
   });
+  // Unit 1 is crowned. The lessons the demo hasn't played in it were unlocked by a placement test (source
+  // PLACEMENT: open on the path, but not played), so the unit is complete and its trophy shows.
+  const unit1 = skills.filter((s) => s.unit.order === 1);
+  const done = new Set(finished.map((l) => l.id));
+  await prisma.lessonProgress.createMany({
+    data: unit1
+      .flatMap((s) => s.lessons)
+      .filter((l) => !done.has(l.id))
+      .map((l) => ({
+        userId: demo.id,
+        lessonId: l.id,
+        firstCompletedAt: finishedAt(0),
+        timesCompleted: 0,
+        source: "PLACEMENT" as const,
+      })),
+  });
+  if (unit1.length > 0)
+    await prisma.unitCrown.create({
+      data: { userId: demo.id, unitId: unit1[0].unit.id, crownedAt: instantDaysAgo(now, 2) },
+    });
   await prisma.lessonAttempt.createMany({
     data: finished.map((l, i) => ({
       userId: demo.id,
@@ -302,8 +332,17 @@ async function seedDemoAchievements(demo: { id: string }, now: Date, timezone: s
     select: { createdAt: true, balanceAfter: true },
   });
   let balance = last.balanceAfter;
-  const ledger = reached.map((r, i) => {
-    const credit = achievementCredit(r);
+  // Crowned units paid their one-time checkpoint bonus first, as passing the checkpoint would have.
+  const crowns = await prisma.unitCrown.findMany({
+    where: { userId: demo.id },
+    orderBy: { crownedAt: "asc" },
+    select: { unitId: true, unit: { select: { title: true } } },
+  });
+  const credits = [
+    ...crowns.map((c) => ({ r: null, credit: checkpointCredit(c.unitId, c.unit.title) })),
+    ...reached.map((r) => ({ r, credit: achievementCredit(r) })),
+  ];
+  const ledger = credits.map(({ r, credit }, i) => {
     balance += credit.amount;
     const createdAt = new Date(Math.min(now.getTime(), last.createdAt.getTime() + (i + 1) * 1000));
     return { r, createdAt, row: { ...credit, balanceAfter: balance } };
@@ -314,12 +353,9 @@ async function seedDemoAchievements(demo: { id: string }, now: Date, timezone: s
     if (l.createdAt.getTime() <= prev) l.createdAt = new Date(prev + 1);
   });
   await prisma.achievementUnlock.createMany({
-    data: ledger.map((l) => ({
-      userId: demo.id,
-      achievementKey: l.r.key,
-      tier: l.r.tier,
-      unlockedAt: l.createdAt,
-    })),
+    data: ledger.flatMap((l) =>
+      l.r ? [{ userId: demo.id, achievementKey: l.r.key, tier: l.r.tier, unlockedAt: l.createdAt }] : [],
+    ),
   });
   await prisma.gemTransaction.createMany({
     data: ledger.map((l) => ({
