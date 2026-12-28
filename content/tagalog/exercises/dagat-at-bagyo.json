@@ -1,0 +1,511 @@
+{
+  "skill": "dagat-at-bagyo",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Rivers and beaches",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "isla",
+            "options": [
+              "island",
+              "river",
+              "climb",
+              "safe"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "buhangin",
+            "options": [
+              "sand",
+              "electricity",
+              "river",
+              "climb"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "river",
+                "tl": "ilog"
+              },
+              {
+                "en": "island",
+                "tl": "isla"
+              },
+              {
+                "en": "sand",
+                "tl": "buhangin"
+              },
+              {
+                "en": "wave",
+                "tl": "alon"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Lumalangoy is the present (is swimming), but kahapon means yesterday.",
+              "Lalangoy is the future (will swim), but this was kahapon, yesterday."
+            ],
+            "options": [
+              "Lumangoy",
+              "Lumalangoy",
+              "Lalangoy"
+            ],
+            "sentence": "___ ka ba sa dagat kahapon?",
+            "answerIndex": 0,
+            "translation": "Did you swim in the sea yesterday?"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "buhangin",
+              "dito",
+              "kahapon"
+            ],
+            "sentence": "Mainit ang ___.",
+            "answerIndex": 0,
+            "translation": "The sand is hot."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "malakas",
+              "ang",
+              "alon",
+              "ngayon"
+            ],
+            "prompt": "The waves are strong today.",
+            "alternates": [
+              [
+                "ngayon",
+                "malakas",
+                "ang",
+                "alon"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "lumangoy",
+              "kami",
+              "sa"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "lumangoy",
+            "answers": [
+              "swim",
+              "swam",
+              "go swimming"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Let's swim in the sea!",
+                "tl": "Lumangoy tayo sa dagat!",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Tingnan mo ang litrato.",
+              "Matanda na si Lolo.",
+              "Huwag ngayon. Malakas ang alon."
+            ],
+            "replyEn": "Not now. The waves are strong.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "the",
+              "water",
+              "in",
+              "the",
+              "river",
+              "is",
+              "cold"
+            ],
+            "prompt": "Malamig ang tubig sa ilog.",
+            "alternates": [
+              [
+                "the",
+                "river",
+                "water",
+                "is",
+                "cold"
+              ],
+              [
+                "the",
+                "water",
+                "is",
+                "cold",
+                "in",
+                "the",
+                "river"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "there's",
+              "flooding",
+              "at"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Pumunta kami sa isla kahapon.",
+            "translation": "We went to the island yesterday."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Umakyat kami sa bundok.",
+            "options": [
+              "We climbed the mountain.",
+              "Are you safe there?",
+              "Let's prepare for the typhoon."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sand",
+            "answers": [
+              "buhangin"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Typhoon safety",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "kuryente",
+            "options": [
+              "electricity",
+              "safe",
+              "candle",
+              "evacuate"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "kandila",
+            "options": [
+              "island",
+              "climb",
+              "candle",
+              "electricity"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "flood",
+                "tl": "baha"
+              },
+              {
+                "en": "electricity",
+                "tl": "kuryente"
+              },
+              {
+                "en": "candle",
+                "tl": "kandila"
+              },
+              {
+                "en": "safe",
+                "tl": "ligtas"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Tayo would include Mom, but she isn't with you.",
+              "Sila means “they”, not “we”.",
+              null
+            ],
+            "options": [
+              "tayo",
+              "sila",
+              "kami"
+            ],
+            "sentence": "Nanay, ligtas ___ dito sa paaralan.",
+            "answerIndex": 2,
+            "translation": "Mom, we're safe here at the school. (on the phone)"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kami-tayo"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "lumikas",
+              "umakyat",
+              "kandila"
+            ],
+            "sentence": "Bumili ka ng ___.",
+            "answerIndex": 2,
+            "translation": "Buy some candles."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "lumikas",
+              "kami",
+              "sa",
+              "paaralan"
+            ],
+            "prompt": "We evacuated to the school.",
+            "promptLang": "en",
+            "distractors": [
+              "pumunta",
+              "isla",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kami-tayo"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "lumikas",
+            "answers": [
+              "evacuate",
+              "evacuated",
+              "flee",
+              "fled"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Are you safe there?",
+                "tl": "Ligtas ba kayo diyan?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Opo, nasa paaralan kami ngayon.",
+              "Pahiram ng charger mo.",
+              "Mahilig ako sa mga hayop."
+            ],
+            "replyEn": "Yes, we're at the school now.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kami-tayo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "there's",
+              "flooding",
+              "at",
+              "the",
+              "corner"
+            ],
+            "prompt": "May baha sa kanto.",
+            "alternates": [
+              [
+                "there's",
+                "a",
+                "flood",
+                "at",
+                "the",
+                "corner"
+              ],
+              [
+                "it's",
+                "flooded",
+                "at",
+                "the",
+                "corner"
+              ],
+              [
+                "the",
+                "corner",
+                "is",
+                "flooded"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "let's",
+              "prepare",
+              "for"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Walang kuryente sa bahay namin.",
+            "translation": "There's no electricity at our house."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Maghanda tayo sa bagyo.",
+            "options": [
+              "The water in the river is cold.",
+              "We climbed the mountain.",
+              "Let's prepare for the typhoon."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "candle",
+            "answers": [
+              "kandila"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

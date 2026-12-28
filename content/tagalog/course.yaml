@@ -4021,6 +4021,291 @@ units:
           - { root: tingin, en: look at, affixes: [an], stem: tingn }
           - { root: bura, en: delete, affixes: [in] }
 
+  - slug: kalikasan
+    title: Kalikasan
+    subtitle: Name animals and plants, enjoy rivers and beaches, and stay safe in a typhoon.
+    color: "#3D6B21"
+    skills:
+      - slug: hayop-at-halaman
+        title: Hayop at Halaman
+        emoji: "🐾"
+        description: Animals, trees and caring for nature
+        lessons:
+          - title: Animals
+            words: [hayop, aso, pusa, ibon, kalabaw, baboy]
+            uses: [ba-questions]
+          - title: Caring for nature
+            words: [puno, bulaklak, magtanim, basura, itapon, bawal]
+            uses: [commands-mo-paki, mag-aspect]
+        words:
+          - {
+              tl: hayop,
+              en: animal,
+              accept: [animals],
+              pos: noun,
+              note: "Hayop ka! is a strong insult, so keep the word for animals.",
+              ex: ["Mahilig ako sa mga hayop.", "I'm fond of animals."],
+              exAccept: ["I love animals.", "I like animals.", "I am fond of animals."],
+            }
+          - {
+              tl: aso,
+              en: dog,
+              accept: [dogs],
+              pos: noun,
+              ex: ["May aso kami.", "We have a dog."],
+              exAccept: ["We've got a dog."],
+              pic: 🐕,
+            }
+          - {
+              tl: pusa,
+              en: cat,
+              accept: [cats],
+              pos: noun,
+              ex: ["Natutulog ang pusa sa kama.", "The cat is sleeping on the bed."],
+              exAccept: ["The cat sleeps on the bed.", "The cat's sleeping on the bed."],
+              pic: 🐈,
+            }
+          - {
+              tl: ibon,
+              en: bird,
+              accept: [birds],
+              pos: noun,
+              ex: ["May ibon sa bintana.", "There's a bird at the window."],
+              exAccept: ["There is a bird at the window.", "There's a bird in the window."],
+              pic: 🐦,
+            }
+          - {
+              tl: kalabaw,
+              en: water buffalo,
+              accept: [carabao, buffalo],
+              pos: noun,
+              note: "The carabao pulls the plough in the rice fields and is a beloved symbol of farm life.",
+              ex: ["Malakas ang kalabaw.", "The water buffalo is strong."],
+              exAccept: ["The carabao is strong.", "Water buffaloes are strong.", "The buffalo is strong."],
+              pic: 🐃,
+            }
+          - {
+              tl: baboy,
+              en: pig,
+              accept: [pork, pigs],
+              pos: noun,
+              note: "Baboy is the animal and the meat.",
+              ex: ["Kumakain ka ba ng baboy?", "Do you eat pork?"],
+              pic: 🐷,
+            }
+          - {
+              tl: puno,
+              en: tree,
+              accept: [trees],
+              pos: noun,
+              note: "Puno also means full: Puno ang bus (The bus is full).",
+              ex: ["May puno ng mangga sa bahay namin.", "There's a mango tree at our house."],
+              exAccept: ["We have a mango tree at our house.", "There is a mango tree at our house."],
+              pic: 🌳,
+            }
+          - {
+              tl: bulaklak,
+              en: flower,
+              accept: [flowers],
+              pos: noun,
+              ex: ["Bumili si Tatay ng bulaklak.", "Dad bought flowers."],
+              exAccept: ["Dad bought some flowers.", "Dad bought a flower."],
+              pic: 🌸,
+            }
+          - {
+              tl: magtanim,
+              en: plant,
+              accept: [planted, grow, plant trees],
+              pos: verb,
+              ex: ["Magtanim tayo ng puno.", "Let's plant a tree."],
+              exAccept: ["Let's plant trees.", "Let us plant a tree."],
+            }
+          - {
+              tl: basura,
+              en: trash,
+              accept: [garbage, rubbish, waste, litter],
+              pos: noun,
+              ex: ["May basura sa dagat.", "There's trash in the sea."],
+              exAccept: ["There's garbage in the sea.", "There's rubbish in the sea.", "There is trash in the sea."],
+              pic: 🗑️,
+            }
+          - {
+              tl: itapon,
+              en: throw away,
+              accept: [throw out, dispose of, throw],
+              pos: verb,
+              note: "From tapon (throw away): itinapon (threw away).",
+              ex: ["Itapon mo ang basura.", "Throw away the trash."],
+              exAccept:
+                [
+                  "Throw the trash away.",
+                  "Throw out the garbage.",
+                  "Throw away the rubbish.",
+                  "Throw the rubbish away.",
+                ],
+            }
+          - {
+              tl: bawal,
+              en: not allowed,
+              accept: [forbidden, prohibited, not permitted, banned],
+              pos: adjective,
+              note: "Signs use bawal plus a verb: Bawal kumain dito (No eating here).",
+              ex: ["Bawal kumain dito.", "No eating here."],
+              exAccept:
+                [
+                  "Eating isn't allowed here.",
+                  "You can't eat here.",
+                  "Eating is not allowed here.",
+                  "Eating is prohibited here.",
+                ],
+            }
+        tips:
+          - "Hayop means animal, but Hayop ka! is a strong insult, so keep the word for animals."
+          - "Bawal plus a verb makes a rule or a sign: Bawal kumain dito (No eating here)."
+          - "Puno means tree, and also full: Puno ang bus (The bus is full)."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "May aso ba kayo?", "Do you have a dog?"]
+              - [B, "Oo, at may pusa rin kami.", "Yes, and we have a cat too."]
+            wrong: [Lowbat na ako., Sa Linggo ang pista namin.]
+          - lesson: 2
+            lines:
+              - [A, "Magtanim tayo ng puno.", "Let's plant a tree."]
+              - [B, "Sige! Saan tayo magtatanim?", "Okay! Where shall we plant it?"]
+            wrong: [Hindi gumagana ang Wi-Fi., "Busog na ako, salamat."]
+        verbs:
+          - { root: tanim, en: plant, affixes: [mag] }
+          - { root: tapon, en: throw away, affixes: [i] }
+
+      - slug: dagat-at-bagyo
+        title: Dagat at Bagyo
+        emoji: "🏞️"
+        description: Rivers, beaches and typhoon safety
+        lessons:
+          - title: Rivers and beaches
+            words: [ilog, isla, buhangin, alon, lumangoy, umakyat]
+            uses: [um-aspect]
+          - title: Typhoon safety
+            words: [baha, kuryente, kandila, ligtas, lumikas, maghanda]
+            uses: [kami-tayo]
+        words:
+          - {
+              tl: ilog,
+              en: river,
+              accept: [rivers],
+              pos: noun,
+              ex: ["Malamig ang tubig sa ilog.", "The water in the river is cold."],
+              exAccept: ["The river water is cold.", "The water is cold in the river."],
+            }
+          - {
+              tl: isla,
+              en: island,
+              accept: [islands],
+              pos: noun,
+              note: "The Philippines has over 7,000 islands. Pulo is the native word.",
+              ex: ["Pumunta kami sa isla kahapon.", "We went to the island yesterday."],
+              exAccept: ["Yesterday we went to the island."],
+              pic: 🏝️,
+            }
+          - { tl: buhangin, en: sand, pos: noun, ex: ["Mainit ang buhangin.", "The sand is hot."] }
+          - {
+              tl: alon,
+              en: wave,
+              accept: [waves],
+              pos: noun,
+              ex: ["Malakas ang alon ngayon.", "The waves are strong today."],
+              exAccept: ["The waves are big today.", "The waves are rough today."],
+              pic: 🌊,
+            }
+          - {
+              tl: lumangoy,
+              en: swim,
+              accept: [swam, go swimming],
+              pos: verb,
+              ex: ["Lumangoy tayo sa dagat!", "Let's swim in the sea!"],
+              exAccept: ["Let's go swimming in the sea!", "Let's swim in the ocean!"],
+            }
+          - {
+              tl: umakyat,
+              en: climb,
+              accept: [climbed, go up, went up],
+              pos: verb,
+              ex: ["Umakyat kami sa bundok.", "We climbed the mountain."],
+              exAccept: ["We went up the mountain.", "We climbed up the mountain."],
+            }
+          - {
+              tl: baha,
+              en: flood,
+              accept: [flooding, floods],
+              pos: noun,
+              note: "Bumaha means it flooded.",
+              ex: ["May baha sa kanto.", "There's flooding at the corner."],
+              exAccept: ["There's a flood at the corner.", "It's flooded at the corner.", "The corner is flooded."],
+            }
+          - {
+              tl: kuryente,
+              en: electricity,
+              accept: [power],
+              pos: noun,
+              ex: ["Walang kuryente sa bahay namin.", "There's no electricity at our house."],
+              exAccept:
+                ["We have no power at home.", "There's no power at our house.", "Our house has no electricity."],
+            }
+          - {
+              tl: kandila,
+              en: candle,
+              accept: [candles],
+              pos: noun,
+              ex: ["Bumili ka ng kandila.", "Buy some candles."],
+              exAccept: ["Buy candles.", "Buy a candle."],
+              pic: 🕯️,
+            }
+          - {
+              tl: ligtas,
+              en: safe,
+              pos: adjective,
+              ex: ["Ligtas ba kayo diyan?", "Are you safe there?"],
+              exAccept: ["Are you all safe there?", "Are you safe over there?"],
+            }
+          - {
+              tl: lumikas,
+              en: evacuate,
+              accept: [evacuated, flee, fled],
+              pos: verb,
+              note: "Schools and town halls often serve as evacuation centres.",
+              ex: ["Lumikas kami sa paaralan.", "We evacuated to the school."],
+            }
+          - {
+              tl: maghanda,
+              en: prepare,
+              accept: [get ready, prepared, got ready],
+              pos: verb,
+              note: "From handa (ready), the word for a fiesta's food too.",
+              ex: ["Maghanda tayo sa bagyo.", "Let's prepare for the typhoon."],
+              exAccept: ["Let's get ready for the typhoon.", "Let us prepare for the typhoon."],
+            }
+        tips:
+          - "Typhoon season runs from about June to November. Before a storm people say Maghanda tayo (Let's get ready) and stock up on candles, water and food."
+          - "A power cut is a brownout in the Philippines: Brownout na naman! (The power's out again!)"
+          - "Use kami when the person you're talking to isn't included: Ligtas kami dito (We're safe here), on the phone to someone far away."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Lumangoy tayo sa dagat!", "Let's swim in the sea!"]
+              - [B, "Huwag ngayon. Malakas ang alon.", "Not now. The waves are strong."]
+            wrong: [Tingnan mo ang litrato., Matanda na si Lolo.]
+          - lesson: 2
+            lines:
+              - [A, "Ligtas ba kayo diyan?", "Are you safe there?"]
+              - [B, "Opo, nasa paaralan kami ngayon.", "Yes, we're at the school now."]
+            wrong: [Pahiram ng charger mo., Mahilig ako sa mga hayop.]
+        verbs:
+          - { root: langoy, en: swim, affixes: [um] }
+          - { root: akyat, en: climb, affixes: [um] }
+          - { root: likas, en: evacuate, affixes: [um] }
+          - { root: handa, en: prepare, affixes: [mag] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read
