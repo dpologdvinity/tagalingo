@@ -1,0 +1,524 @@
+{
+  "skill": "oras-ng-trabaho",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Start and finish work",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "schedule",
+            "options": [
+              "pasok",
+              "iskedyul",
+              "uwian",
+              "pahinga"
+            ],
+            "promptLang": "en",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "maaga",
+            "options": [
+              "late",
+              "early",
+              "rest",
+              "schedule"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "schedule",
+                "tl": "iskedyul"
+              },
+              {
+                "en": "work (that day)",
+                "tl": "pasok"
+              },
+              {
+                "en": "time to go home",
+                "tl": "uwian"
+              },
+              {
+                "en": "break",
+                "tl": "pahinga"
+              },
+              {
+                "en": "early",
+                "tl": "maaga"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "pahinga",
+              "uwian",
+              "pasok"
+            ],
+            "sentence": "May ___ ako sa Sabado.",
+            "answerIndex": 2,
+            "translation": "I have work on Saturday."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "With the description first, the noun after it takes ang, not ay.",
+              "Ng marks the thing someone acts on, not who the sentence is about."
+            ],
+            "options": [
+              "ang",
+              "ay",
+              "ng"
+            ],
+            "sentence": "Maaga ___ uwian namin ngayon.",
+            "answerIndex": 0,
+            "translation": "We're going home early today."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Ang pahinga namin ay alas tres.",
+            "answers": [
+              [
+                "alas",
+                "tres",
+                "ang",
+                "pahinga",
+                "namin"
+              ]
+            ],
+            "sourceEn": "Our break is at three.",
+            "distractors": [
+              "ay",
+              "ng"
+            ],
+            "instruction": "Put the description first and drop ay"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "may",
+              "pasok",
+              "ako",
+              "sa",
+              "Sabado"
+            ],
+            "prompt": "I have work on Saturday.",
+            "promptLang": "en",
+            "distractors": [
+              "wala",
+              "ang",
+              "Linggo"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "iskedyul",
+            "answers": [
+              "schedule",
+              "timetable"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What time do you finish work?",
+                "tl": "Anong oras ang uwian ninyo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Apat na kopya.",
+              "Alas singko ng hapon.",
+              "Sa tapat ng opisina."
+            ],
+            "replyEn": "Five in the afternoon.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "my",
+              "break",
+              "is",
+              "at",
+              "three"
+            ],
+            "prompt": "Alas tres ang pahinga ko.",
+            "alternates": [
+              [
+                "my",
+                "break",
+                "is",
+                "at",
+                "three",
+                "o'clock"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "o'clock",
+              "your",
+              "on"
+            ]
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "May pasok ako bukas.",
+            "translation": "I have work tomorrow."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Walang pasok bukas.",
+            "options": [
+              "There's no work tomorrow.",
+              "Work starts early tomorrow.",
+              "I have work tomorrow."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "early",
+            "answers": [
+              "maaga"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Ask for time off",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "vacation",
+            "options": [
+              "pahinga",
+              "iskedyul",
+              "pahintulot",
+              "bakasyon"
+            ],
+            "promptLang": "en",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "pahintulot",
+            "options": [
+              "schedule",
+              "vacation",
+              "permission",
+              "day off"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "ask permission",
+                "tl": "magpaalam"
+              },
+              {
+                "en": "vacation",
+                "tl": "bakasyon"
+              },
+              {
+                "en": "day off",
+                "tl": "araw na walang pasok"
+              },
+              {
+                "en": "switch",
+                "tl": "magpalit"
+              },
+              {
+                "en": "permission",
+                "tl": "pahintulot"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "magpaalam",
+              "magpalit",
+              "magsimula"
+            ],
+            "sentence": "Puwede ba tayong ___ ng iskedyul?",
+            "answerIndex": 1,
+            "translation": "Can we swap schedules?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ikaw starts a sentence. After a word, “you” is ka.",
+              "Siya means “he” or “she”, and as a longer pronoun it would come after ba: May pasok ba siya bukas?",
+              null
+            ],
+            "options": [
+              "ikaw",
+              "siya",
+              "ka"
+            ],
+            "sentence": "May pasok ___ ba bukas?",
+            "answerIndex": 2,
+            "translation": "Do you have work tomorrow?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Oo means “yes”; it doesn't add respect.",
+              null,
+              "Opo is a polite “yes” on its own. Inside a request, use po."
+            ],
+            "options": [
+              "oo",
+              "po",
+              "opo"
+            ],
+            "sentence": "Puwede ___ ba akong magpalit ng iskedyul?",
+            "answerIndex": 1,
+            "translation": "Could I change my schedule? (to your boss)"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "puwede",
+              "ba",
+              "tayong",
+              "magpalit",
+              "ng",
+              "iskedyul"
+            ],
+            "prompt": "Can we swap schedules? (you and I)",
+            "promptLang": "en",
+            "distractors": [
+              "kaming",
+              "ang",
+              "magpaalam"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "bakasyon",
+            "answers": [
+              "vacation",
+              "holiday"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Could I go home early tomorrow?",
+                "tl": "Puwede po ba akong umuwi nang maaga bukas?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Maanghang ang ulam.",
+              "Nasa mesa ang ulat.",
+              "Puwede. Sabihan mo muna ang kasamahan mo."
+            ],
+            "replyEn": "Yes. Let your coworker know first.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Sunday",
+              "is",
+              "the",
+              "only",
+              "day",
+              "off",
+              "at",
+              "the",
+              "office"
+            ],
+            "prompt": "Linggo lang ang araw na walang pasok sa opisina.",
+            "promptLang": "tl",
+            "distractors": [
+              "Saturday",
+              "a",
+              "work"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Sa susunod na linggo ang bakasyon ko.",
+            "translation": "My vacation is next week."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "May bakasyon kami sa susunod na linggo.",
+            "options": [
+              "We had a vacation last week.",
+              "We have work next week.",
+              "We have a vacation next week."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "permission",
+            "answers": [
+              "pahintulot"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
