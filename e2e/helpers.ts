@@ -3,6 +3,7 @@
  * never receives answers (by design), so tests read them from Postgres instead.
  */
 import { expect, type Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import pg from "pg";
 
 const DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://tagalingo:tagalingo@localhost:5433/tagalingo";
@@ -184,4 +185,71 @@ export async function finishFirstLesson(page: Page) {
     await page.getByRole("button", { name: "Continue" }).click();
     await waitForNextStep(page, "Lesson complete!");
   }
+}
+
+const DAY_MS = 86_400_000;
+
+/** Monday 00:00 UTC of the league week containing `d`. */
+export function mondayOf(d: Date): Date {
+  const start = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  return start;
+}
+
+/**
+ * Put a learner and some rivals in one league cohort of a week `weeksAgo` weeks back, with the given weekly XP.
+ * Everything is relative to the time the test runs, never to when the database was seeded, so a test that
+ * crosses the Monday 00:00 UTC boundary still holds. A cohort two or more weeks back is always settleable;
+ * one from last week only becomes settleable five minutes into the new week.
+ */
+export async function seedLeagueWeek(opts: {
+  userId: string;
+  weeksAgo: number;
+  tier: number;
+  xp: number;
+  rivalXps: number[];
+}): Promise<{ week: string }> {
+  const start = mondayOf(new Date(Date.now() - opts.weeksAgo * 7 * DAY_MS));
+  const week = start.toISOString().slice(0, 10);
+  // Inside the week even when it began a minute ago.
+  const at = new Date(start.getTime() + Math.min(2 * DAY_MS, (Date.now() - start.getTime()) / 2));
+  const cohortId = `cohort-${randomUUID()}`;
+  const members = [{ id: opts.userId, xp: opts.xp }];
+  for (const [i, xp] of opts.rivalXps.entries()) {
+    const id = `rival-${randomUUID()}`;
+    await query(`insert into "User" (id, email, name, "passwordHash", "leagueTier") values ($1, $2, $3, 'x', $4)`, [
+      id,
+      `${id}@example.test`,
+      `Rival ${i + 1}`,
+      opts.tier,
+    ]);
+    members.push({ id, xp });
+  }
+  await query(`insert into "LeagueCohort" (id, week, tier, size) values ($1, $2, $3, $4)`, [
+    cohortId,
+    week,
+    opts.tier,
+    members.length,
+  ]);
+  for (const m of members) {
+    await query(`insert into "LeagueMembership" ("userId", week, tier, "cohortId") values ($1, $2, $3, $4)`, [
+      m.id,
+      week,
+      opts.tier,
+      cohortId,
+    ]);
+    await query(`insert into "XpEvent" (id, "userId", amount, reason, "createdAt") values ($1, $2, $3, 'lesson', $4)`, [
+      randomUUID(),
+      m.id,
+      m.xp,
+      at,
+    ]);
+  }
+  return { week };
+}
+
+/** The id of the learner with this email. */
+export async function userIdOf(email: string): Promise<string> {
+  const [row] = await query<{ id: string }>(`select id from "User" where email = $1`, [email]);
+  return row.id;
 }

@@ -8,7 +8,7 @@
  */
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { answerCurrent, logInAsDemo, query, signUpFreshLearner } from "./helpers";
+import { answerCurrent, logInAsDemo, query, seedLeagueWeek, signUpFreshLearner, userIdOf } from "./helpers";
 
 const DIR = process.env.SCREENSHOTS_DIR;
 
@@ -74,5 +74,13 @@ test.describe("screenshots", () => {
     await answerCurrent(page, { wrong: true });
     await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
     await shoot(page, project, "08-feedback");
+  });
+
+  test("league result card", async ({ page }, testInfo) => {
+    const email = await signUpFreshLearner(page);
+    await seedLeagueWeek({ userId: await userIdOf(email), weeksAgo: 2, tier: 0, xp: 60, rivalXps: [20] });
+    await page.goto("/learn");
+    await expect(page.getByTestId("league-result")).toBeVisible();
+    await shoot(page, testInfo.project.name, "04-league-result");
   });
 });

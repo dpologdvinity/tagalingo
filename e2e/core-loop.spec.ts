@@ -73,7 +73,8 @@ test.describe("screens", () => {
     await logInAsDemo(page);
     await page.goto("/leaderboard");
     await expect(page.getByRole("heading", { level: 1, name: "Barkada League" })).toBeVisible();
-    await expect(page.getByText("Demo Learner (you)")).toBeVisible();
+    // The seed puts the demo in that week's cohort; if the run crossed Monday 00:00 UTC it must earn XP to join.
+    await expect(page.getByText(/Demo Learner \(you\)|Join by earning XP this week/)).toBeVisible();
 
     await page.goto("/profile");
     await expect(page.getByRole("heading", { name: "Demo Learner" })).toBeVisible();
