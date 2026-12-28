@@ -132,8 +132,8 @@ export default function PrivacyPage() {
           places, who you follow and who follows you, and the rate-limit counters kept for your email address. It cannot
           be undone and you are signed out straight away. Two things stay, without your name: a report you sent about
           another profile (we keep the report so we can act on it, but it no longer says who sent it), and the course
-          content you may have reviewed. Counters kept per IP address expire by themselves about a day after last use,
-          and our hosting provider’s own server logs follow its retention.
+          content you reviewed or generated. Counters kept per IP address expire by themselves about a day after last
+          use, and our hosting provider’s own server logs follow its retention.
         </p>
         <p>
           <strong>Get a copy:</strong> on the same page, “Download my data” gives you one JSON file with your profile,

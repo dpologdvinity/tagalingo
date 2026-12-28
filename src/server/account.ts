@@ -10,10 +10,13 @@
  */
 import "server-only";
 import { db } from "@/lib/db";
+import { DEMO_ACCOUNT } from "@/lib/demo";
 import { loginEmailKey } from "@/lib/rate-limit";
 
 /** Delete the learner and everything that names them, in one transaction. Idempotent. */
 export async function deleteAccount(user: { id: string; email: string }): Promise<void> {
+  // The demo account is shared, and a Studio reviewer: deleting it would end the demo and unattribute reviews.
+  if (user.email === DEMO_ACCOUNT.email) throw new Error("The shared demo account can't be deleted.");
   await db.$transaction(async (tx) => {
     // A cohort still open for its week counts seats in `size`; free this learner's. Settled cohorts keep
     // their size, which other learners' stored results refer to.
@@ -21,8 +24,12 @@ export async function deleteAccount(user: { id: string; email: string }): Promis
       where: { userId: user.id, cohort: { settledAt: null } },
       select: { cohortId: true },
     });
+    // `settledAt: null` is checked again here: a settlement that commits between the two statements keeps its size.
     for (const { cohortId } of seats)
-      await tx.leagueCohort.updateMany({ where: { id: cohortId, size: { gt: 0 } }, data: { size: { decrement: 1 } } });
+      await tx.leagueCohort.updateMany({
+        where: { id: cohortId, settledAt: null, size: { gt: 0 } },
+        data: { size: { decrement: 1 } },
+      });
 
     // Keys end in the learner's id (`generate:user:<id>`, `challenge:start:<id>`, ...); log-in counters use the email.
     await tx.rateLimitBucket.deleteMany({
