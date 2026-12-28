@@ -65,7 +65,13 @@ async function playTest(
 async function units() {
   const all = await db.unit.findMany({
     orderBy: { order: "asc" },
-    include: { skills: { include: { lessons: { select: { id: true } } } } },
+    // Course order matters: lessonIdsOf(unit)[0] must be the unit's first, unlocked lesson.
+    include: {
+      skills: {
+        orderBy: { order: "asc" },
+        include: { lessons: { orderBy: { order: "asc" }, select: { id: true } } },
+      },
+    },
   });
   const counts = await Promise.all(
     all.map((u) => db.exercise.count({ where: { status: "APPROVED", lesson: { skill: { unitId: u.id } } } })),
