@@ -43,6 +43,12 @@ describe("reminderMessage", () => {
     expect(m.body).toContain("18 more XP reaches your daily goal.");
   });
 
+  it("keeps the streak after a timezone change west makes today earlier than its last day", () => {
+    const m = reminderMessage(ctx({ lastStreakDay: addDays(today, 1), currentStreak: 13 }));
+    expect(m.kind).toBe("goal");
+    expect(m.body).toContain("Your 13-day streak is safe today.");
+  });
+
   it("invites a fresh start without a streak", () => {
     for (const streak of [
       { currentStreak: 0, lastStreakDay: null },

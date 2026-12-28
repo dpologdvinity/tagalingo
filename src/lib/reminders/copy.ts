@@ -46,7 +46,9 @@ function lineFor(today: string) {
 export function reminderMessage({ today, streak, todayXp, dailyGoalXp }: ReminderContext): ReminderMessage {
   const settled = settleStreak(streak, today);
   const state = settled.kind === "bridged" ? settled.state : streak;
-  const days = visibleStreak(state, today);
+  // A timezone change westwards can leave the streak's last day after today; it still counts as kept today.
+  const keptToday = state.lastStreakDay !== null && state.lastStreakDay >= today && state.currentStreak > 0;
+  const days = keptToday ? state.currentStreak : visibleStreak(state, today);
   const line = lineFor(today);
   const message = (kind: ReminderKind, sentence: string): ReminderMessage => ({
     kind,
@@ -56,7 +58,7 @@ export function reminderMessage({ today, streak, todayXp, dailyGoalXp }: Reminde
   });
 
   if (days === 0) return message("start", "A short lesson starts a new streak.");
-  if (state.lastStreakDay === today) {
+  if (keptToday) {
     const remaining = Math.max(1, dailyGoalXp - todayXp);
     return message("goal", `Your ${days}-day streak is safe today. ${remaining} more XP reaches your daily goal.`);
   }
