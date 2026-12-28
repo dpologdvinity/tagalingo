@@ -228,7 +228,7 @@ writer, and the profile and `/achievements` are read-only (tiers reached but not
 pending, paid by the next completion or claim). Unlock rows use `createMany({ skipDuplicates })` and the ledger
 skips a key it has seen, so racing completions pay each tier once. Stats are derived (streak from
 `longestStreak`, quests from `QUEST` ledger rows, mastered patterns from decayed strength, words from
-skills whose lessons are all finished, Night Owl and Early Bird from `completedAt` in the learner's
+words whose introducing lesson is finished, Night Owl and Early Bird from `completedAt` in the learner's
 timezone); an unlock is never revoked when a stat later falls. The first completion or claim back-fills every tier a
 learner's history already earned, paying it all at once (at most the catalogue's 1,445 gems, once).
 `User.soundEffects` (default on) is the "Sound effects" setting; answers are never part of any
@@ -268,20 +268,28 @@ is the current tier and only a settlement changes it.
 
 ## Words page
 
+A word is **learned** when the lesson that introduces it is finished. `Word.lessonOrder` is the
+first lesson of its skill that lists the word in `course.yaml` (set by the content import; null means
+no lesson teaches it, so it is never learned). One rule, `learnedWords` in `src/lib/game/words.ts`, and
+one read, `learnedWordRows` in `src/server/learned-words.ts`, serve both the Words page and the
+Wordsmith achievement, so the two counts cannot drift. A content import must run after the
+`word_lesson_order` migration to fill the column on an existing database.
+
 Words have no answers of their own, so `src/server/words.ts` (`wordStates`) derives each learner's
-standing in three queries however many words there are: the words of skills with a finished lesson
-(`LessonProgress`), the approved non-speaking exercises of those lessons, and the learner's
-`AttemptAnswer` rows for them (first answer per exercise per attempt). An exercise counts toward a
-word when its payload text contains the word as a whole word or phrase in the same skill
-(`exerciseMentions`, accent, case and punctuation blind). That is a heuristic: a short Tagalog word
-that is also an English word in an option can credit an answer to it. The pure rules are in
-`src/lib/game/words.ts`: strength is a moving average over the answers in time order (start 0.4, step
-0.35, 30-day half-life), labelled new (no answers), weak (< 0.5), good, or strong (>= 0.8 with at least
-three answers), plus the three sort orders. `listWords` feeds the page and leaves exercise ids on the
-server; `weakestWords` feeds `startPractice({ weakWords: true })`, which interleaves one exercise per
-weak word and tags the attempt (`LessonAttempt.weakWords`), like `weakGrammar`. The list itself is a
-client component over one server read, showing 50 rows at a time. Verbs get their infinitive from the
-approved verb tables so the existing verb sheet can look them up.
+standing from their exercise answers: the approved non-speaking exercises of finished lessons, and the
+learner's `AttemptAnswer` rows for them (first answer per exercise per attempt). An exercise credits a
+word when `testedText` (an exhaustive per-type function) contains it as a whole word or phrase: the
+Tagalog being read or produced, with the right answer filled in, never distractors, wrong options or
+English. It must be in the word's own skill, in the word's lesson or a later one. Text is normalised
+once per exercise (`haystack`). The pure rules are in `src/lib/game/words.ts`: strength is a moving
+average over the answers in time order (start 0.4, step 0.35, 30-day half-life), labelled new (no
+answers), weak (< 0.5), good, or strong (>= 0.8 with at least three answers), plus the three sort
+orders. `listWords` feeds the page and leaves exercise ids on the server; `weakestWords` feeds
+`startPractice({ weakWords: true })`, which interleaves one exercise per weak word and tags the attempt
+(`LessonAttempt.weakWords`), like `weakGrammar`. The list is a client component over one server read
+(skills sent once, rows carry an index), showing 50 rows at a time; its props are not covered by the
+JavaScript budget, so revisit server-side search if the course passes about 1,500 words. Verbs get their
+infinitive from the approved verb tables so the existing verb sheet can look them up.
 
 ## Content pipeline
 
