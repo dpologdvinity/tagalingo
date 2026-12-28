@@ -96,7 +96,7 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "kawayan",
+              "pumalakpak",
               "katutubo",
               "entablado"
             ],
@@ -220,9 +220,9 @@
               "sayaw",
               "kawayan"
             ],
-            "sentence": "Mahaba ang ___ sa tinikling.",
+            "sentence": "Dalawang ___ ang kailangan sa tinikling.",
             "answerIndex": 2,
-            "translation": "The bamboo in the tinikling is long."
+            "translation": "The tinikling needs two bamboo poles."
           },
           "source": "STUB",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
@@ -271,7 +271,7 @@
             "options": [
               "art",
               "scene",
-              "painting",
+              "picture",
               "skilled"
             ],
             "answerIndex": 1
@@ -293,7 +293,7 @@
                 "tl": "artista"
               },
               {
-                "en": "painting",
+                "en": "picture",
                 "tl": "larawan"
               },
               {
@@ -337,9 +337,9 @@
               "larawan",
               "eksena"
             ],
-            "sentence": "Maganda ang ___ ng pintor.",
+            "sentence": "May ___ ng lola niya sa sala.",
             "answerIndex": 1,
-            "translation": "The painter's painting is beautiful."
+            "translation": "There's a portrait of her grandma in the living room."
           },
           "source": "STUB",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
