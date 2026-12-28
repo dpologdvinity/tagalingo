@@ -1,7 +1,7 @@
 /**
  * Privacy policy (draft). Every statement here was checked against the code: the schema in
- * prisma/schema.prisma, src/auth.ts, src/app/actions/chat.ts, src/app/api/tts/route.ts and
- * src/lib/speech. Update it in the same change that alters what is stored or sent.
+ * prisma/schema.prisma, src/auth.ts, src/app/actions/chat.ts, src/app/actions/account.ts, src/server/account.ts,
+ * src/server/export.ts, src/app/api/tts/route.ts, public/sw.js and src/lib/speech. Update it in the same change that alters what is stored or sent.
  */
 import type { Metadata } from "next";
 import { LegalPage, Section } from "@/components/legal-page";
@@ -25,8 +25,9 @@ export default function PrivacyPage() {
             password. We store only a salted bcrypt hash of the password, never the password itself.
           </li>
           <li>
-            <strong>Settings:</strong> your daily XP goal and your timezone. Your browser tells us the timezone when you
-            sign up, so streaks count days where you live.
+            <strong>Settings:</strong> your daily XP goal, your timezone, whether sound effects play, your colour theme
+            (light, dark or match your device) and whether your profile is private. Your browser tells us the timezone
+            when you sign up, so streaks count days where you live.
           </li>
           <li>
             <strong>Learning record:</strong> lessons started and finished, each answer you gave and whether it was
@@ -59,6 +60,11 @@ export default function PrivacyPage() {
             ordinary server logs may also include IP addresses.
           </li>
         </ul>
+        <p>
+          If you install Tagalingo as an app or visit it in a supporting browser, the browser keeps a small offline page
+          and the app’s own script and style files on your device so the app loads faster and can tell you when you are
+          offline. That copy holds no personal data, and pages with your progress are never stored there.
+        </p>
         <p>
           We do not run advertising or analytics scripts, and we do not sell your data. We never receive audio from your
           microphone: if your browser offers speech recognition, it handles the audio itself. In speaking exercises we
@@ -113,16 +119,31 @@ export default function PrivacyPage() {
 
       <Section title="How long we keep it">
         <p>
-          We keep your account and learning record until you ask us to delete the account. Rate-limit counters are
-          deleted about a day after last use.
+          We keep your account and learning record until you delete the account. Rate-limit counters are deleted about a
+          day after last use, or sooner when you delete your account.
         </p>
       </Section>
 
       <Section title="Deleting your account and your rights">
         <p>
-          There is no delete button yet. Email us at [contact email] from your account’s address and we will delete your
-          account and learning record. You can also ask for a copy of your data or a correction. You can edit your name,
-          goal and timezone yourself on your profile page.
+          <strong>Delete it yourself:</strong> on your profile page, open “Delete account” under “Your data”, type
+          DELETE (or your email) and confirm. We then permanently delete your account and everything linked to it: your
+          name, email, password hash, settings, learning record, answers, XP, gems, achievements, streaks, league
+          places, who you follow and who follows you, and the rate-limit counters kept for your email address. It cannot
+          be undone and you are signed out straight away. Two things stay, without your name: a report you sent about
+          another profile (we keep the report so we can act on it, but it no longer says who sent it), and the course
+          content you may have reviewed. Counters kept per IP address expire by themselves about a day after last use,
+          and our hosting provider’s own server logs follow its retention.
+        </p>
+        <p>
+          <strong>Get a copy:</strong> on the same page, “Download my data” gives you one JSON file with your profile,
+          settings, learning record, answers, XP and gem history, achievements, league history, the reports you sent and
+          the public profiles you follow and who follow you. Followers and people you follow who have private profiles
+          are counted but not named.
+        </p>
+        <p>
+          You can also edit your name, username, goal, timezone and theme yourself on your profile page. To ask for a
+          correction we cannot make there, email [contact email].
         </p>
       </Section>
 

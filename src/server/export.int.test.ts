@@ -1,0 +1,73 @@
+/** Integration tests for the data export: it holds the learner's own record, including usernames and follows, and nothing of anyone else's. */
+import { describe, expect, it } from "vitest";
+import { db } from "@/lib/db";
+import { buildExport } from "./export";
+
+let n = 0;
+const uniq = () => `${Date.now()}-${n++}`;
+async function newUser(label: string, extra: { profilePrivate?: boolean } = {}) {
+  const tag = uniq().replace(/-/g, "_");
+  return db.user.create({
+    data: {
+      email: `${label}-${tag}@test.local`,
+      name: label,
+      passwordHash: "secret-hash",
+      username: `${label}_${tag}`.slice(0, 20),
+      ...extra,
+    },
+  });
+}
+
+describe("buildExport", () => {
+  it("holds the learner's profile, settings, answers and follows, without the password hash", async () => {
+    const [me, pub, priv, fan] = [
+      await newUser("me"),
+      await newUser("pub"),
+      await newUser("priv", { profilePrivate: true }),
+      await newUser("fan"),
+    ];
+    await db.user.update({ where: { id: me.id }, data: { theme: "dark" } });
+    await db.follow.createMany({
+      data: [
+        { followerId: me.id, followeeId: pub.id },
+        { followerId: me.id, followeeId: priv.id },
+        { followerId: fan.id, followeeId: me.id },
+      ],
+    });
+    const lesson = await db.lesson.findFirstOrThrow({ include: { exercises: { take: 1 } } });
+    const attempt = await db.lessonAttempt.create({
+      data: { userId: me.id, lessonId: lesson.id, exerciseIds: [lesson.exercises[0].id] },
+    });
+    await db.attemptAnswer.create({
+      data: { attemptId: attempt.id, exerciseId: lesson.exercises[0].id, correct: false, answer: { typed: "kumusta" } },
+    });
+
+    const data = await buildExport(me.id);
+    const text = JSON.stringify(data);
+
+    expect(data.profile).toMatchObject({ email: me.email, username: me.username, name: "me" });
+    expect(data.settings).toMatchObject({ theme: "dark", dailyGoalXp: 20, soundEffects: true });
+    expect(data.lessonAttempts[0].answers[0]).toMatchObject({ correct: false, answer: { typed: "kumusta" } });
+    expect(data.following.people.map((p) => p.username)).toEqual([pub.username]);
+    expect(data.following.notListed).toBe(1);
+    expect(data.followers.people.map((p) => p.username)).toEqual([fan.username]);
+    expect(text).not.toContain("secret-hash");
+    expect(text).not.toContain("passwordHash");
+    // Other people's emails never appear, and a private profile is counted but not named.
+    for (const other of [pub, priv, fan]) expect(text).not.toContain(other.email);
+    expect(text).not.toContain(priv.username!);
+  });
+
+  it("contains nothing of another learner's", async () => {
+    const [a, b] = [await newUser("a"), await newUser("b")];
+    await db.xpEvent.create({ data: { userId: b.id, amount: 77, reason: "only-b" } });
+    await db.gemTransaction.create({
+      data: { userId: b.id, amount: 1, reason: "LESSON", sourceKey: `k${uniq()}`, day: "2026-12-01", balanceAfter: 1 },
+    });
+    const data = await buildExport(a.id);
+    expect(data.xpEvents).toEqual([]);
+    expect(data.gemTransactions).toEqual([]);
+    expect(JSON.stringify(data)).not.toContain(b.email);
+    expect(data.profile.id).toBe(a.id);
+  });
+});
