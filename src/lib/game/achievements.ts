@@ -85,7 +85,7 @@ const plural = (n: number, one: string, many = `${one}s`): string =>
 
 /**
  * The catalogue, in display order. Thresholds for stats the course bounds (words, grammar patterns) stay
- * below what the course holds; a test checks them against `course.yaml`, so a content cut fails loudly.
+ * below what the course holds; a test checks them against the shipped content (units and lessons with approved exercises, not all of `course.yaml`), so a content cut fails loudly.
  * Mastery is read after decay, so Grammarian's top tier leaves headroom under the pattern count.
  *
  * Changing the timezone re-buckets history for Night Owl and Early Bird, since the current timezone is
@@ -182,9 +182,8 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     goal: (n) => `Learn ${plural(n, "word")} by finishing their lessons`,
     tiers: [
       { at: 25, gems: 5 },
-      { at: 75, gems: 15 },
-      { at: 150, gems: 40 },
-      { at: 200, gems: 80 },
+      { at: 50, gems: 15 },
+      { at: 100, gems: 40 },
     ],
   },
   {
@@ -282,11 +281,12 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     tagalog: "Kampeon ng aralin",
     stat: "crownedUnits",
     goal: (n) => `Pass the checkpoint of ${plural(n, "unit")}`,
-    // The course has eight units; the top rung leaves two spare, so it survives a unit being cut.
+    // Only units with approved exercises can host a checkpoint (three today); a test keeps the top rung within
+    // that. Add rungs as units ship.
     tiers: [
       { at: 1, gems: 10 },
-      { at: 3, gems: 25 },
-      { at: 6, gems: 60 },
+      { at: 2, gems: 20 },
+      { at: 3, gems: 40 },
     ],
   },
 ];

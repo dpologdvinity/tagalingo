@@ -407,7 +407,7 @@ Speed-round XP counts toward the daily goal and the league but never extends a s
 **What shipped:** `/onboarding` (reason, daily goal, new or find-my-level, skippable), `/placement`
 (adaptive, 12 questions), `/checkpoint/<unit>` (15 questions, 80% crowns the unit, 20 gems once),
 `/test-out/<unit>` behind "Jump here?" on locked units, trophies on the path, the **Unit Champion**
-achievement (1, 3 and 6 crowned units; 10/25/60 gems) and a demo with Unit 1 crowned.
+achievement (1, 2 and 3 crowned units; 10/20/40 gems; tiers are added as units ship) and a demo with Unit 1 crowned.
 
 **Decisions (the owner delegated the design):**
 
