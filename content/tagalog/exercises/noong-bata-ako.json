@@ -1,0 +1,587 @@
+{
+  "skill": "noong-bata-ako",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "When I was little",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "kapitbahay",
+            "options": [
+              "neighbour",
+              "province",
+              "always",
+              "cousin"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "palagi",
+            "options": [
+              "used to",
+              "when",
+              "neighbour",
+              "always"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "when",
+                "tl": "noong"
+              },
+              {
+                "en": "used to",
+                "tl": "dati"
+              },
+              {
+                "en": "province",
+                "tl": "probinsiya"
+              },
+              {
+                "en": "neighbour",
+                "tl": "kapitbahay"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Lumalaki is the present (is growing up), but grew up is the past.",
+              "Lalaki is the future (will grow up). Grew up is the past: lumaki.",
+              null
+            ],
+            "options": [
+              "Lumalaki",
+              "Lalaki",
+              "Lumaki"
+            ],
+            "sentence": "___ ako sa Batangas.",
+            "answerIndex": 2,
+            "translation": "I grew up in Batangas."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Noong",
+              "Dati",
+              "Palagi"
+            ],
+            "sentence": "___, mahaba ang buhok ko.",
+            "answerIndex": 1,
+            "translation": "I used to have long hair."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "lumaki",
+              "ako",
+              "sa",
+              "probinsiya"
+            ],
+            "prompt": "I grew up in the province.",
+            "alternates": [
+              [
+                "sa",
+                "probinsiya",
+                "ako",
+                "lumaki"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "lalaki",
+              "ng",
+              "kami"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "dati",
+            "answers": [
+              "used to",
+              "before",
+              "formerly",
+              "in the past",
+              "previously"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Where did you grow up?",
+                "tl": "Saan ka lumaki?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Lumaki ako sa probinsiya, sa Iloilo.",
+              "Pirmahan po ninyo dito.",
+              "Maikli ang buhok ko ngayon."
+            ],
+            "replyEn": "I grew up in the province, in Iloilo.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "We",
+              "always",
+              "played",
+              "outside"
+            ],
+            "prompt": "Palagi kaming naglalaro sa labas.",
+            "promptLang": "tl",
+            "distractors": [
+              "inside",
+              "never",
+              "they"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Dati, malapit ang bahay namin sa dagat.",
+            "translation": "Our house used to be near the sea."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Kapitbahay namin sila.",
+            "options": [
+              "They're our cousins.",
+              "They're our parents.",
+              "They're our neighbours."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Palagi",
+              "Noong",
+              "Dati"
+            ],
+            "sentence": "___ bata ako, nakatira kami sa Batangas.",
+            "answerIndex": 1,
+            "translation": "When I was little, we lived in Batangas."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "always",
+            "answers": [
+              "palagi",
+              "lagi"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Because and so",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "natuwa",
+            "options": [
+              "but",
+              "was glad",
+              "cried",
+              "fell"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "umiyak",
+            "options": [
+              "cry",
+              "fell",
+              "because",
+              "so"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "because",
+                "tl": "kasi"
+              },
+              {
+                "en": "so",
+                "tl": "kaya"
+              },
+              {
+                "en": "but",
+                "tl": "pero"
+              },
+              {
+                "en": "fell",
+                "tl": "nahulog"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Pero means but. Falling and then crying don't pull against each other.",
+              null,
+              "Kaya goes before a result. Nahulog siya is the reason, so it takes kasi."
+            ],
+            "options": [
+              "pero",
+              "kasi",
+              "kaya"
+            ],
+            "sentence": "Umiyak si Bunso ___ nahulog siya.",
+            "answerIndex": 1,
+            "translation": "Our youngest cried because he fell."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Kasi goes before a reason, but staying home is the result of the rain.",
+              "Pero means but, and the rain doesn't go against staying home."
+            ],
+            "options": [
+              "kaya",
+              "kasi",
+              "pero"
+            ],
+            "sentence": "Umuulan, ___ sa bahay lang kami.",
+            "answerIndex": 0,
+            "translation": "It's raining, so we're staying home."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Natuwa si Lola kasi dumating kami.",
+            "answers": [
+              [
+                "dumating",
+                "kami",
+                "kaya",
+                "natuwa",
+                "si",
+                "Lola"
+              ]
+            ],
+            "sourceEn": "Grandma was glad because we came.",
+            "distractors": [
+              "pero",
+              "darating",
+              "ang"
+            ],
+            "instruction": "Start with the reason: “We came, so Grandma was glad.”"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Kaya would make being happy the result of being tired. The sentence means but.",
+              "Kasi would make being happy the reason you're tired. The sentence means but.",
+              null
+            ],
+            "options": [
+              "kaya",
+              "kasi",
+              "pero"
+            ],
+            "sentence": "Pagod ako, ___ masaya ako.",
+            "answerIndex": 2,
+            "translation": "I'm tired, but I'm happy."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Umiyak",
+              "Nahulog",
+              "Natuwa"
+            ],
+            "sentence": "___ ako sa puno.",
+            "answerIndex": 1,
+            "translation": "I fell out of a tree."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "natuwa",
+              "si",
+              "Lola",
+              "sa",
+              "regalo",
+              "ko"
+            ],
+            "prompt": "Grandma was happy with my gift.",
+            "alternates": [
+              [
+                "natuwa",
+                "sa",
+                "regalo",
+                "ko",
+                "si",
+                "Lola"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "umiyak",
+              "ang",
+              "mo"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "pero",
+            "answers": [
+              "but",
+              "however",
+              "yet"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Why did you cry?",
+                "tl": "Bakit ka umiyak?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Kasi nahulog ako sa puno.",
+              "Maghintay po kayo sandali.",
+              "Pareho kami ng sapatos."
+            ],
+            "replyEn": "Because I fell out of the tree.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Grandma",
+              "slept",
+              "because",
+              "she",
+              "was",
+              "tired"
+            ],
+            "prompt": "Natulog si Lola kasi pagod siya.",
+            "alternates": [
+              [
+                "Grandma",
+                "slept",
+                "because",
+                "she's",
+                "tired"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "so",
+              "but",
+              "cried"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Umiyak ako kasi nahulog ako.",
+            "translation": "I cried because I fell."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Maliit ang bahay namin, pero masaya kami.",
+            "options": [
+              "Our house is small, so we're happy.",
+              "Our house is big, but we're sad.",
+              "Our house is small, but we're happy."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "because",
+            "answers": [
+              "kasi",
+              "dahil"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
