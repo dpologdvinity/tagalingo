@@ -10,6 +10,7 @@ import { weekKeyStart } from "@/lib/game/league";
 import {
   checkUsernameChange,
   followUser,
+  isUsernameTaken,
   getFeed,
   getFriendsBoard,
   getProfile,
@@ -317,6 +318,19 @@ describe("usernames and reports", () => {
     for (let i = 0; i < RATE_LIMITS.usernameChange.limit; i++)
       expect(await checkUsernameChange(u.id, u.username, `fresh_name_${i}`)).toMatchObject({ ok: true });
     expect(await checkUsernameChange(u.id, u.username, "one_too_many")).toMatchObject({ ok: false });
+  });
+
+  it("recognises the unique-index error on a taken username, and not one on the email", async () => {
+    const u = await makeUser("uc");
+    const taken = await db.user
+      .create({ data: { email: `other-${u.email}`, name: "X", passwordHash: "x", username: u.username } })
+      .catch((e: unknown) => e);
+    expect(isUsernameTaken(taken)).toBe(true);
+    const dupEmail = await db.user
+      .create({ data: { email: u.email, name: "X", passwordHash: "x", username: `${u.username}z` } })
+      .catch((e: unknown) => e);
+    expect(dupEmail).toBeInstanceOf(Error);
+    expect(isUsernameTaken(dupEmail)).toBe(false);
   });
 
   it("stores one report per reporter and profile, updating its reason", async () => {

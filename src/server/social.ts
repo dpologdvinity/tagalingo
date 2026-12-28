@@ -25,6 +25,7 @@ import {
   userSearchKey,
   usernameChangeKey,
 } from "@/lib/rate-limit";
+import { REPORT_REASONS } from "@/lib/social/reasons";
 import { FEED_DAYS, buildFeed, type FeedEvent } from "@/lib/social/feed";
 import { normalizeUsername, suggestUsername, validateUsername } from "@/lib/social/username";
 import { syncAchievementsInTx } from "./achievements";
@@ -39,12 +40,6 @@ const MAX_FRIENDS_READ = 200;
 /** Rows the friends leaderboard shows before the viewer's own row is added below them. */
 const BOARD_ROWS = 30;
 export const MIN_SEARCH_CHARS = 2;
-/** Reasons a learner can give when reporting a profile. */
-export const REPORT_REASONS = [
-  "Offensive name or username",
-  "Pretending to be someone else",
-  "Something else",
-] as const;
 
 /** The only user columns another learner may ever see. */
 const PERSON_SELECT = { id: true, name: true, username: true, avatarHue: true } as const;
@@ -443,11 +438,13 @@ export async function checkUsernameChange(
 
 export const USERNAME_TAKEN = "That username is taken. Try another.";
 
-/** True for the unique-index error on `User.username`. */
+/**
+ * True for the unique-index error on `User.username`. Under the pg driver adapter the error names the index
+ * ("User_username_key") deep inside `meta` rather than in `meta.target`, so the whole `meta` is searched.
+ */
 export function isUsernameTaken(e: unknown): boolean {
   if (!(e instanceof Prisma.PrismaClientKnownRequestError) || e.code !== "P2002") return false;
-  const target = e.meta?.target;
-  return Array.isArray(target) ? target.includes("username") : String(target ?? "").includes("username");
+  return JSON.stringify(e.meta ?? {}).includes("User_username_key");
 }
 
 export type ReportOutcome = { ok: true } | { ok: false; error: string };

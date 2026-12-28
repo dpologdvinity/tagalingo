@@ -1,15 +1,29 @@
 "use server";
-/** Profile settings: display name, daily XP goal, timezone, sound effects. */
+/** Profile settings: display name, username, profile privacy, daily XP goal, timezone, sound effects. */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { DAILY_GOALS } from "@/lib/game/goals";
+import { containsBlocked } from "@/lib/social/blocklist";
+import { checkUsernameChange, isUsernameTaken, USERNAME_TAKEN } from "@/server/social";
 import { getCurrentUser } from "@/server/session";
 
 export type SettingsState = { ok?: boolean; error?: string } | undefined;
 
 const schema = z.object({
-  name: z.string().trim().min(1, "Your name can’t be empty.").max(40, "Keep your name under 40 characters."),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Your name can’t be empty.")
+    .max(40, "Keep your name under 40 characters.")
+    .refine((n) => !containsBlocked(n), "That name isn’t allowed. Please pick another."),
+  // Validated further by `checkUsernameChange`, which needs the learner's current handle and rate limit.
+  username: z.string().max(40).optional(),
+  // A checkbox: "on" when ticked, absent from the form data when not.
+  profilePrivate: z
+    .string()
+    .optional()
+    .transform((v) => v === "on"),
   dailyGoalXp: z.coerce.number().refine((n) => DAILY_GOALS.some((g) => g.xp === n), "Pick one of the goals."),
   timezone: z.string().refine((tz) => {
     try {
@@ -31,7 +45,21 @@ export async function updateSettingsAction(_: SettingsState, form: FormData): Pr
   if (!user) return { error: "Your session has ended. Log in again." };
   const parsed = schema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  await db.user.update({ where: { id: user.id }, data: parsed.data });
+  const { username: typed, ...rest } = parsed.data;
+  let username: string | undefined;
+  // A learner who somehow has no handle yet may leave the box empty; anyone else must keep a valid one.
+  if (typed !== undefined && !(user.username === null && typed.trim() === "")) {
+    const checked = await checkUsernameChange(user.id, user.username, typed);
+    if (!checked.ok) return { error: checked.error };
+    username = checked.username;
+  }
+  try {
+    await db.user.update({ where: { id: user.id }, data: { ...rest, username } });
+  } catch (e) {
+    // Someone took the handle between the form and the save: the unique index decides.
+    if (isUsernameTaken(e)) return { error: USERNAME_TAKEN };
+    throw e;
+  }
   revalidatePath("/", "layout");
   return { ok: true };
 }

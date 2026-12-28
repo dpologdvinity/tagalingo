@@ -13,6 +13,8 @@ import { Prisma } from "@/generated/prisma/client";
 import { DEMO_ACCOUNT } from "@/lib/demo";
 import { RATE_LIMITS, limitMessage, signupIpKey } from "@/lib/rate-limit";
 import { consume } from "@/server/rate-limit-db";
+import { containsBlocked } from "@/lib/social/blocklist";
+import { isUsernameTaken, pickAvailableUsername } from "@/server/social";
 
 export type AuthFormState = { error?: string; fields?: Record<string, string> } | undefined;
 
@@ -45,7 +47,12 @@ export async function demoLoginAction(): Promise<AuthFormState> {
 }
 
 const signupSchema = z.object({
-  name: z.string().trim().min(1, "Tell us what to call you.").max(40, "Keep your name under 40 characters."),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Tell us what to call you.")
+    .max(40, "Keep your name under 40 characters.")
+    .refine((n) => !containsBlocked(n), "That name isn’t allowed. Please pick another."),
   email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
   password: z.string().min(8, "Use at least 8 characters.").max(200),
   timezone: z.string().max(64).optional(),
@@ -76,22 +83,29 @@ export async function signupAction(_: AuthFormState, form: FormData): Promise<Au
   if (await db.user.findUnique({ where: { email } })) {
     return { error: "An account with that email already exists. Log in instead.", fields };
   }
-  try {
-    await db.user.create({
-      data: {
-        name,
-        email,
-        passwordHash: await bcrypt.hash(password, 10),
-        timezone: validTimezone(timezone),
-        avatarHue: Math.floor(Math.random() * 360),
-      },
-    });
-  } catch (e) {
-    // Two sign-ups racing for the same email: the unique index wins, report it like the check above.
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      return { error: "An account with that email already exists. Log in instead.", fields };
+  const passwordHash = await bcrypt.hash(password, 10);
+  // The public handle comes from the name plus digits; two sign-ups drawing the same one is rare, so retry.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await db.user.create({
+        data: {
+          name,
+          email,
+          passwordHash,
+          timezone: validTimezone(timezone),
+          avatarHue: Math.floor(Math.random() * 360),
+          username: await pickAvailableUsername(name),
+        },
+      });
+      break;
+    } catch (e) {
+      if (isUsernameTaken(e) && attempt < 3) continue;
+      // Two sign-ups racing for the same email: the unique index wins, report it like the check above.
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002" && !isUsernameTaken(e)) {
+        return { error: "An account with that email already exists. Log in instead.", fields };
+      }
+      throw e;
     }
-    throw e;
   }
   return signInOrError(email, password);
 }
