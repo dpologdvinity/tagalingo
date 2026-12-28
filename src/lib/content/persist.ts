@@ -96,6 +96,8 @@ export async function syncCourseStructure(
           exampleTl: w.ex[0],
           exampleEn: w.ex[1],
           pic: w.pic ?? null,
+          // The lesson that introduces the word: a word is "learned" when this lesson is finished.
+          lessonOrder: lessonOrderOf(s, w.tl),
         };
         await prisma.word.upsert({
           where: { skillId_tagalog: { skillId: skill.id, tagalog: w.tl } },
@@ -107,6 +109,12 @@ export async function syncCourseStructure(
   }
   await syncGrammar(prisma, def, { keepMissing: live });
   return course;
+}
+
+/** 1-based order of the first lesson of `skill` that lists the word, or null when none does. */
+function lessonOrderOf(skill: { lessons: { words: string[] }[] }, tl: string): number | null {
+  const at = skill.lessons.findIndex((l) => l.words.includes(tl));
+  return at < 0 ? null : at + 1;
 }
 
 /** `value` as JSON with object keys sorted, so two payloads that mean the same compare equal as strings. */
