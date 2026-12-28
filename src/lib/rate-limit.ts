@@ -36,6 +36,8 @@ export const RATE_LIMITS = {
   explain: { limit: 60, windowSeconds: 10 * 60 },
   /** Fresh Claude explanations per learner (cached ones are free); past it, the rule-based explainer answers. */
   explainClaude: { limit: 30, windowSeconds: 60 * 60 },
+  /** Turning daily reminders on or off, or changing their time, per learner: each push subscription is a stored row. */
+  reminders: { limit: 30, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, Rule>;
 
 /** Record one attempt against `bucket` (null when none exists) at `now`. */
@@ -97,6 +99,7 @@ export const dataExportKey = (userId: string) => `export:user:${userId}`;
 export const explainKey = (userId: string) => `explain:user:${userId}`;
 export const explainClaudeKey = (userId: string) => `explain-claude:user:${userId}`;
 export const explainClaudeAllKey = "explain-claude:all";
+export const remindersKey = (userId: string) => `reminders:user:${userId}`;
 
 /** "N minute(s)", rounded up with a one-minute floor. */
 export function retryInMinutes(retryAfterSeconds: number): string {
