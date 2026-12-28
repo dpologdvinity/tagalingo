@@ -102,7 +102,11 @@ export async function debitGems(
   tx: Prisma.TransactionClient,
   user: LedgerUser,
   day: string,
-  debit: { reason: Extract<GemReason, "STREAK_FREEZE" | "HEART_REFILL">; sourceKey: string; price: number },
+  debit: {
+    reason: Extract<GemReason, "STREAK_FREEZE" | "HEART_REFILL" | "XP_BOOST">;
+    sourceKey: string;
+    price: number;
+  },
 ): Promise<number> {
   assertAmount(debit.price);
   const { count } = await tx.gemTransaction.createMany({

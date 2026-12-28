@@ -6,10 +6,12 @@
 import "server-only";
 import { db } from "@/lib/db";
 import type { Prisma, User } from "@/generated/prisma/client";
+import { BOOST, questBoostKey } from "@/lib/game/boost";
 import { questKey } from "@/lib/game/gems";
 import {
   dailyQuests,
   QUEST_GEMS,
+  QUEST_TIERS,
   QUEST_WINDOW_MS,
   questProgress,
   tallyDayActivity,
@@ -19,6 +21,7 @@ import {
 } from "@/lib/game/quests";
 import { dayKey } from "@/lib/game/streak";
 import { syncAchievementsInTx, type UnlockedAchievement } from "./achievements";
+import { grantBoostInTx } from "./boost";
 import { creditGems } from "./gems";
 import { lockLearner } from "./lock";
 import { RewardsError } from "./rewards-error";
@@ -139,7 +142,7 @@ export async function claimQuest(
   userId: string,
   key: QuestKey,
   now: Date = new Date(),
-): Promise<{ gems: number; achievements: UnlockedAchievement[] }> {
+): Promise<{ gems: number; achievements: UnlockedAchievement[]; boostMinutes: number }> {
   return db.$transaction(async (tx) => {
     await lockLearner(tx, userId);
     const found = await tx.user.findUnique({ where: { id: userId } });
@@ -157,8 +160,15 @@ export async function claimQuest(
       { reason: "QUEST", sourceKey: questKey(today, key), amount: gems, label: quest.title },
     ]);
     if (credited.length === 0) throw new RewardsError("already_claimed", "You already claimed that quest.");
-    // The claim counts toward Quest Master, so check for a new tier in the same transaction.
+    // Claiming all three of today's quests earns a free boost, once per day (the grant key is the day).
+    const claimedToday = await tx.gemTransaction.count({
+      where: { userId, sourceKey: { in: dailyQuests(userId, today).map((q) => questKey(today, q.key)) } },
+    });
+    const boosted =
+      claimedToday === QUEST_TIERS.length &&
+      (await grantBoostInTx(tx, user, now, { sourceKey: questBoostKey(today), minutes: BOOST.questMinutes })) !== null;
+    // The claim counts toward Quest Master (and the boost toward Overdrive), so check for new tiers in the same transaction.
     const unlocks = await syncAchievementsInTx(tx, { id: userId, gems: balance, timezone: user.timezone }, now);
-    return { gems, achievements: unlocks.unlocked };
+    return { gems, achievements: unlocks.unlocked, boostMinutes: boosted ? BOOST.questMinutes : 0 };
   });
 }

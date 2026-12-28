@@ -3,7 +3,14 @@
  * is learner-facing copy; actions return it as is and map every other error to a generic one.
  */
 export type RewardsErrorCode =
-  "not_today" | "not_complete" | "already_claimed" | "not_enough_gems" | "max_freezes" | "hearts_full" | "invalid";
+  | "not_today"
+  | "not_complete"
+  | "already_claimed"
+  | "not_enough_gems"
+  | "max_freezes"
+  | "hearts_full"
+  | "boost_running"
+  | "invalid";
 
 export class RewardsError extends Error {
   constructor(

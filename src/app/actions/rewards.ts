@@ -6,6 +6,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { BOOST } from "@/lib/game/boost";
 import { isQuestKey } from "@/lib/game/quests";
 import { SHOP_ITEM_IDS } from "@/lib/game/shop";
 import { claimQuest } from "@/server/quests";
@@ -48,10 +49,13 @@ export async function claimQuestAction(_prev: RewardsActionState, formData: Form
   if (!parsed.success || !isQuestKey(parsed.data.questKey)) return { ok: false, message: "That quest doesn't exist." };
   const key = parsed.data.questKey;
   return run(async (userId) => {
-    const { gems, achievements } = await claimQuest(userId, key);
+    const { gems, achievements, boostMinutes } = await claimQuest(userId, key);
     const unlocked = achievements.map((a) => `${a.title}, tier ${a.tier} (+${a.gems} gems)`);
     return {
-      message: `+${gems} gems claimed.${unlocked.length > 0 ? ` Achievement unlocked: ${unlocked.join("; ")}.` : ""}`,
+      message:
+        `+${gems} gems claimed.` +
+        (boostMinutes > 0 ? ` All three quests done: Double XP for ${boostMinutes} minutes!` : "") +
+        (unlocked.length > 0 ? ` Achievement unlocked: ${unlocked.join("; ")}.` : ""),
       unlocked: unlocked.length > 0,
     };
   });
@@ -64,7 +68,16 @@ export async function buyItemAction(_prev: RewardsActionState, formData: FormDat
   if (!parsed.success) return { ok: false, message: "That purchase isn't available." };
   const { item, requestId } = parsed.data;
   return run(async (userId) => {
-    await buyShopItem(userId, item, requestId);
-    return item === "streak_freeze" ? "Streak freeze added." : "Hearts refilled.";
+    const bought = await buyShopItem(userId, item, requestId);
+    const unlocked = bought.achievements.map((a) => `${a.title}, tier ${a.tier} (+${a.gems} gems)`);
+    const message =
+      item === "streak_freeze"
+        ? "Streak freeze added."
+        : item === "heart_refill"
+          ? "Hearts refilled."
+          : `Double XP for ${BOOST.minutes} minutes. Go learn!`;
+    return unlocked.length > 0
+      ? { message: `${message} Achievement unlocked: ${unlocked.join("; ")}.`, unlocked: true }
+      : message;
   });
 }

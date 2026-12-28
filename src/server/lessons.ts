@@ -49,6 +49,7 @@ import { creditGems, lessonGemsToday, paidKeys } from "./gems";
 import { countQuestsReady } from "./quests";
 import { syncAchievementsInTx, type UnlockedAchievement } from "./achievements";
 import { settleStreakInTx } from "./streak";
+import { recordXpEvents } from "./boost";
 
 export class LessonError extends Error {
   constructor(
@@ -415,6 +416,8 @@ export async function submitAnswer(
 export type LessonResult = {
   kind: "LESSON" | "PRACTICE";
   xp: XpAward;
+  /** Extra XP a running Double XP boost added on top of `xp.total` (0 without one); `todayXp` includes it. */
+  boostBonus: number;
   mistakes: number;
   streak: number;
   streakExtended: boolean;
@@ -494,14 +497,17 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
         : { hearts: live.hearts + 1, heartsUpdatedAt: live.heartsUpdatedAt }
       : {};
 
-    await tx.lessonAttempt.update({ where: { id: attemptId }, data: { xpAwarded: xp.total } });
+    // A running boost doubles the session's XP as a separate "boost" event (judged at completion time).
+    const { bonus } = await recordXpEvents(tx, user, now, xp.total, isLesson ? "lesson" : "practice");
+    const earned = xp.total + bonus;
+    await tx.lessonAttempt.update({ where: { id: attemptId }, data: { xpAwarded: earned } });
     // A lesson that extends the streak supersedes an earlier "broken" judgement: the judged gap is covered
     // or gone (e.g. after a westward timezone change), and a stale marker would stop a held freeze from
     // bridging a later miss.
     const updated = await tx.user.update({
       where: { id: userId },
       data: {
-        totalXp: { increment: xp.total },
+        totalXp: { increment: earned },
         currentStreak: streak.currentStreak,
         longestStreak: streak.longestStreak,
         lastStreakDay: streak.lastStreakDay,
@@ -509,13 +515,10 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
         ...heartData,
       },
     });
-    await tx.xpEvent.create({
-      data: { userId, amount: xp.total, reason: isLesson ? "lesson" : "practice", createdAt: now },
-    });
     const activity = await tx.dailyActivity.upsert({
       where: { userId_day: { userId, day: today } },
-      create: { userId, day: today, xp: xp.total, lessons: 1 },
-      update: { xp: { increment: xp.total }, lessons: { increment: 1 } },
+      create: { userId, day: today, xp: earned, lessons: 1 },
+      update: { xp: { increment: earned }, lessons: { increment: 1 } },
     });
     if (isLesson) {
       await tx.lessonProgress.upsert({
@@ -558,10 +561,11 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
     const unlocks = await syncAchievementsInTx(tx, { id: userId, gems: paidNow.balance, timezone: user.timezone }, now);
     const balance = unlocks.balance;
 
-    const before = activity.xp - xp.total;
+    const before = activity.xp - earned;
     return {
       kind: isLesson ? "LESSON" : "PRACTICE",
       xp,
+      boostBonus: bonus,
       mistakes: attempt.mistakes,
       streak: streak.currentStreak,
       streakExtended: streak.extended,
