@@ -10,6 +10,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import type { MessagesClient } from "@/lib/content/generators/claude";
+import { normalizeAnswer } from "@/lib/normalize";
 import type { Explanation, ExplainFacts } from "./types";
 
 /** A small, fast model: the task is one short paragraph from given facts. */
@@ -41,7 +42,8 @@ const quote = (s: string) => JSON.stringify(s.length > MAX_QUOTED ? `${s.slice(0
 export function explanationPrompt(facts: ExplainFacts, draft: Explanation): string {
   const lines = [
     `Task: ${facts.task}`,
-    `Learner's answer: ${facts.given === null ? "(none)" : quote(facts.given)}`,
+    // Normalised like the grader does, so every spelling of one answer makes the same prompt (and cache hash).
+    `Learner's answer: ${facts.given === null ? "(none)" : quote(normalizeAnswer(facts.given))}`,
     `Accepted answer: ${quote(facts.expected)}`,
     `Graded: ${facts.verdict === "typo" ? "right, with a spelling slip" : facts.verdict}`,
     "Course notes:",

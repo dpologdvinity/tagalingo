@@ -52,12 +52,17 @@ describe("explanationPrompt", () => {
   it("grounds the model in the facts and the rule-based draft, quoting the answer as data", () => {
     const prompt = explanationPrompt(facts, draft);
     expect(prompt).toContain('Task: Translate "I ate fish."');
-    expect(prompt).toContain('Learner\'s answer: "Kumain ako sa isda"');
     expect(prompt).toContain('Accepted answer: "Kumain ako ng isda"');
     expect(prompt).toContain("Graded: wrong");
     expect(prompt).toContain("You wrote sa where the answer has ng.");
     expect(prompt).toContain("ng before the object: The thing an actor-focus verb acts on takes ng.");
     expect(prompt).toContain("Course words:\n- isda: fish");
+  });
+
+  it("quotes the answer the way the grader normalises it, so one cached text serves every spelling", () => {
+    const variant = { ...facts, given: "KUMAIN ako, sa isda!" };
+    expect(explanationPrompt(variant, draft)).toBe(explanationPrompt(facts, draft));
+    expect(explanationPrompt(facts, draft)).toContain('Learner\'s answer: "kumain ako sa isda"');
   });
 
   it("cuts a very long answer so it can't crowd out the facts", () => {
