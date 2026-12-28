@@ -197,8 +197,8 @@ VerbTable (APPROVED) ──► stub generator (--grammar-only or Generate drafts
   completed inside that window, so a quest answer from an attempt left open for more than 48 hours
   counts again once that attempt completes (completion is then inside the window). Unclaimed
   quests expire at local midnight.
-- **Daily reminders** are the one rule a clock has to drive, because the learner isn't there to trigger it: the
-  scheduled `reminders:send` script (see "Daily reminders" below).
+- **Daily reminders** are the one rule a clock has to drive, because the learner isn't there to trigger it: a
+  GitHub Actions cron calls `POST /api/cron/reminders` every 15 minutes (see "Daily reminders" below).
 - **League weeks** run Monday 00:00 UTC to Monday 00:00 UTC for everyone; weekly XP is a
   `groupBy` over `XpEvent.createdAt`. Tiered leagues build on them (see below).
 
@@ -546,7 +546,9 @@ subscription; there is no separate flag, so "off" deletes every row.
 - **When.** `lib/reminders/schedule.reminderDecision`: at or after the chosen local time, today's goal unmet, not
   already sent this local day, and at least 12 hours since the last one (a timezone change can start a new local
   day sooner). Wall-clock minutes make DST a non-issue: a skipped time is passed at the jump, a repeated hour is
-  caught by the once-a-day rule.
+  caught by the once-a-day rule. The copy is about today, so it must not arrive tomorrow: times stop at 23:00, a
+  push's TTL is `min(4 h, time to local midnight)` (`reminderTtlSeconds`), and with under 10 minutes of the day left
+  none is sent.
 - **What.** `lib/reminders/copy.reminderMessage` previews `settleStreak` (nothing written) so freezes about to be
   spent on missed days don't count, then picks `start`, `goal`, `covered` (a freeze would save today) or `saver`
   (none would: it says so). Titles rotate through Tagalog lines by date; the body starts with the English meaning.
@@ -556,13 +558,16 @@ subscription; there is no separate flag, so "off" deletes every row.
   one per learner per day; a crash after the claim loses that day's reminder rather than doubling it. 404/410
   deletes the subscription; other failures count, and the seventh in a row deletes it. The web-push adapter
   re-checks the endpoint before every POST.
-- **Schedule.** `scripts/send-reminders.ts` (`npm run reminders:send`) runs the sender (a no-op without VAPID keys).
-  On Fly it is an hourly scheduled machine on the app image, chosen over an in-app interval because the app machine
-  stops when idle and would not be running to send anything. Fly doesn't update `fly machine run` machines on
-  deploy, so the deploy steps in README re-point it at each new image.
+- **Schedule.** `.github/workflows/reminders-cron.yml` POSTs to `app/api/cron/reminders` at :07, :22, :37 and :52,
+  with `CRON_SECRET` as a bearer token (compared in constant time on SHA-256 digests, before any database work;
+  404 while unset; 12 authorised runs an hour). The route runs `sendDueReminders` with the web-push sender. Chosen
+  over an in-app interval (the app machine stops when idle, so it wouldn't be running) and over a Fly scheduled
+  machine (pinned to an image, so stale after every deploy, and only hourly). The route ships with the app and the
+  request wakes the machine. `npm run reminders:send` runs the same sender by hand.
 - **Tests.** The pure rules have unit tests; the sender, settings, export and deletion run against Postgres with a
   fake push service; `e2e/reminders.spec.ts` stubs the browser's push API (headless Chromium has none), turns
   reminders on, runs the script with `--outbox` instead of a push service and checks the stored row and payload.
+  `src/test/reminders-cron-workflow.test.ts` pins the workflow's schedule, permissions and secret handling.
   `src/test/service-worker.test.ts` runs the worker's push and click handlers in a VM.
 
 ## Technology choices
