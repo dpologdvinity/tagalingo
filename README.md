@@ -27,7 +27,7 @@ morphology engine, and every verb table is reviewed by hand before a drill may u
   (ten tiers, Bronze to Diamond). The week runs Monday 00:00 to Monday 00:00 UTC; afterwards the top
   seven move up, the bottom five move down (cohorts under ten never demote), and first to third place
   earn 20, 15 and 10 gems. `/leaderboard` shows your cohort with its zones, plus an "All learners" board.
-- **Skill path:** 24 units and 53 skills; stops unlock in order. Skills whose content is still in
+- **Skill path:** 28 units and 61 skills; stops unlock in order. Skills whose content is still in
   review show as locked until it's approved.
 - **Hearts:** 5 maximum. A wrong answer costs one, and one comes back every 30 minutes.
 - **Content Studio** (`/studio`, reviewers only): generate drafts, preview each exercise as a
@@ -53,10 +53,10 @@ morphology engine, and every verb table is reviewed by hand before a drill may u
 
 ### Added in 1.2: the grammar engine
 
-Grammar is taught and drilled, not only noted. 19 patterns (po and opo, the pronouns, ng objects,
+Grammar is taught and drilled, not only noted. 21 patterns (po and opo, the pronouns, ng objects,
 linkers, nasa/nasaan/saan, ba-questions, how um- and mag- verbs change with aspect, comparing with
-mas … kaysa, kasi and kaya, object focus with -in and i-, kung and sana, and more) each have a short
-card, and 111 verb tables list each verb's forms by aspect.
+mas … kaysa, kasi and kaya, object focus with -in and i-, kung and sana, can and managed to with maka-, feelings with nakaka-,
+and more) each have a short card, and 132 verb tables list each verb's forms by aspect.
 
 - **Grammar cards in lessons:** the lesson that teaches a pattern opens its first drill with a
   card: the rule, a table and examples. It isn't graded and costs no hearts. You see each card
@@ -485,12 +485,13 @@ Pushing a `v*` tag drafts a GitHub release.
 
 ## Content status
 
-The shipped exercises for all twenty-four units (1,367 of them, 170 of which are grammar drills), plus
-the dialogues, tips, pronunciation guide, 19 grammar cards and 111 verb tables, were written or
+The shipped exercises for all twenty-eight units (1,579 of them, 192 of which are grammar drills), plus
+the dialogues, tips, pronunciation guide, 21 grammar cards and 132 verb tables, were written or
 generated and reviewed with AI. Units 4–8 cover shopping, eating out, making plans, school and
 work; Units 9–12 cover health, weather and feelings, free time and travel; Units 13–16 cover
 holidays and customs, phones and the internet, nature and typhoon safety, and money and errands;
 Units 17–20 cover family and chores, clothes and appearance, emergencies and public services, and
 telling stories about the past; Units 21–24 cover cooking, renting and the barangay, the news and
-opinions, and dreams and plans. **They still need a
+opinions, and dreams and plans; Units 25–28 cover history and heroes, beliefs and customs, music and
+art, and love and feelings. **They still need a
 review by a native Tagalog speaker.** All lesson content is original to Tagalingo.
