@@ -42,8 +42,9 @@ JavaScript budgets per screen (`performance.spec.ts`). `screenshots.spec.ts` onl
 `SCREENSHOTS_DIR` is set.
 
 `next start` runs in production mode, so e2e needs a real `AUTH_SECRET`, an explicit
-`DATABASE_URL` (the helpers read answers from it too) and `DEMO_CAN_REVIEW=true` for the Studio
-tests; CI sets the same. If the owner's dev server holds port 3000 or you shouldn't touch their
+`DATABASE_URL` (the helpers read answers from it too), `DEMO_CAN_REVIEW=true` for the Studio
+tests and VAPID keys for the reminders spec (`scripts/vapid-keys.mjs` writes a throwaway pair to a file, never
+the terminal); CI sets the same. If the owner's dev server holds port 3000 or you shouldn't touch their
 data, use your own port and database, and drop the database when you're done:
 
 ```bash
@@ -51,6 +52,7 @@ docker exec tagalingo-db-1 createdb -U tagalingo tagalingo_mytask
 export DATABASE_URL=postgresql://tagalingo:tagalingo@localhost:5433/tagalingo_mytask \
   AUTH_SECRET="$(openssl rand -base64 32)" DEMO_CAN_REVIEW=true CONTENT_GENERATOR=stub CHALLENGE_SECONDS=10 \
   PORT=3100 E2E_BASE_URL=http://localhost:3100
+node scripts/vapid-keys.mjs /tmp/vapid-mytask.env && set -a && . /tmp/vapid-mytask.env && set +a
 npx prisma migrate deploy && npm run db:seed && npm run build && npm run test:e2e
 ```
 
@@ -92,8 +94,8 @@ npx prisma migrate deploy && npm run db:seed && npm run build && npm run test:e2
 ## Environment variables
 
 None are required in development. Production needs `DATABASE_URL` and `AUTH_SECRET`; optional
-keys (`ANTHROPIC_API_KEY`, `GOOGLE_TTS_API_KEY`, …) switch on Claude content generation, the
-Claude chat tutor and server-side audio. The full table is under "Configuration" in
+keys (`ANTHROPIC_API_KEY`, `GOOGLE_TTS_API_KEY`, `VAPID_*`, …) switch on Claude content generation, the
+Claude chat tutor, server-side audio and daily reminders. The full table is under "Configuration" in
 [README.md](README.md). Never commit `.env*` files.
 
 ## CI and pull requests
