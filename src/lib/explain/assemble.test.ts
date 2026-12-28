@@ -1,3 +1,4 @@
+import { knownWordCheck } from "./known-words";
 import { describe, expect, it } from "vitest";
 import { parseExercise, type ExerciseType } from "@/lib/content/schema";
 import { gradeAnswer } from "@/lib/game/grading";
@@ -219,12 +220,20 @@ describe("assembleExplanation", () => {
       return assembleExplanation(gatherFacts(ex, { text }, gradeAnswer(ex, { text }), { glossary }));
     };
     expect(explainText(["Sila"], "Siya").summary).toBe("You wrote siya (he / she) where the answer has sila (they).");
-    // The grader lets one letter slip in a long answer; the explanation still says it is another word.
-    const accepted = explainText(["Kumain sila"], "Kumain siya");
-    expect(accepted.verdict).toBe("typo");
-    expect(accepted.summary).toBe(
-      "Accepted, but siya (he / she) and sila (they) are different words: the answer uses sila.",
-    );
+    // In a long answer one letter used to pass as a typo; with the course's words grading rejects it
+    // and the explanation agrees, as the server's two grading paths both supply them.
+    const isWord = knownWordCheck(glossary, []);
+    const ex = parseExercise("type_translation", {
+      prompt: "They ate.",
+      promptLang: "en",
+      answers: ["Kumain sila"],
+    });
+    const answer = { text: "Kumain siya" };
+    const grade = gradeAnswer(ex, answer, { isWord });
+    expect(grade.correct).toBe(false);
+    const wrong = assembleExplanation(gatherFacts(ex, answer, grade, { glossary }));
+    expect(wrong.verdict).toBe("wrong");
+    expect(wrong.summary).toBe("You wrote siya (he / she) where the answer has sila (they).");
   });
 
   it("explains nang against na with both glosses, not as a linker", () => {

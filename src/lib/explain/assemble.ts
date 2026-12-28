@@ -129,7 +129,8 @@ function rightPoints(facts: ExplainFacts): { summary: string; details: string[] 
     const slip = facts.diff?.swapped.find((s) => s.kind !== "related");
     const summary = !slip
       ? `Accepted with a small slip. The spelling is ${sentence(facts.correctAnswer)}`
-      : slip.kind === "word"
+      : // Only without a known-word check: with one, grading rejects a swap before it can be a typo.
+        slip.kind === "word"
         ? `Accepted, but ${withMeaning(facts, slip.given)} and ${withMeaning(facts, slip.expected)} are different words: the answer uses ${slip.expected}.`
         : `Accepted, but check the spelling: ${slip.given} should be ${slip.expected}.`;
     return { summary, details };

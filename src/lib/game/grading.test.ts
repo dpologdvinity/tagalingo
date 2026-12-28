@@ -1,7 +1,7 @@
-import { knownWordCheck } from "@/lib/explain/known-words";
 import { describe, expect, it } from "vitest";
 import { parseExercise } from "@/lib/content/schema";
 import { gradeAnswer, levenshtein, normalizeAnswer } from "./grading";
+import { knownWordCheck } from "@/lib/explain/known-words";
 import type { VerbTableData } from "@/lib/grammar/analyse";
 
 describe("normalizeAnswer", () => {
@@ -83,6 +83,12 @@ describe("gradeAnswer", () => {
     const home = parseExercise("type_translation", { prompt: "my life", promptLang: "en", answers: ["aking buhay"] });
     expect(gradeAnswer(home, { text: "aking bahay" }, { isWord }).correct).toBe(false);
     expect(gradeAnswer(home, { text: "aking buhai" }, { isWord })).toMatchObject({ correct: true, typo: true });
+  });
+
+  it("still forgives an English typo that lands on a Tagalog word", () => {
+    const ex = parseExercise("type_translation", { prompt: "may", promptLang: "tl", answers: ["I have it"] });
+    const isWord = knownWordCheck([{ tl: "it" }, { tl: "ito" }, { tl: "have" }], []);
+    expect(gradeAnswer(ex, { text: "I have ito" }, { isWord })).toMatchObject({ correct: true, typo: true });
   });
 
   it("does not forgive typos on very short answers", () => {

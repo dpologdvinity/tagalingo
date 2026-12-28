@@ -323,7 +323,10 @@ function gradeCore(ex: ParsedExercise, answer: unknown, ctx: GradeContext = {}):
       const accepted = ex.payload.answers.map(normalizeAnswer);
       if (accepted.includes(given)) return { correct: true, correctAnswer };
       const nearMiss = accepted.find(
-        (a) => a.length >= TYPO_MIN_LENGTH && levenshtein(a, given) === 1 && !swapsRealWord(given, a, ctx.isWord),
+        (a) =>
+          a.length >= TYPO_MIN_LENGTH &&
+          levenshtein(a, given) === 1 &&
+          !(ex.payload.promptLang === "en" && swapsRealWord(given, a, ctx.isWord)),
       );
       if (nearMiss !== undefined) {
         return { correct: true, typo: true, correctAnswer: ex.payload.answers[accepted.indexOf(nearMiss)] };

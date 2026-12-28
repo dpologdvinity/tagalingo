@@ -289,6 +289,19 @@ export type AnswerFeedback = {
   wrongCells: VerbForm[] | null;
 };
 
+/** Course words change only on content sync, so grading reuses a course's list for a minute. */
+const COURSE_WORDS_TTL_MS = 60_000;
+const courseWordsCache = new Map<string, { at: number; words: { tl: string }[] }>();
+
+async function courseWords(tx: Prisma.TransactionClient, courseId: string): Promise<{ tl: string }[]> {
+  const hit = courseWordsCache.get(courseId);
+  if (hit && Date.now() - hit.at < COURSE_WORDS_TTL_MS) return hit.words;
+  const rows = await tx.word.findMany({ where: { skill: { unit: { courseId } } }, select: { tagalog: true } });
+  const words = rows.map((w) => ({ tl: w.tagalog }));
+  courseWordsCache.set(courseId, { at: Date.now(), words });
+  return words;
+}
+
 /** What grading needs beyond the exercise: the verb's approved tables and the linked patterns' mistakes. */
 async function gradeContext(
   tx: Prisma.TransactionClient,
@@ -310,14 +323,7 @@ async function gradeContext(
   // A typed Tagalog answer must not pass a different real word off as a typo.
   let isWord: GradeContext["isWord"];
   if (tagalogSentence) {
-    const words = await tx.word.findMany({
-      where: { skill: { unit: { courseId: lesson.skill.unit.courseId } } },
-      select: { tagalog: true },
-    });
-    isWord = knownWordCheck(
-      words.map((w) => ({ tl: w.tagalog })),
-      verbTables,
-    );
+    isWord = knownWordCheck(await courseWords(tx, lesson.skill.unit.courseId), verbTables);
   }
   return { patternMistakes, verbTables, isWord };
 }

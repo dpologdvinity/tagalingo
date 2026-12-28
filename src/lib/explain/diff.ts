@@ -6,7 +6,7 @@
  *  - `moved`: a word on both sides that the anchors couldn't keep (right word, wrong place);
  *  - `swapped`: inside one gap between anchors, a learner word paired with an answer word, either
  *    because the caller says they are `related` (another form of the same verb), because the learner's
- *    word is within `typoBudget` edits of it (unless both are real words, per `isWord`), or because the gap holds exactly one word on each side;
+ *    word is within `typoBudget` edits of it (unless the learner's word is a real word, per `isWord`; the grader makes the same call), or because the gap holds exactly one word on each side;
  *  - `missing` / `extra`: answer words the learner left out, and learner words the answer doesn't have.
  * Pure and deterministic: ties in the alignment keep the learner's earliest words as anchors.
  */
@@ -153,7 +153,7 @@ export function diffTokens(
   const extra: string[] = [];
   for (const gap of gaps) {
     if (related) swapped.push(...pairUp(gap.given, gap.expected, "related", related));
-    const typo = (g: string, e: string) => slipDistance(g, e) <= typoBudget(e) && !(isWord(g) && isWord(e));
+    const typo = (g: string, e: string) => slipDistance(g, e) <= typoBudget(e) && !isWord(g);
     swapped.push(...pairUp(gap.given, gap.expected, "typo", typo));
     if (gap.given.length === 1 && gap.expected.length === 1) {
       swapped.push({ given: gap.given[0], expected: gap.expected[0], kind: "word" });
