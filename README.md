@@ -371,7 +371,7 @@ drills only. [CONTRIBUTING.md](CONTRIBUTING.md) has the full workflow.
 | `npm run content:check`      | Validate the shipped content and print a report             |
 | `npm run grammar:draft`      | Draft verb tables from the course's `verbs:` for review     |
 | `npm run user:make-reviewer` | Give an account Studio access (`-- --email …`)              |
-| `npm run reminders:send`     | Send due daily reminders; prune explanations over 90 days   |
+| `npm run reminders:send`     | Send the daily reminders that are due                       |
 
 ## Deploying
 
@@ -437,8 +437,7 @@ later content updates use `npm run content:load` instead.
 
 ### Daily reminders
 
-`npm run reminders:send` sends the reminders that are due and prunes "Explain my answer" texts older than 90
-days. It is safe at any interval and when two runs overlap (each learner's reminder is claimed under their row
+`npm run reminders:send` sends the reminders that are due. It is safe at any interval and when two runs overlap (each learner's reminder is claimed under their row
 lock, once per local day), so any scheduler works; elsewhere, cron every 15 minutes is ideal.
 
 On Fly it runs on a **scheduled machine, hourly**. The app machine stops when idle (`min_machines_running = 0`),
