@@ -5,7 +5,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { DEMO_ACCOUNT } from "@/lib/demo";
-import { loginEmailKey } from "@/lib/rate-limit";
+import { loginEmailKey, remindersKey } from "@/lib/rate-limit";
 import { deleteAccount } from "./account";
 
 let n = 0;
@@ -75,6 +75,9 @@ async function populate(userId: string, email: string, other: string) {
   await db.profileReport.create({ data: { reporterId: userId, reportedId: other, reason: "spam" } });
   await db.profileReport.create({ data: { reporterId: other, reportedId: userId, reason: "spam" } });
   await db.exercise.update({ where: { id: exerciseId }, data: { reviewedById: userId } });
+  await db.pushSubscription.create({
+    data: { userId, endpoint: `https://fcm.googleapis.com/fcm/send/${uniq()}`, p256dh: "p", auth: "a" },
+  });
   await db.rateLimitBucket.createMany({
     data: [
       loginEmailKey(email),
@@ -83,6 +86,7 @@ async function populate(userId: string, email: string, other: string) {
       `username:user:${userId}`,
       `testout:${userId}:some-unit`,
       `placement:${userId}`,
+      remindersKey(userId),
       `login:email:someone-else-${userId}@test.local`,
     ].map((key) => ({ key, count: 1, windowStart: new Date() })),
   });
@@ -113,6 +117,7 @@ describe("deleteAccount", () => {
       db.challengeRound.count(byUser),
       db.leagueMembership.count(byUser),
       db.leagueResult.count(byUser),
+      db.pushSubscription.count(byUser),
       db.follow.count({ where: { OR: [{ followerId: me.id }, { followeeId: me.id }] } }),
       db.profileReport.count({ where: { reportedId: me.id } }),
       db.rateLimitBucket.count({
