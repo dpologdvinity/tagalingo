@@ -120,7 +120,8 @@ card, and 111 verb tables list each verb's forms by aspect.
   with its English meaning, then one true sentence about your streak: it says when no streak freeze would cover
   the day, and never claims a streak is ending when a freeze would save it. Clicking it opens your path. Shown only
   when the VAPID keys are set; browsers without push (Safari outside the Home Screen) or with notifications blocked
-  get an explanation instead of the switch. Turning it off stops reminders on all your devices.
+  get an explanation instead of the switch, as does the shared demo account. Turning it off stops reminders on all
+  your devices.
 
 ### Friends and public profiles
 
