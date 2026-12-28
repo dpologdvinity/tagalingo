@@ -7653,7 +7653,7 @@ units:
               en: know how,
               accept: [knows how, can, is able to],
               pos: adjective,
-              note: "The verb after it takes the linker: Marunong akong lumangoy (I know how to swim).",
+              note: "A pronoun or ba in between carries the linker: Marunong akong lumangoy (I know how to swim). With a name after the verb there is none: Marunong kumanta si Lola.",
               ex: ["Marunong ka bang kumanta?", "Can you sing?"],
               exAccept: ["Do you know how to sing?"],
             }
@@ -7696,7 +7696,7 @@ units:
         tips:
           - "Videoke (home karaoke) is at nearly every party, and the machine scores each song. Singing loudly, well or badly, is part of the fun."
           - "OPM (Original Pilipino Music) covers Filipino pop from the 1970s Manila Sound to today's bands. The old love songs, kundiman, are still sung at family gatherings."
-          - "Marunong ka bang…? asks if someone knows how: Marunong ka bang kumanta? The verb after it takes the linker."
+          - "Marunong ka bang…? asks if someone knows how: Marunong ka bang kumanta? The linker goes on the word just before the verb (bang, akong); Marunong kumanta si Lola has none."
           - "Paborito ko ang… (My favourite is…) and Gusto ko ang … kasi … (I like … because …) give your tastes and your reasons."
         dialogues:
           - lesson: 1
