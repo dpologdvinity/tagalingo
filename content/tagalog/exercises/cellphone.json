@@ -11,7 +11,7 @@
             "prompt": "numero",
             "options": [
               "text",
-              "answered",
+              "answer",
               "number",
               "may I borrow"
             ],
@@ -55,7 +55,7 @@
                 "tl": "mag-text"
               },
               {
-                "en": "answered",
+                "en": "answer",
                 "tl": "sumagot"
               }
             ]
@@ -412,7 +412,9 @@
               "may I borrow",
               "can I borrow",
               "let me borrow",
-              "lend me"
+              "lend me",
+              "borrow",
+              "could I borrow"
             ],
             "promptLang": "tl"
           },

@@ -93,7 +93,7 @@
             "options": [
               "parol",
               "kahapon",
-              "malapit"
+              "mamaya"
             ],
             "sentence": "May ___ sa bintana namin.",
             "answerIndex": 0,
@@ -127,6 +127,16 @@
                 "sa",
                 "Simbang",
                 "Gabi"
+              ],
+              [
+                "bukas",
+                "ng",
+                "umaga",
+                "pupunta",
+                "kami",
+                "sa",
+                "Simbang",
+                "Gabi"
               ]
             ],
             "promptLang": "en",
@@ -147,7 +157,8 @@
             "answers": [
               "Christmas Eve dinner",
               "Christmas Eve feast",
-              "Christmas Eve meal"
+              "Christmas Eve meal",
+              "Christmas Eve supper"
             ],
             "promptLang": "tl"
           },
@@ -354,7 +365,7 @@
               "Tumalon",
               "Tumatalon"
             ],
-            "sentence": "___ tayo mamayang hatinggabi.",
+            "sentence": "___ kami mamayang hatinggabi.",
             "answerIndex": 0,
             "translation": "We'll jump at midnight tonight."
           },
@@ -391,6 +402,14 @@
               "Buena"
             ],
             "prompt": "Noche Buena is at midnight.",
+            "alternates": [
+              [
+                "hatinggabi",
+                "ang",
+                "Noche",
+                "Buena"
+              ]
+            ],
             "promptLang": "en",
             "distractors": [
               "kumakain",

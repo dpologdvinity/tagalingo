@@ -643,16 +643,20 @@
       "en": "take a photo of",
       "forms": {
         "infinitive": [
-          "kuhanan"
+          "kuhanan",
+          "kunan"
         ],
         "completed": [
-          "kinuhanan"
+          "kinuhanan",
+          "kinunan"
         ],
         "incompleted": [
-          "kinukuhanan"
+          "kinukuhanan",
+          "kinukunan"
         ],
         "contemplated": [
-          "kukuhanan"
+          "kukuhanan",
+          "kukunan"
         ]
       },
       "irregular": [],

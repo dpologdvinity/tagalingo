@@ -3662,7 +3662,7 @@ units:
           - {
               tl: matanda,
               en: old,
-              accept: [elderly, older, elder, aged],
+              accept: [elderly, elder, aged],
               pos: adjective,
               note: "Used for people; an old thing is luma. As a noun, ang matanda is an elder.",
               ex: ["Matanda na si Lolo.", "Grandpa is old now."],
@@ -3768,8 +3768,8 @@ units:
             }
           - {
               tl: sumagot,
-              en: answered,
-              accept: [answer, replied, reply, picked up, pick up],
+              en: answer,
+              accept: [answered, replied, reply, picked up, pick up],
               pos: verb,
               note: "Hindi siya sumasagot: he or she isn't answering.",
               ex: ["Hindi siya sumagot.", "He didn't answer."],
@@ -4001,7 +4001,7 @@ units:
             }
         tips:
           - "Most tech words stay English (internet, Wi-Fi, password), but the grammar around them is Tagalog: Mabagal ang internet (The internet is slow)."
-          - "Hindi gumagana means it isn't working. Use it for Wi-Fi, a phone or a lift."
+          - "Hindi gumagana means it isn't working. Use it for Wi-Fi, a phone or an elevator."
           - "Kuhanan mo kami ng litrato means Take our picture. Among friends you'll also hear Picture tayo! (Let's take a picture!)"
           - "Ask before you post someone's photo: Puwede ko bang i-post? (Can I post it?)"
         dialogues:
@@ -4017,7 +4017,23 @@ units:
             wrong: [Takot ako sa paputok., Wala na akong load.]
         verbs:
           - { root: gana, en: work, affixes: [um] }
-          - { root: kuha, en: take a photo of, affixes: [an], stem: kuhan }
+          # The syncopated kunan forms are as common as kuhanan; both are accepted, kuhanan first.
+          - {
+              root: kuha,
+              en: take a photo of,
+              affixes: [an],
+              stem: kuhan,
+              forms:
+                {
+                  an:
+                    {
+                      infinitive: [kuhanan, kunan],
+                      completed: [kinuhanan, kinunan],
+                      incompleted: [kinukuhanan, kinukunan],
+                      contemplated: [kukuhanan, kukunan],
+                    },
+                },
+            }
           - { root: tingin, en: look at, affixes: [an], stem: tingn }
           - { root: bura, en: delete, affixes: [in] }
 
@@ -4163,6 +4179,7 @@ units:
           - "Hayop means animal, but Hayop ka! is a strong insult, so keep the word for animals."
           - "Bawal plus a verb makes a rule or a sign: Bawal kumain dito (No eating here)."
           - "Puno means tree, and also full: Puno ang bus (The bus is full)."
+          - "Halaman (in this skill's name) is a plant; magtanim is the verb, to plant: Magtanim tayo ng puno."
         dialogues:
           - lesson: 1
             lines:
@@ -4345,6 +4362,7 @@ units:
               en: wallet,
               accept: [purse],
               pos: noun,
+              note: "Many people just say wallet.",
               ex: ["Nasaan ang pitaka ko?", "Where's my wallet?"],
               exAccept: ["Where is my wallet?", "Where's my purse?"],
               pic: 👛,
@@ -4381,7 +4399,7 @@ units:
               en: twenty,
               accept: ["20"],
               pos: number,
-              note: "Dalawa (two) plus -m- plus pu (ten). Before a noun: dalawampung piso.",
+              note: "Dalawa (two) plus the linker -ng, which becomes -m before p, plus pu (ten). Before a noun it takes -ng again: dalawampung piso.",
               ex: ["Dalawampu ang bisita namin.", "We have twenty guests."],
               exAccept: ["We've got twenty guests.", "Our guests number twenty."],
             }
@@ -4412,7 +4430,7 @@ units:
               en: thousand,
               accept: [a thousand, one thousand, "1000"],
               pos: number,
-              note: "Isang libo is one thousand; limang libo is five thousand.",
+              note: "Libo is the unit; one thousand is isang libo or sanlibo, and limang libo is five thousand.",
               ex: ["Mahal! Isang libong piso?", "So expensive! A thousand pesos?"],
               exAccept: ["That's expensive! A thousand pesos?", "Expensive! One thousand pesos?"],
             }
@@ -4471,7 +4489,7 @@ units:
               en: bills,
               accept: [bills to pay, dues, bill],
               pos: noun,
-              note: "Bills you owe, such as rent or electricity. A restaurant bill is the bill.",
+              note: "Bills you owe, such as rent or electricity. For a restaurant bill people just say bill: Bill po.",
               ex: ["Magbabayad ako ng mga bayarin bukas.", "I'll pay the bills tomorrow."],
               exAccept:
                 ["I will pay the bills tomorrow.", "I'm paying the bills tomorrow.", "I'll pay my bills tomorrow."],
