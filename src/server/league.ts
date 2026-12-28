@@ -247,6 +247,8 @@ export type LeagueRow = {
   name: string;
   xp: number;
   avatarHue: number;
+  /** Set on the friends board, where a row links to that learner's profile. */
+  username?: string | null;
   isMe: boolean;
   zone: "promote" | "stay" | "demote";
 };

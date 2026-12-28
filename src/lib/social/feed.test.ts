@@ -52,10 +52,19 @@ describe("buildFeed", () => {
   });
 
   it("limits one learner's items so a first-lesson burst cannot fill the feed", () => {
-    const burst = Array.from({ length: 6 }, (_, i) => unlock("a", ago(0, i), "sage", 1));
+    const keys = ["sage", "scholar", "wildfire", "regular", "wordsmith", "grammarian"];
+    const burst = keys.map((k, i) => unlock("a", ago(0, i), k, 1));
     const feed = buildFeed([...burst, unlock("b", ago(2))], now);
     expect(feed.filter((i) => i.userId === "a")).toHaveLength(FEED_MAX_PER_LEARNER);
     expect(feed.some((i) => i.userId === "b")).toBe(true);
+  });
+
+  it("shows one item for tiers of one achievement unlocked together", () => {
+    const feed = buildFeed(
+      [unlock("a", ago(1), "sage", 1), unlock("a", ago(1), "sage", 2), unlock("a", ago(1), "sage", 3)],
+      now,
+    );
+    expect(feed.map((i) => i.text)).toEqual(["unlocked Sage, level 3"]);
   });
 
   it("caps the whole feed", () => {

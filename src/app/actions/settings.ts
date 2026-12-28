@@ -11,12 +11,7 @@ import { getCurrentUser } from "@/server/session";
 export type SettingsState = { ok?: boolean; error?: string } | undefined;
 
 const schema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Your name can’t be empty.")
-    .max(40, "Keep your name under 40 characters.")
-    .refine((n) => !containsBlocked(n), "That name isn’t allowed. Please pick another."),
+  name: z.string().trim().min(1, "Your name can’t be empty.").max(40, "Keep your name under 40 characters."),
   // Validated further by `checkUsernameChange`, which needs the learner's current handle and rate limit.
   username: z.string().max(40).optional(),
   // A checkbox: "on" when ticked, absent from the form data when not.
@@ -45,6 +40,9 @@ export async function updateSettingsAction(_: SettingsState, form: FormData): Pr
   if (!user) return { error: "Your session has ended. Log in again." };
   const parsed = schema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  // The abuse check runs only on a name the learner just changed, so an old name never blocks other settings.
+  if (parsed.data.name !== user.name && containsBlocked(parsed.data.name))
+    return { error: "That name isn’t allowed. Please pick another." };
   const { username: typed, ...rest } = parsed.data;
   let username: string | undefined;
   // A learner who somehow has no handle yet may leave the box empty; anyone else must keep a valid one.

@@ -32,7 +32,8 @@ export default async function PublicProfilePage({ params }: PageProps<"/u/[usern
           <p className="truncate text-ink-soft">@{person.username}</p>
           {stats && <p className="text-ink-soft">Learning since {stats.joined}</p>}
         </div>
-        {!isMe && !profile.isPrivate && (
+        {/* A private profile can no longer be followed, but an existing follow can always be undone. */}
+        {!isMe && (!profile.isPrivate || profile.viewerFollows) && (
           <FollowButton username={person.username} name={person.name} following={profile.viewerFollows} />
         )}
       </header>

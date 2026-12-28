@@ -12,6 +12,7 @@
  * is a no-op) and refuse a self-follow in code and in the database (a CHECK constraint).
  */
 import "server-only";
+import { randomInt } from "node:crypto";
 import { db } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
 import { ACHIEVEMENTS } from "@/lib/game/achievements";
@@ -19,6 +20,7 @@ import { rankMembers, tierName, weekKey, weekKeyEnd, weekKeyStart } from "@/lib/
 import { dayKey, visibleStreak } from "@/lib/game/streak";
 import {
   RATE_LIMITS,
+  connectionsKey,
   followKey,
   limitMessage,
   profileReportKey,
@@ -40,6 +42,11 @@ const MAX_FRIENDS_READ = 200;
 /** Rows the friends leaderboard shows before the viewer's own row is added below them. */
 const BOARD_ROWS = 30;
 export const MIN_SEARCH_CHARS = 2;
+/** Deepest page of search results and follower lists (0-based): at most 100 people per term or list, so the graph cannot be crawled. */
+export const MAX_PAGE = 4;
+
+/** A 0-based page number clamped to `0..MAX_PAGE`. */
+export const clampPage = (page: number): number => Math.min(MAX_PAGE, Math.max(0, Math.trunc(page) || 0));
 
 /** The only user columns another learner may ever see. */
 const PERSON_SELECT = { id: true, name: true, username: true, avatarHue: true } as const;
@@ -104,9 +111,15 @@ export async function searchLearners(viewerId: string, raw: string, page = 0): P
     WHERE username IS NOT NULL AND NOT "profilePrivate" AND id <> ${viewerId}
       AND (username LIKE ${pattern.toLowerCase()} OR name ILIKE ${pattern})
     ORDER BY username ASC, id ASC
-    OFFSET ${Math.max(0, page) * PAGE_SIZE} LIMIT ${PAGE_SIZE + 1}`;
+    OFFSET ${clampPage(page) * PAGE_SIZE} LIMIT ${PAGE_SIZE + 1}`;
   const people = rows.slice(0, PAGE_SIZE).map(toPerson);
-  return { ok: true, page: { rows: await withViewerState(viewerId, people), hasMore: rows.length > PAGE_SIZE } };
+  return {
+    ok: true,
+    page: {
+      rows: await withViewerState(viewerId, people),
+      hasMore: rows.length > PAGE_SIZE && clampPage(page) < MAX_PAGE,
+    },
+  };
 }
 
 export type FollowOutcome = { ok: true; following: boolean } | { ok: false; error: string };
@@ -266,7 +279,7 @@ export async function listConnections(
   rawUsername: string,
   kind: ConnectionKind,
   page = 0,
-): Promise<{ owner: Person; isMe: boolean; page: Page<PersonRow> } | null> {
+): Promise<{ owner: Person; isMe: boolean; page: Page<PersonRow> } | { limited: string } | null> {
   const owner = await db.user.findUnique({
     where: { username: normalizeUsername(rawUsername) },
     select: { ...PERSON_SELECT, profilePrivate: true },
@@ -274,6 +287,11 @@ export async function listConnections(
   if (!owner?.username) return null;
   const isMe = owner.id === viewerId;
   if (owner.profilePrivate && !isMe) return null;
+  // Reading someone else's lists is metered like search, so the graph cannot be crawled for free.
+  if (!isMe) {
+    const limit = await consume(connectionsKey(viewerId), RATE_LIMITS.connections);
+    if (!limit.allowed) return { limited: limitMessage(limit.retryAfterSeconds) };
+  }
   const rows = await db.follow.findMany({
     where:
       kind === "followers"
@@ -281,7 +299,7 @@ export async function listConnections(
         : { followerId: owner.id, followee: publicOnly },
     select: { follower: { select: PERSON_SELECT }, followee: { select: PERSON_SELECT } },
     orderBy: [{ createdAt: "desc" }, kind === "followers" ? { followerId: "asc" } : { followeeId: "asc" }],
-    skip: Math.max(0, page) * PAGE_SIZE,
+    skip: clampPage(page) * PAGE_SIZE,
     take: PAGE_SIZE + 1,
   });
   const people = rows
@@ -292,7 +310,10 @@ export async function listConnections(
   return {
     owner: toPerson({ ...owner, username: owner.username }),
     isMe,
-    page: { rows: await withViewerState(viewerId, people), hasMore: rows.length > PAGE_SIZE },
+    page: {
+      rows: await withViewerState(viewerId, people),
+      hasMore: rows.length > PAGE_SIZE && clampPage(page) < MAX_PAGE,
+    },
   };
 }
 
@@ -409,11 +430,13 @@ export async function getFeed(viewerId: string, now: Date = new Date()): Promise
 /** A handle for a new account: the name's letters plus a number, the first one nobody holds. */
 export async function pickAvailableUsername(name: string): Promise<string> {
   for (let attempt = 0; attempt < 8; attempt++) {
-    const candidate = suggestUsername(name, 1000 + Math.floor(Math.random() * 9000));
+    const candidate = suggestUsername(name, randomInt(1000, 10_000));
+    // Only a handle the app itself would accept: a name can never make a generated one fail validation.
+    if (!validateUsername(candidate).ok) continue;
     if (!(await db.user.findUnique({ where: { username: candidate }, select: { id: true } }))) return candidate;
   }
   // Eight misses in a row is vanishingly unlikely; a long random tail settles it.
-  return suggestUsername("", Date.now() % 1_000_000_000);
+  return suggestUsername("", randomInt(100_000, 1_000_000));
 }
 
 export type UsernameOutcome = { ok: true; username: string } | { ok: false; error: string };
@@ -428,9 +451,14 @@ export async function checkUsernameChange(
   current: string | null,
   raw: string,
 ): Promise<UsernameOutcome> {
+  // Keeping the current handle always succeeds, even if today's rules would refuse it: an old handle must
+  // never stop a learner saving their other settings.
+  if (current !== null && normalizeUsername(raw) === current) return { ok: true, username: current };
   const checked = validateUsername(raw);
   if (!checked.ok) return checked;
-  if (checked.username === current) return { ok: true, username: checked.username };
+  // Taken is checked before the allowance is spent, so probing for free names does not lock anyone out.
+  if (await db.user.findUnique({ where: { username: checked.username }, select: { id: true } }))
+    return { ok: false, error: USERNAME_TAKEN };
   const limit = await consume(usernameChangeKey(userId), RATE_LIMITS.usernameChange);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit.retryAfterSeconds) };
   return { ok: true, username: checked.username };

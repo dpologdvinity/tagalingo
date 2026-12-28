@@ -30,13 +30,31 @@ export function describeEvent(event: FeedEvent): string {
 }
 
 /**
+ * A sync that unlocks several tiers of one achievement at once (the back-fill) would read as "level 1",
+ * "level 2", "level 3". Keep only the highest tier per learner, achievement and UTC day.
+ */
+function collapseTiers(events: readonly FeedEvent[]): FeedEvent[] {
+  const best = new Map<string, FeedEvent>();
+  const rest: FeedEvent[] = [];
+  for (const e of events) {
+    if (e.kind !== "achievement") {
+      rest.push(e);
+      continue;
+    }
+    const key = `${e.userId}|${e.achievementKey}|${e.at.toISOString().slice(0, 10)}`;
+    const have = best.get(key);
+    if (!have || (have.kind === "achievement" && e.tier > have.tier)) best.set(key, e);
+  }
+  return [...rest, ...best.values()];
+}
+
+/**
  * Newest first, inside the window, at most `FEED_MAX_PER_LEARNER` per learner and `FEED_MAX_ITEMS` in all.
  * Ties on time break by learner then description, so the order is the same on every load.
  */
 export function buildFeed(events: readonly FeedEvent[], now: Date): FeedItem[] {
   const since = now.getTime() - FEED_DAYS * 86_400_000;
-  const items = events
-    .filter((e) => e.at.getTime() >= since && e.at.getTime() <= now.getTime())
+  const items = collapseTiers(events.filter((e) => e.at.getTime() >= since && e.at.getTime() <= now.getTime()))
     .map((e): FeedItem => ({ id: "", userId: e.userId, at: e.at, text: describeEvent(e) }))
     .sort(
       (a, b) =>

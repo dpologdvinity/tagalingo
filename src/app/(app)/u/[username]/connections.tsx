@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PersonList } from "@/components/person-row";
-import { listConnections, type ConnectionKind } from "@/server/social";
+import { clampPage, listConnections, type ConnectionKind } from "@/server/social";
 import { requireUser } from "@/server/session";
 
 export async function ConnectionsPage({
@@ -18,9 +18,19 @@ export async function ConnectionsPage({
   pageParam: string | string[] | undefined;
 }) {
   const viewer = await requireUser();
-  const page = Math.max(0, Number.parseInt(String(pageParam ?? "0"), 10) || 0);
+  const page = clampPage(Number.parseInt(String(pageParam ?? "0"), 10));
   const result = await listConnections(viewer.id, username, kind, page);
   if (!result) notFound();
+  if ("limited" in result) {
+    return (
+      <p
+        role="alert"
+        className="rounded-3xl border-2 border-dashed border-line p-8 text-center font-bold text-gumamela"
+      >
+        {result.limited}
+      </p>
+    );
+  }
   const { owner, page: rows } = result;
   const base = `/u/${owner.username}/${kind}` as const;
   const title = kind === "followers" ? "Followers" : "Following";
