@@ -4,6 +4,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
+import { DEMO_ACCOUNT } from "@/lib/demo";
 import { loginEmailKey } from "@/lib/rate-limit";
 import { deleteAccount } from "./account";
 
@@ -26,7 +27,10 @@ let exerciseId: string;
 let patternId: string;
 
 beforeAll(async () => {
-  const lesson = await db.lesson.findFirstOrThrow({ include: { exercises: { take: 1 } } });
+  const lesson = await db.lesson.findFirstOrThrow({
+    where: { exercises: { some: {} } },
+    include: { exercises: { take: 1 } },
+  });
   lessonId = lesson.id;
   exerciseId = lesson.exercises[0].id;
   patternId = (await db.grammarPattern.findFirstOrThrow()).id;
@@ -122,6 +126,18 @@ describe("deleteAccount", () => {
     expect(await db.rateLimitBucket.count({ where: { key: `login:email:someone-else-${me.id}@test.local` } })).toBe(1);
     expect((await db.leagueCohort.findUniqueOrThrow({ where: { id: cohortId } })).size).toBe(1);
     expect(await db.user.findUnique({ where: { id: other.id } })).not.toBeNull();
+    // The cohort is for a real week: remove it so league tests that count open cohorts don't see it.
+    await db.leagueCohort.delete({ where: { id: cohortId } });
+  });
+
+  it("refuses the shared demo account", async () => {
+    const demo = await db.user.upsert({
+      where: { email: DEMO_ACCOUNT.email },
+      update: {},
+      create: { email: DEMO_ACCOUNT.email, name: "Demo", passwordHash: "x" },
+    });
+    await expect(deleteAccount(demo)).rejects.toThrow(/demo/i);
+    expect(await db.user.findUnique({ where: { id: demo.id } })).not.toBeNull();
   });
 
   it("is safe to run twice", async () => {

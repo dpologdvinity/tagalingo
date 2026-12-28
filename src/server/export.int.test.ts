@@ -34,7 +34,10 @@ describe("buildExport", () => {
         { followerId: fan.id, followeeId: me.id },
       ],
     });
-    const lesson = await db.lesson.findFirstOrThrow({ include: { exercises: { take: 1 } } });
+    const lesson = await db.lesson.findFirstOrThrow({
+      where: { exercises: { some: {} } },
+      include: { exercises: { take: 1 } },
+    });
     const attempt = await db.lessonAttempt.create({
       data: { userId: me.id, lessonId: lesson.id, exerciseIds: [lesson.exercises[0].id] },
     });
