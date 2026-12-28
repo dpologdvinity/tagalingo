@@ -9,6 +9,7 @@ import {
   nextLevel,
   passedTest,
   PLACEMENT_MAX_LENGTH,
+  PLACEMENT_SLACK,
   placementFinished,
   placementLength,
   PLACEMENT_RIGHT_TO_KNOW,
@@ -81,7 +82,7 @@ describe("placedUnits", () => {
 
 describe("placementLength", () => {
   it("scales with the number of units: two right answers each but the last, plus slack", () => {
-    expect(placementLength(2)).toBe(PLACEMENT_RIGHT_TO_KNOW + 3);
+    expect(placementLength(2)).toBe(PLACEMENT_RIGHT_TO_KNOW + PLACEMENT_SLACK);
     expect(placementLength(12) - placementLength(11)).toBe(PLACEMENT_RIGHT_TO_KNOW);
     expect(placementLength(16)).toBeGreaterThan(placementLength(12));
   });
@@ -111,7 +112,7 @@ describe("placementFinished", () => {
     for (const knows of [1, 3, 5]) {
       const history = simulate(knows, 8);
       expect(placedUnits(history, 8)).toBe(knows);
-      expect(history.length).toBeLessThanOrEqual(PLACEMENT_RIGHT_TO_KNOW * knows + 3);
+      expect(history.length).toBeLessThanOrEqual(PLACEMENT_RIGHT_TO_KNOW * knows + PLACEMENT_SLACK);
       expect(history.length).toBeLessThan(placementLength(8));
     }
   });
@@ -128,6 +129,25 @@ describe("placementFinished", () => {
     }
     expect(placedUnits(history, 6)).toBe(5);
     expect(history.length).toBeLessThanOrEqual(placementLength(6));
+  });
+  it("still reaches the last unit after any two slips, over every unit of the shipped course", () => {
+    const units = loadCourseFile(COURSE_FILE).units.length;
+    // A slip is a wrong answer where the learner would have been right. Try every pair of question positions.
+    const run = (slips: ReadonlySet<number>): PlacementAnswer[] => {
+      const history: PlacementAnswer[] = [];
+      while (!placementFinished(history, units)) {
+        history.push({ level: nextLevel(history, units), correct: !slips.has(history.length) });
+      }
+      return history;
+    };
+    for (let a = 0; a < placementLength(units); a++)
+      for (let b = a + 1; b < placementLength(units); b++) {
+        const history = run(new Set([a, b]));
+        // Only slips in different units count: two wrong answers in one unit fail it, by design. A slip position
+        // beyond the end of the run never happens.
+        if (history.length > b && history[a].level !== history[b].level)
+          expect(placedUnits(history, units), `slips at ${a} and ${b}`).toBe(units - 1);
+      }
   });
   it("ends at the length cap", () => {
     const stuck = Array.from({ length: placementLength(8) }, () => ({ level: 7, correct: true }));
