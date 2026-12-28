@@ -2,17 +2,20 @@
  * Integration tests for the speed round: starting needs learned words, and a finish is judged against
  * the server's recorded start (too early, too late, capped score), pays once per round, stops paying
  * XP after the daily limit, doubles under a boost and records the personal best and Speedster.
- * Words come from the shipped pagbati skill (lesson 1 teaches exactly five words).
+ * Words come from the shipped pagbati skill (its two lessons teach ten words between them).
  */
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import type { User } from "@/generated/prisma/client";
 import { CHALLENGE } from "@/lib/game/challenge";
+import { RATE_LIMITS } from "@/lib/rate-limit";
 import { unlockAllAchievementsSilently } from "@/test/achievements";
 import { ChallengeError, finishRound, getChallengeCard, startRound } from "./challenge";
 
 const NOW = new Date("2026-12-09T12:00:00Z"); // timezone UTC
 const SEC = 1000;
+/** Passed to every start, so the tests never depend on CHALLENGE_SECONDS in the environment. */
+const DURATION = 60 * SEC;
 let user: User;
 let n = 0;
 
@@ -46,7 +49,7 @@ async function code(promise: Promise<unknown>): Promise<string> {
 }
 /** Start a round at NOW and finish it at the end of its window. */
 async function play(claimed: number, startedAt = NOW) {
-  const round = await startRound(user.id, startedAt);
+  const round = await startRound(user.id, startedAt, DURATION);
   return {
     round,
     result: await finishRound(user.id, round.roundId, claimed, new Date(startedAt.getTime() + round.durationMs)),
@@ -55,20 +58,44 @@ async function play(claimed: number, startedAt = NOW) {
 
 describe("startRound", () => {
   it("needs enough learned words", async () => {
-    expect(await code(startRound(user.id, NOW))).toBe("not_enough_words");
+    expect(await code(startRound(user.id, NOW, DURATION))).toBe("not_enough_words");
     expect(await getChallengeCard(user.id)).toMatchObject({ best: 0, canPlay: false });
+    await learn([1]); // five words are fewer than the minimum
+    expect(await code(startRound(user.id, NOW, DURATION))).toBe("not_enough_words");
   });
 
   it("serves the learned words only, with unique texts, and records the start", async () => {
-    await learn([1]);
-    const round = await startRound(user.id, NOW);
-    expect(round.durationMs).toBe(60_000);
-    expect(round.words).toHaveLength(5);
-    expect(new Set(round.words.map((w) => w.tagalog.toLowerCase())).size).toBe(5);
-    expect(round.words.map((w) => w.tagalog).sort()).toEqual(["hindi", "kumusta", "mabuti", "oo", "salamat"]);
+    await learn([1, 2]);
+    const round = await startRound(user.id, NOW, DURATION);
+    expect(round.durationMs).toBe(DURATION);
+    const pagbati = await db.word.findMany({ where: { skill: { slug: "pagbati" } }, select: { tagalog: true } });
+    expect(round.words.length).toBeGreaterThanOrEqual(CHALLENGE.minWords);
+    expect(round.words.every((w) => pagbati.some((p) => p.tagalog === w.tagalog))).toBe(true);
+    expect(new Set(round.words.map((w) => w.tagalog.toLowerCase())).size).toBe(round.words.length);
     const row = await db.challengeRound.findUniqueOrThrow({ where: { id: round.roundId } });
-    expect(row).toMatchObject({ userId: user.id, startedAt: NOW, durationMs: 60_000, finishedAt: null });
+    expect(row).toMatchObject({ userId: user.id, startedAt: NOW, durationMs: DURATION, finishedAt: null });
     expect((await getChallengeCard(user.id)).canPlay).toBe(true);
+  });
+
+  it("allows one live round: starting another abandons the first", async () => {
+    await learn([1, 2]);
+    const first = await startRound(user.id, NOW, DURATION);
+    const second = await startRound(user.id, after(5 * SEC), DURATION);
+    expect(await db.challengeRound.count({ where: { userId: user.id, finishedAt: null } })).toBe(1);
+    expect(await code(finishRound(user.id, first.roundId, 5, after(65 * SEC)))).toBe("not_found");
+    expect((await finishRound(user.id, second.roundId, 5, after(65 * SEC))).score).toBe(5);
+  });
+
+  it("starts in parallel leave one live round", async () => {
+    await learn([1, 2]);
+    await Promise.all([1, 2, 3].map(() => startRound(user.id, NOW, DURATION)));
+    expect(await db.challengeRound.count({ where: { userId: user.id, finishedAt: null } })).toBe(1);
+  });
+
+  it("rate-limits starts per learner", async () => {
+    await learn([1, 2]);
+    for (let i = 0; i < RATE_LIMITS.challengeStart.limit; i++) await startRound(user.id, NOW, DURATION);
+    expect(await code(startRound(user.id, NOW, DURATION))).toBe("rate_limited");
   });
 });
 
@@ -88,14 +115,14 @@ describe("finishRound", () => {
   });
 
   it("rejects a finish before the window could have ended, and a later honest finish still works", async () => {
-    const round = await startRound(user.id, NOW);
+    const round = await startRound(user.id, NOW, DURATION);
     expect(await code(finishRound(user.id, round.roundId, 30, after(20 * SEC)))).toBe("too_early");
     expect(await db.xpEvent.count({ where: { userId: user.id } })).toBe(0);
     expect((await finishRound(user.id, round.roundId, 4, after(60 * SEC))).score).toBe(4);
   });
 
   it("rejects a finish long after the window, without paying", async () => {
-    const round = await startRound(user.id, NOW);
+    const round = await startRound(user.id, NOW, DURATION);
     expect(await code(finishRound(user.id, round.roundId, 10, after(60 * SEC + CHALLENGE.graceMs + 1)))).toBe(
       "too_late",
     );
@@ -109,13 +136,13 @@ describe("finishRound", () => {
   });
 
   it("rejects a malformed score", async () => {
-    const round = await startRound(user.id, NOW);
+    const round = await startRound(user.id, NOW, DURATION);
     expect(await code(finishRound(user.id, round.roundId, -3, after(60 * SEC)))).toBe("invalid");
     expect(await code(finishRound(user.id, round.roundId, 2.5, after(60 * SEC)))).toBe("invalid");
   });
 
   it("refuses another learner's round and an unknown id", async () => {
-    const round = await startRound(user.id, NOW);
+    const round = await startRound(user.id, NOW, DURATION);
     const other = await db.user.create({
       data: { email: `other${Date.now()}@test.local`, name: "O", passwordHash: "x" },
     });
@@ -132,7 +159,7 @@ describe("finishRound", () => {
   });
 
   it("pays once when two finishes race", async () => {
-    const round = await startRound(user.id, NOW);
+    const round = await startRound(user.id, NOW, DURATION);
     const at = after(60 * SEC);
     const results = await Promise.all([
       finishRound(user.id, round.roundId, 20, at),
@@ -181,5 +208,17 @@ describe("finishRound", () => {
     expect(result.achievements.map((a) => [a.key, a.tier])).toEqual([["speedster", 1]]);
     expect((await db.user.findUniqueOrThrow({ where: { id: user.id } })).gems).toBe(10);
     expect((await play(10, after(100 * SEC))).result.achievements).toEqual([]);
+  });
+
+  it("counts paid rounds per local day, so a round after local midnight pays again", async () => {
+    await db.user.update({ where: { id: user.id }, data: { timezone: "Asia/Manila" } }); // UTC+8
+    const evening = new Date("2026-12-09T15:00:00Z"); // 23:00 on the 9th in Manila
+    for (let i = 0; i < CHALLENGE.xpRoundsPerDay; i++) {
+      expect((await play(10, new Date(evening.getTime() + i * 2 * 60_000))).result.xp).toBe(5);
+    }
+    const sameDay = await play(10, new Date(evening.getTime() + 30 * 60_000)); // 23:30, still the 9th
+    expect(sameDay.result).toMatchObject({ xp: 0, xpLimitReached: true });
+    const nextDay = await play(10, new Date("2026-12-09T16:30:00Z")); // 00:30 on the 10th
+    expect(nextDay.result).toMatchObject({ xp: 5, xpLimitReached: false });
   });
 });

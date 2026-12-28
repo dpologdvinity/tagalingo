@@ -9,6 +9,7 @@ describe("CHALLENGE constants", () => {
   it("pins the tunable numbers so a change is deliberate", () => {
     expect(CHALLENGE).toEqual({
       defaultSeconds: 60,
+      minSeconds: 10,
       minMsPerPair: 400,
       earlyToleranceMs: 1500,
       graceMs: 15_000,
@@ -16,7 +17,7 @@ describe("CHALLENGE constants", () => {
       maxXp: 10,
       xpRoundsPerDay: 5,
       boardSize: 5,
-      minWords: 5,
+      minWords: 8,
       poolSize: 80,
     });
   });

@@ -11,6 +11,8 @@
 export const CHALLENGE = {
   /** Round length when `CHALLENGE_SECONDS` is unset. */
   defaultSeconds: 60,
+  /** Shortest round `CHALLENGE_SECONDS` may set (the end-to-end tests use it). */
+  minSeconds: 10,
   /** Fastest plausible time for one match (two taps), the basis of the score cap. */
   minMsPerPair: 400,
   /** Slack for the client clock starting after the server's, so an honest finish is never "early". */
@@ -24,8 +26,8 @@ export const CHALLENGE = {
   xpRoundsPerDay: 5,
   /** Pairs on the board at once. */
   boardSize: 5,
-  /** Fewest distinct learned words a round needs. */
-  minWords: 5,
+  /** Fewest distinct learned words a round needs: more than the board shows, so a fresh word is always another one. */
+  minWords: 8,
   /** Most words sent to the client for one round (pairs replenish from this pool). */
   poolSize: 80,
 } as const;

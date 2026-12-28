@@ -85,12 +85,20 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
   const minutesOk = Number.isInteger(minutes) && minutes > 0 && minutes <= 24 * 60;
   if (!minutesOk) warnings.push("HEART_REFILL_MINUTES: expected a whole number of minutes up to 1440; using 30");
   const seconds = Number(present.CHALLENGE_SECONDS ?? CHALLENGE.defaultSeconds);
-  const secondsOk = Number.isInteger(seconds) && seconds >= 5 && seconds <= 300;
-  if (!secondsOk) {
+  const secondsValid = Number.isInteger(seconds) && seconds >= CHALLENGE.minSeconds && seconds <= 300;
+  if (!secondsValid) {
     warnings.push(
-      `CHALLENGE_SECONDS: expected a whole number of seconds from 5 to 300; using ${CHALLENGE.defaultSeconds}`,
+      `CHALLENGE_SECONDS: expected a whole number of seconds from ${CHALLENGE.minSeconds} to 300; using ${CHALLENGE.defaultSeconds}`,
     );
   }
+  // A shortened round exists for the end-to-end tests. On a deployed app (Fly sets FLY_APP_NAME) it is
+  // ignored, so copying the CI environment into a deploy can't make real rounds shorter.
+  const deployed = Boolean(present.FLY_APP_NAME);
+  const secondsOverridden = secondsValid && seconds !== CHALLENGE.defaultSeconds;
+  if (deployed && secondsOverridden) {
+    warnings.push(`CHALLENGE_SECONDS: ignored on a deployed app; using ${CHALLENGE.defaultSeconds}`);
+  }
+  const secondsUsed = secondsValid && !deployed ? seconds : CHALLENGE.defaultSeconds;
   const demoRaw = present.DEMO_CAN_REVIEW;
   if (demoRaw !== undefined && !["true", "false", "1", "0", "yes", "no", "on", "off"].includes(demoRaw.toLowerCase())) {
     warnings.push("DEMO_CAN_REVIEW: expected true or false; treating it as false");
@@ -103,7 +111,7 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
     env: {
       ...required.data,
       HEART_REFILL_MINUTES: minutesOk ? minutes : 30,
-      CHALLENGE_SECONDS: secondsOk ? seconds : CHALLENGE.defaultSeconds,
+      CHALLENGE_SECONDS: secondsUsed,
       ANTHROPIC_API_KEY: present.ANTHROPIC_API_KEY,
       ANTHROPIC_MODEL: present.ANTHROPIC_MODEL,
       CONTENT_GENERATOR: choice("CONTENT_GENERATOR"),

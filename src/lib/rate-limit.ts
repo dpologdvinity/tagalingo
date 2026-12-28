@@ -22,6 +22,8 @@ export const RATE_LIMITS = {
   connections: { limit: 120, windowSeconds: 10 * 60 },
   usernameChange: { limit: 5, windowSeconds: 24 * 60 * 60 },
   profileReport: { limit: 10, windowSeconds: 24 * 60 * 60 },
+  /** Speed-round starts per learner: a round lasts a minute, so an honest learner stays far below this. */
+  challengeStart: { limit: 30, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, Rule>;
 
 /** Record one attempt against `bucket` (null when none exists) at `now`. */

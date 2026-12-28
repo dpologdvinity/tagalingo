@@ -12,15 +12,25 @@ import { challengeMs } from "@/lib/env";
 import type { User } from "@/generated/prisma/client";
 import { CHALLENGE, challengeXp, dedupeWords, validateFinish, type ChallengeWord } from "@/lib/game/challenge";
 import { dayKey } from "@/lib/game/streak";
+import { RATE_LIMITS } from "@/lib/rate-limit";
 import { rng, shuffle } from "@/lib/random";
 import { syncAchievementsInTx, type UnlockedAchievement } from "./achievements";
 import { recordXpEvents } from "./boost";
 import { learnedWordRows } from "./learned-words";
 import { joinLeagueIfEarned } from "./league";
 import { lockLearner } from "./lock";
+import { consume } from "./rate-limit-db";
 import { settleStreakInTx } from "./streak";
 
-export type ChallengeErrorCode = "not_enough_words" | "not_found" | "too_early" | "too_late" | "invalid" | "session";
+export type ChallengeErrorCode =
+  | "not_enough_words"
+  | "not_found"
+  | "too_early"
+  | "too_late"
+  | "invalid"
+  | "already_saved"
+  | "rate_limited"
+  | "session";
 
 /** A refusal with learner-facing copy; actions return the message and map anything else to a generic one. */
 export class ChallengeError extends Error {
@@ -57,8 +67,21 @@ export async function getChallengeCard(userId: string): Promise<{ best: number; 
   return { best: best._max.score ?? 0, canPlay: words.length >= CHALLENGE.minWords, seconds: challengeMs() / 1000 };
 }
 
-/** Start a round: record it and return a shuffled pool of the learner's words. */
-export async function startRound(userId: string, now: Date = new Date()): Promise<StartedRound> {
+/**
+ * Start a round: record it and return a shuffled pool of the learner's words. A learner has one live
+ * round: starting a new one abandons (deletes) any unfinished one, so rounds can't be run in parallel,
+ * and starts are rate-limited. `durationMs` is injected (default: the server setting) so tests don't
+ * depend on the environment.
+ */
+export async function startRound(
+  userId: string,
+  now: Date = new Date(),
+  durationMs: number = challengeMs(),
+): Promise<StartedRound> {
+  const limit = await consume(`challenge:start:${userId}`, RATE_LIMITS.challengeStart, now);
+  if (!limit.allowed) {
+    throw new ChallengeError("rate_limited", `Too many rounds. Try again in ${limit.retryAfterSeconds} seconds.`);
+  }
   const words = await roundWords(userId);
   if (words.length < CHALLENGE.minWords) {
     throw new ChallengeError(
@@ -67,8 +90,11 @@ export async function startRound(userId: string, now: Date = new Date()): Promis
     );
   }
   const pool = shuffle(words, rng(Math.floor(Math.random() * 2 ** 32))).slice(0, CHALLENGE.poolSize);
-  const durationMs = challengeMs();
-  const round = await db.challengeRound.create({ data: { userId, startedAt: now, durationMs } });
+  const round = await db.$transaction(async (tx) => {
+    await lockLearner(tx, userId);
+    await tx.challengeRound.deleteMany({ where: { userId, finishedAt: null } });
+    return tx.challengeRound.create({ data: { userId, startedAt: now, durationMs } });
+  });
   return { roundId: round.id, durationMs, words: pool };
 }
 
@@ -158,7 +184,7 @@ export async function finishRound(
       where: { id: roundId, finishedAt: null },
       data: { finishedAt: now, score: check.score, xpAwarded: base, xpBonus: bonus },
     });
-    if (flipped.count !== 1) throw new ChallengeError("too_early", "That round was already saved.");
+    if (flipped.count !== 1) throw new ChallengeError("already_saved", "That round was already saved.");
 
     let activityXp = todayXp;
     if (earned > 0) {

@@ -63,7 +63,7 @@ describe("optional keys", () => {
       CHAT_TUTOR: "gpt",
       CONTENT_GENERATOR: "x",
       HEART_REFILL_MINUTES: "soon",
-      CHALLENGE_SECONDS: "4",
+      CHALLENGE_SECONDS: "9",
       DEMO_CAN_REVIEW: "maybe",
     });
     expect(r.ok).toBe(true);
@@ -140,5 +140,27 @@ describe("checkEnvAtBoot", () => {
       /Invalid environment/,
     );
     expect(code).not.toHaveBeenCalled();
+  });
+});
+
+describe("CHALLENGE_SECONDS", () => {
+  it("accepts 10 to 300 seconds", () => {
+    expect(parseEnv({ NODE_ENV: "development", CHALLENGE_SECONDS: "10" })).toMatchObject({
+      ok: true,
+      env: { CHALLENGE_SECONDS: 10 },
+    });
+    expect(parseEnv({ NODE_ENV: "development", CHALLENGE_SECONDS: "301" }).warnings).toHaveLength(1);
+    expect(parseEnv({ NODE_ENV: "development", CHALLENGE_SECONDS: "9" }).warnings).toHaveLength(1);
+  });
+
+  it("is ignored, with a warning, on a deployed app (FLY_APP_NAME set), so a copied CI value can't shorten rounds", () => {
+    const r = parseEnv({ ...prod, FLY_APP_NAME: "tagalingo", CHALLENGE_SECONDS: "10" });
+    expect(r.ok && r.env.CHALLENGE_SECONDS).toBe(60);
+    expect(r.warnings.some((w) => w.startsWith("CHALLENGE_SECONDS: ignored"))).toBe(true);
+  });
+
+  it("stays quiet on a deployed app when it is unset or the default", () => {
+    expect(parseEnv({ ...prod, FLY_APP_NAME: "tagalingo" }).warnings).toEqual([]);
+    expect(parseEnv({ ...prod, FLY_APP_NAME: "tagalingo", CHALLENGE_SECONDS: "60" }).warnings).toEqual([]);
   });
 });
