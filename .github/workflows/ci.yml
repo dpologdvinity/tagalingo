@@ -108,7 +108,7 @@ jobs:
         run: echo "AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
       # Reminders are only shown with VAPID keys; e2e/reminders.spec.ts needs them in the server's and its own env.
       - name: Generate throwaway VAPID keys
-        run: node scripts/ci-vapid-keys.mjs
+        run: node scripts/vapid-keys.mjs
       - run: npx prisma migrate deploy
       # Fails when schema.prisma changed without a migration (exit code 2 means "drift").
       - name: Check the migrations match schema.prisma
