@@ -1,0 +1,509 @@
+{
+  "skill": "mga-kulay",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Red, blue, yellow",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "red",
+            "options": [
+              "dilaw",
+              "pula",
+              "berde",
+              "asul"
+            ],
+            "promptLang": "en",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "dilaw",
+            "options": [
+              "green",
+              "blue",
+              "red",
+              "yellow"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "red",
+                "tl": "pula"
+              },
+              {
+                "en": "blue",
+                "tl": "asul"
+              },
+              {
+                "en": "yellow",
+                "tl": "dilaw"
+              },
+              {
+                "en": "green",
+                "tl": "berde"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Pula",
+              "Asul",
+              "Dilaw"
+            ],
+            "sentence": "___ ang mangga.",
+            "answerIndex": 2,
+            "translation": "The mango is yellow."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Ng marks the thing someone acts on, not who the sentence is about.",
+              "With the description first, the noun after it takes ang, not ay."
+            ],
+            "options": [
+              "ang",
+              "ng",
+              "ay"
+            ],
+            "sentence": "Pula ___ kotse.",
+            "answerIndex": 0,
+            "translation": "The car is red."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Ang bahay ay berde.",
+            "answers": [
+              [
+                "berde",
+                "ang",
+                "bahay"
+              ]
+            ],
+            "sourceEn": "The house is green.",
+            "distractors": [
+              "ay",
+              "ng"
+            ],
+            "instruction": "Put the description first and drop ay"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "asul",
+              "ang",
+              "pinto"
+            ],
+            "prompt": "The door is blue.",
+            "alternates": [
+              [
+                "ang",
+                "pinto",
+                "ay",
+                "asul"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "pula",
+              "ay",
+              "berde"
+            ]
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "berde",
+            "answers": [
+              "green"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What colour do you like?",
+                "tl": "Anong kulay ang gusto mo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Tatlo ang kapatid ko.",
+              "Asul ang gusto ko.",
+              "Nasa bahay si Nanay."
+            ],
+            "replyEn": "I like blue.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "the",
+              "bus",
+              "is",
+              "yellow"
+            ],
+            "prompt": "Dilaw ang bus.",
+            "promptLang": "tl",
+            "distractors": [
+              "red",
+              "car",
+              "are"
+            ]
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Pula ang kotse ni Tatay.",
+            "translation": "Dad's car is red."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Berde ang upuan sa kusina.",
+            "options": [
+              "The table in the kitchen is green.",
+              "The chair in the kitchen is blue.",
+              "The chair in the kitchen is green."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "yellow",
+            "answers": [
+              "dilaw"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Black and white",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "black",
+            "options": [
+              "kahel",
+              "kulay",
+              "puti",
+              "itim"
+            ],
+            "promptLang": "en",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "puti",
+            "options": [
+              "black",
+              "orange",
+              "white",
+              "colour"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "white",
+                "tl": "puti"
+              },
+              {
+                "en": "black",
+                "tl": "itim"
+              },
+              {
+                "en": "colour",
+                "tl": "kulay"
+              },
+              {
+                "en": "orange",
+                "tl": "kahel"
+              },
+              {
+                "en": "red",
+                "tl": "pula"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "kulay",
+              "itim",
+              "puti"
+            ],
+            "sentence": "Anong ___ ito?",
+            "answerIndex": 0,
+            "translation": "What colour is this?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ng marks the thing acted on; it doesn't make a question.",
+              null,
+              "Ka means “you”, but the sentence is about the car. To make a yes/no question, add ba."
+            ],
+            "options": [
+              "ng",
+              "ba",
+              "ka"
+            ],
+            "sentence": "Puti ___ ang kotse mo?",
+            "answerIndex": 1,
+            "translation": "Is your car white?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Itim ang kotse mo.",
+            "answers": [
+              [
+                "itim",
+                "ba",
+                "ang",
+                "kotse",
+                "mo"
+              ]
+            ],
+            "sourceEn": "Your car is black.",
+            "distractors": [
+              "ka",
+              "po"
+            ],
+            "instruction": "Make it a yes/no question"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "itim",
+              "ba",
+              "ang",
+              "pinto"
+            ],
+            "prompt": "Is the door black?",
+            "promptLang": "en",
+            "distractors": [
+              "puti",
+              "ka",
+              "mesa"
+            ]
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "kahel",
+            "answers": [
+              "orange"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Is your car black?",
+                "tl": "Itim ba ang kotse mo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Hindi, puti ang kotse ko.",
+              "Gutom na ako.",
+              "Nasa palengke si Nanay."
+            ],
+            "replyEn": "No, my car is white.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "what",
+              "colour",
+              "is",
+              "your",
+              "house"
+            ],
+            "prompt": "Anong kulay ang bahay ninyo?",
+            "promptLang": "tl",
+            "distractors": [
+              "white",
+              "are",
+              "my"
+            ]
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Kahel ang kotse ni Kuya.",
+            "translation": "My older brother's car is orange."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Hindi itim ang kotse ko.",
+            "options": [
+              "My car isn't black.",
+              "Is my car black?",
+              "My car is black."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "colour",
+            "answers": [
+              "kulay"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

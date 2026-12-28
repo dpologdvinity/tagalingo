@@ -1,0 +1,502 @@
+{
+  "skill": "pamimili",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "How much?",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "how much",
+            "options": [
+              "piso",
+              "mahal",
+              "magkano",
+              "mura"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "mahal",
+            "options": [
+              "expensive",
+              "mango",
+              "peso",
+              "cheap"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "how much",
+                "tl": "magkano"
+              },
+              {
+                "en": "peso",
+                "tl": "piso"
+              },
+              {
+                "en": "expensive",
+                "tl": "mahal"
+              },
+              {
+                "en": "cheap",
+                "tl": "mura"
+              },
+              {
+                "en": "mango",
+                "tl": "mangga"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Mahal",
+              "Mura",
+              "Magkano"
+            ],
+            "sentence": "___ ang mangga.",
+            "answerIndex": 1,
+            "translation": "The mango is cheap."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Opo is a polite “yes” on its own. Inside a question, add po.",
+              "Oo means “yes”; it doesn't add respect.",
+              null
+            ],
+            "options": [
+              "opo",
+              "oo",
+              "po"
+            ],
+            "sentence": "Magkano ___ ang mangga?",
+            "answerIndex": 2,
+            "translation": "How much are the mangoes? (to the vendor)"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "mura",
+              "ang",
+              "mangga",
+              "sa",
+              "palengke"
+            ],
+            "prompt": "The mangoes are cheap at the market.",
+            "promptLang": "en",
+            "distractors": [
+              "mahal",
+              "nasa",
+              "magkano"
+            ]
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "mura",
+            "answers": [
+              "cheap",
+              "inexpensive"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "How much are the mangoes?",
+                "tl": "Magkano po ang mangga?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sampung piso po ang isa.",
+              "Masarap ang kape.",
+              "Wala akong kapatid."
+            ],
+            "replyEn": "Ten pesos each.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "how",
+              "much",
+              "is",
+              "this"
+            ],
+            "prompt": "Magkano ito?",
+            "promptLang": "tl",
+            "distractors": [
+              "are",
+              "the",
+              "mango"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Sampung piso lang.",
+            "translation": "Only ten pesos."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Mahal ang mangga ngayon.",
+            "options": [
+              "How much are the mangoes?",
+              "Mangoes are cheap today.",
+              "Mangoes are expensive today."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "expensive",
+            "answers": [
+              "mahal"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "Mura ang isda dito.",
+            "options": [
+              "The fish is delicious.",
+              "The fish is cheap here.",
+              "The fish is expensive here."
+            ],
+            "answerIndex": 1
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Paying up",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "money",
+            "options": [
+              "pera",
+              "bayad",
+              "piso",
+              "sukli"
+            ],
+            "promptLang": "en",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "sukli",
+            "options": [
+              "money",
+              "payment",
+              "peso",
+              "change"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "buy",
+                "tl": "bili"
+              },
+              {
+                "en": "money",
+                "tl": "pera"
+              },
+              {
+                "en": "change",
+                "tl": "sukli"
+              },
+              {
+                "en": "payment",
+                "tl": "bayad"
+              },
+              {
+                "en": "this",
+                "tl": "ito"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "sukli",
+              "pera",
+              "bayad"
+            ],
+            "sentence": "Ito po ang ___ ninyo.",
+            "answerIndex": 0,
+            "translation": "Here is your change."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Sa marks a place, not the thing you buy.",
+              null,
+              "Ang marks who the sentence is about, and here that is already ako."
+            ],
+            "options": [
+              "sa",
+              "ng",
+              "ang"
+            ],
+            "sentence": "Bibili ako ___ mangga.",
+            "answerIndex": 1,
+            "translation": "I'll buy mangoes."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ng-object"
+          ]
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "completed",
+            "root": "bili",
+            "affix": "um",
+            "answers": [
+              "bumili"
+            ],
+            "sentence": "___ ako ng isda kahapon.",
+            "translation": "I bought fish yesterday."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "bumili",
+              "si",
+              "Nanay",
+              "ng",
+              "mangga",
+              "sa",
+              "palengke"
+            ],
+            "prompt": "Mom bought mangoes at the market.",
+            "alternates": [
+              [
+                "bumili",
+                "ng",
+                "mangga",
+                "si",
+                "Nanay",
+                "sa",
+                "palengke"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "bibili",
+              "ang",
+              "nasa"
+            ]
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "pera",
+            "answers": [
+              "money"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Here's my payment.",
+                "tl": "Ito po ang bayad ko.",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Salamat po. Ito po ang sukli ninyo.",
+              "Masarap ang mangga.",
+              "Bibili ako ng isda."
+            ],
+            "replyEn": "Thank you. Here's your change.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I",
+              "will",
+              "buy",
+              "fish"
+            ],
+            "prompt": "Bibili ako ng isda.",
+            "promptLang": "tl",
+            "distractors": [
+              "bought",
+              "money",
+              "she"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Wala akong pera.",
+            "translation": "I have no money."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Bumili ako ng tinapay.",
+            "options": [
+              "I'm eating bread.",
+              "I bought bread.",
+              "I will buy bread."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "change",
+            "answers": [
+              "sukli"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
