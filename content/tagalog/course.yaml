@@ -6715,6 +6715,295 @@ units:
               - [B, "Depende. Hindi pa sigurado.", "It depends. It's not certain yet."]
             wrong: [Ilaga mo ang itlog., Tumawag kami ng tanod.]
 
+  - slug: pangarap-at-plano
+    title: Mga Pangarap
+    subtitle: Talk about your dreams, make wishes with sana and plan ahead with kung.
+    color: "#7B3F8C"
+    skills:
+      - slug: mga-pangarap
+        title: Mga Pangarap
+        emoji: "🌠"
+        description: Dreams, hopes and wishes
+        lessons:
+          - title: Someday
+            words: [pangarap, maging, balang araw, mayaman, sikat, negosyo]
+            uses: [linkers]
+          - title: I hope so
+            words: [sana, kung, matupad, manalo, loterya, suwerte]
+            teaches: [kung-sana]
+            uses: [um-aspect]
+        words:
+          - {
+              tl: pangarap,
+              en: dream,
+              accept: [dreams, ambition, goal, hope],
+              pos: noun,
+              note: "A hope for the future. A dream while you sleep is panaginip.",
+              ex: ["Malaki ang pangarap niya.", "She has big dreams."],
+              exAccept: ["He has big dreams.", "Her dream is big.", "His dream is big."],
+            }
+          - {
+              tl: maging,
+              en: become,
+              accept: [to become, be, to be],
+              pos: verb,
+              note: "Maging is irregular: naging (became), nagiging (is becoming), magiging (will become).",
+              ex: ["Gusto mo bang maging doktor?", "Do you want to become a doctor?"],
+              exAccept: ["Do you want to be a doctor?"],
+            }
+          - {
+              tl: balang araw,
+              en: someday,
+              accept: [one day, some day],
+              pos: phrase,
+              ex: ["Balang araw, pupunta ako sa Japan.", "Someday I'll go to Japan."],
+              exAccept: ["One day I'll go to Japan.", "Someday I will go to Japan."],
+            }
+          - {
+              tl: mayaman,
+              en: rich,
+              accept: [wealthy],
+              pos: adjective,
+              note: "From yaman (wealth).",
+              ex: ["Hindi kami mayaman, pero masaya kami.", "We're not rich, but we're happy."],
+              exAccept: ["We aren't rich, but we're happy.", "We're not wealthy, but we're happy."],
+            }
+          - {
+              tl: sikat,
+              en: famous,
+              accept: [popular, well-known],
+              pos: adjective,
+              note: "Sumikat means became famous, or, for the sun, rose.",
+              ex: ["Gusto niyang maging sikat.", "She wants to be famous."],
+              exAccept: ["He wants to be famous.", "She wants to become famous.", "He wants to become famous."],
+            }
+          - {
+              tl: negosyo,
+              en: business,
+              accept: [a business, small business],
+              pos: noun,
+              ex: ["Maliit lang ang negosyo namin.", "Our business is just small."],
+              exAccept: ["We only have a small business.", "Our business is small."],
+            }
+          - {
+              tl: sana,
+              en: I hope,
+              accept: [hopefully, I wish, hope, if only],
+              pos: particle,
+              note: "Sana before a sentence makes it a hope: Sana manalo tayo. Right after the verb of a result it means would: bibili sana ako (I would buy).",
+              ex: ["Sana manalo tayo.", "I hope we win."],
+              exAccept: ["Hopefully we'll win.", "I hope we'll win.", "Hopefully we win."],
+            }
+          - {
+              tl: kung,
+              en: if,
+              accept: [whether],
+              pos: particle,
+              note: "Kung starts a condition. Kapag also means if or when, for things that happen often.",
+              ex: ["Kung may pera ako, bibili ako ng bahay.", "If I have money, I'll buy a house."],
+              exAccept: ["If I have the money, I'll buy a house.", "If I have money, I will buy a house."],
+            }
+          - {
+              tl: matupad,
+              en: come true,
+              accept: [comes true, came true, be fulfilled, be realized],
+              pos: verb,
+              note: "From tupad. Natupad ang pangarap ko: my dream came true.",
+              ex: ["Gusto kong matupad ang pangarap ni Nanay.", "I want Mom's dream to come true."],
+              exAccept: ["I want Mom's dreams to come true.", "I want my mom's dream to come true."],
+            }
+          - {
+              tl: manalo,
+              en: win,
+              accept: [won, to win],
+              pos: verb,
+              note: "Nanalo is won and mananalo is will win. The opposite is matalo (lose).",
+              ex: ["Gusto naming manalo.", "We want to win."],
+            }
+          - {
+              tl: loterya,
+              en: lottery,
+              accept: [lotto, the lottery],
+              pos: noun,
+              note: "The national draw is the Lotto. Manalo sa loterya is to win the lottery.",
+              ex: ["Ayaw ni Lolo ng loterya.", "Grandpa doesn't like the lottery."],
+              exAccept: ["Grandpa doesn't like lotto.", "Grandpa doesn't like the lotto."],
+            }
+          - {
+              tl: suwerte,
+              en: lucky,
+              accept: [luck, good luck, fortunate],
+              pos: adjective,
+              note: "Also swerte. Suwerte ka! (You're lucky!) The opposite is malas.",
+              ex: ["Suwerte ang araw na ito.", "This is a lucky day."],
+              exAccept: ["Today is a lucky day.", "This day is lucky."],
+            }
+        tips:
+          - "Pangarap is a dream for the future; a dream in your sleep is panaginip. Pangarap kong maging doktor: My dream is to become a doctor."
+          - "Maging (become) is irregular: naging (became), nagiging (is becoming), magiging (will become)."
+          - "Kung (if) usually takes the future in its result: Kung manalo ako, bibili ako ng bahay. Sana (I hope) goes first: Sana manalo ako."
+          - "Suwerte (lucky) and malas (unlucky) are everyday words, and many families keep small habits for luck at New Year."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Ano ang pangarap mo?", "What's your dream?"]
+              - [B, "Pangarap kong magtayo ng negosyo.", "My dream is to start a business."]
+            wrong: [Tumutulo ang gripo., Sa palagay ko, tama ka.]
+          - lesson: 2
+            lines:
+              - [A, "Kung manalo ka sa loterya, saan ka pupunta?", "If you win the lottery, where will you go?"]
+              - [B, "Sa Japan! Sana manalo nga ako.", "To Japan! I hope I really do win."]
+            wrong: [Ihiwalay mo ang nabubulok., Bumaba ang presyo ng gulay.]
+        verbs:
+          - { root: tupad, en: come true, affixes: [ma] }
+          # The root of manalo (win) is talo (lose): mang- turns t into n, as in panalo (a win).
+          - { root: talo, en: win, affixes: [mang] }
+
+      - slug: kinabukasan
+        title: Kinabukasan
+        emoji: "🧭"
+        description: Plans for work, study and family
+        lessons:
+          - title: Plans for the future
+            words: [plano, kinabukasan, bansa, iba, magtrabaho, magpakasal]
+            uses: [mag-aspect]
+          - title: If I get the chance
+            words: [pagkakataon, matapos, pangako, bahala na, magsikap, magtagumpay]
+            uses: [kung-sana]
+        words:
+          - {
+              tl: plano,
+              en: plan,
+              accept: [plans],
+              pos: noun,
+              ex: ["Ano ang plano mo sa susunod na taon?", "What are your plans for next year?"],
+              exAccept: ["What's your plan for next year?", "What is your plan for next year?"],
+            }
+          - {
+              tl: kinabukasan,
+              en: future,
+              accept: [the future, one's future],
+              pos: noun,
+              note: "From bukas (tomorrow): someone's future. Hinaharap also means the future and sounds more formal.",
+              ex: ["Maganda ang kinabukasan mo.", "You have a bright future."],
+              exAccept: ["Your future is bright.", "Your future looks good."],
+            }
+          - {
+              tl: bansa,
+              en: country,
+              accept: [nation, countries],
+              pos: noun,
+              note: "Sa ibang bansa means abroad, literally in another country.",
+              ex: ["Maganda ang bansa natin.", "Our country is beautiful."],
+            }
+          - {
+              tl: iba,
+              en: other,
+              accept: [different, another, else],
+              pos: adjective,
+              note: "Before a noun it takes the linker: ibang bansa (another country), ibang araw (another day).",
+              ex: ["Sa ibang araw na lang.", "Another day, then."],
+              exAccept: ["Some other day, then.", "Let's do it another day."],
+            }
+          - {
+              tl: magtrabaho,
+              en: work,
+              accept: [to work, worked, working],
+              pos: verb,
+              note: "From trabaho (work, Unit 3). Nagtatrabaho ako sa ospital: I work at a hospital.",
+              ex: ["Ayaw niyang magtrabaho sa Sabado.", "He doesn't want to work on Saturday."],
+              exAccept:
+                [
+                  "She doesn't want to work on Saturday.",
+                  "He doesn't want to work on Saturdays.",
+                  "She doesn't want to work on Saturdays.",
+                ],
+            }
+          - {
+              tl: magpakasal,
+              en: get married,
+              accept: [marry, got married, to get married, wed],
+              pos: verb,
+              note: "From kasal (wedding). May asawa na (Unit 17) means already married.",
+              ex: ["Gusto nilang magpakasal sa Disyembre.", "They want to get married in December."],
+              exAccept: ["They want to marry in December."],
+            }
+          - {
+              tl: pagkakataon,
+              en: chance,
+              accept: [opportunity, a chance],
+              pos: noun,
+              ex: ["Ito na ang pagkakataon mo!", "This is your chance!"],
+              exAccept: ["Here's your chance!", "This is your opportunity!"],
+            }
+          - {
+              tl: matapos,
+              en: finish,
+              accept: [finished, be finished, to finish, end, be done],
+              pos: verb,
+              note: "From tapos (done, Unit 7). Katatapos ko lang: I've just finished.",
+              ex: ["Kailangan kong matapos ang proyekto sa Biyernes.", "I need to finish the project by Friday."],
+              exAccept: ["I have to finish the project by Friday.", "I need to finish the project on Friday."],
+            }
+          - {
+              tl: pangako,
+              en: promise,
+              accept: [a promise, I promise],
+              pos: noun,
+              note: "Pangako! on its own means I promise! The verb is mangako.",
+              ex: ["Babalik ako. Pangako!", "I'll come back. I promise!"],
+              exAccept: ["I'll be back. I promise!", "I will come back. I promise!"],
+            }
+          - {
+              tl: bahala na,
+              en: come what may,
+              accept: [whatever happens, leave it to fate, what will be will be],
+              pos: phrase,
+              note: "Often traced to Bathala, an old word for God. It can sound brave or careless, depending on the moment.",
+              ex: ["Bahala na! Pupunta pa rin kami.", "Come what may! We're still going."],
+              exAccept: ["Whatever happens, we're still going.", "Come what may, we're still going."],
+            }
+          - {
+              tl: magsikap,
+              en: work hard,
+              accept: [strive, try hard, persevere, worked hard],
+              pos: verb,
+              note: "From sikap (effort). Parents tell their children Magsikap ka: work hard.",
+              ex: ["Kailangan mong magsikap.", "You need to work hard."],
+              exAccept: ["You have to work hard.", "You must work hard."],
+            }
+          - {
+              tl: magtagumpay,
+              en: succeed,
+              accept: [be successful, succeeded, to succeed],
+              pos: verb,
+              note: "From tagumpay (success).",
+              ex: ["Gusto kong magtagumpay sa negosyo.", "I want to succeed in business."],
+              exAccept: ["I want to be successful in business.", "I want my business to succeed."],
+            }
+        tips:
+          - "Plans take the future form, which repeats the first syllable of the root: magtatrabaho (will work), magpapakasal (will get married)."
+          - "Sa ibang bansa means abroad. Millions of Filipinos work overseas as OFWs (Overseas Filipino Workers) and send money home."
+          - "Bahala na (come what may) is often traced to Bathala, an old word for God. It can sound brave or careless, depending on the moment."
+          - "Kung may pagkakataon (if I get the chance) is a gentle way to talk about plans that may or may not happen."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "May plano ka ba sa susunod na taon?", "Do you have plans for next year?"]
+              - [B, "Oo. Magtatrabaho ako sa ibang bansa.", "Yes. I'm going to work abroad."]
+            wrong: [Sarado ang tulay ngayon., Hiwain mo ang kamatis.]
+          - lesson: 2
+            lines:
+              - [A, "Babalik ka ba sa Pilipinas?", "Will you come back to the Philippines?"]
+              - [B, "Kung may pagkakataon, babalik ako. Pangako!", "If I get the chance, I'll come back. I promise!"]
+            wrong: [Barado ang lababo., May reklamo ang kapitbahay namin.]
+        verbs:
+          - { root: trabaho, en: work, affixes: [mag] }
+          - { root: kasal, en: get married, affixes: [magpa] }
+          - { root: tapos, en: finish, affixes: [ma] }
+          - { root: sikap, en: work hard, affixes: [mag] }
+          - { root: tagumpay, en: succeed, affixes: [mag] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read
@@ -7633,4 +7922,76 @@ grammar:
               null,
               "Inilagay is object focus, so the salt is the focus and takes ang. Ng marks the thing only with mag- and -um- verbs.",
               "Si marks a person's name. Asin is a thing, so it takes ang.",
+            ]
+
+  - id: kung-sana
+    title: "Kung and sana: if, hopes and wishes"
+    rule: "Kung (if) opens a condition, and the result usually takes the future form: Kung may pera ako, bibili ako ng bahay (If I have money, I'll buy a house). Sana at the start makes a hope: Sana manalo tayo (I hope we win). For something you don't expect, put sana right after the verb of the result: Kung mayaman ako, bibili sana ako ng bahay (If I were rich, I would buy a house)."
+    table:
+      head: [if (kung), hope (sana)]
+      rows:
+        - ["Kung uulan bukas, sa bahay lang tayo.", Sana hindi umulan bukas.]
+        - ["Kung manalo tayo, masaya ang lahat.", Sana manalo tayo.]
+        - ["Kung may pera ako, bibili ako ng bahay.", Sana may pera ako.]
+    examples:
+      - ["Kung may pera ako, bibili ako ng bahay.", "If I have money, I'll buy a house."]
+      - [Sana matupad ang pangarap mo., I hope your dream comes true.]
+      - ["Kung mayaman ako, bibili sana ako ng bahay.", "If I were rich, I would buy a house."]
+    notes:
+      - "After sana, use the plain form of the verb for a hope about what's to come: Sana manalo tayo bukas."
+      - "Kung also answers a worry with a plan: Kung mahuhuli ka, tumawag ka (If you're going to be late, call)."
+      - "Sana also softens a request: Magtatanong po sana ako (I'd like to ask something)."
+      - "Kung … lang means if only: Kung mayaman lang ako! (If only I were rich!)"
+    mistakes:
+      - [
+          "Kung may pera ako, bumili ako ng bahay.",
+          "The result of kung is still to come, so it takes the future: bibili ako ng bahay.",
+        ]
+      - [Sana nanalo tayo bukas., "Bukas is still to come, so the hope takes the plain form: Sana manalo tayo bukas."]
+    requires: [um-aspect]
+    drills:
+      transforms:
+        - [May pera ako., I have money., "Make it a wish: “I wish I had money.”", [Sana may pera ako.]]
+        - [
+            Mananalo tayo bukas.,
+            "We'll win tomorrow.",
+            "Make it a hope: “I hope we win tomorrow.”",
+            [Sana manalo tayo bukas., Manalo sana tayo bukas.],
+          ]
+      choices:
+        - - ___ may pera ako, bibili ako ng bahay.
+          - "If I have money, I'll buy a house."
+          - [Kung, Noong, Pero]
+          - 0
+          - [
+              null,
+              "Noong points to a time in the past, but bibili (will buy) is still to come. If is kung.",
+              "Pero means but, and nothing comes before it to contrast with.",
+            ]
+        - - Kung may pera ako, ___ ako ng bahay.
+          - "If I have money, I'll buy a house."
+          - [bibili, bumili, bumibili]
+          - 0
+          - [
+              null,
+              "Bumili is the past (bought). The result of kung is still to come: bibili.",
+              "Bumibili is the present (is buying). The result of kung is still to come: bibili.",
+            ]
+        - - ___ matupad ang pangarap mo.
+          - I hope your dream comes true.
+          - [Sana, Kung, Kasi]
+          - 0
+          - [
+              null,
+              "Kung (if) sets a condition and needs a result after it. A hope starts with sana.",
+              "Kasi gives a reason, but this sentence is a hope.",
+            ]
+        - - Kung mayaman ako, bibili ___ ako ng bahay.
+          - If I were rich, I would buy a house.
+          - [sana, kung, ay]
+          - 0
+          - [
+              null,
+              "Kung already opens the condition at the start. In the result, would is sana.",
+              "Ay can't follow the verb. In the result, would is sana.",
             ]

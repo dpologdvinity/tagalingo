@@ -1,0 +1,574 @@
+{
+  "skill": "mga-pangarap",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Someday",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "pangarap",
+            "options": [
+              "famous",
+              "someday",
+              "dream",
+              "business"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "mayaman",
+            "options": [
+              "business",
+              "rich",
+              "famous",
+              "dream"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "become",
+                "tl": "maging"
+              },
+              {
+                "en": "someday",
+                "tl": "balang araw"
+              },
+              {
+                "en": "famous",
+                "tl": "sikat"
+              },
+              {
+                "en": "business",
+                "tl": "negosyo"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ako can't show whose dream it is. Use ko with the linker: kong.",
+              null,
+              "Ko needs the linker -ng before maging: Pangarap kong maging nars."
+            ],
+            "options": [
+              "ako",
+              "kong",
+              "ko"
+            ],
+            "sentence": "Pangarap ___ maging nars.",
+            "answerIndex": 1,
+            "translation": "My dream is to become a nurse."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "negosyo",
+              "pangarap",
+              "sikat"
+            ],
+            "sentence": "May maliit na ___ si Tita sa palengke.",
+            "answerIndex": 0,
+            "translation": "Auntie has a small business at the market."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "gusto",
+              "kong",
+              "maging",
+              "sikat"
+            ],
+            "prompt": "I want to become famous.",
+            "promptLang": "en",
+            "distractors": [
+              "mayaman",
+              "ang",
+              "siya"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "balang araw",
+            "answers": [
+              "someday",
+              "one day",
+              "some day"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What's your dream?",
+                "tl": "Ano ang pangarap mo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Tumutulo ang gripo.",
+              "Sa palagay ko, tama ka.",
+              "Pangarap kong magtayo ng negosyo."
+            ],
+            "replyEn": "My dream is to start a business.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Cebu's",
+              "lechon",
+              "is",
+              "famous"
+            ],
+            "prompt": "Sikat ang lechon ng Cebu.",
+            "promptLang": "tl",
+            "distractors": [
+              "rich",
+              "Manila's",
+              "not"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Balang araw, magtatayo ako ng negosyo.",
+            "translation": "Someday I'll start a business."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Gusto niyang maging guro.",
+            "options": [
+              "She wants to be famous.",
+              "She wants to become a teacher.",
+              "She's already a teacher."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "mayaman",
+              "negosyo",
+              "pangarap"
+            ],
+            "sentence": "Balang araw, gusto kong maging ___.",
+            "answerIndex": 0,
+            "translation": "Someday I want to be rich."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "famous",
+            "answers": [
+              "sikat",
+              "kilala"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "I hope so",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "suwerte",
+            "options": [
+              "lottery",
+              "win",
+              "if",
+              "lucky"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "loterya",
+            "options": [
+              "come true",
+              "I hope",
+              "lottery",
+              "lucky"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "I hope",
+                "tl": "sana"
+              },
+              {
+                "en": "if",
+                "tl": "kung"
+              },
+              {
+                "en": "come true",
+                "tl": "matupad"
+              },
+              {
+                "en": "win",
+                "tl": "manalo"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Kung (if) sets a condition and needs a result after it. A hope starts with sana.",
+              "Kasi gives a reason, but this sentence is a hope."
+            ],
+            "options": [
+              "Sana",
+              "Kung",
+              "Kasi"
+            ],
+            "sentence": "___ matupad ang pangarap mo.",
+            "answerIndex": 0,
+            "translation": "I hope your dream comes true."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Noong points to a time in the past, but bibili (will buy) is still to come. If is kung.",
+              "Pero means but, and nothing comes before it to contrast with.",
+              null
+            ],
+            "options": [
+              "Noong",
+              "Pero",
+              "Kung"
+            ],
+            "sentence": "___ manalo ako sa loterya, bibili ako ng bahay.",
+            "answerIndex": 2,
+            "translation": "If I win the lottery, I'll buy a house."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Mananalo tayo bukas.",
+            "answers": [
+              [
+                "sana",
+                "manalo",
+                "tayo",
+                "bukas"
+              ],
+              [
+                "manalo",
+                "sana",
+                "tayo",
+                "bukas"
+              ]
+            ],
+            "sourceEn": "We'll win tomorrow.",
+            "distractors": [
+              "nanalo",
+              "kung",
+              "ba"
+            ],
+            "instruction": "Make it a hope: “I hope we win tomorrow.”"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ay can't follow the verb. In the result, would is sana.",
+              null,
+              "Kung already opens the condition at the start. In the result, would is sana."
+            ],
+            "options": [
+              "ay",
+              "sana",
+              "kung"
+            ],
+            "sentence": "Kung mayaman ako, magtatayo ___ ako ng negosyo.",
+            "answerIndex": 1,
+            "translation": "If I were rich, I would start a business."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Suwerte",
+              "Pagod",
+              "Malungkot"
+            ],
+            "sentence": "___ ka talaga! Nanalo ka sa loterya.",
+            "answerIndex": 0,
+            "translation": "You're really lucky! You won the lottery."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "sana",
+              "hindi",
+              "umulan",
+              "bukas"
+            ],
+            "prompt": "I hope it doesn't rain tomorrow.",
+            "alternates": [
+              [
+                "hindi",
+                "sana",
+                "umulan",
+                "bukas"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "kung",
+              "ba",
+              "ang"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "matupad",
+            "answers": [
+              "come true",
+              "comes true",
+              "came true",
+              "be fulfilled",
+              "be realized",
+              "to come true"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "If you win the lottery, where will you go?",
+                "tl": "Kung manalo ka sa loterya, saan ka pupunta?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Ihiwalay mo ang nabubulok.",
+              "Bumaba ang presyo ng gulay.",
+              "Sa Japan! Sana manalo nga ako."
+            ],
+            "replyEn": "To Japan! I hope I really do win.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I",
+              "hope",
+              "we're",
+              "lucky",
+              "tomorrow"
+            ],
+            "prompt": "Sana suwerte tayo bukas.",
+            "promptLang": "tl",
+            "distractors": [
+              "if",
+              "won",
+              "rich"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Sana manalo ang anak ko.",
+            "translation": "I hope my child wins."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Kung manalo ako, bibili ako ng kotse.",
+            "options": [
+              "I won, so I bought a car.",
+              "If I win, I'll buy a car.",
+              "I hope I win a car."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "if",
+            "answers": [
+              "kung",
+              "kapag"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
