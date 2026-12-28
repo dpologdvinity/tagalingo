@@ -1,0 +1,506 @@
+{
+  "skill": "mga-kamag-anak",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Aunts, uncles and cousins",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "tita",
+            "options": [
+              "aunt",
+              "cousin",
+              "eldest child",
+              "uncle"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "pinsan",
+            "options": [
+              "nephew or niece",
+              "youngest child",
+              "aunt",
+              "cousin"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "uncle",
+                "tl": "tito"
+              },
+              {
+                "en": "aunt",
+                "tl": "tita"
+              },
+              {
+                "en": "nephew or niece",
+                "tl": "pamangkin"
+              },
+              {
+                "en": "youngest child",
+                "tl": "bunso"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ni shows whose something is, as in kapatid ni Nanay. Tita Rosa is who the sentence is about, so it takes si.",
+              null,
+              "Ang is for ordinary nouns. Tita Rosa is a name with a family title, so it takes si."
+            ],
+            "options": [
+              "ni",
+              "si",
+              "ang"
+            ],
+            "sentence": "Nasa Cebu ___ Tita Rosa.",
+            "answerIndex": 1,
+            "translation": "Aunt Rosa is in Cebu."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "si-names"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "pinsan",
+              "tito",
+              "panganay"
+            ],
+            "sentence": "Marami akong ___.",
+            "answerIndex": 0,
+            "translation": "I have a lot of cousins."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "tatlo",
+              "ang",
+              "pamangkin",
+              "ko"
+            ],
+            "prompt": "I have three nieces and nephews.",
+            "promptLang": "en",
+            "distractors": [
+              "lima",
+              "tito",
+              "ni"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "panganay",
+            "answers": [
+              "eldest child",
+              "eldest",
+              "oldest child",
+              "the eldest",
+              "firstborn",
+              "first-born",
+              "oldest",
+              "the oldest"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Is Uncle Ben Mom's brother?",
+                "tl": "Kapatid ba ni Nanay si Tito Ben?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sarado na ang bangko.",
+              "Mainit ang buhangin.",
+              "Oo, siya ang bunso nila."
+            ],
+            "replyEn": "Yes, he's their youngest.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "si-names"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Uncle",
+              "Ben",
+              "is",
+              "Mom's",
+              "brother"
+            ],
+            "prompt": "Si Tito Ben ang kapatid ni Nanay.",
+            "promptLang": "tl",
+            "distractors": [
+              "sister",
+              "aunt",
+              "Dad's"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "si-names"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Nakatira sa Cebu si Tita Rosa.",
+            "translation": "Aunt Rosa lives in Cebu."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "si-names"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Si Mia ang bunso namin.",
+            "options": [
+              "Mia is our cousin.",
+              "Mia is our youngest.",
+              "Mia is our eldest."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "si-names"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "panganay",
+              "bunso",
+              "pinsan"
+            ],
+            "sentence": "Ako ang ___.",
+            "answerIndex": 0,
+            "translation": "I'm the eldest."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "cousin",
+            "answers": [
+              "pinsan"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Husbands, wives and parents",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "magulang",
+            "options": [
+              "siblings",
+              "parent",
+              "grandchild",
+              "spouse"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "apo",
+            "options": [
+              "grandchild",
+              "parent",
+              "married couple",
+              "cousin"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "spouse",
+                "tl": "asawa"
+              },
+              {
+                "en": "parent",
+                "tl": "magulang"
+              },
+              {
+                "en": "grandchild",
+                "tl": "apo"
+              },
+              {
+                "en": "looks like",
+                "tl": "kamukha"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Kamukha mo si Tatay.",
+            "answers": [
+              [
+                "kamukha",
+                "mo",
+                "ba",
+                "si",
+                "Tatay"
+              ]
+            ],
+            "sourceEn": "You look like Dad.",
+            "distractors": [
+              "ang",
+              "ay"
+            ],
+            "instruction": "Make it a yes/no question"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "apo",
+              "magulang",
+              "asawa"
+            ],
+            "sentence": "Lima ang ___ ni Lola.",
+            "answerIndex": 0,
+            "translation": "Grandma has five grandchildren."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "magkapatid",
+              "kami",
+              "ni",
+              "Ana"
+            ],
+            "prompt": "Ana and I are siblings.",
+            "promptLang": "en",
+            "distractors": [
+              "sila",
+              "si",
+              "mag-asawa"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "magkapatid",
+            "answers": [
+              "siblings",
+              "brother and sister",
+              "sisters",
+              "brothers",
+              "brothers and sisters"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Are you married?",
+                "tl": "May asawa ka na ba?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Kumuha ako ng pera sa ATM.",
+              "Lowbat na ako.",
+              "Oo. Dalawa na ang anak namin."
+            ],
+            "replyEn": "Yes. We have two kids now.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "My",
+              "parents",
+              "are",
+              "in",
+              "Batangas"
+            ],
+            "prompt": "Nasa Batangas ang mga magulang ko.",
+            "promptLang": "tl",
+            "distractors": [
+              "grandchildren",
+              "is",
+              "we"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Kamukha mo ang tatay mo.",
+            "translation": "You look like your dad."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Magkapatid ba kayo?",
+            "options": [
+              "Are they your parents?",
+              "Are you siblings?",
+              "Are you married?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Kamukha",
+              "Asawa",
+              "Magulang"
+            ],
+            "sentence": "___ ni Ate si Bunso.",
+            "answerIndex": 0,
+            "translation": "Bunso looks like Ate."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "grandchild",
+            "answers": [
+              "apo"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
