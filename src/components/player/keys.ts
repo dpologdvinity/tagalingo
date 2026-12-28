@@ -16,6 +16,13 @@ function within(target: unknown, selector: string): boolean {
  */
 export const chipOwnsEnter = (target: unknown): boolean => within(target, "[data-chip]");
 
+/**
+ * True for the Explain button or a link in its panel (inside `data-explain`) on the feedback sheet:
+ * Enter there must open the explanation or follow the link, not continue to the next exercise.
+ */
+export const explainOwnsEnter = (target: unknown): boolean =>
+  within(target, "[data-explain] button, [data-explain] a[href]");
+
 /** True for a button or a link, which activate on Enter themselves (used inside the help dialog). */
 export const isControl = (target: unknown): boolean => within(target, "button, a[href]");
 

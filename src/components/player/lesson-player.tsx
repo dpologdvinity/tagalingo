@@ -11,6 +11,9 @@
  * keeps the learner's answer. Retries reuse one request id per Check, so the server grades (and charges
  * a heart) once, and completion replays its stored result, so XP is awarded once. Going back online
  * retries by itself.
+ *
+ * The feedback sheet's "Explain" asks why the answer was right or wrong, naming the graded Check by its
+ * request id (see `explain-answer.tsx`); speaking skips and match pairs have nothing to explain.
  */
 import type { Route } from "next";
 import Link from "next/link";
@@ -26,7 +29,8 @@ import { CheckIcon, CloseIcon, HeartIcon } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { useSound } from "@/components/use-sound";
 import { GrammarCardView, PatternChip } from "./grammar-card";
-import { chipOwnsEnter, dialogOpen, isControl } from "./keys";
+import { ExplainAnswer, type ExplainTarget } from "./explain-answer";
+import { chipOwnsEnter, dialogOpen, explainOwnsEnter, isControl } from "./keys";
 import { ExerciseView } from "./exercise-view";
 import { buildSteps, chipCards, type ExercisePatterns, type Step } from "./steps";
 import { LessonResults, OutOfHearts, ReviewCaughtUp } from "./lesson-screens";
@@ -95,6 +99,7 @@ export function LessonPlayer({
   const [solved, setSolved] = useState(0); // steps done: correct exercises plus dismissed cards
   const [answer, setAnswer] = useState<unknown | null>(null);
   const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
+  const [graded, setGraded] = useState<ExplainTarget | null>(null); // the Check that `feedback` answers
   const [hearts, setHearts] = useState(initialHearts);
   const [nextHeartAt, setNextHeartAt] = useState(initialNext);
   const [result, setResult] = useState<LessonResult | null>(null);
@@ -168,6 +173,7 @@ export function LessonPlayer({
           return;
         }
         setFeedback(r.data);
+        setGraded({ attemptId, exerciseId: p.exerciseId, requestId: p.requestId });
         // A speaking skip is neither right nor wrong, so it stays quiet.
         if (!r.data.skipped) play(r.data.correct ? "correct" : "wrong");
         setHearts(r.data.hearts);
@@ -244,6 +250,7 @@ export function LessonPlayer({
     setSolved(nextSolved);
     setAnswer(null);
     setFeedback(null);
+    setGraded(null);
     setRound((n) => n + 1);
     if (nextQueue.length > 0) {
       setPhase("answering");
@@ -265,6 +272,7 @@ export function LessonPlayer({
         e.preventDefault();
         void submit(answer);
       } else if (phase === "feedback") {
+        if (explainOwnsEnter(e.target)) return;
         e.preventDefault();
         void advance();
       }
@@ -367,6 +375,7 @@ export function LessonPlayer({
           onContinue={() => void advance()}
           onRetry={retry}
           isMatch={current?.type === "match_pairs"}
+          explain={feedback && !feedback.skipped && current?.type !== "match_pairs" ? graded : null}
         />
       )}
 
@@ -402,6 +411,7 @@ function Footer({
   onContinue,
   onRetry,
   isMatch,
+  explain,
 }: {
   phase: Phase;
   feedback: AnswerFeedback | null;
@@ -410,6 +420,8 @@ function Footer({
   onContinue: () => void;
   onRetry: () => void;
   isMatch: boolean;
+  /** The graded Check to explain, or null when there is nothing to explain. */
+  explain: ExplainTarget | null;
 }) {
   if (phase === "connection_lost") {
     return (
@@ -438,7 +450,7 @@ function Footer({
             <span className={`mt-0.5 rounded-full p-1.5 text-white ${good ? "bg-lagoon-bright" : "bg-gumamela"}`}>
               {good ? <CheckIcon size={22} /> : <CloseIcon size={22} />}
             </span>
-            <div>
+            <div className="min-w-0 flex-1">
               <p className={`font-display text-2xl ${good ? "text-lagoon-fg" : "text-gumamela-fg"}`}>
                 {feedback.skipped
                   ? "No problem, we’ll practise speaking later."
@@ -459,6 +471,13 @@ function Footer({
               {!good && feedback.explanation && <p className="mt-1 text-ink">{feedback.explanation}</p>}
               {!good && feedback.outOfHearts && (
                 <p className="mt-1 font-bold text-gumamela-fg">That was your last heart.</p>
+              )}
+              {explain && (
+                <ExplainAnswer
+                  key={explain.requestId}
+                  target={explain}
+                  shownNote={good ? null : feedback.explanation}
+                />
               )}
             </div>
           </div>
