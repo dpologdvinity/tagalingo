@@ -106,6 +106,15 @@ have a short card, and 18 verb tables list each verb's forms by aspect.
   off under **Sound effects** in your profile settings. Confetti and other motion follow your
   device's "reduce motion" setting.
 
+### Settings, your data and the installable app
+
+- **Theme:** Match my device, Light or Dark, under **Theme** in your profile settings. It is saved on your
+  account, so it follows you across devices, and pages arrive already in the right theme.
+- **Download my data** (profile, "Your data") gives one JSON file with your record; **Delete account** removes
+  the account and everything in it after you type `DELETE` or your email. The shared demo account can't be deleted.
+- **Install:** browsers that support it offer to install Tagalingo as an app (opens on your path). Offline,
+  a page says so; lessons need a connection. The service worker runs in production builds only.
+
 ### Friends and public profiles
 
 Every learner has a **username** (3 to 20 letters, numbers or underscores, stored in lowercase; sign-up
@@ -308,6 +317,7 @@ drills only. [CONTRIBUTING.md](CONTRIBUTING.md) has the full workflow.
 | `npm run build` / `start`    | Production build / server                                   |
 | `npm run setup`              | Postgres up + migrate + seed                                |
 | `npm run db:seed`            | Reset to demo data                                          |
+| `npm run icons`              | Regenerate the install icons from `public/icon.svg`         |
 | `npm run lint`               | ESLint                                                      |
 | `npm run typecheck`          | TypeScript                                                  |
 | `npm test`                   | Unit tests (Vitest)                                         |
