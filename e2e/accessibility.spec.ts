@@ -3,7 +3,7 @@
  *
  * Every scan runs in both colour themes: signed-out pages follow the emulated device setting, signed-in pages use the
  * learner's saved theme. Pages are scanned after they settle, signed out, as the demo reviewer, and mid-lesson
- * (an exercise, then its feedback panel) and on a grammar card, as a fresh learner. A failure lists each violated rule
+ * (an exercise, its feedback panel and the "Explain" panel) and on a grammar card, as a fresh learner. A failure lists each violated rule
  * with the offending elements; the full axe results are attached to the test report.
  */
 import AxeBuilder from "@axe-core/playwright";
@@ -185,6 +185,13 @@ test.describe("accessibility", () => {
       await answerCurrent(page, { wrong: true });
       await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
       await expectAccessible(page, testInfo, `lesson-feedback (${theme})`);
+
+      // "Explain my answer" opens inside the feedback sheet.
+      await page.getByRole("button", { name: "Explain" }).click();
+      const explanation = page.getByRole("region", { name: "Explanation" });
+      await expect(explanation).toBeVisible();
+      await expect(explanation.getByText("Explaining…")).toHaveCount(0);
+      await expectAccessible(page, testInfo, `lesson-explanation (${theme})`);
     });
 
   test("onboarding, the placement test and its results", async ({ page }, testInfo) => {
