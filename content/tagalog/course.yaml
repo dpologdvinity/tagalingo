@@ -2345,6 +2345,271 @@ units:
           - { root: paalam, en: ask permission; say goodbye, affixes: [mag] }
           - { root: palit, en: "change, swap", affixes: [mag] }
 
+  - slug: kalusugan
+    title: Kalusugan
+    subtitle: Say what hurts, describe symptoms and see a doctor.
+    color: "#2E7D4F"
+    skills:
+      - slug: katawan
+        title: Ang Katawan
+        emoji: "💪"
+        description: Body parts and saying what hurts
+        lessons:
+          - title: What hurts?
+            words: [masakit, ulo, tiyan, ngipin, likod, lalamunan]
+            uses: [predicate-first]
+          - title: Eyes, ears and hands
+            words: [mata, tainga, bibig, kamay, paa, katawan]
+            uses: [commands-mo-paki]
+        words:
+          - {
+              tl: masakit,
+              en: painful,
+              accept: [sore, hurts, aching],
+              pos: adjective,
+              note: "Masakit ang … ko is the everyday way to say something hurts. The root sakit means pain or illness.",
+              ex: ["Masakit ang ulo ko.", "My head hurts."],
+              exAccept: ["I have a headache.", "My head aches."],
+            }
+          - {
+              tl: ulo,
+              en: head,
+              pos: noun,
+              ex: ["Hindi na masakit ang ulo ko.", "My head doesn't hurt anymore."],
+              exAccept: ["My head does not hurt anymore.", "My headache is gone."],
+            }
+          - {
+              tl: tiyan,
+              en: stomach,
+              accept: [belly, tummy],
+              pos: noun,
+              ex: ["Masakit ang tiyan ng anak ko.", "My child's stomach hurts."],
+              exAccept: ["My child has a stomachache.", "My son's stomach hurts.", "My daughter's stomach hurts."],
+            }
+          - {
+              tl: ngipin,
+              en: tooth,
+              accept: [teeth],
+              pos: noun,
+              ex: ["Masakit pa ba ang ngipin mo?", "Does your tooth still hurt?"],
+              exAccept: ["Do your teeth still hurt?", "Is your tooth still sore?"],
+              pic: 🦷,
+            }
+          - {
+              tl: likod,
+              en: back,
+              pos: noun,
+              note: "The back of your body. Sa likod ng … also means behind something.",
+              ex: ["Masakit ang likod ni Lolo.", "Grandpa's back hurts."],
+              exAccept: ["Grandpa has a sore back.", "Grandfather's back hurts."],
+            }
+          - {
+              tl: lalamunan,
+              en: throat,
+              pos: noun,
+              ex: ["Masakit ang lalamunan ko.", "I have a sore throat."],
+              exAccept: ["My throat hurts.", "My throat is sore."],
+            }
+          - {
+              tl: mata,
+              en: eye,
+              accept: [eyes],
+              pos: noun,
+              ex: ["Ang pula ng mata mo!", "Your eyes are so red!"],
+              exAccept: ["Your eye is so red!", "Your eyes are really red!"],
+              pic: 👁️,
+            }
+          - {
+              tl: tainga,
+              en: ear,
+              accept: [ears],
+              pos: noun,
+              note: "Often said and written tenga.",
+              ex: ["Masakit ang tainga ni Ana.", "Ana's ear hurts."],
+              exAccept: ["Ana has an earache.", "Ana's ears hurt."],
+              pic: 👂,
+            }
+          - {
+              tl: bibig,
+              en: mouth,
+              pos: noun,
+              ex: ["Buksan mo ang bibig mo.", "Open your mouth."],
+              exAccept: ["Please open your mouth."],
+              pic: 👄,
+            }
+          - {
+              tl: kamay,
+              en: hand,
+              accept: [hands],
+              pos: noun,
+              ex: ["Hugasan mo ang kamay mo.", "Wash your hands."],
+              exAccept: ["Wash your hand.", "Please wash your hands."],
+              pic: ✋,
+            }
+          - {
+              tl: paa,
+              en: foot,
+              accept: [feet],
+              pos: noun,
+              ex: ["Masakit ba ang paa mo?", "Does your foot hurt?"],
+              exAccept: ["Do your feet hurt?"],
+              pic: 🦶,
+            }
+          - {
+              tl: katawan,
+              en: body,
+              pos: noun,
+              ex: ["Masakit ang katawan ko.", "My body aches."],
+              exAccept: ["My body hurts.", "I'm aching all over.", "I ache all over."],
+            }
+        tips:
+          - "To say something hurts, put masakit first: Masakit ang ulo ko (My head hurts). Swap in any body part: Masakit ang likod ko (My back hurts)."
+          - "A doctor or a worried parent asks Ano ang masakit sa iyo? (What hurts?)."
+          - "Mata, kamay and paa can mean one or both: Masakit ang paa ko can be one foot or two. Add mga when you want to stress more than one."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Ano ang masakit sa iyo?", "What hurts?"]
+              - [B, "Masakit ang ulo ko.", "My head hurts."]
+            wrong: [Masarap ang manok., Pupunta ako sa palengke.]
+          - lesson: 2
+            lines:
+              - [A, "Hugasan mo muna ang kamay mo.", "Wash your hands first."]
+              - [B, "Opo, Nanay.", "Yes, Mom."]
+            wrong: [Nasa opisina si Tatay., Dalawang kape po.]
+        verbs:
+          - { root: hugas, en: wash, affixes: [an] }
+
+      - slug: sa-doktor
+        title: Sa Doktor
+        emoji: "🩺"
+        description: Symptoms, medicine and seeing a doctor
+        lessons:
+          - title: Fever and colds
+            words: [doktor, lagnat, ubo, sipon, gamot, may sakit]
+            uses: [ba-questions]
+          - title: Seeing the doctor
+            words: [magpatingin, klinika, nars, reseta, botika, magpagaling ka]
+            uses: [po-opo]
+        words:
+          - {
+              tl: doktor,
+              en: doctor,
+              pos: noun,
+              ex: ["Pupunta ako sa doktor bukas.", "I'm going to the doctor tomorrow."],
+              exAccept: ["I will go to the doctor tomorrow.", "I'll go to the doctor tomorrow."],
+              pic: 🧑‍⚕️,
+            }
+          - {
+              tl: lagnat,
+              en: fever,
+              accept: [temperature],
+              pos: noun,
+              ex: ["May lagnat ako.", "I have a fever."],
+              exAccept: ["I've got a fever.", "I have a temperature."],
+              pic: 🤒,
+            }
+          - {
+              tl: ubo,
+              en: cough,
+              pos: noun,
+              ex: ["May ubo ka ba?", "Do you have a cough?"],
+              exAccept: ["Have you got a cough?"],
+            }
+          - {
+              tl: sipon,
+              en: a cold,
+              accept: [cold, runny nose, common cold],
+              pos: noun,
+              ex: ["May sipon ang anak ko.", "My child has a cold."],
+              exAccept: ["My son has a cold.", "My daughter has a cold.", "My kid has a cold."],
+              pic: 🤧,
+            }
+          - {
+              tl: gamot,
+              en: medicine,
+              accept: [medication],
+              pos: noun,
+              note: "You drink medicine in Tagalog: uminom ng gamot means to take medicine.",
+              ex: ["Uminom ka ng gamot.", "Take some medicine."],
+              exAccept: ["Take your medicine.", "Take medicine."],
+              pic: 💊,
+            }
+          - {
+              tl: may sakit,
+              en: sick,
+              accept: [ill, is sick],
+              pos: phrase,
+              note: "Sakit is illness or pain, so may sakit is “has an illness”. Masakit (painful) is a different word.",
+              ex: ["May sakit si Lola.", "Grandma is sick."],
+              exAccept: ["Grandma is ill.", "Grandmother is sick."],
+            }
+          - {
+              tl: magpatingin,
+              en: see a doctor,
+              accept: [get a checkup, get checked, consult a doctor],
+              pos: verb,
+              note: "Literally “have yourself looked at”, from tingin (look).",
+              ex: ["Magpatingin ka na sa doktor.", "You should see a doctor now."],
+              exAccept: ["Go see a doctor now.", "You'd better see a doctor.", "Go see a doctor."],
+            }
+          - {
+              tl: klinika,
+              en: clinic,
+              pos: noun,
+              ex: ["Malapit lang ang klinika sa bahay namin.", "The clinic is close to our house."],
+              exAccept: ["The clinic is near our house.", "The clinic is just near our house."],
+            }
+          - {
+              tl: nars,
+              en: nurse,
+              pos: noun,
+              ex: ["Nars ang ate ko.", "My older sister is a nurse."],
+              exAccept: ["My big sister is a nurse."],
+            }
+          - {
+              tl: reseta,
+              en: prescription,
+              pos: noun,
+              ex: ["Ito ang reseta mo.", "Here's your prescription."],
+              exAccept: ["This is your prescription.", "Here is your prescription."],
+            }
+          - {
+              tl: botika,
+              en: pharmacy,
+              accept: [drugstore, chemist],
+              pos: noun,
+              note: "Parmasya is the formal word.",
+              ex: ["Bumili ako ng gamot sa botika.", "I bought medicine at the pharmacy."],
+              exAccept: ["I bought medicine at the drugstore.", "I bought some medicine at the pharmacy."],
+            }
+          - {
+              tl: magpagaling ka,
+              en: get well soon,
+              accept: [get well, get better soon],
+              pos: phrase,
+              note: "Say magpagaling po kayo to an older person.",
+              ex: ["Magpagaling ka, Kuya!", "Get well soon, Kuya!"],
+              exAccept: ["Get well, Kuya!", "Get well soon, big brother!"],
+            }
+        tips:
+          - "May means “there is” or “has”: May lagnat ako (I have a fever). To say no to a may question, answer Wala, not Hindi."
+          - "In Tagalog you drink medicine: Uminom ka ng gamot (Take some medicine)."
+          - "Masakit (painful) and may sakit (sick) share the root sakit, which means both pain and illness."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "May lagnat ka ba?", "Do you have a fever?"]
+              - [B, "Wala, sipon lang.", "No, just a cold."]
+            wrong: ["Oo, masarap.", Nasa paaralan si Kuya.]
+          - lesson: 2
+            lines:
+              - [A, "Magandang umaga po. Puwede po bang magpatingin?", "Good morning. Could I see the doctor?"]
+              - [B, "Opo. Umupo po muna kayo.", "Yes. Please have a seat first."]
+            wrong: [Malapit ang dagat., Kumain na ako.]
+        verbs:
+          - { root: tingin, en: see a doctor, affixes: [magpa] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read

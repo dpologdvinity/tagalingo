@@ -1,0 +1,536 @@
+{
+  "skill": "katawan",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "What hurts?",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "painful",
+            "options": [
+              "bibig",
+              "paa",
+              "masakit",
+              "tainga"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "ulo",
+            "options": [
+              "stomach",
+              "body",
+              "mouth",
+              "head"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "tiyan",
+            "options": [
+              "stomach",
+              "head",
+              "foot",
+              "body"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "painful",
+                "tl": "masakit"
+              },
+              {
+                "en": "head",
+                "tl": "ulo"
+              },
+              {
+                "en": "stomach",
+                "tl": "tiyan"
+              },
+              {
+                "en": "tooth",
+                "tl": "ngipin"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ako means “I”, but the sentence is about the man.",
+              "With the description first, the noun after it takes ang, not ay.",
+              null
+            ],
+            "options": [
+              "ako",
+              "ay",
+              "ang"
+            ],
+            "sentence": "Guro ___ lalaki.",
+            "answerIndex": 2,
+            "translation": "The man is a teacher."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "tiyan",
+              "katawan",
+              "lalamunan"
+            ],
+            "sentence": "Masakit ang ___ ng anak ko.",
+            "answerIndex": 0,
+            "translation": "My child's stomach hurts."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "masakit",
+              "pa",
+              "ba",
+              "ang",
+              "ngipin",
+              "mo"
+            ],
+            "prompt": "Does your tooth still hurt?",
+            "promptLang": "en",
+            "distractors": [
+              "lalamunan",
+              "ko",
+              "tiyan"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "likod",
+            "answers": [
+              "back"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What hurts?",
+                "tl": "Ano ang masakit sa iyo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Masakit ang ulo ko.",
+              "Masarap ang manok.",
+              "Pupunta ako sa palengke."
+            ],
+            "replyEn": "My head hurts.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "my",
+              "head",
+              "doesn't",
+              "hurt",
+              "anymore"
+            ],
+            "prompt": "Hindi na masakit ang ulo ko.",
+            "alternates": [
+              [
+                "my",
+                "head",
+                "does",
+                "not",
+                "hurt",
+                "anymore"
+              ],
+              [
+                "my",
+                "headache",
+                "is",
+                "gone"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "your",
+              "eyes",
+              "are"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Masakit ang likod ni Lolo.",
+            "translation": "Grandpa's back hurts."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Masakit ang lalamunan ko.",
+            "options": [
+              "Does your foot hurt?",
+              "Your eyes are so red!",
+              "I have a sore throat."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "stomach",
+            "answers": [
+              "tiyan"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Eyes, ears and hands",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "eye",
+            "options": [
+              "ulo",
+              "likod",
+              "mata",
+              "lalamunan"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "tainga",
+            "options": [
+              "foot",
+              "ear",
+              "body",
+              "tooth"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "bibig",
+            "options": [
+              "mouth",
+              "body",
+              "painful",
+              "ear"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "eye",
+                "tl": "mata"
+              },
+              {
+                "en": "ear",
+                "tl": "tainga"
+              },
+              {
+                "en": "mouth",
+                "tl": "bibig"
+              },
+              {
+                "en": "hand",
+                "tl": "kamay"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "infinitive",
+            "root": "upo",
+            "affix": "um",
+            "answers": [
+              "umupo"
+            ],
+            "sentence": "___ ka dito.",
+            "translation": "Sit here."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "bibig",
+              "likod",
+              "katawan"
+            ],
+            "sentence": "Buksan mo ang ___ mo.",
+            "answerIndex": 0,
+            "translation": "Open your mouth."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "hugasan",
+              "mo",
+              "ang",
+              "kamay",
+              "mo"
+            ],
+            "prompt": "Wash your hands.",
+            "promptLang": "en",
+            "distractors": [
+              "pula",
+              "ng",
+              "mata"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "paa",
+            "answers": [
+              "foot",
+              "feet"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Wash your hands first.",
+                "tl": "Hugasan mo muna ang kamay mo.",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Opo, Nanay.",
+              "Dalawang kape po.",
+              "Nasa opisina si Tatay."
+            ],
+            "replyEn": "Yes, Mom.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "your",
+              "eyes",
+              "are",
+              "so",
+              "red"
+            ],
+            "prompt": "Ang pula ng mata mo!",
+            "alternates": [
+              [
+                "your",
+                "eye",
+                "is",
+                "so",
+                "red"
+              ],
+              [
+                "your",
+                "eyes",
+                "are",
+                "really",
+                "red"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "open",
+              "mouth",
+              "I"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Masakit ang tainga ni Ana.",
+            "translation": "Ana's ear hurts."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Masakit ba ang paa mo?",
+            "options": [
+              "Does your foot hurt?",
+              "I have a sore throat.",
+              "Does your tooth still hurt?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "ngipin",
+              "ulo",
+              "katawan"
+            ],
+            "sentence": "Masakit ang ___ ko.",
+            "answerIndex": 2,
+            "translation": "My body aches."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "mouth",
+            "answers": [
+              "bibig"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
