@@ -5,7 +5,7 @@
  * is what gets lost), which is the case where a naive retry would double-charge a heart or XP.
  */
 import { expect, test, type Page } from "@playwright/test";
-import { answerCurrent, dismissGrammarCard, query, signUpFreshLearner, waitForNextStep } from "./helpers";
+import { answerCurrent, dismissGrammarCard, query, signUpFreshLearner } from "./helpers";
 
 /** Server actions are POSTs carrying a `next-action` header. While `state.drop` is set, let the server
  * process each one but discard its response, as a dropped connection would. */
@@ -87,12 +87,18 @@ test.describe("network drop in the lesson player", () => {
     const email = await startFirstLesson(page);
     const net = await dropServerActionResponses(page);
 
-    while (!(await page.getByText("Lesson complete!").isVisible())) {
+    const nextStep = page
+      .locator("[data-exercise-id]")
+      .or(page.getByRole("button", { name: /^Got it/ }))
+      .or(connectionLost(page));
+    for (;;) {
       await answerCurrent(page);
+      // Continue only appears once the answer's response is in, so the flag below can't catch the answer request.
+      await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
       // Only the last Continue calls the server (the completion); drop that response.
       net.drop = true;
       await page.getByRole("button", { name: "Continue" }).click();
-      await waitForNextStep(page, "Lesson complete!").catch(() => undefined);
+      await expect(nextStep).toBeVisible({ timeout: 30_000 });
       if (await connectionLost(page).isVisible()) break;
       net.drop = false;
     }
