@@ -54,22 +54,32 @@ export async function loadAchievementStats(
     select: { timezone: true, longestStreak: true, currentStreak: true, totalXp: true, leagueTier: true },
   });
   const completed = { userId, status: "COMPLETED" } as const;
-  const [lessons, perfectLessons, practices, quests, grammarMastered, words, timeOfDay, leagueWins, bestTier, following] =
-    await Promise.all([
-      client.lessonAttempt.count({ where: { ...completed, kind: "LESSON" } }),
-      client.lessonAttempt.count({ where: { ...completed, kind: "LESSON", mistakes: 0 } }),
-      client.lessonAttempt.count({ where: { ...completed, kind: "PRACTICE" } }),
-      client.gemTransaction.count({ where: { userId, reason: "QUEST" } }),
-      masteredPatterns(client, userId, now),
-      wordsLearned(client, userId),
-      timeOfDayLessons(client, userId, user.timezone),
-      // A win is a first place that paid the podium: the same eligibility as `rewardFor` (a test pins it).
-      client.leagueResult.count({
-        where: { userId, rank: 1, cohortSize: { gte: REWARD_MIN_COHORT }, xp: { gte: REWARD_MIN_XP } },
-      }),
-      client.leagueResult.aggregate({ where: { userId }, _max: { toTier: true } }),
-      client.follow.count({ where: { followerId: userId } }),
-    ]);
+  const [
+    lessons,
+    perfectLessons,
+    practices,
+    quests,
+    grammarMastered,
+    words,
+    timeOfDay,
+    leagueWins,
+    bestTier,
+    following,
+  ] = await Promise.all([
+    client.lessonAttempt.count({ where: { ...completed, kind: "LESSON" } }),
+    client.lessonAttempt.count({ where: { ...completed, kind: "LESSON", mistakes: 0 } }),
+    client.lessonAttempt.count({ where: { ...completed, kind: "PRACTICE" } }),
+    client.gemTransaction.count({ where: { userId, reason: "QUEST" } }),
+    masteredPatterns(client, userId, now),
+    wordsLearned(client, userId),
+    timeOfDayLessons(client, userId, user.timezone),
+    // A win is a first place that paid the podium: the same eligibility as `rewardFor` (a test pins it).
+    client.leagueResult.count({
+      where: { userId, rank: 1, cohortSize: { gte: REWARD_MIN_COHORT }, xp: { gte: REWARD_MIN_XP } },
+    }),
+    client.leagueResult.aggregate({ where: { userId }, _max: { toTier: true } }),
+    client.follow.count({ where: { followerId: userId } }),
+  ]);
   return {
     streakDays: Math.max(user.longestStreak, user.currentStreak),
     totalXp: user.totalXp,

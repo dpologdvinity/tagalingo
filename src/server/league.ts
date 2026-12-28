@@ -61,7 +61,7 @@ const SETTLE_TX_OPTIONS = { timeout: 30_000, maxWait: 10_000 } as const;
 const JOIN_ATTEMPTS = 3;
 
 /** Weekly XP per user for `userIds` in week `week`: total and the instant the latest XP arrived. */
-async function weeklyXp(
+export async function weeklyXp(
   client: Prisma.TransactionClient | typeof db,
   userIds: string[],
   week: string,
