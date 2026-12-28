@@ -5,11 +5,18 @@
  * and is dismissed with "Got it". Wrong answers go to the back of the queue, so a session ends once
  * every exercise has been answered correctly (cards are never re-queued). The server picks the
  * exercises, grades every answer and owns hearts and XP.
+ *
+ * A dropped connection or server error while an answer is checked or the lesson is saved is not fatal:
+ * the call is retried once, then the player shows "Connection lost" with a focused Retry button and
+ * keeps the learner's answer. Retries reuse one request id per Check, so the server grades (and charges
+ * a heart) once, and completion replays its stored result, so XP is awarded once. Going back online
+ * retries by itself.
  */
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { CONNECTION_LOST, callResilient } from "@/lib/resilient-call";
 import { answerAction, completeLessonAction, startLessonAction, startPracticeAction } from "@/app/actions/lesson";
 import type { ClientExercise } from "@/lib/content/client-view";
 import type { LessonCard } from "@/server/grammar";
@@ -29,10 +36,31 @@ type Phase =
   | "checking"
   | "feedback"
   | "finishing"
+  /** The answer or completion call failed transiently; `pending` holds what Retry re-sends. */
+  | "connection_lost"
   | "done"
   | "out_of_hearts"
   | "review_caught_up"
   | "error";
+
+/** The call a Retry re-sends. An answer keeps its request id so the server can recognise the repeat. */
+type Pending = { kind: "answer"; exerciseId: string; value: unknown; requestId: string } | { kind: "complete" };
+
+/** The browser's connectivity (`navigator.onLine`), true on the server so the first render shows no banner. */
+function useOnline(): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      window.addEventListener("online", notify);
+      window.addEventListener("offline", notify);
+      return () => {
+        window.removeEventListener("online", notify);
+        window.removeEventListener("offline", notify);
+      };
+    },
+    () => navigator.onLine,
+    () => true,
+  );
+}
 
 export type PlaySession = { kind: "lesson"; lessonId: string } | { kind: "practice"; scope: PracticeScope };
 
@@ -70,6 +98,9 @@ export function LessonPlayer({
   const [result, setResult] = useState<LessonResult | null>(null);
   const [round, setRound] = useState(0); // remounts the exercise when it comes back around
   const quitRef = useRef<HTMLDialogElement>(null);
+  const pending = useRef<Pending | null>(null);
+  const parked = useRef(false); // pending is waiting behind the Retry button, not in flight
+  const online = useOnline();
 
   const step: Step | undefined = queue[0];
   const current: ClientExercise | undefined = step?.kind === "exercise" ? step.exercise : undefined;
@@ -100,25 +131,74 @@ export function LessonPlayer({
     });
   }, [session]);
 
+  /** Send the pending answer or completion; on a transient failure park it behind the Retry button. */
+  const send = useCallback(
+    async (p: Pending) => {
+      if (!attemptId) return;
+      pending.current = p;
+      parked.current = false;
+      if (p.kind === "answer") {
+        setPhase("checking");
+        const r = await callResilient(() => answerAction(attemptId, p.exerciseId, p.value, p.requestId));
+        if (r === CONNECTION_LOST) {
+          parked.current = true;
+          setPhase("connection_lost");
+          return;
+        }
+        pending.current = null;
+        if (!r.ok) {
+          setError(r.message);
+          setPhase("error");
+          return;
+        }
+        setFeedback(r.data);
+        // A speaking skip is neither right nor wrong, so it stays quiet.
+        if (!r.data.skipped) play(r.data.correct ? "correct" : "wrong");
+        setHearts(r.data.hearts);
+        setNextHeartAt(r.data.nextHeartAt);
+        setPhase("feedback");
+        return;
+      }
+      setPhase("finishing");
+      const r = await callResilient(() => completeLessonAction(attemptId));
+      if (r === CONNECTION_LOST) {
+        parked.current = true;
+        setPhase("connection_lost");
+        return;
+      }
+      pending.current = null;
+      if (r.ok) {
+        setResult(r.data);
+        setPhase("done");
+        router.refresh();
+      } else {
+        setError(r.message);
+        setPhase("error");
+      }
+    },
+    [attemptId, play, router],
+  );
+
   const submit = useCallback(
     async (value: unknown) => {
       if (!attemptId || !current) return;
-      setPhase("checking");
-      const r = await answerAction(attemptId, current.id, value);
-      if (!r.ok) {
-        setError(r.message);
-        setPhase("error");
-        return;
-      }
-      setFeedback(r.data);
-      // A speaking skip is neither right nor wrong, so it stays quiet.
-      if (!r.data.skipped) play(r.data.correct ? "correct" : "wrong");
-      setHearts(r.data.hearts);
-      setNextHeartAt(r.data.nextHeartAt);
-      setPhase("feedback");
+      await send({ kind: "answer", exerciseId: current.id, value, requestId: crypto.randomUUID() });
     },
-    [attemptId, current, play],
+    [attemptId, current, send],
   );
+
+  const retry = useCallback(() => {
+    if (pending.current) void send(pending.current);
+  }, [send]);
+
+  // Going back online retries whatever is parked behind the Retry button.
+  useEffect(() => {
+    const goOnline = () => {
+      if (parked.current && pending.current) void send(pending.current);
+    };
+    window.addEventListener("online", goOnline);
+    return () => window.removeEventListener("online", goOnline);
+  }, [send]);
 
   const onMatchSolved = useCallback(() => void submit({ completed: true }), [submit]);
 
@@ -149,17 +229,8 @@ export function LessonPlayer({
       setPhase("answering");
       return;
     }
-    setPhase("finishing");
-    const r = await completeLessonAction(attemptId);
-    if (r.ok) {
-      setResult(r.data);
-      setPhase("done");
-      router.refresh();
-    } else {
-      setError(r.message);
-      setPhase("error");
-    }
-  }, [feedback, attemptId, queue, solved, router]);
+    await send({ kind: "complete" });
+  }, [feedback, attemptId, queue, solved, send]);
 
   // Enter checks or continues (or dismisses a card), except while a dialog (quit, grammar help) is open
   // or on the "?" chip, which should get the key itself.
@@ -224,6 +295,11 @@ export function LessonPlayer({
       </header>
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-56 pt-8 sm:pt-12">
+        {!online && (
+          <p role="status" className="mb-4 rounded-2xl bg-mango-soft p-3 font-bold text-mango-fg">
+            You’re offline. We’ll carry on when you’re back.
+          </p>
+        )}
         {phase === "starting" && (
           <p className="text-ink-soft">{practice ? "Picking exercises to practise…" : "Getting your lesson ready…"}</p>
         )}
@@ -266,6 +342,7 @@ export function LessonPlayer({
           canCheck={answer !== null && current?.type !== "match_pairs"}
           onCheck={() => void submit(answer)}
           onContinue={() => void advance()}
+          onRetry={retry}
           isMatch={current?.type === "match_pairs"}
         />
       )}
@@ -294,6 +371,7 @@ function Footer({
   canCheck,
   onCheck,
   onContinue,
+  onRetry,
   isMatch,
 }: {
   phase: Phase;
@@ -301,8 +379,23 @@ function Footer({
   canCheck: boolean;
   onCheck: () => void;
   onContinue: () => void;
+  onRetry: () => void;
   isMatch: boolean;
 }) {
+  if (phase === "connection_lost") {
+    return (
+      <div className="fixed inset-x-0 bottom-0 border-t-2 border-gumamela/40 bg-gumamela-soft pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto flex max-w-3xl flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p role="alert" className="font-bold text-gumamela-fg">
+            Connection lost. Your answer is safe: retry when you’re back online.
+          </p>
+          <Button onClick={onRetry} className="sm:min-w-40" autoFocus>
+            Retry
+          </Button>
+        </div>
+      </div>
+    );
+  }
   if (phase === "feedback" && feedback) {
     const good = feedback.correct;
     return (
