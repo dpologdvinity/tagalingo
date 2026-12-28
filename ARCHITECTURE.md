@@ -18,6 +18,7 @@ Browser ──► proxy.ts (session cookie check) ──► Server Components (p
 | `src/lib/game/*`                | Pure game rules: grading, hearts, streaks and freezes, gems, shop, quests, league week, unlock path, XP, goals. No I/O.             | `lib/grammar` (pure, for grading)                                  |
 | `src/lib/content/*`             | Exercise schemas + lint, course loader, generators (Claude/stub), client-safe view, file⇄DB persistence                             | `lib/game`, `lib/grammar`, `lib/color`, `lib/random`, Prisma types |
 | `src/lib/social/*`              | Pure social rules: usernames, the abuse blocklist, the activity feed. No I/O.                                                       | nothing app-specific (feed reads the achievement catalogue)        |
+| `src/lib/explain/*`             | Pure "Explain my answer": word diff, verb-form contrast, function-word glosses, facts and the rule-based text; the Claude writer    | `lib/game` (grading), `lib/grammar`, `lib/content` types           |
 | `src/lib/grammar/*`             | Pure grammar engine: verb morphology, word analysis, vocabulary and drill checks, the `verbs.json` file format, chat tokeniser      | `lib/content` (course types, helpers)                              |
 | `src/lib/color.ts`, `random.ts` | Pure helpers: WCAG contrast and accessible avatar colours; seeded shuffles. No I/O.                                                 | nothing app-specific                                               |
 | `src/lib/db.ts`, `env.ts`       | Lazy Prisma client, validated env with dev defaults                                                                                 | —                                                                  |
@@ -268,6 +269,30 @@ is the current tier and only a settlement changes it.
   It takes no advisory lock and only touches past weeks, so it cannot deadlock with joins.
 - A learner joins a new week only once their earlier cohorts are settled; the weekly standing is always
   computed from `XpEvent` rows, never from a stored counter.
+
+## Explain my answer
+
+The feedback sheet's **Explain** (`components/player/explain-answer.tsx`, its panel loaded lazily) posts
+`{ attemptId, exerciseId, requestId }` to `POST /api/explain`. It is a route handler, not a server action,
+because Next.js runs server actions one at a time and a slow explanation would hold up the next Check.
+`src/server/explain.ts` finds the learner's `AttemptAnswer` row with that request id: no row (not checked
+yet, another learner's attempt, a different exercise) or a test attempt is a 404, so the accepted answer
+never leaves the server before grading. It re-grades the stored answer, not anything the client sends.
+
+| Module                          | Role                                                                                                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/explain/diff.ts`           | Word diff against the closest accepted answer: an LCS anchors the right words; the rest are moved, swapped (related form, typo, or one-for-one), missing or extra |
+| `lib/explain/verbs.ts`          | `contrastVerbs`: two forms of one root in the approved tables differ by affix, aspect or both, or the learner wrote the bare root                                 |
+| `lib/explain/function-words.ts` | Glosses for ang, ng, sa, si/ni/kay, mga, ay, na, po, ba, hindi; the -ng/-g linker check                                                                           |
+| `lib/explain/facts.ts`          | `gatherFacts` (task, answers, diff, verb contrasts, grading's note, pattern cards, course meanings) and `answerKey` (the normalised cache key)                    |
+| `lib/explain/assemble.ts`       | The rule-based explanation: grading's note or the most specific point as the summary, up to four points, the pattern links and one card example                   |
+| `lib/explain/claude.ts`         | `ClaudeWriter` (`claude-haiku-5-5`, forced tool, 8 s timeout, no retries, at most 80 words) grounded in the facts; `selectExplanationWriter` (`EXPLAINER`)        |
+
+Every request spends the learner's `explain` bucket (`rate-limit-db.ts`). With a writer, the text is
+cached in `AnswerExplanation` per exercise and SHA-256 of the answer key, alongside a hash of the
+prompt, so an edited exercise or card is written afresh. Only a cache miss spends the `explainClaude`
+bucket; a spent bucket, a timeout or an error returns the rule-based explanation. Pattern links point
+at `/grammar#<slug>`, where every entry carries its slug as an anchor.
 
 ## Words page
 
