@@ -15,6 +15,7 @@ import { VERB_FORMS } from "@/lib/grammar/types";
 import { normalizeAnswer } from "@/lib/normalize";
 import { closestAnswer, diffTokens, words, type TokenDiff } from "./diff";
 import type { ExplainFacts, GlossaryEntry, PatternFact, Verdict } from "./types";
+import { glossOf } from "./function-words";
 import { contrastVerbs, readingsOf, type VerbContrast, type VerbReading } from "./verbs";
 
 export type FactsContext = {
@@ -178,7 +179,7 @@ function shapeOf(ex: ParsedExercise, answer: unknown, grade: GradeResult): Shape
         .filter((c) => (grade.wrongCells ?? []).includes(c.form))
         .map((c) => ({
           form: c.form,
-          given: typeof filled[c.form] === "string" ? (filled[c.form] as string) : "",
+          given: typeof filled[c.form] === "string" ? normalizeAnswer(filled[c.form] as string) : "",
           expected: c.value,
         }));
       return {
@@ -208,11 +209,13 @@ export function gatherFacts(
   const given = shape.given !== null && normalizeAnswer(shape.given) !== "" ? shape.given : null;
   const expected = given !== null && shape.accepted.length ? closestAnswer(given, shape.accepted) : shape.expected;
   const related = (g: string, e: string) => contrastVerbs(g, e, tables) !== null;
+  const byWord = meaningsByWord(ctx.glossary ?? []);
+  const isWord = (w: string) => byWord.has(w) || glossOf(w) !== null || readingsOf(w, tables).length > 0;
 
   let diff: TokenDiff | null = null;
   const verbs: VerbContrast[] = [];
   if (given !== null && shape.accepted.length) {
-    diff = diffTokens(given, expected, tagalog ? { related } : {});
+    diff = diffTokens(given, expected, tagalog ? { related, isWord } : {});
     for (const s of diff.swapped) {
       const contrast = s.kind === "related" ? contrastVerbs(s.given, s.expected, tables) : null;
       if (contrast) verbs.push(contrast);
@@ -256,8 +259,20 @@ export function gatherFacts(
     answerVerbs,
     cells,
     patterns: [...(ctx.patterns ?? [])],
-    meanings: meaningsInPlay(ctx.glossary ?? [], tagalog, given, expected),
+    meanings: meaningsInPlay(ctx.glossary ?? [], byWord, tagalog, given, expected),
   };
+}
+
+/** Tagalog word (normalised) → its meanings; words spelled the same share one entry ("year; age"). */
+function meaningsByWord(glossary: readonly GlossaryEntry[]): Map<string, string> {
+  const byWord = new Map<string, string>();
+  for (const { tl, en } of glossary) {
+    const key = normalizeAnswer(tl);
+    const known = byWord.get(key);
+    if (known === undefined) byWord.set(key, en);
+    else if (!known.split("; ").includes(en)) byWord.set(key, `${known}; ${en}`);
+  }
+  return byWord;
 }
 
 /** English meanings split into alternatives ("eat; consume" → both), normalised. */
@@ -270,6 +285,7 @@ const englishKeys = (en: string) => en.split(/[;,/]/).map(normalizeAnswer).filte
  */
 function meaningsInPlay(
   glossary: readonly GlossaryEntry[],
+  byWord: ReadonlyMap<string, string>,
   tagalog: boolean,
   given: string | null,
   expected: string,
@@ -279,10 +295,9 @@ function meaningsInPlay(
     if (entry && !found.some((f) => f.tl === entry.tl)) found.push(entry);
   };
   if (tagalog) {
-    const byWord = new Map(glossary.map((g) => [normalizeAnswer(g.tl), g]));
     for (const word of [...words(given ?? ""), ...words(expected)]) {
-      const entry = byWord.get(word);
-      add(entry && { tl: word, en: entry.en });
+      const en = byWord.get(word);
+      add(en === undefined ? undefined : { tl: word, en });
     }
   } else if (given !== null) {
     const key = normalizeAnswer(given);

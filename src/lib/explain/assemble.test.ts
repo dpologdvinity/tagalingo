@@ -71,8 +71,10 @@ describe("assembleExplanation", () => {
 
   it("calls out word order when only the order is wrong", () => {
     const e = explain("word_bank", wordBank, { tokens: ["ako", "Kumain", "ng", "isda"] });
-    expect(e.summary).toBe("You have the right words in the wrong order.");
-    expect(e.details).toEqual(["The answer reads: Kumain ako ng isda."]);
+    expect(e.summary).toBe("You have the right words, but this exercise expects another order.");
+    expect(e.details).toEqual([
+      "The course's answer puts them in this order: Kumain ako ng isda. Tagalog can move some phrases, so if yours sounds right too, the exercise may just not list it yet.",
+    ]);
   });
 
   it("names a misspelt word and extra words", () => {
@@ -205,6 +207,36 @@ describe("assembleExplanation", () => {
     const answer = { tokens: ["oo", "gutom", "ako"] };
     const e = assembleExplanation(gatherFacts(ex, answer, gradeAnswer(ex, answer), { glossary }));
     expect(e.details).toEqual(["Word by word: oo (yes), gutom (hungry), ako."]);
+  });
+
+  it("names a swap between two real words with their meanings, not as a misspelling", () => {
+    const glossary = [
+      { tl: "siya", en: "he / she" },
+      { tl: "sila", en: "they" },
+    ];
+    const explainText = (answers: string[], text: string) => {
+      const ex = parseExercise("type_translation", { prompt: "They (ate).", promptLang: "en", answers });
+      return assembleExplanation(gatherFacts(ex, { text }, gradeAnswer(ex, { text }), { glossary }));
+    };
+    expect(explainText(["Sila"], "Siya").summary).toBe("You wrote siya (he / she) where the answer has sila (they).");
+    // The grader lets one letter slip in a long answer; the explanation still says it is another word.
+    const accepted = explainText(["Kumain sila"], "Kumain siya");
+    expect(accepted.verdict).toBe("typo");
+    expect(accepted.summary).toBe(
+      "Accepted, but siya (he / she) and sila (they) are different words: the answer uses sila.",
+    );
+  });
+
+  it("explains nang against na with both glosses, not as a linker", () => {
+    const ex = parseExercise("type_translation", {
+      prompt: "He ran fast.",
+      promptLang: "en",
+      answers: ["Tumakbo siya nang mabilis"],
+    });
+    const answer = { text: "Tumakbo siya na mabilis" };
+    const e = assembleExplanation(gatherFacts(ex, answer, gradeAnswer(ex, answer), {}));
+    expect(e.summary).toBe("You wrote na where the answer has nang.");
+    expect(e.details[1]).toMatch(/^nang /);
   });
 
   it("spots a missing or extra linker on a describing word", () => {

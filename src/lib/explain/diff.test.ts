@@ -76,6 +76,20 @@ describe("diffTokens", () => {
     ]);
   });
 
+  it("does not call a slip between two real words a typo (siya/sila, bahay/buhay)", () => {
+    const isWord = (w: string) => ["siya", "sila", "bahay", "buhay"].includes(w);
+    expect(diffTokens("kumain siya", "kumain sila", { isWord }).swapped).toEqual([
+      { given: "siya", expected: "sila", kind: "word" },
+    ]);
+    expect(diffTokens("malaki ang bahay", "malaki ang buhay", { isWord }).swapped).toEqual([
+      { given: "bahay", expected: "buhay", kind: "word" },
+    ]);
+    // An unknown word near a known one is still a misspelling.
+    expect(diffTokens("kumain siia", "kumain siya", { isWord }).swapped).toEqual([
+      { given: "siia", expected: "siya", kind: "typo" },
+    ]);
+  });
+
   it("does not call two different short words a typo", () => {
     expect(diffTokens("pumunta siya kay Maria", "pumunta siya sa Maria").swapped).toEqual([
       { given: "kay", expected: "sa", kind: "word" },

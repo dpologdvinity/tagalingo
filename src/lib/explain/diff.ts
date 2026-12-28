@@ -6,7 +6,7 @@
  *  - `moved`: a word on both sides that the anchors couldn't keep (right word, wrong place);
  *  - `swapped`: inside one gap between anchors, a learner word paired with an answer word, either
  *    because the caller says they are `related` (another form of the same verb), because the learner's
- *    word is within `typoBudget` edits of it, or because the gap holds exactly one word on each side;
+ *    word is within `typoBudget` edits of it (unless both are real words, per `isWord`), or because the gap holds exactly one word on each side;
  *  - `missing` / `extra`: answer words the learner left out, and learner words the answer doesn't have.
  * Pure and deterministic: ties in the alignment keep the learner's earliest words as anchors.
  */
@@ -29,6 +29,11 @@ export type TokenDiff = {
 export type DiffOptions = {
   /** True when the learner's word `given` is another form of the answer's word `expected`. */
   related?: (given: string, expected: string) => boolean;
+  /**
+   * True for a real word (a course word, a function word, a verb form). A slip between two real words
+   * (siya for sila, bahay for buhay) is a different word, not a misspelling.
+   */
+  isWord?: (word: string) => boolean;
 };
 
 /** Normalised words of `text`. */
@@ -110,7 +115,11 @@ function pairUp(given: string[], expected: string[], kind: Swap["kind"], match: 
 }
 
 /** Diff the learner's `givenText` against the accepted `expectedText` (see the module comment). */
-export function diffTokens(givenText: string, expectedText: string, { related }: DiffOptions = {}): TokenDiff {
+export function diffTokens(
+  givenText: string,
+  expectedText: string,
+  { related, isWord = () => false }: DiffOptions = {},
+): TokenDiff {
   const given = words(givenText);
   const expected = words(expectedText);
   const pairs = anchors(given, expected);
@@ -144,7 +153,8 @@ export function diffTokens(givenText: string, expectedText: string, { related }:
   const extra: string[] = [];
   for (const gap of gaps) {
     if (related) swapped.push(...pairUp(gap.given, gap.expected, "related", related));
-    swapped.push(...pairUp(gap.given, gap.expected, "typo", (g, e) => slipDistance(g, e) <= typoBudget(e)));
+    const typo = (g: string, e: string) => slipDistance(g, e) <= typoBudget(e) && !(isWord(g) && isWord(e));
+    swapped.push(...pairUp(gap.given, gap.expected, "typo", typo));
     if (gap.given.length === 1 && gap.expected.length === 1) {
       swapped.push({ given: gap.given[0], expected: gap.expected[0], kind: "word" });
       continue;
