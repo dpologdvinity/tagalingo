@@ -8,6 +8,7 @@
  * values are never printed.
  */
 import { z } from "zod";
+import { CHALLENGE } from "./game/challenge";
 import { DEV_AUTH_SECRET, LOCAL_DATABASE_URL } from "./env-defaults";
 
 /** The usual spellings of "on" for a boolean flag; anything else is off. */
@@ -23,6 +24,8 @@ const requiredSchema = z.object({
 
 export type Env = z.infer<typeof requiredSchema> & {
   HEART_REFILL_MINUTES: number;
+  /** Length of a speed round in seconds (default 60; end-to-end tests shorten it). Server-side only. */
+  CHALLENGE_SECONDS: number;
   ANTHROPIC_API_KEY?: string;
   ANTHROPIC_MODEL?: string;
   CONTENT_GENERATOR?: "claude" | "stub";
@@ -81,6 +84,11 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
   const minutes = Number(present.HEART_REFILL_MINUTES ?? 30);
   const minutesOk = Number.isInteger(minutes) && minutes > 0 && minutes <= 24 * 60;
   if (!minutesOk) warnings.push("HEART_REFILL_MINUTES: expected a whole number of minutes up to 1440; using 30");
+  const seconds = Number(present.CHALLENGE_SECONDS ?? CHALLENGE.defaultSeconds);
+  const secondsOk = Number.isInteger(seconds) && seconds >= 5 && seconds <= 300;
+  if (!secondsOk) {
+    warnings.push(`CHALLENGE_SECONDS: expected a whole number of seconds from 5 to 300; using ${CHALLENGE.defaultSeconds}`);
+  }
   const demoRaw = present.DEMO_CAN_REVIEW;
   if (demoRaw !== undefined && !["true", "false", "1", "0", "yes", "no", "on", "off"].includes(demoRaw.toLowerCase())) {
     warnings.push("DEMO_CAN_REVIEW: expected true or false; treating it as false");
@@ -93,6 +101,7 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
     env: {
       ...required.data,
       HEART_REFILL_MINUTES: minutesOk ? minutes : 30,
+      CHALLENGE_SECONDS: secondsOk ? seconds : CHALLENGE.defaultSeconds,
       ANTHROPIC_API_KEY: present.ANTHROPIC_API_KEY,
       ANTHROPIC_MODEL: present.ANTHROPIC_MODEL,
       CONTENT_GENERATOR: choice("CONTENT_GENERATOR"),
@@ -160,3 +169,4 @@ export function checkEnvAtBoot(
 }
 
 export const heartRefillMs = () => getEnv().HEART_REFILL_MINUTES * 60_000;
+export const challengeMs = () => getEnv().CHALLENGE_SECONDS * 1000;

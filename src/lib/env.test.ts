@@ -36,6 +36,7 @@ describe("parseEnv in development", () => {
     const r = parseEnv({ NODE_ENV: "development" });
     expect(r.ok && r.env.AUTH_SECRET).toBe(DEV_AUTH_SECRET);
     expect(r.ok && r.env.HEART_REFILL_MINUTES).toBe(30);
+    expect(r.ok && r.env.CHALLENGE_SECONDS).toBe(60);
   });
 
   it("accepts a short secret", () => {
@@ -62,10 +63,12 @@ describe("optional keys", () => {
       CHAT_TUTOR: "gpt",
       CONTENT_GENERATOR: "x",
       HEART_REFILL_MINUTES: "soon",
+      CHALLENGE_SECONDS: "4",
       DEMO_CAN_REVIEW: "maybe",
     });
     expect(r.ok).toBe(true);
     expect(r.warnings.map((w) => w.split(":")[0]).sort()).toEqual([
+      "CHALLENGE_SECONDS",
       "CHAT_TUTOR",
       "CONTENT_GENERATOR",
       "DEMO_CAN_REVIEW",
@@ -74,6 +77,7 @@ describe("optional keys", () => {
     expect(JSON.stringify(r.warnings)).not.toMatch(/gpt|soon|maybe/);
     expect(r.ok && r.env.CHAT_TUTOR).toBeUndefined();
     expect(r.ok && r.env.HEART_REFILL_MINUTES).toBe(30);
+    expect(r.ok && r.env.CHALLENGE_SECONDS).toBe(60);
     expect(r.ok && r.env.DEMO_CAN_REVIEW).toBe(false);
   });
 
