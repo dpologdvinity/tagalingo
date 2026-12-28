@@ -3,7 +3,7 @@
  * objects with the one method the guards use (`closest`) or by a fake document.
  */
 import { describe, expect, it } from "vitest";
-import { chipOwnsEnter, dialogOpen, isControl } from "./keys";
+import { chipOwnsEnter, dialogOpen, explainOwnsEnter, isControl } from "./keys";
 
 /** A stand-in element whose `closest` matches a selector list when it names one of `matches`. */
 const element = (...matches: string[]) => ({
@@ -22,6 +22,19 @@ describe("chipOwnsEnter", () => {
     expect(chipOwnsEnter(element())).toBe(false);
     expect(chipOwnsEnter(null)).toBe(false);
     expect(chipOwnsEnter({})).toBe(false);
+  });
+});
+
+describe("explainOwnsEnter", () => {
+  it("is true for the Explain button and the links in its panel, which must not continue the lesson", () => {
+    expect(explainOwnsEnter(element("[data-explain] button"))).toBe(true);
+    expect(explainOwnsEnter(element("[data-explain] a[href]"))).toBe(true);
+  });
+
+  it("is false for Continue, the panel itself and anything else", () => {
+    expect(explainOwnsEnter(element("button"))).toBe(false);
+    expect(explainOwnsEnter(element("[data-explain]"))).toBe(false);
+    expect(explainOwnsEnter(null)).toBe(false);
   });
 });
 
