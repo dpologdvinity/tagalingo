@@ -214,6 +214,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "bawi",
+      "affix": "um",
+      "en": "make up for",
+      "forms": {
+        "infinitive": [
+          "bumawi"
+        ],
+        "completed": [
+          "bumawi"
+        ],
+        "incompleted": [
+          "bumabawi"
+        ],
+        "contemplated": [
+          "babawi"
+        ],
+        "recent": [
+          "kababawi",
+          "kakabawi"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "bayad",
       "affix": "mag",
       "en": "pay",
@@ -279,6 +304,31 @@
         ],
         "contemplated": [
           "bibilugan"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "buhat",
+      "affix": "mag",
+      "en": "lift",
+      "forms": {
+        "infinitive": [
+          "magbuhat"
+        ],
+        "completed": [
+          "nagbuhat"
+        ],
+        "incompleted": [
+          "nagbubuhat"
+        ],
+        "contemplated": [
+          "magbubuhat"
+        ],
+        "recent": [
+          "kabubuhat",
+          "kakabuhat"
         ]
       },
       "irregular": [],
@@ -392,6 +442,31 @@
         ],
         "contemplated": [
           "magpapadala"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "dasal",
+      "affix": "mag",
+      "en": "pray",
+      "forms": {
+        "infinitive": [
+          "magdasal"
+        ],
+        "completed": [
+          "nagdasal"
+        ],
+        "incompleted": [
+          "nagdadasal"
+        ],
+        "contemplated": [
+          "magdadasal"
+        ],
+        "recent": [
+          "kadadasal",
+          "kakadasal"
         ]
       },
       "irregular": [],
@@ -1915,6 +1990,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "salamat",
+      "affix": "magpa",
+      "en": "thank",
+      "forms": {
+        "infinitive": [
+          "magpasalamat"
+        ],
+        "completed": [
+          "nagpasalamat"
+        ],
+        "incompleted": [
+          "nagpapasalamat"
+        ],
+        "contemplated": [
+          "magpapasalamat"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "sama",
       "affix": "um",
       "en": "come along",
@@ -2005,6 +2101,31 @@
         "recent": [
           "kasisikap",
           "kakasikap"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "simba",
+      "affix": "mag",
+      "en": "go to church",
+      "forms": {
+        "infinitive": [
+          "magsimba"
+        ],
+        "completed": [
+          "nagsimba"
+        ],
+        "incompleted": [
+          "nagsisimba"
+        ],
+        "contemplated": [
+          "magsisimba"
+        ],
+        "recent": [
+          "kasisimba",
+          "kakasimba"
         ]
       },
       "irregular": [],

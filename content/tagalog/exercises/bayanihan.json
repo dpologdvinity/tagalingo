@@ -1,0 +1,491 @@
+{
+  "skill": "bayanihan",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Helping each other",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "kapwa",
+            "options": [
+              "fellow human",
+              "respect",
+              "together",
+              "lift"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "pakikisama",
+            "options": [
+              "community spirit",
+              "respect",
+              "fellow human",
+              "getting along"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "community spirit",
+                "tl": "bayanihan"
+              },
+              {
+                "en": "respect",
+                "tl": "respeto"
+              },
+              {
+                "en": "lift",
+                "tl": "magbuhat"
+              },
+              {
+                "en": "together",
+                "tl": "sama-sama"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Tayo includes you, but you weren't there.",
+              "Sila means they, not we."
+            ],
+            "options": [
+              "kami",
+              "tayo",
+              "sila"
+            ],
+            "sentence": "Tumulong ___ kay Mang Ben kahapon. Hindi ka kasama.",
+            "answerIndex": 0,
+            "translation": "We helped Mang Ben yesterday. You weren't with us."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kami-tayo"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Respeto",
+              "Kapwa",
+              "Sama-sama"
+            ],
+            "sentence": "___ tayong kumain!",
+            "answerIndex": 2,
+            "translation": "Let's eat together!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "tumulong",
+              "kaming",
+              "magbuhat",
+              "ng",
+              "mesa"
+            ],
+            "prompt": "We helped carry the table.",
+            "promptLang": "en",
+            "distractors": [
+              "kami",
+              "silang",
+              "upuan"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kami-tayo"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "respeto",
+            "answers": [
+              "respect"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Will you help Mang Ben?",
+                "tl": "Tutulong ba kayo kay Mang Ben?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Luma na ang simbahan.",
+              "Oo, sama-sama kaming magbubuhat ng bahay niya.",
+              "Malas daw magwalis sa gabi."
+            ],
+            "replyEn": "Yes, we'll all carry his house together.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kami-tayo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "you",
+              "need",
+              "to",
+              "get",
+              "along",
+              "at",
+              "work"
+            ],
+            "prompt": "Kailangan ang pakikisama sa trabaho.",
+            "promptLang": "tl",
+            "distractors": [
+              "school",
+              "don't",
+              "help"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Tumulong tayo sa kapwa.",
+            "translation": "Let's help others."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kami-tayo"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Malakas ang bayanihan sa barangay namin.",
+            "options": [
+              "Community spirit is strong in our barangay.",
+              "Our barangay is far.",
+              "Our barangay has a new captain."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "sama-sama",
+              "magbuhat",
+              "respeto"
+            ],
+            "sentence": "May ___ siya sa matanda.",
+            "answerIndex": 2,
+            "translation": "She has respect for the elderly."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "together",
+            "answers": [
+              "sama-sama",
+              "magkasama"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "A debt of gratitude",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "hiya",
+            "options": [
+              "thank",
+              "shame",
+              "in return",
+              "elders"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "kapalit",
+            "options": [
+              "in return",
+              "shame",
+              "make it up",
+              "elders"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "debt of gratitude",
+                "tl": "utang na loob"
+              },
+              {
+                "en": "thank",
+                "tl": "magpasalamat"
+              },
+              {
+                "en": "make it up",
+                "tl": "bumawi"
+              },
+              {
+                "en": "elders",
+                "tl": "nakatatanda"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Opo is a polite yes on its own. To make thanks polite, add po.",
+              "Oo means yes, and it doesn't fit after salamat.",
+              null
+            ],
+            "options": [
+              "opo",
+              "oo",
+              "po"
+            ],
+            "sentence": "Salamat ___ sa tulong ninyo, Lola.",
+            "answerIndex": 2,
+            "translation": "Thank you for your help, Grandma."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "nakatatanda",
+              "utang na loob",
+              "kapalit"
+            ],
+            "sentence": "Malaki ang ___ ko sa kanila.",
+            "answerIndex": 1,
+            "translation": "I owe them a big debt of gratitude."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "babawi",
+              "ako",
+              "sa",
+              "iyo"
+            ],
+            "prompt": "I'll make it up to you.",
+            "promptLang": "en",
+            "distractors": [
+              "bumawi",
+              "ko",
+              "nang"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "utang na loob",
+            "answers": [
+              "debt of gratitude",
+              "gratitude",
+              "a debt of gratitude"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Thank you so much for your help!",
+                "tl": "Maraming salamat sa tulong ninyo!",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Wala iyon. Malaki ang utang na loob ko sa iyo.",
+              "Mahaba ang misa ngayon.",
+              "Hindi kami makapasok."
+            ],
+            "replyEn": "It's nothing. I owe you so much.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "thank",
+              "Grandpa"
+            ],
+            "prompt": "Magpasalamat ka kay Lolo.",
+            "promptLang": "tl",
+            "distractors": [
+              "Grandma",
+              "help",
+              "will"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Salamat po sa inyo.",
+            "translation": "Thank you. (politely)"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Tumulong siya nang walang kapalit.",
+            "options": [
+              "She helped because she was paid.",
+              "She didn't help.",
+              "She helped without expecting anything in return."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "bumawi",
+              "hiya",
+              "kapalit"
+            ],
+            "sentence": "Dahil sa ___, hindi siya nagtanong.",
+            "answerIndex": 1,
+            "translation": "Out of shyness, he didn't ask."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "elders",
+            "answers": [
+              "nakatatanda",
+              "matatanda"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
