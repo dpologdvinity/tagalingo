@@ -503,7 +503,7 @@ default, and with `ANTHROPIC_API_KEY` Claude (`claude-haiku-5-5`, at most 80 wor
 it from the same facts, cached per exercise and normalised answer (`AnswerExplanation`, migration
 `20270102000000_answer_explanation`). The request names the graded Check by its request id, so the server
 only explains answers it has graded, never in tests. Limits: 60 explanations per 10 minutes and 30 fresh
-Claude texts per hour per learner (past that, the rules answer). Pattern links open `/grammar#<slug>` in a
+Claude texts per hour per learner, and 2,000 fresh Claude texts a day app-wide (past those, the rules answer). Pattern links open `/grammar#<slug>` in a
 new tab so the lesson keeps its place.
 
 **Left out:** explanations on the placement, checkpoint and test-out screens (they never say right or
