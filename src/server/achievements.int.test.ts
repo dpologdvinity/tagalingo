@@ -90,6 +90,7 @@ describe("loadAchievementStats", () => {
       practices: 0,
       leagueWins: 0,
       leagueTier: 0,
+      following: 0,
     });
   });
 

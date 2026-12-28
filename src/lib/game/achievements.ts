@@ -15,6 +15,7 @@
  *   - practices        LessonAttempt, COMPLETED, kind PRACTICE
  *   - leagueWins       LeagueResult rows ranked first in a cohort that paid the podium (see `rewardFor`)
  *   - leagueTier       the highest league tier index reached (settled results and the current tier)
+ *   - following        Follow rows where the learner is the follower
  *
  * A tier is "reached" when its stat is at or above the threshold. Reaching it is recorded once as an
  * `AchievementUnlock` row and pays its gems once, keyed by `achievementCreditKey`, so a stat that later
@@ -37,6 +38,7 @@ export type AchievementStats = {
   practices: number;
   leagueWins: number;
   leagueTier: number;
+  following: number;
 };
 
 export type AchievementKey =
@@ -51,7 +53,8 @@ export type AchievementKey =
   | "early_bird"
   | "regular"
   | "league_champion"
-  | "league_climber";
+  | "league_climber"
+  | "friendly";
 
 /** One rung: reach `at` on the stat to earn `gems`. */
 export type AchievementTier = { at: number; gems: number };
@@ -225,6 +228,18 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
       { at: 2, gems: 15 },
       { at: 5, gems: 40 },
       { at: 9, gems: 100 },
+    ],
+  },
+  {
+    key: "friendly",
+    title: "Friendly",
+    tagalog: "Kaibigan ng lahat",
+    stat: "following",
+    goal: (n) => `Follow ${plural(n, "learner")}`,
+    tiers: [
+      { at: 1, gems: 5 },
+      { at: 5, gems: 10 },
+      { at: 10, gems: 20 },
     ],
   },
 ];

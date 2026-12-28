@@ -54,7 +54,7 @@ export async function loadAchievementStats(
     select: { timezone: true, longestStreak: true, currentStreak: true, totalXp: true, leagueTier: true },
   });
   const completed = { userId, status: "COMPLETED" } as const;
-  const [lessons, perfectLessons, practices, quests, grammarMastered, words, timeOfDay, leagueWins, bestTier] =
+  const [lessons, perfectLessons, practices, quests, grammarMastered, words, timeOfDay, leagueWins, bestTier, following] =
     await Promise.all([
       client.lessonAttempt.count({ where: { ...completed, kind: "LESSON" } }),
       client.lessonAttempt.count({ where: { ...completed, kind: "LESSON", mistakes: 0 } }),
@@ -68,6 +68,7 @@ export async function loadAchievementStats(
         where: { userId, rank: 1, cohortSize: { gte: REWARD_MIN_COHORT }, xp: { gte: REWARD_MIN_XP } },
       }),
       client.leagueResult.aggregate({ where: { userId }, _max: { toTier: true } }),
+      client.follow.count({ where: { followerId: userId } }),
     ]);
   return {
     streakDays: Math.max(user.longestStreak, user.currentStreak),
@@ -82,5 +83,6 @@ export async function loadAchievementStats(
     practices,
     leagueWins,
     leagueTier: Math.max(user.leagueTier, bestTier._max.toTier ?? 0),
+    following,
   };
 }
