@@ -4925,6 +4925,296 @@ units:
           - { root: sunod, en: obey, affixes: [um] }
           - { root: utos, en: send on an errand, affixes: [an], stem: utus }
 
+  - slug: damit-at-itsura
+    title: Damit at Itsura
+    subtitle: Shop for clothes in the right size, describe how people look and compare them.
+    color: "#2E5E8C"
+    skills:
+      - slug: mga-damit
+        title: Mga Damit
+        emoji: "👕"
+        description: Clothes, sizes and trying things on
+        lessons:
+          - title: What to wear
+            words: [damit, sapatos, pantalon, palda, sumbrero, magsuot]
+            uses: [mag-aspect]
+          - title: Does it fit?
+            words: [sukat, isukat, malaki, maliit, masikip, maluwag]
+            uses: [po-opo]
+        words:
+          - {
+              tl: damit,
+              en: clothes,
+              accept: [clothing, dress, shirt, outfit],
+              pos: noun,
+              note: "Damit is clothing in general, and also a dress.",
+              ex: ["Puti ang damit niya.", "Her dress is white."],
+              exAccept:
+                ["Her clothes are white.", "His clothes are white.", "His shirt is white.", "She's wearing white."],
+              pic: 👕,
+            }
+          - {
+              tl: sapatos,
+              en: shoes,
+              accept: [shoe, pair of shoes],
+              pos: noun,
+              ex: ["Nasaan ang sapatos ko?", "Where are my shoes?"],
+              pic: 👟,
+            }
+          - {
+              tl: pantalon,
+              en: pants,
+              accept: [trousers, pair of pants, slacks],
+              pos: noun,
+              ex: ["Itim ang pantalon ni Kuya.", "Kuya's pants are black."],
+              exAccept:
+                [
+                  "My older brother's pants are black.",
+                  "Kuya's trousers are black.",
+                  "My big brother's trousers are black.",
+                ],
+              pic: 👖,
+            }
+          - {
+              tl: palda,
+              en: skirt,
+              pos: noun,
+              ex: ["Asul ang palda ni Ate.", "Ate's skirt is blue."],
+              exAccept: ["My older sister's skirt is blue.", "My big sister's skirt is blue."],
+            }
+          - {
+              tl: sumbrero,
+              en: hat,
+              accept: [cap],
+              pos: noun,
+              ex: ["Magdala ka ng sumbrero.", "Bring a hat."],
+              exAccept: ["Take a hat.", "Bring a cap.", "Bring a hat with you."],
+              pic: 👒,
+            }
+          - {
+              tl: magsuot,
+              en: wear,
+              accept: [put on, wore, wearing, dress in],
+              pos: verb,
+              note: "From suot (what you have on): Maganda ang suot mo (You look nice in that).",
+              ex: ["Magsuot ka ng puting damit.", "Wear white clothes."],
+              exAccept:
+                [
+                  "Wear white.",
+                  "Wear something white.",
+                  "Put on white clothes.",
+                  "Wear a white dress.",
+                  "Wear a white shirt.",
+                ],
+            }
+          - {
+              tl: sukat,
+              en: size,
+              accept: [measurement, measurements, fit],
+              pos: noun,
+              note: "In shops people often just say size: small, medium, large.",
+              ex: ["May malaking sukat po ba kayo?", "Do you have a large size?"],
+              exAccept: ["Do you have it in a large size?", "Do you have this in a large?", "Do you have a big size?"],
+            }
+          - {
+              tl: isukat,
+              en: try on,
+              accept: [tried on, try it on, try],
+              pos: verb,
+              note: "From sukat (size): to try clothes on for size.",
+              ex: ["Puwede ko po bang isukat ito?", "May I try this on?"],
+              exAccept: ["Can I try this on?", "Could I try this on?", "May I try it on?", "Can I try it on?"],
+            }
+          - {
+              tl: malaki,
+              en: big,
+              accept: [large, huge, too big],
+              pos: adjective,
+              ex: ["Malaki ang sapatos.", "The shoes are big."],
+              exAccept: ["The shoes are too big.", "The shoes are large."],
+            }
+          - {
+              tl: maliit,
+              en: small,
+              accept: [little, tiny, too small],
+              pos: adjective,
+              note: "For a person it also means short: Maliit si Lola (Grandma is short).",
+              ex: ["Maliit sa akin ang pantalon.", "The pants are too small for me."],
+              exAccept:
+                ["The trousers are too small for me.", "The pants are small on me.", "The pants are small for me."],
+            }
+          - {
+              tl: masikip,
+              en: tight,
+              accept: [too tight, crowded, cramped, packed],
+              pos: adjective,
+              note: "Also crowded: Masikip ang jeep (The jeepney is packed).",
+              ex: ["Masikip ang sapatos ko.", "My shoes are tight."],
+              exAccept: ["My shoes are too tight."],
+            }
+          - {
+              tl: maluwag,
+              en: loose,
+              accept: [too loose, baggy, roomy, spacious],
+              pos: adjective,
+              note: "Also roomy or not crowded: Maluwag ang bus.",
+              ex: ["Maluwag sa akin ang damit.", "The dress is loose on me."],
+              exAccept: ["The clothes are loose on me.", "The dress is too loose for me.", "The shirt is loose on me."],
+            }
+        tips:
+          - "Sizes are usually said in English: May large po ba kayo? (Do you have a large?)"
+          - "Magsuot (wear) is a mag- verb: nagsuot (wore), nagsusuot (wears), magsusuot (will wear)."
+          - "Ukay-ukay shops sell secondhand clothes, and asking for a discount (tawad) is normal there and in markets, but not in malls."
+          - "Masikip (tight) and maluwag (loose) describe places too: Masikip ang jeep means the jeepney is packed."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Magdadala ka ba ng sumbrero?", "Are you bringing a hat?"]
+              - [B, "Oo, mainit sa labas.", "Yes, it's hot outside."]
+            wrong: [Magulang ko sila., Lumangoy kami sa dagat.]
+          - lesson: 2
+            lines:
+              - [A, "Puwede ko po bang isukat ito?", "May I try this on?"]
+              - [B, "Opo, doon po.", "Yes, over there."]
+            wrong: [Lima ang apo ni Lola., Malakas ang ulan kahapon.]
+        verbs:
+          - { root: suot, en: wear, affixes: [mag] }
+          - { root: sukat, en: try on, affixes: [i] }
+
+      - slug: itsura
+        title: Itsura
+        emoji: "🪞"
+        description: How people look, and comparing them
+        lessons:
+          - title: Tall, with long hair
+            words: [matangkad, buhok, mahaba, maikli, kulot, salamin]
+            uses: [predicate-first]
+          - title: Taller than Kuya
+            words: [mas, kaysa, pareho, payat, bata, guwapo]
+            teaches: [mas-kaysa]
+        words:
+          - {
+              tl: matangkad,
+              en: tall,
+              pos: adjective,
+              note: "For people. Buildings and trees are mataas (high).",
+              ex: ["Matangkad si Tito Ben.", "Uncle Ben is tall."],
+            }
+          - {
+              tl: buhok,
+              en: hair,
+              pos: noun,
+              ex: ["Itim ang buhok niya.", "Her hair is black."],
+              exAccept: ["His hair is black.", "She has black hair.", "He has black hair."],
+            }
+          - {
+              tl: mahaba,
+              en: long,
+              pos: adjective,
+              ex: ["Mahaba ang buhok ni Ate.", "Ate has long hair."],
+              exAccept: ["My older sister has long hair.", "Ate's hair is long.", "My big sister has long hair."],
+            }
+          - {
+              tl: maikli,
+              en: short,
+              accept: [brief],
+              pos: adjective,
+              note: "Short in length or time, such as hair, a skirt or a talk. A short person is maliit (small).",
+              ex: ["Maikli ang buhok ko ngayon.", "My hair is short now."],
+              exAccept: ["I have short hair now.", "My hair's short now."],
+            }
+          - {
+              tl: kulot,
+              en: curly,
+              accept: [wavy, curly-haired],
+              pos: adjective,
+              ex: ["Kulot ang buhok ng pinsan ko.", "My cousin has curly hair."],
+              exAccept: ["My cousin's hair is curly."],
+            }
+          - {
+              tl: salamin,
+              en: glasses,
+              accept: [eyeglasses, spectacles, mirror, glass],
+              pos: noun,
+              note: "Salamin is glass, a mirror and a pair of glasses.",
+              ex: ["May salamin si Lolo.", "Grandpa wears glasses."],
+              exAccept: ["Grandpa has glasses.", "Grandfather wears glasses.", "Grandpa has got glasses."],
+              pic: 👓,
+            }
+          - {
+              tl: mas,
+              en: more,
+              accept: [-er, more than],
+              pos: adverb,
+              note: "Mas goes before a description: mas matangkad (taller), mas mura (cheaper).",
+              ex: ["Mas matangkad si Kuya.", "Kuya is taller."],
+              exAccept: ["My older brother is taller.", "My big brother is taller."],
+            }
+          - {
+              tl: kaysa,
+              en: than,
+              pos: particle,
+              note: "Before a name say kaysa kay; before anything else kaysa sa: kaysa kay Ana, kaysa sa akin.",
+              ex: ["Mas bata ako kaysa kay Ate.", "I'm younger than Ate."],
+              exAccept:
+                [
+                  "I'm younger than my older sister.",
+                  "I am younger than my big sister.",
+                  "I'm younger than my big sister.",
+                ],
+            }
+          - {
+              tl: pareho,
+              en: the same,
+              accept: [same, alike, both],
+              pos: adjective,
+              note: "Pareho kami ng sukat: we're the same size.",
+              ex: ["Pareho kami ng sapatos.", "We have the same shoes."],
+              exAccept: ["We've got the same shoes.", "We wear the same shoes."],
+            }
+          - {
+              tl: payat,
+              en: thin,
+              accept: [slim, skinny, slender],
+              pos: adjective,
+              ex: ["Payat ang pinsan ko.", "My cousin is thin."],
+              exAccept: ["My cousin is slim.", "My cousin is skinny."],
+            }
+          - {
+              tl: bata,
+              en: young,
+              accept: [child, kid, little],
+              pos: adjective,
+              note: "Bata is a child and young: Mas bata ako (I'm younger). It's a child in general; your own child is anak.",
+              ex: ["Bata pa siya.", "She's still young."],
+              exAccept: ["He's still young.", "She is still young.", "He's still a child.", "She's still a kid."],
+            }
+          - {
+              tl: guwapo,
+              en: handsome,
+              accept: [good-looking],
+              pos: adjective,
+              note: "Also spelled gwapo. Maganda is for women and things; guwapo is for men.",
+              ex: ["Guwapo ang asawa mo!", "Your husband is handsome!"],
+              exAccept: ["Your husband is good-looking!"],
+            }
+        tips:
+          - "Mas … kaysa compares two: Mas matangkad si Kuya kaysa kay Ate (Kuya is taller than Ate). Pinaka- picks out the most: Si Lolo ang pinakamatanda (Grandpa is the oldest)."
+          - "Matangkad is tall for people; mataas is high or tall for things like buildings and trees. A short person is maliit, and short hair is maikli."
+          - "Maganda (beautiful) is for women and things, and guwapo (handsome) is for men."
+          - "Remarks on looks are common small talk among family and friends: Pumayat ka! (You've lost weight!) is usually meant kindly."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Nasaan ang pinsan mo?", "Where's your cousin?"]
+              - [B, "Siya ang matangkad na may salamin.", "She's the tall one with glasses."]
+            wrong: [Masikip ang sapatos ko., Tumulong ako sa kusina.]
+          - lesson: 2
+            lines:
+              - [A, "Mas matangkad ka ba kaysa kay Kuya?", "Are you taller than Kuya?"]
+              - [B, "Hindi. Mas matangkad si Kuya kaysa sa akin.", "No. Kuya is taller than me."]
+            wrong: [Ayaw kong magplantsa., Maluwag sa akin ang damit.]
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read
@@ -5628,4 +5918,80 @@ grammar:
               null,
               "Binuksan is the past (opened). A command uses the infinitive.",
               "Bubuksan is the future (will open). A command uses the infinitive.",
+            ]
+
+  - id: mas-kaysa
+    title: "Mas … kaysa: comparing"
+    rule: "To say one is more than another, put mas before the description and kaysa before what you compare it with: Mas matangkad si Kuya kaysa kay Ate (Kuya is taller than Ate). After kaysa, a name takes kay and anything else takes sa: kaysa kay Ana, kaysa sa akin. For “the most”, join pinaka- to the description: pinakamatangkad (the tallest)."
+    table:
+      head: [description, more, most]
+      rows:
+        - [matangkad, mas matangkad, pinakamatangkad]
+        - [mahaba, mas mahaba, pinakamahaba]
+        - [mura, mas mura, pinakamura]
+        - [bata, mas bata, pinakabata]
+    examples:
+      - [Mas matangkad si Kuya kaysa kay Ate., Kuya is taller than Ate.]
+      - [Mas mura ang palda kaysa sa pantalon., The skirt is cheaper than the pants.]
+      - [Si Lolo ang pinakamatanda sa pamilya., Grandpa is the oldest in the family.]
+    notes:
+      - "Mas works with any description: mas maganda (prettier), mas mahal (more expensive). The description itself doesn't change."
+      - "When it's clear what you mean, the kaysa part can be left out: Mas matangkad si Kuya (Kuya is taller). In casual speech kaysa itself is often dropped too: Mas bata ako kay Ate."
+      - "Pinaka- usually comes with ang and a group: Siya ang pinakamatangkad sa klase (He's the tallest in the class)."
+      - "Pareho means the same: Pareho kami ng sukat (We're the same size)."
+    mistakes:
+      - [Mas matangkad si Kuya kaysa si Ate., "After kaysa, a name takes kay, not si: kaysa kay Ate."]
+      - [Matangkad mas si Kuya., "Mas comes right before the description: Mas matangkad si Kuya."]
+      - [Mas pinakamatangkad si Kuya., "Use mas to compare two, or pinaka- for the most, but not both."]
+    requires: [predicate-first]
+    drills:
+      transforms:
+        - [
+            Matangkad si Kuya.,
+            Kuya is tall.,
+            "Compare him with Ate: “Kuya is taller than Ate.”",
+            [Mas matangkad si Kuya kaysa kay Ate.],
+          ]
+        - [
+            Mahaba ang buhok ko.,
+            My hair is long.,
+            "Compare it with yours: “My hair is longer than yours.”",
+            [Mas mahaba ang buhok ko kaysa sa iyo.],
+          ]
+      choices:
+        - - Mas matangkad si Kuya ___ kay Ate.
+          - Kuya is taller than Ate.
+          - [kaysa, mas, sa]
+          - 0
+          - [
+              null,
+              "Mas is already there, before matangkad. Than is kaysa.",
+              "Sa on its own doesn't compare. Than is kaysa: kaysa kay Ate.",
+            ]
+        - - Mas bata ako kaysa ___ Ate.
+          - "I'm younger than Ate."
+          - [kay, si, ang]
+          - 0
+          - [
+              null,
+              "After kaysa, a name or a title like Ate takes kay, not si.",
+              "Ang can't follow kaysa. Before a name or a title like Ate, use kay.",
+            ]
+        - - ___ mura ang palda kaysa sa pantalon.
+          - The skirt is cheaper than the pants.
+          - [Mas, Kaysa, Pareho]
+          - 0
+          - [
+              null,
+              "Kaysa (than) already comes later, before sa pantalon. Before mura you need mas.",
+              "Pareho means the same, but the skirt is cheaper.",
+            ]
+        - - Si Lolo ang ___ sa pamilya.
+          - Grandpa is the oldest in the family.
+          - [pinakamatanda, mas matanda, matanda]
+          - 0
+          - [
+              null,
+              "Mas matanda compares two people. The oldest of the whole family takes pinaka-.",
+              "Matanda only says old. The oldest takes pinaka-.",
             ]

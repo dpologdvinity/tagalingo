@@ -1,0 +1,510 @@
+{
+  "skill": "mga-damit",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "What to wear",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "palda",
+            "options": [
+              "hat",
+              "shoes",
+              "skirt",
+              "pants"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "sumbrero",
+            "options": [
+              "clothes",
+              "hat",
+              "shoes",
+              "skirt"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "clothes",
+                "tl": "damit"
+              },
+              {
+                "en": "shoes",
+                "tl": "sapatos"
+              },
+              {
+                "en": "pants",
+                "tl": "pantalon"
+              },
+              {
+                "en": "skirt",
+                "tl": "palda"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "completed",
+            "root": "suot",
+            "affix": "mag",
+            "answers": [
+              "nagsuot"
+            ],
+            "mistakes": [
+              {
+                "why": "Magsusuot is the future (will wear), but this was kahapon, yesterday.",
+                "answer": "magsusuot"
+              },
+              {
+                "why": "Nagsusuot is the present (is wearing). Yesterday needs the past: nagsuot.",
+                "answer": "nagsusuot"
+              }
+            ],
+            "sentence": "___ ako ng pula kahapon.",
+            "translation": "I wore red yesterday."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "palda",
+              "sumbrero",
+              "sapatos"
+            ],
+            "sentence": "Nasaan ang ___ ko?",
+            "answerIndex": 2,
+            "translation": "Where are my shoes?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "itim",
+              "ang",
+              "pantalon",
+              "ni",
+              "Kuya"
+            ],
+            "prompt": "Kuya's pants are black.",
+            "promptLang": "en",
+            "distractors": [
+              "puti",
+              "si",
+              "palda"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "damit",
+            "answers": [
+              "clothes",
+              "clothing",
+              "dress",
+              "shirt",
+              "outfit"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Are you bringing a hat?",
+                "tl": "Magdadala ka ba ng sumbrero?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Lumangoy kami sa dagat.",
+              "Oo, mainit sa labas.",
+              "Magulang ko sila."
+            ],
+            "replyEn": "Yes, it's hot outside.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Wear",
+              "white",
+              "clothes"
+            ],
+            "prompt": "Magsuot ka ng puting damit.",
+            "promptLang": "tl",
+            "distractors": [
+              "black",
+              "shoes",
+              "bring"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Magdala ka ng sumbrero.",
+            "translation": "Bring a hat."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Asul ang palda ni Ate.",
+            "options": [
+              "Ate's skirt is blue.",
+              "Ate's dress is blue.",
+              "Ate's pants are blue."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "sapatos",
+              "pantalon",
+              "damit"
+            ],
+            "sentence": "Puti ang ___ niya.",
+            "answerIndex": 2,
+            "translation": "Her dress is white."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "hat",
+            "answers": [
+              "sumbrero",
+              "sombrero"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Does it fit?",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "maluwag",
+            "options": [
+              "loose",
+              "tight",
+              "small",
+              "big"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "masikip",
+            "options": [
+              "loose",
+              "big",
+              "size",
+              "tight"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "size",
+                "tl": "sukat"
+              },
+              {
+                "en": "big",
+                "tl": "malaki"
+              },
+              {
+                "en": "small",
+                "tl": "maliit"
+              },
+              {
+                "en": "loose",
+                "tl": "maluwag"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Opo is a polite yes on its own. Inside a question, use po.",
+              "Oo means yes. It doesn't make a question polite.",
+              null
+            ],
+            "options": [
+              "opo",
+              "oo",
+              "po"
+            ],
+            "sentence": "Puwede ___ bang isukat ang pantalon?",
+            "answerIndex": 2,
+            "translation": "May I try on the pants? (to a shop assistant)"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Maliit",
+              "Maluwag",
+              "Masikip"
+            ],
+            "sentence": "___ ang palda ko.",
+            "answerIndex": 1,
+            "translation": "My skirt is loose."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "maliit",
+              "sa",
+              "akin",
+              "ang",
+              "pantalon"
+            ],
+            "prompt": "The pants are too small for me.",
+            "alternates": [
+              [
+                "maliit",
+                "ang",
+                "pantalon",
+                "sa",
+                "akin"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "malaki",
+              "ng",
+              "mo"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "isukat",
+            "answers": [
+              "try on",
+              "tried on",
+              "try it on",
+              "try",
+              "to try on",
+              "try them on"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "May I try this on?",
+                "tl": "Puwede ko po bang isukat ito?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Opo, doon po.",
+              "Lima ang apo ni Lola.",
+              "Malakas ang ulan kahapon."
+            ],
+            "replyEn": "Yes, over there.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "The",
+              "dress",
+              "is",
+              "loose",
+              "on",
+              "me"
+            ],
+            "prompt": "Maluwag sa akin ang damit.",
+            "promptLang": "tl",
+            "distractors": [
+              "tight",
+              "small",
+              "shoes"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Masikip ang sapatos ko.",
+            "translation": "My shoes are tight."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Malaki ang sapatos.",
+            "options": [
+              "The shoes are small.",
+              "The shoes are tight.",
+              "The shoes are big."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "pera",
+              "sukat",
+              "bahay"
+            ],
+            "sentence": "May malaking ___ po ba kayo?",
+            "answerIndex": 1,
+            "translation": "Do you have a large size?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "small",
+            "answers": [
+              "maliit"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

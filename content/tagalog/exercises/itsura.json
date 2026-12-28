@@ -1,0 +1,598 @@
+{
+  "skill": "itsura",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Tall, with long hair",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "kulot",
+            "options": [
+              "tall",
+              "curly",
+              "long",
+              "short"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "buhok",
+            "options": [
+              "hair",
+              "glasses",
+              "tall",
+              "long"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "tall",
+                "tl": "matangkad"
+              },
+              {
+                "en": "long",
+                "tl": "mahaba"
+              },
+              {
+                "en": "short",
+                "tl": "maikli"
+              },
+              {
+                "en": "glasses",
+                "tl": "salamin"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Ang buhok ni Ate ay mahaba.",
+            "answers": [
+              [
+                "mahaba",
+                "ang",
+                "buhok",
+                "ni",
+                "Ate"
+              ]
+            ],
+            "sourceEn": "Ate's hair is long.",
+            "distractors": [
+              "ay",
+              "si"
+            ],
+            "instruction": "Put the description first"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Kulot",
+              "Matangkad",
+              "Mahaba"
+            ],
+            "sentence": "___ si Tito Ben.",
+            "answerIndex": 1,
+            "translation": "Uncle Ben is tall."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "maikli",
+              "ang",
+              "buhok",
+              "ko",
+              "ngayon"
+            ],
+            "prompt": "My hair is short now.",
+            "alternates": [
+              [
+                "ngayon",
+                "maikli",
+                "ang",
+                "buhok",
+                "ko"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "mahaba",
+              "mo",
+              "si"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "salamin",
+            "answers": [
+              "glasses",
+              "eyeglasses",
+              "spectacles",
+              "mirror",
+              "glass"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Where's your cousin?",
+                "tl": "Nasaan ang pinsan mo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Siya ang matangkad na may salamin.",
+              "Masikip ang sapatos ko.",
+              "Tumulong ako sa kusina."
+            ],
+            "replyEn": "She's the tall one with glasses.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "My",
+              "cousin",
+              "has",
+              "curly",
+              "hair"
+            ],
+            "prompt": "Kulot ang buhok ng pinsan ko.",
+            "promptLang": "tl",
+            "distractors": [
+              "long",
+              "his",
+              "short"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Maikli ang buhok ni Lola.",
+            "translation": "Grandma has short hair."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "May salamin si Lolo.",
+            "options": [
+              "Grandpa is tall.",
+              "Grandpa has short hair.",
+              "Grandpa wears glasses."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "mahaba",
+              "buhok",
+              "salamin"
+            ],
+            "sentence": "Itim ang ___ niya.",
+            "answerIndex": 1,
+            "translation": "Her hair is black."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "tall (of a person)",
+            "answers": [
+              "matangkad"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Taller than Kuya",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "payat",
+            "options": [
+              "young",
+              "handsome",
+              "tall",
+              "thin"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "guwapo",
+            "options": [
+              "thin",
+              "young",
+              "handsome",
+              "the same"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "the same",
+                "tl": "pareho"
+              },
+              {
+                "en": "thin",
+                "tl": "payat"
+              },
+              {
+                "en": "young",
+                "tl": "bata"
+              },
+              {
+                "en": "handsome",
+                "tl": "guwapo"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Sa on its own doesn't compare. Than is kaysa: kaysa kay Ate.",
+              null,
+              "Mas is already there, before matangkad. Than is kaysa."
+            ],
+            "options": [
+              "sa",
+              "kaysa",
+              "mas"
+            ],
+            "sentence": "Mas matangkad si Kuya ___ kay Ate.",
+            "answerIndex": 1,
+            "translation": "Kuya is taller than Ate."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mas-kaysa"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "After kaysa, a name or a title like Ate takes kay, not si.",
+              "Ang can't follow kaysa. Before a name or a title like Ate, use kay."
+            ],
+            "options": [
+              "kay",
+              "si",
+              "ang"
+            ],
+            "sentence": "Mas bata ako kaysa ___ Ate.",
+            "answerIndex": 0,
+            "translation": "I'm younger than Ate."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mas-kaysa"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Mahaba ang buhok ko.",
+            "answers": [
+              [
+                "mas",
+                "mahaba",
+                "ang",
+                "buhok",
+                "ko",
+                "kaysa",
+                "sa",
+                "iyo"
+              ],
+              [
+                "mas",
+                "mahaba",
+                "ang",
+                "buhok",
+                "ko",
+                "sa",
+                "iyo"
+              ]
+            ],
+            "sourceEn": "My hair is long.",
+            "distractors": [
+              "kay",
+              "mo",
+              "pinakamahaba"
+            ],
+            "instruction": "Compare it with yours: “My hair is longer than yours.”"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mas-kaysa"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Mas matanda compares two people. The oldest of the whole family takes pinaka-.",
+              "Matanda only says old. The oldest takes pinaka-.",
+              null
+            ],
+            "options": [
+              "mas matanda",
+              "matanda",
+              "pinakamatanda"
+            ],
+            "sentence": "Si Lolo ang ___ sa pamilya.",
+            "answerIndex": 2,
+            "translation": "Grandpa is the oldest in the family."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mas-kaysa"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Bata",
+              "Pareho",
+              "Payat"
+            ],
+            "sentence": "___ kami ng sapatos.",
+            "answerIndex": 1,
+            "translation": "We have the same shoes."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "mas",
+              "matanda",
+              "si",
+              "Lola",
+              "kaysa",
+              "kay",
+              "Lolo"
+            ],
+            "prompt": "Grandma is older than Grandpa.",
+            "alternates": [
+              [
+                "mas",
+                "matanda",
+                "si",
+                "Lola",
+                "kay",
+                "Lolo"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "bata",
+              "ang",
+              "pinakamatanda"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mas-kaysa"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "pareho",
+            "answers": [
+              "the same",
+              "same",
+              "alike",
+              "both"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Are you taller than Kuya?",
+                "tl": "Mas matangkad ka ba kaysa kay Kuya?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Hindi. Mas matangkad si Kuya kaysa sa akin.",
+              "Ayaw kong magplantsa.",
+              "Maluwag sa akin ang damit."
+            ],
+            "replyEn": "No. Kuya is taller than me.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mas-kaysa"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Your",
+              "husband",
+              "is",
+              "handsome"
+            ],
+            "prompt": "Guwapo ang asawa mo!",
+            "promptLang": "tl",
+            "distractors": [
+              "wife",
+              "my",
+              "thin"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Mas payat ako kaysa kay Kuya.",
+            "translation": "I'm thinner than Kuya."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mas-kaysa"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Bata pa siya.",
+            "options": [
+              "She's still thin.",
+              "She's older.",
+              "She's still young."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "thin (of a person)",
+            "answers": [
+              "payat"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
