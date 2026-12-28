@@ -97,8 +97,9 @@ export default function PrivacyPage() {
           <li>
             <strong>Anthropic (only if the Tala chat tutor or Claude explanations are switched on):</strong> your chat
             messages and name are sent to Anthropic’s Claude to write each reply. When you press Explain, the exercise
-            and your answer (never your name or email) are sent to write the explanation. Don’t share anything private
-            in chat.
+            and your answer (never your name or email) are sent to write the explanation. The explanation is stored with
+            the exercise, not with you, so anyone who gives the same answer can be shown it again. Don’t share anything
+            private in chat.
           </li>
           <li>
             <strong>Google Cloud Text-to-Speech (only if server audio is switched on):</strong> the text to be spoken is
