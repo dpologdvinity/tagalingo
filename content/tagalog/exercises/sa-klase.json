@@ -176,22 +176,11 @@
               "desk"
             ],
             "prompt": "Nasa mesa ng guro ang libro.",
-            "alternates": [
-              [
-                "the",
-                "book",
-                "is",
-                "on",
-                "the",
-                "teacher's",
-                "table"
-              ]
-            ],
             "promptLang": "tl",
             "distractors": [
-              "table",
               "pencil",
-              "a"
+              "a",
+              "under"
             ]
           },
           "source": "STUB",
@@ -324,16 +313,21 @@
         {
           "type": "fill_blank",
           "payload": {
+            "why": [
+              null,
+              "Makinig is a ma- verb, so it takes ka, not mo, and it doesn't mean write.",
+              "Pahina means page; a command needs a verb."
+            ],
             "options": [
-              "Bilugan",
-              "Basahin",
-              "Isulat"
+              "Isulat",
+              "Makinig",
+              "Pahina"
             ],
             "sentence": "___ mo ang pangalan mo sa papel.",
-            "answerIndex": 2,
+            "answerIndex": 0,
             "translation": "Write your name on the paper."
           },
-          "source": "STUB",
+          "source": "CLAUDE",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": []
         },
@@ -416,19 +410,11 @@
               "guro"
             ],
             "prompt": "Listen to the teacher.",
-            "alternates": [
-              [
-                "makinig",
-                "kayo",
-                "sa",
-                "guro"
-              ]
-            ],
             "promptLang": "en",
             "distractors": [
               "mo",
               "ang",
-              "kayo"
+              "ng"
             ]
           },
           "source": "CLAUDE",

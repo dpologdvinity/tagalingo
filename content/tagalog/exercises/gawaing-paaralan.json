@@ -124,7 +124,7 @@
             "sourceEn": "You understand the explanation.",
             "distractors": [
               "ka",
-              "po"
+              "ang"
             ],
             "instruction": "Make it a yes/no question"
           },
@@ -400,18 +400,9 @@
               "gabi"
             ],
             "prompt": "We have homework tonight.",
-            "alternates": [
-              [
-                "may",
-                "takdang-aralin",
-                "kami",
-                "ngayong",
-                "gabi"
-              ]
-            ],
             "promptLang": "en",
             "distractors": [
-              "kami",
+              "sila",
               "bukas",
               "proyekto"
             ]
@@ -472,26 +463,13 @@
                 "homework",
                 "is",
                 "done"
-              ],
-              [
-                "my",
-                "homework",
-                "is",
-                "already",
-                "finished"
-              ],
-              [
-                "my",
-                "homework",
-                "is",
-                "finished"
               ]
             ],
             "promptLang": "tl",
             "distractors": [
-              "finished",
               "project",
-              "your"
+              "your",
+              "not"
             ]
           },
           "source": "STUB",

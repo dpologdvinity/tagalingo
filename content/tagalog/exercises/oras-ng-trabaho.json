@@ -138,21 +138,21 @@
           "type": "word_bank",
           "payload": {
             "answer": [
-              "may",
+              "wala",
+              "akong",
               "pasok",
-              "ako",
               "sa",
-              "Sabado"
+              "Linggo"
             ],
-            "prompt": "I have work on Saturday.",
+            "prompt": "I have no work on Sunday.",
             "promptLang": "en",
             "distractors": [
-              "wala",
+              "may",
               "ang",
-              "Linggo"
+              "Sabado"
             ]
           },
-          "source": "STUB",
+          "source": "CLAUDE",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": []
         },
@@ -203,21 +203,11 @@
               "three"
             ],
             "prompt": "Alas tres ang pahinga ko.",
-            "alternates": [
-              [
-                "my",
-                "break",
-                "is",
-                "at",
-                "three",
-                "o'clock"
-              ]
-            ],
             "promptLang": "tl",
             "distractors": [
-              "o'clock",
               "your",
-              "on"
+              "on",
+              "lunch"
             ]
           },
           "source": "CLAUDE",

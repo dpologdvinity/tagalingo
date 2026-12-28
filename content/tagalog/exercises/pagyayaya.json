@@ -197,21 +197,11 @@
               "us"
             ],
             "prompt": "Puwede ka bang sumama sa amin?",
-            "alternates": [
-              [
-                "can",
-                "you",
-                "come",
-                "along",
-                "with",
-                "us"
-              ]
-            ],
             "promptLang": "tl",
             "distractors": [
-              "along",
               "we",
-              "me"
+              "me",
+              "eat"
             ]
           },
           "source": "STUB",
@@ -384,7 +374,7 @@
             "sourceEn": "Our plans for tomorrow are still on.",
             "distractors": [
               "ka",
-              "po"
+              "ng"
             ],
             "instruction": "Make it a yes/no question"
           },
@@ -405,18 +395,8 @@
             "prompt": "We'll eat later.",
             "alternates": [
               [
-                "kakain",
-                "tayo",
-                "mamaya"
-              ],
-              [
                 "mamaya",
                 "kami",
-                "kakain"
-              ],
-              [
-                "mamaya",
-                "tayo",
                 "kakain"
               ]
             ],
@@ -424,7 +404,7 @@
             "distractors": [
               "kumain",
               "kahapon",
-              "tayo"
+              "sila"
             ]
           },
           "source": "STUB",
@@ -483,16 +463,6 @@
             "prompt": "Pupunta kami sa palengke sa susunod na linggo.",
             "alternates": [
               [
-                "we",
-                "will",
-                "go",
-                "to",
-                "the",
-                "market",
-                "next",
-                "week"
-              ],
-              [
                 "next",
                 "week",
                 "we're",
@@ -504,9 +474,9 @@
             ],
             "promptLang": "tl",
             "distractors": [
-              "will",
-              "go",
-              "town"
+              "town",
+              "went",
+              "are"
             ]
           },
           "source": "CLAUDE",
