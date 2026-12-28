@@ -164,6 +164,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "dala",
+      "affix": "mag",
+      "en": "bring",
+      "forms": {
+        "infinitive": [
+          "magdala"
+        ],
+        "completed": [
+          "nagdala"
+        ],
+        "incompleted": [
+          "nagdadala"
+        ],
+        "contemplated": [
+          "magdadala"
+        ],
+        "recent": [
+          "kadadala",
+          "kakadala"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "hugas",
       "affix": "an",
       "en": "wash",
@@ -708,6 +733,31 @@
         "recent": [
           "katutulog",
           "kakatulog"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "ulan",
+      "affix": "um",
+      "en": "rain",
+      "forms": {
+        "infinitive": [
+          "umulan"
+        ],
+        "completed": [
+          "umulan"
+        ],
+        "incompleted": [
+          "umuulan"
+        ],
+        "contemplated": [
+          "uulan"
+        ],
+        "recent": [
+          "kauulan",
+          "kakaulan"
         ]
       },
       "irregular": [],

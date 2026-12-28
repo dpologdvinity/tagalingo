@@ -2610,6 +2610,285 @@ units:
         verbs:
           - { root: tingin, en: see a doctor, affixes: [magpa] }
 
+  - slug: panahon-at-damdamin
+    title: Panahon at Damdamin
+    subtitle: Talk about the weather, the seasons and how you feel.
+    color: "#1D6FA3"
+    skills:
+      - slug: panahon
+        title: Ang Panahon
+        emoji: "🌦️"
+        description: Weather, rain and the seasons
+        lessons:
+          - title: Hot or cold?
+            words: [panahon, maganda, mainit, malamig, ulan, umuulan]
+            uses: [predicate-first]
+          - title: Rainy season
+            words: [tag-ulan, tag-init, bagyo, hangin, malakas, payong]
+            uses: [commands-mo-paki]
+        words:
+          - {
+              tl: panahon,
+              en: weather,
+              pos: noun,
+              note: "Panahon also means time or season: panahon ng tag-ulan (the rainy season).",
+              ex: ["Maganda ang panahon ngayon.", "The weather is nice today."],
+              exAccept: ["The weather's nice today.", "The weather is good today."],
+            }
+          - {
+              tl: maganda,
+              en: beautiful,
+              accept: [nice, pretty, lovely],
+              pos: adjective,
+              note: "The same word as in magandang umaga, with the linker -ng.",
+              ex: ["Maganda ang bahay ninyo.", "Your house is beautiful."],
+              exAccept: ["Your house is nice.", "Your house is lovely."],
+            }
+          - {
+              tl: mainit,
+              en: hot,
+              accept: [warm],
+              pos: adjective,
+              ex: ["Mainit sa Maynila ngayon.", "It's hot in Manila today."],
+              exAccept: ["It is hot in Manila today.", "It's hot in Manila now."],
+              pic: 🥵,
+            }
+          - {
+              tl: malamig,
+              en: cold,
+              accept: [cool, chilly],
+              pos: adjective,
+              ex: ["Malamig sa Baguio.", "It's cold in Baguio."],
+              exAccept: ["It is cold in Baguio.", "Baguio is cold."],
+              pic: 🥶,
+            }
+          - {
+              tl: ulan,
+              en: rain,
+              pos: noun,
+              ex: ["Walang ulan ngayon.", "There's no rain today."],
+              exAccept: ["There is no rain today.", "It isn't raining today.", "It's not raining today."],
+              pic: 🌧️,
+            }
+          - {
+              tl: umuulan,
+              en: it's raining,
+              accept: [raining, is raining, it is raining],
+              pos: verb,
+              note: "Weather verbs need no subject: umuulan is a whole sentence.",
+              ex: ["Umuulan sa labas.", "It's raining outside."],
+              exAccept: ["It is raining outside."],
+            }
+          - {
+              tl: tag-ulan,
+              en: rainy season,
+              accept: [wet season, the rainy season],
+              pos: noun,
+              note: "Roughly June to November, when most typhoons come.",
+              ex: ["Tag-ulan na sa Pilipinas.", "It's rainy season in the Philippines now."],
+              exAccept: ["It's the rainy season in the Philippines.", "It's now the rainy season in the Philippines."],
+            }
+          - {
+              tl: tag-init,
+              en: summer,
+              accept: [hot season, dry season],
+              pos: noun,
+              note: "The hot, dry months, roughly March to May. Filipinos call it summer in English.",
+              ex: ["Pupunta kami sa dagat ngayong tag-init.", "We're going to the beach this summer."],
+              exAccept: ["We will go to the beach this summer.", "We'll go to the beach this summer."],
+            }
+          - {
+              tl: bagyo,
+              en: typhoon,
+              accept: [storm],
+              pos: noun,
+              ex: ["May bagyo raw bukas.", "They say there's a typhoon tomorrow."],
+              exAccept: ["Apparently there's a typhoon tomorrow.", "There's a typhoon tomorrow, they say."],
+              pic: 🌀,
+            }
+          - {
+              tl: hangin,
+              en: wind,
+              accept: [air, breeze],
+              pos: noun,
+              ex: ["Malakas ang hangin sa labas.", "The wind is strong outside."],
+              exAccept: ["It's windy outside.", "It's very windy outside.", "The wind outside is strong."],
+              pic: 💨,
+            }
+          - {
+              tl: malakas,
+              en: strong,
+              accept: [heavy, loud, hard],
+              pos: adjective,
+              note: "For rain, malakas means heavy; for a voice or music, loud.",
+              ex: ["Malakas ang ulan kahapon.", "The rain was heavy yesterday."],
+              exAccept: ["It rained hard yesterday.", "There was heavy rain yesterday."],
+            }
+          - {
+              tl: payong,
+              en: umbrella,
+              pos: noun,
+              ex: ["Magdala ka ng payong.", "Bring an umbrella."],
+              exAccept: ["Take an umbrella.", "Bring your umbrella.", "Take an umbrella with you."],
+              pic: ☂️,
+            }
+        tips:
+          - "Weather sentences need no “it”: Mainit (It's hot), Umuulan (It's raining)."
+          - "The Philippines has two seasons: tag-init, the hot dry months from about March to May, and tag-ulan, the rainy months from about June to November, when typhoons (bagyo) come."
+          - "Raw (daw after a consonant) passes on what you heard: May bagyo raw bukas (They say there's a typhoon tomorrow)."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Kumusta ang panahon diyan?", "How's the weather there?"]
+              - [B, "Umuulan dito ngayon.", "It's raining here now."]
+            wrong: [Masakit ang ulo ko., Nasa kusina si Nanay.]
+          - lesson: 2
+            lines:
+              - [A, "May bagyo raw bukas.", "They say there's a typhoon tomorrow."]
+              - [B, "Sa bahay lang tayo bukas.", "Let's just stay home tomorrow."]
+            wrong: [Masarap ang mangga., Nars ang ate ko.]
+        verbs:
+          - { root: ulan, en: rain, affixes: [um] }
+          - { root: dala, en: bring, affixes: [mag] }
+
+      - slug: damdamin
+        title: Damdamin
+        emoji: "😊"
+        description: Feelings and simple opinions
+        lessons:
+          - title: How do you feel?
+            words: [masaya, malungkot, pagod, galit, takot, bakit]
+            uses: [predicate-first]
+          - title: I think, I like
+            words: [sa tingin ko, gusto, ayaw, nakakatawa, nakakapagod, inaantok]
+            uses: [ba-questions]
+        words:
+          - {
+              tl: masaya,
+              en: happy,
+              accept: [glad, fun],
+              pos: adjective,
+              note: "Masaya also describes a fun time: Masaya ang handaan (The party is fun).",
+              ex: ["Masaya ako ngayon.", "I'm happy today."],
+              exAccept: ["I am happy today.", "I'm happy now."],
+              pic: 😄,
+            }
+          - {
+              tl: malungkot,
+              en: sad,
+              accept: [unhappy],
+              pos: adjective,
+              ex: ["Malungkot ang anak ko.", "My child is sad."],
+              exAccept: ["My son is sad.", "My daughter is sad.", "My kid is sad."],
+              pic: 😢,
+            }
+          - {
+              tl: pagod,
+              en: tired,
+              accept: [exhausted, worn out],
+              pos: adjective,
+              ex: ["Pagod na ako.", "I'm tired."],
+              exAccept: ["I am tired.", "I'm exhausted.", "I'm already tired."],
+              pic: 😩,
+            }
+          - {
+              tl: galit,
+              en: angry,
+              accept: [mad],
+              pos: adjective,
+              ex: ["Galit si Nanay sa akin.", "Mom is angry with me."],
+              exAccept: ["Mom is mad at me.", "Mom is angry at me.", "Mother is angry with me."],
+              pic: 😠,
+            }
+          - {
+              tl: takot,
+              en: scared,
+              accept: [afraid, frightened],
+              pos: adjective,
+              note: "Takot sa … says what you're scared of.",
+              ex: ["Takot si Ana sa bagyo.", "Ana is scared of typhoons."],
+              exAccept: ["Ana is afraid of typhoons.", "Ana is scared of storms.", "Ana is afraid of storms."],
+              pic: 😨,
+            }
+          - {
+              tl: bakit,
+              en: why,
+              pos: adverb,
+              note: "Short words like ka and ako come right after bakit.",
+              ex: ["Bakit ka malungkot?", "Why are you sad?"],
+            }
+          - {
+              tl: sa tingin ko,
+              en: I think,
+              accept: [in my opinion, I guess],
+              pos: phrase,
+              note: "Literally “in my view”, from tingin (look).",
+              ex: ["Sa tingin ko, uulan mamaya.", "I think it will rain later."],
+              exAccept: ["I think it'll rain later.", "In my opinion, it will rain later."],
+            }
+          - {
+              tl: gusto,
+              en: like,
+              accept: [want, would like],
+              pos: verb,
+              note: "The person who likes comes after gusto as ko, mo or niya: Gusto ko (I like).",
+              ex: ["Gusto ko ang malamig na panahon.", "I like cold weather."],
+              exAccept: ["I like the cold weather."],
+            }
+          - {
+              tl: ayaw,
+              en: don't like,
+              accept: [don't want, dislike, do not like, do not want],
+              pos: verb,
+              note: "Ayaw ko is often shortened to ayoko.",
+              ex: ["Ayaw ko ng maanghang.", "I don't like spicy food."],
+              exAccept: ["I don't want anything spicy.", "I do not like spicy food."],
+            }
+          - {
+              tl: nakakatawa,
+              en: funny,
+              accept: [amusing],
+              pos: adjective,
+              note: "Nakaka- plus tawa (laugh): something that makes you laugh.",
+              ex: ["Nakakatawa si Kuya.", "My older brother is funny."],
+              exAccept: ["Kuya is funny.", "My big brother is funny."],
+              pic: 😂,
+            }
+          - {
+              tl: nakakapagod,
+              en: tiring,
+              accept: [exhausting],
+              pos: adjective,
+              note: "Nakaka- plus pagod (tired): something that makes you tired.",
+              ex: ["Nakakapagod ang trabaho ko.", "My work is tiring."],
+              exAccept: ["My job is tiring.", "My work is exhausting.", "My job is exhausting."],
+            }
+          - {
+              tl: inaantok,
+              en: sleepy,
+              accept: [drowsy],
+              pos: adjective,
+              ex: ["Inaantok na ako.", "I'm getting sleepy."],
+              exAccept: ["I'm sleepy now.", "I'm sleepy.", "I am sleepy."],
+              pic: 😪,
+            }
+        tips:
+          - "Feelings come first, like other descriptions: Masaya ako (I'm happy), Pagod na kami (We're tired)."
+          - "Ka and ako move up to sit right after bakit: Bakit ka malungkot? (Why are you sad?)"
+          - "Nakaka- turns a word into “making you feel it”: nakakapagod (tiring), nakakatawa (funny)."
+          - "Gusto (like, want) and ayaw (don't like, don't want) put the person right after them: Gusto ko ng kape (I'd like coffee), Ayaw niya ng ulan (She doesn't like the rain)."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Bakit ka malungkot?", "Why are you sad?"]
+              - [B, "Pagod lang ako.", "I'm just tired."]
+            wrong: [Masarap ang tinapay., Sa Lunes ng umaga.]
+          - lesson: 2
+            lines:
+              - [A, "Gusto mo ba ng kape?", "Would you like some coffee?"]
+              - [B, "Oo, salamat. Inaantok pa ako.", "Yes, thanks. I'm still sleepy."]
+            wrong: [Malakas ang hangin sa labas., Masakit ang paa ko.]
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read
