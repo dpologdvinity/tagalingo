@@ -1,0 +1,543 @@
+{
+  "skill": "gawaing-paaralan",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Could you say that again?",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "question",
+            "options": [
+              "tanong",
+              "paliwanag",
+              "pahina",
+              "sagot"
+            ],
+            "promptLang": "en",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "sagot",
+            "options": [
+              "page",
+              "question",
+              "answer",
+              "explanation"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "question",
+                "tl": "tanong"
+              },
+              {
+                "en": "answer",
+                "tl": "sagot"
+              },
+              {
+                "en": "repeat",
+                "tl": "ulitin"
+              },
+              {
+                "en": "explanation",
+                "tl": "paliwanag"
+              },
+              {
+                "en": "understand",
+                "tl": "naiintindihan"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "tanong",
+              "paliwanag",
+              "sagot"
+            ],
+            "sentence": "May ___ pa po ako.",
+            "answerIndex": 0,
+            "translation": "I have another question."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Opo is a polite “yes” on its own. Inside a sentence, use po.",
+              "Oo means “yes”; it doesn't add respect.",
+              null
+            ],
+            "options": [
+              "opo",
+              "oo",
+              "po"
+            ],
+            "sentence": "Hindi ko ___ naiintindihan.",
+            "answerIndex": 2,
+            "translation": "I don't understand. (to the teacher)"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Naiintindihan mo ang paliwanag.",
+            "answers": [
+              [
+                "naiintindihan",
+                "mo",
+                "ba",
+                "ang",
+                "paliwanag"
+              ]
+            ],
+            "sourceEn": "You understand the explanation.",
+            "distractors": [
+              "ka",
+              "po"
+            ],
+            "instruction": "Make it a yes/no question"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "puwede",
+              "po",
+              "bang",
+              "ulitin",
+              "ang",
+              "tanong"
+            ],
+            "prompt": "Could you repeat the question, please?",
+            "promptLang": "en",
+            "distractors": [
+              "ba",
+              "sagot",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sagot",
+            "answers": [
+              "answer",
+              "the answer"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "I don't understand. Could you say it again, please?",
+                "tl": "Hindi ko po naiintindihan. Puwede po bang ulitin?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Pahingi po ng baso.",
+              "Sige. Uulitin ko ang tanong.",
+              "Nasa labas ang bus."
+            ],
+            "replyEn": "Sure. I'll repeat the question.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I",
+              "don't",
+              "understand",
+              "the",
+              "question"
+            ],
+            "prompt": "Hindi ko po naiintindihan ang tanong.",
+            "promptLang": "tl",
+            "distractors": [
+              "answer",
+              "you",
+              "a"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "May tanong pa po ako.",
+            "translation": "I have another question."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Puwede po bang ulitin ang sagot?",
+            "options": [
+              "Could you repeat the question, please?",
+              "Could you repeat the answer, please?",
+              "I don't understand the answer."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "explanation",
+            "answers": [
+              "paliwanag"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Turn in your work",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "homework",
+            "options": [
+              "tapos na",
+              "proyekto",
+              "takdang-aralin",
+              "grupo"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "grupo",
+            "options": [
+              "project",
+              "group",
+              "homework",
+              "finished"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "homework",
+                "tl": "takdang-aralin"
+              },
+              {
+                "en": "project",
+                "tl": "proyekto"
+              },
+              {
+                "en": "group",
+                "tl": "grupo"
+              },
+              {
+                "en": "turn in",
+                "tl": "ipasa"
+              },
+              {
+                "en": "already finished",
+                "tl": "tapos na"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Ipasa",
+              "Tapos",
+              "Grupo"
+            ],
+            "sentence": "___ na ang proyekto namin.",
+            "answerIndex": 1,
+            "translation": "Our project is finished."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Ipinasa ko ang proyekto.",
+            "answers": [
+              [
+                "ipasa",
+                "mo",
+                "ang",
+                "proyekto"
+              ]
+            ],
+            "sourceEn": "I turned in the project.",
+            "distractors": [
+              "ipinasa",
+              "ipapasa",
+              "ka"
+            ],
+            "instruction": "Tell someone to turn in the project"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Sila means “they”, not “we”.",
+              null,
+              "Kami leaves out the listener, but “you” is in the group."
+            ],
+            "options": [
+              "sila",
+              "tayo",
+              "kami"
+            ],
+            "sentence": "Tatlo ___ sa grupo: ikaw, ako at si Ben.",
+            "answerIndex": 1,
+            "translation": "There are three of us in the group: you, me and Ben."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kami-tayo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "may",
+              "takdang-aralin",
+              "tayo",
+              "ngayong",
+              "gabi"
+            ],
+            "prompt": "We have homework tonight.",
+            "alternates": [
+              [
+                "may",
+                "takdang-aralin",
+                "kami",
+                "ngayong",
+                "gabi"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "kami",
+              "bukas",
+              "proyekto"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "proyekto",
+            "answers": [
+              "project"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "When are we turning in the project?",
+                "tl": "Kailan natin ipapasa ang proyekto?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sa tapat ng pisara.",
+              "Bukas ng umaga.",
+              "Pula ang kuwaderno."
+            ],
+            "replyEn": "Tomorrow morning.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "my",
+              "homework",
+              "is",
+              "already",
+              "done"
+            ],
+            "prompt": "Tapos na ang takdang-aralin ko.",
+            "alternates": [
+              [
+                "my",
+                "homework",
+                "is",
+                "done"
+              ],
+              [
+                "my",
+                "homework",
+                "is",
+                "already",
+                "finished"
+              ],
+              [
+                "my",
+                "homework",
+                "is",
+                "finished"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "finished",
+              "project",
+              "your"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Ipasa ninyo ang proyekto bukas.",
+            "translation": "Turn in the project tomorrow."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Ipapasa namin ang proyekto bukas.",
+            "options": [
+              "We'll turn in the project tomorrow.",
+              "We turned in the project yesterday.",
+              "Turn in the project tomorrow."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "group",
+            "answers": [
+              "grupo"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
