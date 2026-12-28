@@ -102,6 +102,16 @@ describe("unknownWords", () => {
     expect(unknownWords("kumaing", known, tables)).toEqual([]);
   });
 
+  it("accepts the superlative pinaka- on a known word, with or without a linker", () => {
+    const words = new Set(["matangkad", "isda"]);
+    expect(unknownWords("Si Kuya ang pinakamatangkad.", words, tables)).toEqual([]);
+    expect(unknownWords("pinakamatangkad na isda", words, tables)).toEqual([]);
+    expect(unknownWords("pinaka-matangkad", words, tables)).toEqual([]);
+    // The word after pinaka- must be known, and pinaka- alone is not a word.
+    expect(unknownWords("pinakamaganda", words, tables)).toEqual(["pinakamaganda"]);
+    expect(unknownWords("pinaka", words, tables)).toEqual(["pinaka"]);
+  });
+
   it("splits contractions on apostrophes", () => {
     expect(unknownWords("Kumain ba't isda?", known, tables)).toEqual([]);
     expect(unknownWords("Kumain sa'yo ang isda.", known, tables)).toEqual([]);
