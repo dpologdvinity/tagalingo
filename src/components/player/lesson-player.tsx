@@ -295,11 +295,14 @@ export function LessonPlayer({
       </header>
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-56 pt-8 sm:pt-12">
-        {!online && (
-          <p role="status" className="mb-4 rounded-2xl bg-mango-soft p-3 font-bold text-mango-fg">
-            You’re offline. We’ll carry on when you’re back.
-          </p>
-        )}
+        {/* Always mounted, so a screen reader announces the text once when it appears. */}
+        <div role="status" className="empty:hidden">
+          {!online && (
+            <p className="mb-4 rounded-2xl bg-mango-soft p-3 font-bold text-mango-fg">
+              You’re offline. We’ll carry on when you’re back.
+            </p>
+          )}
+        </div>
         {phase === "starting" && (
           <p className="text-ink-soft">{practice ? "Picking exercises to practise…" : "Getting your lesson ready…"}</p>
         )}
