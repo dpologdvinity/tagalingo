@@ -6,10 +6,18 @@ import type { Route } from "next";
 import { db } from "@/lib/db";
 import { loadApprovedVerbTables } from "@/lib/content/grammar-persist";
 import type { ClientCard } from "@/lib/content/grammar-schema";
+import { MIN_TEST_POOL } from "@/lib/game/assessment";
 import { buildPath, type LessonState, type SkillState } from "@/lib/game/path";
 import type { StrengthLabel } from "@/lib/game/strength";
 import type { VerbTableData } from "@/lib/grammar/analyse";
 import { getGrammarOverview } from "./grammar";
+import { unitTestPools } from "./test-pools";
+
+/**
+ * Where a unit's checkpoint stands: `unavailable` (too few testable exercises yet), `locked` (lessons
+ * left), `ready`, or `crowned` (passed; it can still be retaken).
+ */
+export type CheckpointState = "unavailable" | "locked" | "ready" | "crowned";
 
 export type PathView = {
   courseTitle: string;
@@ -19,6 +27,9 @@ export type PathView = {
     title: string;
     subtitle: string;
     color: string;
+    checkpoint: CheckpointState;
+    /** Offer "Jump here?": the unit is locked, has lessons, and the unit before it can host the test-out. */
+    jump: boolean;
     skills: {
       id: string;
       slug: string;
@@ -27,6 +38,8 @@ export type PathView = {
       description: string;
       state: SkillState;
       completedLessons: number;
+      /** Lessons the learner played themselves: practice needs these, a placement-unlocked lesson doesn't count. */
+      playedLessons: number;
       totalLessons: number;
       nextLessonId: string | null;
       lessons: { id: string; title: string; state: LessonState }[];
@@ -39,7 +52,7 @@ export type PathView = {
 const APPROVED = { where: { status: "APPROVED" as const } };
 
 export async function getPathForUser(userId: string): Promise<PathView | null> {
-  const [course, progress, patterns] = await Promise.all([
+  const [course, progress, patterns, crowns, pools] = await Promise.all([
     db.course.findFirst({
       include: {
         units: {
@@ -58,11 +71,13 @@ export async function getPathForUser(userId: string): Promise<PathView | null> {
         },
       },
     }),
-    db.lessonProgress.findMany({ where: { userId }, select: { lessonId: true } }),
+    db.lessonProgress.findMany({ where: { userId }, select: { lessonId: true, source: true } }),
     db.grammarPattern.findMany({
       orderBy: [{ order: "asc" }, { slug: "asc" }],
       select: { title: true, lesson: { select: { skillId: true } } },
     }),
+    db.unitCrown.findMany({ where: { userId }, select: { unitId: true } }),
+    unitTestPools(),
   ]);
   if (!course) return null;
 
@@ -76,15 +91,30 @@ export async function getPathForUser(userId: string): Promise<PathView | null> {
     new Set(progress.map((p) => p.lessonId)),
   );
   const stateById = new Map(path.map((p) => [p.id, p]));
+  const played = new Set(progress.filter((p) => p.source === "PLAYED").map((p) => p.lessonId));
+  const crowned = new Set(crowns.map((c) => c.unitId));
+  const pool = (unitId: string | undefined) => (unitId ? (pools.get(unitId) ?? 0) : 0);
 
   return {
     courseTitle: course.title,
-    units: course.units.map((u) => ({
+    units: course.units.map((u, i) => ({
       id: u.id,
       order: u.order,
       title: u.title,
       subtitle: u.subtitle,
       color: u.color,
+      checkpoint: crowned.has(u.id)
+        ? "crowned"
+        : pool(u.id) < MIN_TEST_POOL
+          ? "unavailable"
+          : u.skills.every((s) => stateById.get(s.id)?.state === "complete")
+            ? "ready"
+            : "locked",
+      jump:
+        i > 0 &&
+        stateById.get(u.skills[0]?.id)?.state === "locked" &&
+        pool(u.id) > 0 &&
+        pool(course.units[i - 1].id) >= MIN_TEST_POOL,
       skills: u.skills.map((s) => {
         const p = stateById.get(s.id)!;
         return {
@@ -95,6 +125,7 @@ export async function getPathForUser(userId: string): Promise<PathView | null> {
           description: s.description,
           state: p.state,
           completedLessons: p.completedLessons,
+          playedLessons: s.lessons.filter((l) => played.has(l.id)).length,
           totalLessons: p.totalLessons,
           nextLessonId: p.nextLessonId,
           lessons: s.lessons.map((l, i) => ({ id: l.id, title: l.title, state: p.lessons[i].state })),
@@ -156,6 +187,8 @@ export type SkillPageData = {
   state: PathView["units"][number]["skills"][number]["state"];
   nextLessonId: string | null;
   completedLessons: number;
+  /** Lessons played by the learner (see `PathView`); practice and conversations need one. */
+  playedLessons: number;
   totalLessons: number;
   /** Grammar patterns the skill's lessons teach; the card is withheld until the learner unlocks it. */
   patterns: { slug: string; title: string; card: ClientCard | null; unlocked: boolean; label: StrengthLabel }[];
@@ -238,6 +271,7 @@ export async function getSkillPage(userId: string, slug: string): Promise<SkillP
     state: view.state,
     nextLessonId: view.nextLessonId,
     completedLessons: view.completedLessons,
+    playedLessons: playedIds.size,
     totalLessons: view.totalLessons,
     patterns: overview
       .filter((p) => p.skillId === skill.id)

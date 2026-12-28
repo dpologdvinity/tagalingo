@@ -7,8 +7,9 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useState } from "react";
 import type { PathView } from "@/server/course";
-import { CheckIcon, LockIcon, StarIcon } from "@/components/icons";
+import { CheckIcon, LockIcon, StarIcon, TrophyIcon } from "@/components/icons";
 import { buttonClass } from "@/components/ui";
+import { CHECKPOINT_GEMS } from "@/lib/game/gems";
 
 type Unit = PathView["units"][number];
 type Skill = Unit["skills"][number];
@@ -19,7 +20,7 @@ const ROW = 120;
 const NODE = 76;
 
 function RoutePlacard({ unit }: { unit: Unit }) {
-  const started = unit.skills.some((s) => s.completedLessons > 0);
+  const started = unit.skills.some((s) => s.playedLessons > 0);
   // A darker wash (not a lighter one) keeps the white link text readable on every unit colour.
   const link = "rounded-xl bg-black/20 px-3 py-1.5 text-sm font-bold hover:bg-black/30";
   return (
@@ -28,8 +29,18 @@ function RoutePlacard({ unit }: { unit: Unit }) {
         <p className="font-bold">Unit {unit.order}</p>
         <h2 className="font-display text-3xl leading-tight">{unit.title}</h2>
         <p className="mt-1 max-w-sm">{unit.subtitle}</p>
-        {(unit.order === 1 || started) && (
+        {(unit.order === 1 || started || unit.jump || unit.checkpoint === "crowned") && (
           <div className="mt-3 flex flex-wrap gap-2">
+            {unit.checkpoint === "crowned" && (
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-black/20 px-3 py-1.5 text-sm font-bold">
+                <TrophyIcon size={16} /> Unit crowned
+              </span>
+            )}
+            {unit.jump && (
+              <Link href={`/test-out/${unit.id}` as Route} className={link}>
+                Jump here?
+              </Link>
+            )}
             {unit.order === 1 && (
               <Link href="/guide" className={link}>
                 Hear the sounds of Tagalog
@@ -50,6 +61,38 @@ function RoutePlacard({ unit }: { unit: Unit }) {
         <span className="flex-[2] bg-ink/25" />
       </div>
     </header>
+  );
+}
+
+/** The checkpoint at the end of a unit: locked until its lessons are done, then a trophy to win. */
+function Checkpoint({ unit }: { unit: Unit }) {
+  if (unit.checkpoint === "unavailable") return null;
+  const href = `/checkpoint/${unit.id}` as Route;
+  if (unit.checkpoint === "locked")
+    return (
+      <p className="mx-auto flex max-w-sm items-center justify-center gap-2 rounded-2xl bg-seaglass px-4 py-3 text-center text-ink-soft">
+        <LockIcon size={16} /> Unit checkpoint: finish every lesson in this unit to unlock it.
+      </p>
+    );
+  const crowned = unit.checkpoint === "crowned";
+  return (
+    <section
+      aria-label={`Unit ${unit.order} checkpoint`}
+      className="mx-auto flex max-w-sm flex-col items-center gap-3 rounded-3xl border-2 border-mango bg-mango-soft p-5 text-center"
+    >
+      <span className="rounded-full bg-mango p-3 text-ink shadow-press-mango">
+        <TrophyIcon size={32} />
+      </span>
+      <h3 className="font-display text-2xl">{crowned ? "Unit crowned" : "Unit checkpoint"}</h3>
+      <p className="text-ink">
+        {crowned
+          ? "You passed this unit’s checkpoint."
+          : `Pass it to crown this unit and earn ${CHECKPOINT_GEMS} gems.`}
+      </p>
+      <Link href={href} className={buttonClass(crowned ? "secondary" : "mango", "w-full")}>
+        {crowned ? "Retake the checkpoint" : "Start the checkpoint"}
+      </Link>
+    </section>
   );
 }
 
@@ -198,7 +241,7 @@ function Stop({ skill, index, open, onToggle }: { skill: Skill; index: number; o
             <Link href={`/skills/${skill.slug}`} className={buttonClass("secondary", "px-3 text-sm")}>
               Tips &amp; words
             </Link>
-            {skill.completedLessons > 0 ? (
+            {skill.playedLessons > 0 ? (
               <Link href={`/practice?skill=${skill.id}` as Route} className={buttonClass("secondary", "px-3 text-sm")}>
                 Practise
               </Link>
@@ -239,6 +282,7 @@ export function SkillPath({ path }: { path: PathView }) {
               ))}
             </ol>
           </div>
+          <Checkpoint unit={unit} />
         </section>
       ))}
       {firstActive === null && path.units.length > 0 && (
