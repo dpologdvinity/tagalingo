@@ -10,14 +10,11 @@ import type { VapidConfig } from "./config";
 import type { PushSender } from "./run";
 import { isAllowedPushEndpoint } from "./subscription";
 
-/** A reminder is stale by bedtime: push services drop it if the device stays offline this long. */
-const TTL_SECONDS = 4 * 3600;
-
 /** How long to wait on one push service before counting the push as failed. */
 const TIMEOUT_MS = 10_000;
 
 export function webPushSender(vapid: VapidConfig): PushSender {
-  return async (target, payload) => {
+  return async (target, payload, ttlSeconds) => {
     if (!isAllowedPushEndpoint(target.endpoint)) return { ok: false, gone: true };
     try {
       await sendNotification(
@@ -25,7 +22,8 @@ export function webPushSender(vapid: VapidConfig): PushSender {
         JSON.stringify(payload),
         {
           vapidDetails: { subject: vapid.subject, publicKey: vapid.publicKey, privateKey: vapid.privateKey },
-          TTL: TTL_SECONDS,
+          // Never past the learner's midnight: the copy is about today (see `reminderTtlSeconds`).
+          TTL: ttlSeconds,
           // A newer reminder replaces one the push service is still holding for an offline device.
           topic: "daily-reminder",
           timeout: TIMEOUT_MS,

@@ -21,8 +21,8 @@ import { webPushSender } from "../src/lib/reminders/web-push-sender";
 /** A stand-in push service for the end-to-end test: one JSON line per push, nothing leaves the machine. */
 const outboxSender =
   (file: string): PushSender =>
-  async (target, payload) => {
-    appendFileSync(file, `${JSON.stringify({ endpoint: target.endpoint, payload })}\n`);
+  async (target, payload, ttlSeconds) => {
+    appendFileSync(file, `${JSON.stringify({ endpoint: target.endpoint, payload, ttlSeconds })}\n`);
     return { ok: true };
   };
 

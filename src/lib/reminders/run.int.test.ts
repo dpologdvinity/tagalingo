@@ -41,9 +41,9 @@ async function learner(data: Record<string, unknown> = {}, subscriptions = 1) {
 
 /** A push service that records what it was sent and answers from `answer` (delivered by default). */
 function fakePush(answer: (target: PushTarget) => PushResult | Promise<PushResult> = () => ({ ok: true })) {
-  const sent: { endpoint: string; payload: PushPayload }[] = [];
-  const send = async (target: PushTarget, payload: PushPayload) => {
-    sent.push({ endpoint: target.endpoint, payload });
+  const sent: { endpoint: string; payload: PushPayload; ttlSeconds: number }[] = [];
+  const send = async (target: PushTarget, payload: PushPayload, ttlSeconds: number) => {
+    sent.push({ endpoint: target.endpoint, payload, ttlSeconds });
     return answer(target);
   };
   return { send, sent, to: (endpoints: string[]) => sent.filter((s) => endpoints.includes(s.endpoint)) };
@@ -156,6 +156,17 @@ describe("sendDueReminders", () => {
 
     expect(push.to(second.endpoints)).toHaveLength(1);
     expect(summary).toMatchObject({ reminded: 2, delivered: 1, failed: 1 });
+  });
+
+  it("lets the push service hold a reminder only until the learner's midnight", async () => {
+    // 19:30 UTC is 22:30 in Istanbul (UTC+3): 90 minutes of the day left.
+    const late = await learner({ timezone: "Europe/Istanbul", reminderMinutes: 22 * 60 });
+    const early = await learner();
+    const push = fakePush();
+    await sendDueReminders(db, push.send, NOW);
+    expect(push.to(late.endpoints)[0].ttlSeconds).toBe(90 * 60);
+    // 19:30 UTC leaves 4.5 hours in UTC: capped at 4.
+    expect(push.to(early.endpoints)[0].ttlSeconds).toBe(4 * 3600);
   });
 
   it("says when no freeze covers today", async () => {

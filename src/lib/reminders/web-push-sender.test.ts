@@ -32,7 +32,7 @@ beforeEach(() => sendNotification.mockReset());
 describe("webPushSender", () => {
   it("sends the payload as JSON, signed with the VAPID keys, short-lived and collapsible", async () => {
     sendNotification.mockResolvedValue({ statusCode: 201 });
-    expect(await send(target, payload)).toEqual({ ok: true });
+    expect(await send(target, payload, 2 * 3600)).toEqual({ ok: true });
     const [subscription, body, options] = sendNotification.mock.calls[0];
     expect(subscription).toEqual({ endpoint: target.endpoint, keys: { p256dh: "p", auth: "a" } });
     expect(JSON.parse(body)).toEqual(payload);
@@ -40,7 +40,8 @@ describe("webPushSender", () => {
       vapidDetails: { subject: vapid.subject, publicKey: "pub", privateKey: "priv" },
       topic: "daily-reminder",
     });
-    expect(options.TTL).toBeGreaterThan(0);
+    // The TTL the run worked out (never past the learner's midnight) is the one the push service gets.
+    expect(options.TTL).toBe(2 * 3600);
     expect(options.timeout).toBeGreaterThan(0);
   });
 
@@ -52,17 +53,17 @@ describe("webPushSender", () => {
       [500, false],
     ] as const) {
       sendNotification.mockRejectedValueOnce(new WebPushError("push service said no", status, {}, "", target.endpoint));
-      expect(await send(target, payload)).toEqual({ ok: false, gone, status });
+      expect(await send(target, payload, 3600)).toEqual({ ok: false, gone, status });
     }
   });
 
   it("reports network errors as plain failures", async () => {
     sendNotification.mockRejectedValueOnce(new Error("socket hang up"));
-    expect(await send(target, payload)).toEqual({ ok: false, gone: false });
+    expect(await send(target, payload, 3600)).toEqual({ ok: false, gone: false });
   });
 
   it("never posts to an endpoint outside the push services, even one already stored", async () => {
-    expect(await send({ ...target, endpoint: "https://169.254.169.254/latest" }, payload)).toEqual({
+    expect(await send({ ...target, endpoint: "https://169.254.169.254/latest" }, payload, 3600)).toEqual({
       ok: false,
       gone: true,
     });
