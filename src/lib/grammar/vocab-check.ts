@@ -40,6 +40,7 @@ const OPENING_QUOTE = /^["\u201C\u2018]/u;
  * ("A.", "G.") are initials and are matched separately.
  */
 const ABBREVIATIONS: ReadonlySet<string> = new Set([
+  "Gg.",
   "Gng.",
   "Bb.",
   "Dr.",
@@ -47,6 +48,11 @@ const ABBREVIATIONS: ReadonlySet<string> = new Set([
   "Sr.",
   "Jr.",
   "St.",
+  "Sta.",
+  "Sto.",
+  "Mr.",
+  "Mrs.",
+  "Ms.",
   "Atty.",
   "Engr.",
 ]);
