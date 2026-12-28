@@ -9,7 +9,7 @@
  *  - There are no hearts, XP, streak or gems for playing, and no pattern strength: a test isn't learning.
  *  - Finishing writes the result under the per-learner lock, once (the attempt flips IN_PROGRESS to
  *    COMPLETED by compare-and-swap):
- *      PLACEMENT  lessons of the units the learner knows become `LessonProgress` with source PLACEMENT:
+ *      PLACEMENT  (it stops once the learner fails a unit or reaches the last) lessons of the units the learner knows become `LessonProgress` with source PLACEMENT:
  *                 they unlock the path but are not "played" (no words learned, no practice, no stats);
  *      CHECKPOINT a pass crowns the unit (`UnitCrown`), pays `CHECKPOINT_GEMS` once through the ledger
  *                 (`checkpoint:<unitId>`) and records achievement tiers;
@@ -24,8 +24,9 @@ import {
   lessonsToUnlock,
   nextLevel,
   passedTest,
-  PLACEMENT_LENGTH,
   placedUnits,
+  placementFinished,
+  placementLength,
   spreadPick,
   testSize,
   UNTESTABLE_TYPES,
@@ -54,7 +55,7 @@ type UnitInfo = { id: string; order: number; title: string; lessonIds: string[] 
 export type StartedTest = {
   attemptId: string;
   kind: TestKind;
-  /** Questions in the test. Placement ends early only if the course runs out of questions. */
+  /** Questions in the test. For placement this is the most it asks: it ends early once the learner fails a unit. */
   total: number;
   /** The first question; later ones come back from `answerTest`. */
   exercise: ClientExercise;
@@ -139,6 +140,11 @@ async function placementLevels(): Promise<UnitInfo[]> {
   return units.filter((u) => (pools.get(u.id) ?? 0) > 0);
 }
 
+/** The most questions a placement asks over the course as shipped (it usually ends sooner). */
+export async function placementQuestionCap(): Promise<number> {
+  return placementLength((await placementLevels()).length);
+}
+
 /** Use up one try on a rate-limited test, or say when the next one is allowed. */
 async function spendTry(key: string, rule: Rule, now: Date): Promise<void> {
   const limit = await consume(key, rule, now);
@@ -154,11 +160,13 @@ export async function startTest(user: User, spec: TestSpec, now = new Date()): P
   const units = await loadUnits(db);
   let unit: UnitInfo | undefined;
   let exerciseIds: string[];
+  let placementLevelCount = 0;
   let first: ReturnType<typeof toClientExercise>;
 
   if (spec.kind === "PLACEMENT") {
     const levels = await placementLevels();
     if (levels.length < 2) throw new LessonError("not_found", "The placement test isn't ready yet.");
+    placementLevelCount = levels.length;
     const [item] = spreadPick(await unitPool(db, levels[0].id), 1, (xs) =>
       shuffle(xs, rng(hash(`${user.id}:${now.getTime()}`))),
     );
@@ -212,7 +220,7 @@ export async function startTest(user: User, spec: TestSpec, now = new Date()): P
   return {
     attemptId: attempt.id,
     kind,
-    total: spec.kind === "PLACEMENT" ? PLACEMENT_LENGTH : exerciseIds.length,
+    total: spec.kind === "PLACEMENT" ? placementLength(placementLevelCount) : exerciseIds.length,
     exercise: first,
     unit: pick(unit),
   };
@@ -249,7 +257,7 @@ async function serveNext(tx: Prisma.TransactionClient, attempt: TestAttempt) {
   };
   const pending = attempt.exerciseIds[answered];
   if (pending) return { answered, next: await parsed(pending) };
-  if (attempt.kind !== "PLACEMENT" || answered >= PLACEMENT_LENGTH) return { answered, next: null };
+  if (attempt.kind !== "PLACEMENT") return { answered, next: null };
 
   const levels = await placementLevels();
   const levelById = await levelsOf(tx, attempt.exerciseIds, levels);
@@ -257,6 +265,7 @@ async function serveNext(tx: Prisma.TransactionClient, attempt: TestAttempt) {
     level: levelById.get(a.exerciseId) ?? 0,
     correct: a.correct,
   }));
+  if (placementFinished(history, levels.length)) return { answered, next: null };
   const want = nextLevel(history, levels.length);
   const random = rng(hash(`${attempt.id}:${answered}`));
   // The wanted unit first, then its neighbours outward, in case a unit has run out of unused questions.
@@ -332,10 +341,10 @@ export async function finishTest(userId: string, attemptId: string, now = new Da
       const levelById = await levelsOf(tx, attempt.exerciseIds, levels);
       const history = answers.map((a) => ({ level: levelById.get(a.exerciseId) ?? 0, correct: a.correct }));
       const known = placedUnits(history, levels.length);
-      // Unlock every lesson before the unit the learner starts in, including units too empty to test.
+      // Unlock the lessons of the units shown to be known. Units too empty to test are never marked known, so
+      // content added to them later still has to be played.
       const start = levels[known];
-      const before = units.filter((u) => u.order < start.order);
-      const unlocked = await unlockLessons(tx, userId, lessonsToUnlock(before, before.length), now);
+      const unlocked = await unlockLessons(tx, userId, lessonsToUnlock(levels, known), now);
       await tx.lessonAttempt.update({ where: { id: attemptId }, data: { passed: true, placedUnits: known } });
       return { ...base, passed: true, unit: pick(start), unlockedLessons: unlocked, gems };
     }
@@ -346,7 +355,9 @@ export async function finishTest(userId: string, attemptId: string, now = new Da
     if (!unit || !passed) return { ...base, passed, unit: pick(unit), gems };
 
     if (kind === "TESTOUT") {
-      const before = units.filter((u) => u.order < unit.order);
+      // Only units with approved content count as passed; empty ones stay to be played once they have lessons.
+      const pools = await unitTestPools();
+      const before = units.filter((u) => u.order < unit.order && (pools.get(u.id) ?? 0) > 0);
       const unlocked = await unlockLessons(tx, userId, lessonsToUnlock(before, before.length), now);
       return { ...base, passed, unit: pick(unit), unlockedLessons: unlocked, gems };
     }

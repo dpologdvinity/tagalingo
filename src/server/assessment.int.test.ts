@@ -7,7 +7,13 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { parseExercise, type ExerciseType } from "@/lib/content/schema";
 import type { ClientExercise } from "@/lib/content/client-view";
-import { CHECKPOINT_LENGTH, nextLevel, PLACEMENT_LENGTH, type PlacementAnswer } from "@/lib/game/assessment";
+import {
+  CHECKPOINT_LENGTH,
+  nextLevel,
+  PLACEMENT_RIGHT_TO_KNOW,
+  placementLength,
+  type PlacementAnswer,
+} from "@/lib/game/assessment";
 import { CHECKPOINT_GEMS } from "@/lib/game/gems";
 import { correctAnswer, wrongAnswer } from "@/test/answers";
 import { expectLedgerConsistent } from "@/test/ledger";
@@ -93,15 +99,12 @@ describe("placement", () => {
     const all = await units();
     expect(all.length).toBeGreaterThanOrEqual(3); // the shipped course has content for at least three units
     const { started, finish } = await playTest(user, { kind: "PLACEMENT" });
-    expect(started.total).toBe(PLACEMENT_LENGTH);
+    expect(started.total).toBe(placementLength(all.length));
     const result = await finish();
 
-    expect(result).toMatchObject({
-      kind: "PLACEMENT",
-      passed: true,
-      correct: PLACEMENT_LENGTH,
-      total: PLACEMENT_LENGTH,
-    });
+    // A perfect run asks two questions in every unit but the last, then stops: it never needs the full length.
+    const asked = PLACEMENT_RIGHT_TO_KNOW * (all.length - 1);
+    expect(result).toMatchObject({ kind: "PLACEMENT", passed: true, correct: asked, total: asked });
     expect(result.unit?.order).toBe(all.at(-1)!.order);
     const unlocked = all.slice(0, -1).flatMap(lessonIdsOf);
     const rows = await db.lessonProgress.findMany({ where: { userId: user.id } });
@@ -124,10 +127,10 @@ describe("placement", () => {
     expect(path!.units[all.length - 1].skills[0].state).toBe("active");
   });
 
-  it("places a learner who answers everything wrong into Unit 1 and unlocks nothing", async () => {
+  it("places a learner who answers everything wrong into Unit 1 after two questions and unlocks nothing", async () => {
     const { finish } = await playTest(user, { kind: "PLACEMENT" }, () => false);
     const result = await finish();
-    expect(result).toMatchObject({ passed: true, correct: 0, unlockedLessons: 0 });
+    expect(result).toMatchObject({ passed: true, correct: 0, total: 2, unlockedLessons: 0 });
     expect(result.unit?.order).toBe(1);
     expect(await db.lessonProgress.count({ where: { userId: user.id } })).toBe(0);
   });
@@ -150,6 +153,17 @@ describe("placement", () => {
     expect(levels).toEqual(expected);
     expect(new Set(levels).size).toBeGreaterThan(1);
     expect(new Set(attempt.exerciseIds).size).toBe(attempt.exerciseIds.length);
+  });
+
+  it("stops at the first unit the learner fails and places them at the last unit they passed", async () => {
+    const all = await units();
+    // Right, right (Unit 1 known), wrong in Unit 2, right back in Unit 1, then wrong in Unit 2 again: failed.
+    const { started, finish } = await playTest(user, { kind: "PLACEMENT" }, (i) => i < 2 || i === 3);
+    const result = await finish();
+    expect(result.unit?.order).toBe(all[1].order);
+    expect(result.total).toBe(5);
+    expect(result.total).toBeLessThan(started.total);
+    expect(result.unlockedLessons).toBe(lessonIdsOf(all[0]).length);
   });
 
   it("serves one question at a time and never sends an answer or a verdict", async () => {
