@@ -21,48 +21,64 @@ function timeUntil(iso: string, now = new Date()) {
   return `${hours} hr ${Math.max(0, Math.floor((ms % 3_600_000) / 60_000))} min`;
 }
 
-/** A zone's heading inside the list: text and an arrow, so colour is never the only signal. */
-function ZoneHeading({ zone, count, tier }: { zone: "promote" | "demote"; count: number; tier: number }) {
-  const up = zone === "promote";
-  return (
-    <li
-      className={`rounded-xl px-3 py-1.5 text-sm font-bold ${up ? "bg-lagoon-soft text-lagoon" : "bg-gumamela-soft text-gumamela"}`}
-    >
-      <span aria-hidden>{up ? "▲ " : "▼ "}</span>
-      {up
-        ? `Promotion zone: the top ${count} move up to ${tierName(tier + 1)}`
-        : `Demotion zone: the bottom ${count} drop to ${tierName(tier - 1)}`}
-    </li>
-  );
+const ZONE_STYLE = {
+  promote: "bg-lagoon-soft text-lagoon",
+  demote: "bg-gumamela-soft text-gumamela",
+  stay: "text-ink-soft",
+} as const;
+
+/** The heading of a zone: text and an arrow, so colour is never the only signal. */
+function zoneTitle(zone: LeagueRow["zone"], league: LeagueView): string {
+  if (zone === "promote") return `Promotion zone: the top ${league.promote} move up to ${tierName(league.tier + 1)}`;
+  if (zone === "demote") return `Demotion zone: the bottom ${league.demote} drop to ${tierName(league.tier - 1)}`;
+  return `Safe zone: you stay in ${league.tierName}`;
 }
 
-/** The cohort table, with a heading at the start of each zone that applies to this tier. */
+/**
+ * The cohort table: one list per zone, each named by its own heading and numbered from its first rank
+ * (`start`), so a screen reader hears "Promotion zone, list, 7 items" instead of headings mixed into one list.
+ * A tier with no zone to show (a lone learner, the top or lowest tier) is a single labelled list.
+ */
 function CohortList({ league }: { league: LeagueView }) {
-  const items: React.ReactNode[] = [];
-  let previous: LeagueRow["zone"] | null = null;
+  const groups: { zone: LeagueRow["zone"]; rows: LeagueRow[] }[] = [];
   for (const row of league.rows) {
-    if (row.zone !== previous) {
-      if (row.zone === "promote")
-        items.push(<ZoneHeading key="promote" zone="promote" count={league.promote} tier={league.tier} />);
-      if (row.zone === "demote")
-        items.push(<ZoneHeading key="demote" zone="demote" count={league.demote} tier={league.tier} />);
-      if (row.zone === "stay" && previous !== null)
-        items.push(
-          <li key="stay" className="px-3 py-1.5 text-sm font-bold text-ink-soft">
-            Safe zone: you stay in {league.tierName}
-          </li>,
-        );
-      previous = row.zone;
-    }
-    items.push(<LeagueRowItem key={row.userId} row={row} />);
+    const last = groups[groups.length - 1];
+    if (last && last.zone === row.zone) last.rows.push(row);
+    else groups.push({ zone: row.zone, rows: [row] });
+  }
+  const single = groups.length === 1 && groups[0].zone === "stay";
+  if (single) {
+    return (
+      <ol
+        aria-label={`${league.tierName} League standings`}
+        className="space-y-1 rounded-3xl border-2 border-line bg-surface p-2 sm:p-3"
+      >
+        {league.rows.map((r) => (
+          <LeagueRowItem key={r.userId} row={r} />
+        ))}
+      </ol>
+    );
   }
   return (
-    <ol
-      aria-label={`${league.tierName} League standings`}
-      className="space-y-1 rounded-3xl border-2 border-line bg-surface p-2 sm:p-3"
-    >
-      {items}
-    </ol>
+    <div className="space-y-2 rounded-3xl border-2 border-line bg-surface p-2 sm:p-3">
+      {groups.map((g) => {
+        const id = `zone-${g.zone}`;
+        const up = g.zone === "promote";
+        return (
+          <section key={g.zone} aria-labelledby={id} className="space-y-1">
+            <h2 id={id} className={`rounded-xl px-3 py-1.5 text-sm font-bold ${ZONE_STYLE[g.zone]}`}>
+              {g.zone !== "stay" && <span aria-hidden>{up ? "▲ " : "▼ "}</span>}
+              {zoneTitle(g.zone, league)}
+            </h2>
+            <ol start={g.rows[0].rank} className="space-y-1">
+              {g.rows.map((r) => (
+                <LeagueRowItem key={r.userId} row={r} />
+              ))}
+            </ol>
+          </section>
+        );
+      })}
+    </div>
   );
 }
 
