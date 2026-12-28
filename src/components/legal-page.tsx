@@ -8,7 +8,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/tala";
 
-export const LAST_UPDATED = "29 December 2026";
+export const LAST_UPDATED = "27 December 2026";
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (

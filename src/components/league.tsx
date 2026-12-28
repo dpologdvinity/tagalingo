@@ -3,6 +3,7 @@
  * and one ranked row. Text never sits on a tier colour; the badge is decorative and the tier's name is
  * always written next to it.
  */
+import Link from "next/link";
 import { Avatar } from "@/components/ui";
 import { tierColor } from "@/lib/game/league";
 import type { LeagueRow } from "@/server/league";
@@ -47,7 +48,17 @@ export function LeagueRowItem({ row }: { row: LeagueRow }) {
         {row.rank}
       </span>
       <Avatar name={row.name} hue={row.avatarHue} size={44} />
-      <span className="min-w-0 flex-1 truncate text-lg font-bold">{row.isMe ? `${row.name} (you)` : row.name}</span>
+      <span className="min-w-0 flex-1 truncate text-lg font-bold">
+        {row.username && !row.isMe ? (
+          <Link href={`/u/${row.username}`} className="hover:underline">
+            {row.name}
+          </Link>
+        ) : row.isMe ? (
+          `${row.name} (you)`
+        ) : (
+          row.name
+        )}
+      </span>
       <span className="shrink-0 font-bold text-ink-soft">{row.xp} XP</span>
     </li>
   );

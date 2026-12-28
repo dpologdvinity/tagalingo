@@ -3,7 +3,7 @@ ALTER TABLE "User" ADD COLUMN     "profilePrivate" BOOLEAN NOT NULL DEFAULT fals
 ADD COLUMN     "username" TEXT;
 
 -- Backfill: the name's letters and digits (at most 12) plus "_" and six hex digits of the row id, so the handle is
--- unique in practice, never a reserved word (those have no underscore suffix) and always 10 to 19 characters.
+-- unique in practice, never a reserved word (those have no underscore suffix) and always 8 to 19 characters.
 -- A name with no letters or digits becomes "learner". The unique index below fails the migration on a collision.
 UPDATE "User"
 SET "username" = COALESCE(NULLIF(left(regexp_replace(lower("name"), '[^a-z0-9]', '', 'g'), 12), ''), 'learner')

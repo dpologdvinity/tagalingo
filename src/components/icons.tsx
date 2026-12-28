@@ -68,6 +68,15 @@ export const UserIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const UsersIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="9" cy="8" r="3.8" fill="currentColor" />
+    <path fill="currentColor" d="M1.5 20c0-3.8 3.2-6 7.5-6s7.5 2.2 7.5 6h-15z" />
+    <circle cx="17.5" cy="9" r="3" fill="currentColor" opacity="0.7" />
+    <path fill="currentColor" opacity="0.7" d="M18 14.2c3 .3 4.8 2.2 4.8 5.3h-4.5c0-2-.5-3.9-.3-5.3z" />
+  </Svg>
+);
+
 export const PencilIcon = (p: IconProps) => (
   <Svg {...p}>
     <path fill="currentColor" d="m15.2 3.8 5 5L9 20H4v-5L15.2 3.8zM14 7.4 6 15.4V18h2.6l8-8L14 7.4z" />
