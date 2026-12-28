@@ -1,7 +1,8 @@
 /**
  * Accessibility: every screen passes axe-core's WCAG 2.2 A/AA rules on desktop and mobile.
  *
- * Pages are scanned after they settle, signed out, as the demo reviewer, and mid-lesson
+ * Every scan runs in both colour themes: signed-out pages follow the emulated device setting, signed-in pages use the
+ * learner's saved theme. Pages are scanned after they settle, signed out, as the demo reviewer, and mid-lesson
  * (an exercise, then its feedback panel) and on a grammar card, as a fresh learner. A failure lists each violated rule
  * with the offending elements; the full axe results are attached to the test report.
  */
@@ -20,6 +21,24 @@ import {
   signUpFreshLearner,
 } from "./helpers";
 
+const THEMES = ["light", "dark"] as const;
+type ThemeName = (typeof THEMES)[number];
+
+/** Save a theme for the learner with this email, bypassing the settings form (which has its own test). */
+async function setTheme(email: string, theme: ThemeName | "system") {
+  await query(`update "User" set theme = $1 where email = $2`, [theme, email]);
+}
+
+/** Sign up a fresh learner who has chosen `theme`; the reload makes the server render it. */
+async function signUpWithTheme(page: Page, theme: ThemeName): Promise<string> {
+  const email = await signUpFreshLearner(page);
+  await setTheme(email, theme);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  return email;
+}
+
+const DEMO_EMAIL = "demo@tagalingo.app";
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function expectAccessible(page: Page, testInfo: TestInfo, label: string) {
@@ -42,17 +61,32 @@ async function expectAccessible(page: Page, testInfo: TestInfo, label: string) {
 }
 
 test.describe("accessibility", () => {
-  test("public pages", async ({ page }, testInfo) => {
-    for (const path of ["/", "/login", "/signup", "/privacy", "/terms"] as const) {
-      await page.goto(path);
-      await page.waitForLoadState("networkidle");
-      await expectAccessible(page, testInfo, path);
-    }
-  });
+  for (const theme of THEMES) {
+    test(`public pages (${theme})`, async ({ page }, testInfo) => {
+      await page.emulateMedia({ colorScheme: theme });
+      for (const path of ["/", "/login", "/signup", "/privacy", "/terms", "/offline"] as const) {
+        await page.goto(path);
+        await page.waitForLoadState("networkidle");
+        await expectAccessible(page, testInfo, `${path} (${theme})`);
+      }
+    });
+  }
 
-  test("signed-in pages", async ({ page }, testInfo) => {
-    test.slow(); // a dozen or more pages, each loaded and scanned
+  for (const theme of THEMES)
+    test(`signed-in pages (${theme})`, async ({ page }, testInfo) => {
+      test.slow(); // a dozen or more pages, each loaded and scanned
+      // The demo account is shared, so put its theme back whatever happens.
+      await setTheme(DEMO_EMAIL, theme);
+      try {
+        await signedInPages(page, testInfo, theme);
+      } finally {
+        await setTheme(DEMO_EMAIL, "system");
+      }
+    });
+
+  async function signedInPages(page: Page, testInfo: TestInfo, theme: ThemeName) {
     await logInAsDemo(page);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     const [skill] = await query<{ id: string }>(`select id from "Skill" where slug = 'pagbati'`);
     // A rival the demo follows, so the profile, its follower list and a search result have real people in them.
     const [friend] = await query<{ username: string }>(
@@ -95,30 +129,42 @@ test.describe("accessibility", () => {
     for (const path of paths) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
-      await expectAccessible(page, testInfo, path);
+      await expectAccessible(page, testInfo, `${path} (${theme})`);
     }
-  });
+  }
 
-  test("the results screen with an achievement unlocked", async ({ page }, testInfo) => {
-    test.slow();
-    await signUpFreshLearner(page);
-    await finishFirstLesson(page);
-    await expect(page.getByRole("heading", { name: /Achievements? unlocked!/ })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Lesson complete!" })).toBeFocused();
-    await expectAccessible(page, testInfo, "results-with-unlock");
-  });
+  for (const theme of THEMES)
+    test(`the results screen with an achievement unlocked (${theme})`, async ({ page }, testInfo) => {
+      test.slow();
+      await signUpWithTheme(page, theme);
+      await finishFirstLesson(page);
+      await expect(page.getByRole("heading", { name: /Achievements? unlocked!/ })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Lesson complete!" })).toBeFocused();
+      await expectAccessible(page, testInfo, `results-with-unlock (${theme})`);
+    });
 
-  test("the speed round board and its results", async ({ page }, testInfo) => {
-    test.setTimeout(150_000);
-    const email = await signUpFreshLearner(page);
-    await finishSkill(email, "pagbati");
-    await page.goto("/practice/challenge");
-    await page.getByRole("button", { name: "Start" }).click();
-    await expect(page.locator("button[lang=tl]").first()).toBeVisible();
-    await expectAccessible(page, testInfo, "speed-round-board");
-    await expect(page.getByRole("heading", { name: "Time’s up!" })).toBeVisible({ timeout: 90_000 });
-    await expectAccessible(page, testInfo, "speed-round-results");
-  });
+  for (const theme of THEMES)
+    test(`the speed round board and its results (${theme})`, async ({ page }, testInfo) => {
+      test.setTimeout(150_000);
+      const email = await signUpWithTheme(page, theme);
+      await finishSkill(email, "pagbati");
+      await page.goto("/practice/challenge");
+      await page.getByRole("button", { name: "Start" }).click();
+      await expect(page.locator("button[lang=tl]").first()).toBeVisible();
+      await expectAccessible(page, testInfo, `speed-round-board (${theme})`);
+      await expect(page.getByRole("heading", { name: "Time’s up!" })).toBeVisible({ timeout: 90_000 });
+      await expectAccessible(page, testInfo, `speed-round-results (${theme})`);
+    });
+
+  // The demo learner can't delete their account, so the form is scanned as a fresh learner, open.
+  for (const theme of THEMES)
+    test(`the profile with the delete-account form open (${theme})`, async ({ page }, testInfo) => {
+      await signUpWithTheme(page, theme);
+      await page.goto("/profile");
+      await page.getByText("Delete account", { exact: true }).click();
+      await expect(page.getByLabel(/Type DELETE/)).toBeVisible();
+      await expectAccessible(page, testInfo, `/profile delete form (${theme})`);
+    });
 
   test("spaced review caught-up screen", async ({ page }, testInfo) => {
     await logInAsDemo(page);
@@ -127,18 +173,20 @@ test.describe("accessibility", () => {
     await expectAccessible(page, testInfo, "spaced-review-caught-up");
   });
 
-  test("a lesson: exercise and feedback", async ({ page }, testInfo) => {
-    await signUpFreshLearner(page);
-    await page.getByRole("button", { name: /Pagbati/ }).click();
-    await page.getByRole("link", { name: "Start lesson" }).click();
-    await page.waitForURL("**/lesson/**");
-    await expect(page.locator("[data-exercise-id]")).toBeVisible();
-    await expectAccessible(page, testInfo, "lesson-exercise");
+  for (const theme of THEMES)
+    test(`a lesson: exercise and feedback (${theme})`, async ({ page }, testInfo) => {
+      const email = await signUpWithTheme(page, theme);
+      await page.reload();
+      await page.getByRole("button", { name: /Pagbati/ }).click();
+      await page.getByRole("link", { name: "Start lesson" }).click();
+      await page.waitForURL("**/lesson/**");
+      await expect(page.locator("[data-exercise-id]")).toBeVisible();
+      await expectAccessible(page, testInfo, `lesson-exercise (${theme})`);
 
-    await answerCurrent(page, { wrong: true });
-    await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
-    await expectAccessible(page, testInfo, "lesson-feedback");
-  });
+      await answerCurrent(page, { wrong: true });
+      await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+      await expectAccessible(page, testInfo, `lesson-feedback (${theme})`);
+    });
 
   test("onboarding, the placement test and its results", async ({ page }, testInfo) => {
     test.slow();
@@ -211,19 +259,20 @@ test.describe("accessibility", () => {
     test.beforeAll(createGrammarFixture);
     test.afterAll(removeGrammarFixture);
 
-    test("the grammar card", async ({ page }, testInfo) => {
-      await signUpFreshLearner(page);
-      await page.goto(`/lesson/${FIXTURE.lessonId}`);
-      await expect(page.getByRole("button", { name: "Got it — let's try" })).toBeVisible();
-      const lookup = page.getByRole("button", { name: "Look up Kumain", exact: true });
-      await expect(lookup).toBeVisible();
-      await expectAccessible(page, testInfo, "lesson-grammar-card");
-      await lookup.click();
-      const sheet = page.getByRole("dialog", { name: "Kumain", exact: true });
-      await expect(sheet.getByRole("table", { name: new RegExp(FIXTURE.verbRoot) })).toBeVisible();
-      await expectAccessible(page, testInfo, "lesson-verb-sheet");
-      await sheet.getByRole("button", { name: "Close", exact: true }).click();
-      await dismissGrammarCard(page);
-    });
+    for (const theme of THEMES)
+      test(`the grammar card (${theme})`, async ({ page }, testInfo) => {
+        await signUpWithTheme(page, theme);
+        await page.goto(`/lesson/${FIXTURE.lessonId}`);
+        await expect(page.getByRole("button", { name: "Got it — let's try" })).toBeVisible();
+        const lookup = page.getByRole("button", { name: "Look up Kumain", exact: true });
+        await expect(lookup).toBeVisible();
+        await expectAccessible(page, testInfo, `lesson-grammar-card (${theme})`);
+        await lookup.click();
+        const sheet = page.getByRole("dialog", { name: "Kumain", exact: true });
+        await expect(sheet.getByRole("table", { name: new RegExp(FIXTURE.verbRoot) })).toBeVisible();
+        await expectAccessible(page, testInfo, `lesson-verb-sheet (${theme})`);
+        await sheet.getByRole("button", { name: "Close", exact: true }).click();
+        await dismissGrammarCard(page);
+      });
   });
 });

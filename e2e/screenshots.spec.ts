@@ -144,4 +144,45 @@ test.describe("screenshots", () => {
     await expect(page.getByTestId("league-result")).toBeVisible();
     await shoot(page, testInfo.project.name, "04-league-result");
   });
+
+  // One dark-mode shot per key screen. The demo learner is shared, so its theme goes back to "system" afterwards.
+  test("dark theme", async ({ page }, testInfo) => {
+    const project = testInfo.project.name;
+    const demo = "demo@tagalingo.app";
+    await query(`update "User" set theme = 'dark' where email = $1`, [demo]);
+    try {
+      await logInAsDemo(page);
+      for (const [name, path] of [
+        ["30-dark-learn", "/learn"],
+        ["31-dark-skill", "/skills/pagbati"],
+        ["32-dark-leaderboard", "/leaderboard"],
+        ["33-dark-profile", "/profile"],
+        ["34-dark-shop", "/shop"],
+        ["35-dark-achievements", "/achievements"],
+        ["36-dark-chat", "/chat"],
+      ] as const) {
+        await page.goto(path);
+        await shoot(page, project, name);
+      }
+    } finally {
+      await query(`update "User" set theme = 'system' where email = $1`, [demo]);
+    }
+
+    // The lesson player and its feedback panel, as a fresh learner who chose dark.
+    await page.context().clearCookies();
+    const email = await signUpFreshLearner(page);
+    await query(`update "User" set theme = 'dark' where email = $1`, [email]);
+    await page.reload();
+    await page.getByRole("button", { name: /Pagbati/ }).click();
+    await page.getByRole("link", { name: "Start lesson" }).click();
+    await page.waitForURL("**/lesson/**");
+    await expect(page.locator("[data-exercise-id]")).toBeVisible();
+    await shoot(page, project, "37-dark-lesson");
+    await answerCurrent(page, { wrong: true });
+    await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+    await shoot(page, project, "38-dark-feedback");
+
+    await page.goto("/offline");
+    await shoot(page, project, "39-dark-offline");
+  });
 });
