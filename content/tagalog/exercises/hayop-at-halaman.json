@@ -530,7 +530,7 @@
         {
           "type": "type_translation",
           "payload": {
-            "prompt": "plant",
+            "prompt": "plant (a tree)",
             "answers": [
               "magtanim"
             ],

@@ -92,7 +92,7 @@
           "payload": {
             "options": [
               "lechon",
-              "malapit",
+              "mamaya",
               "kahapon"
             ],
             "sentence": "May ___ sa pista!",
@@ -417,6 +417,16 @@
                 "salamat",
                 "busog",
                 "na",
+                "ako"
+              ],
+              [
+                "busog",
+                "ako",
+                "salamat"
+              ],
+              [
+                "salamat",
+                "busog",
                 "ako"
               ]
             ],

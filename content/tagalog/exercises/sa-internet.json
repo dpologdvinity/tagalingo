@@ -146,7 +146,9 @@
               "working",
               "works",
               "is working",
-              "functioning"
+              "functioning",
+              "it works",
+              "it's working"
             ],
             "promptLang": "tl"
           },
