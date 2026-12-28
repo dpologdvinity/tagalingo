@@ -3175,10 +3175,10 @@ units:
       - slug: sa-paliparan
         title: Sa Paliparan
         emoji: "🛫"
-        description: Passports, tickets and flights
+        description: Passports, tickets and boarding
         lessons:
           - title: Passport and tickets
-            words: [paliparan, pasaporte, tiket, bagahe, maleta, lipad]
+            words: [paliparan, pasaporte, tiket, bagahe, maleta, pasahero]
             uses: [nasa-nasaan-saan]
           - title: Departures and arrivals
             words: [umalis, dumating, naantala, pila, biyahe]
@@ -3225,13 +3225,12 @@ units:
               pic: 🧳,
             }
           - {
-              tl: lipad,
-              en: flight,
+              tl: pasahero,
+              en: passenger,
+              accept: [passengers],
               pos: noun,
-              note: "Lipad means flying; ang lipad mo is your flight. Many people simply say flight.",
-              ex: ["Anong oras ang lipad mo?", "What time is your flight?"],
-              exAccept: ["What time's your flight?"],
-              pic: ✈️,
+              ex: ["Nasa eroplano na ang mga pasahero.", "The passengers are already on the plane."],
+              exAccept: ["The passengers are on the plane now.", "The passengers are already aboard the plane."],
             }
           - {
               tl: umalis,
@@ -3255,8 +3254,8 @@ units:
               accept: [delayed, got delayed],
               pos: verb,
               note: "In everyday speech many people say na-delay.",
-              ex: ["Naantala ang lipad namin.", "Our flight was delayed."],
-              exAccept: ["Our flight got delayed.", "Our flight is delayed."],
+              ex: ["Naantala ang eroplano.", "The plane was delayed."],
+              exAccept: ["The plane got delayed.", "The plane is delayed.", "The flight was delayed."],
             }
           - {
               tl: pila,
@@ -3275,7 +3274,7 @@ units:
               exAccept: ["How was your journey?"],
             }
         tips:
-          - "Paliparan comes from lipad (fly). On signs and in announcements you'll see the Tagalog words; in conversation many people just say airport and flight."
+          - "Paliparan comes from lipad (fly). In everyday speech many people just say airport, and flight rather than lipad."
           - "Umalis (leave) and dumating (arrive) are -um- verbs: aalis (will leave), darating (will arrive)."
           - "Ingat sa biyahe! (Have a safe trip!) is how Filipinos see someone off."
         dialogues:
@@ -3286,7 +3285,7 @@ units:
             wrong: [Mahilig ako sa musika., Malakas ang hangin.]
           - lesson: 2
             lines:
-              - [A, "Naantala ang lipad natin.", "Our flight is delayed."]
+              - [A, "Naantala ang eroplano natin.", "Our plane is delayed."]
               - [B, "Talaga? Anong oras tayo aalis?", "Really? What time are we leaving?"]
             wrong: [Kaarawan ni Lola sa Linggo., Hugasan mo ang kamay mo.]
         verbs:

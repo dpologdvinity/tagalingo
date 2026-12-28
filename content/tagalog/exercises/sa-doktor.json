@@ -86,12 +86,12 @@
           "payload": {
             "why": [
               null,
-              "Po adds respect, but it doesn't make a question.",
+              "Ay joins a subject to the description after it (Ikaw ay estudyante). It can't end a question.",
               "Ang goes before a noun, so it can't end the sentence."
             ],
             "options": [
               "ba",
-              "po",
+              "ay",
               "ang"
             ],
             "sentence": "Estudyante ka ___?",
@@ -108,8 +108,8 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "reseta",
-              "klinika",
+              "salamat",
+              "mabuti",
               "ubo"
             ],
             "sentence": "May ___ ka ba?",
