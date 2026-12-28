@@ -84,7 +84,8 @@ test.describe("page weight", () => {
       { label: "Leaderboard", path: "/leaderboard", budgetKb: 160, prepare: logInAsDemo },
       { label: "Studio", path: "/studio", budgetKb: 160, prepare: logInAsDemo },
       { label: "Grammar", path: "/grammar", budgetKb: 165, prepare: logInAsDemo },
-      { label: "Words", path: "/words", budgetKb: 999, prepare: logInAsDemo },
+      // Measured 152 KB (Words PR, demo learner); budget is that plus 15%.
+      { label: "Words", path: "/words", budgetKb: 175, prepare: logInAsDemo },
       { label: "Market role-play", path: "/chat?scene=market", budgetKb: 203, prepare: logInAsDemo },
       { label: "Market listening", path: "/chat?scene=market-listening", budgetKb: 205, prepare: logInAsDemo },
       { label: "Bus-stop listening", path: "/chat?scene=bus-stop-listening", budgetKb: 205, prepare: logInAsDemo },
