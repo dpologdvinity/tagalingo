@@ -4,6 +4,7 @@
  * skill that unlocks them.
  */
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LockIcon } from "@/components/icons";
 import { PatternEntry } from "@/components/pattern-entry";
 import { Button, ButtonLink, Card } from "@/components/ui";
@@ -19,7 +20,12 @@ export default async function GrammarPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-4xl">Grammar</h1>
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 className="font-display text-4xl">Grammar</h1>
+        <Link href="/words" className="font-bold text-lagoon hover:underline">
+          Your words
+        </Link>
+      </div>
 
       {patterns.length === 0 ? (
         <p className="rounded-3xl border-2 border-dashed border-line p-5 text-ink-soft">

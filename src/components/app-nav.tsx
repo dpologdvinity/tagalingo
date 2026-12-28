@@ -4,16 +4,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Route } from "next";
 import { Logo } from "./tala";
-import { BookIcon, ChatIcon, PathIcon, PencilIcon, TrophyIcon, UserIcon } from "./icons";
+import { BookIcon, ChatIcon, PathIcon, PencilIcon, StarIcon, TrophyIcon, UserIcon } from "./icons";
 
 type Item = { href: Route; label: string; icon: typeof PathIcon };
 
-function items(isReviewer: boolean): Item[] {
+/**
+ * `wide` adds the Words entry: the left rail has room for it, but a sixth tab would crowd the
+ * 390px bottom bar, so on mobile Words is reached from Grammar and Profile instead.
+ */
+function items(isReviewer: boolean, wide = false): Item[] {
   const base: Item[] = [
     { href: "/learn", label: "Learn", icon: PathIcon },
     { href: "/leaderboard", label: "League", icon: TrophyIcon },
     { href: "/chat", label: "Chat", icon: ChatIcon },
     { href: "/grammar", label: "Grammar", icon: BookIcon },
+    ...(wide ? [{ href: "/words" as const, label: "Words", icon: StarIcon }] : []),
     { href: "/profile", label: "Profile", icon: UserIcon },
   ];
   return isReviewer ? [...base, { href: "/studio", label: "Studio", icon: PencilIcon }] : base;
@@ -27,7 +32,7 @@ export function SideNav({ isReviewer }: { isReviewer: boolean }) {
         <Link href="/learn" className="mb-6 px-2" aria-label="Tagalingo home">
           <Logo />
         </Link>
-        {items(isReviewer).map(({ href, label, icon: Icon }) => {
+        {items(isReviewer, true).map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link

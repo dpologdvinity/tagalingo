@@ -151,6 +151,15 @@ export default async function ProfilePage() {
       </Card>
 
       <Card>
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-display text-2xl">Words</h2>
+          <Link href="/words" className="font-bold text-lagoon hover:underline">
+            See your words
+          </Link>
+        </div>
+      </Card>
+
+      <Card>
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <h2 className="font-display text-2xl">Achievements</h2>
           <Link href="/achievements" className="font-bold text-lagoon hover:underline">
