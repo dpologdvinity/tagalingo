@@ -74,7 +74,7 @@ async function populate(userId: string, email: string, other: string) {
       `generate:user:${userId}`,
       `challenge:start:${userId}`,
       `username:user:${userId}`,
-      `login:email:someone-else-${me.id}@test.local`,
+      `login:email:someone-else-${userId}@test.local`,
     ].map((key) => ({ key, count: 1, windowStart: new Date() })),
   });
   return cohort.id;
