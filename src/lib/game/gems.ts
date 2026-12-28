@@ -19,7 +19,8 @@ export type GemReason =
   | "STREAK_FREEZE"
   | "HEART_REFILL"
   | "ACHIEVEMENT"
-  | "LEAGUE";
+  | "LEAGUE"
+  | "XP_BOOST";
 
 /** Learner-facing label for each ledger reason (the shop's "Recent gems" list). */
 export const GEM_REASON_LABEL: Record<GemReason, string> = {
@@ -31,6 +32,7 @@ export const GEM_REASON_LABEL: Record<GemReason, string> = {
   HEART_REFILL: "Bought a heart refill",
   ACHIEVEMENT: "Achievement unlocked",
   LEAGUE: "League podium",
+  XP_BOOST: "Bought Double XP",
 };
 
 /** Tunable earning numbers. Pinned by a test so a change is deliberate. */

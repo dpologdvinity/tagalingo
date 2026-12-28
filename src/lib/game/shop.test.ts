@@ -7,8 +7,9 @@ describe("shop", () => {
     expect(SHOP_ITEMS).toEqual({
       streak_freeze: { price: 75, name: "Streak freeze", reason: "STREAK_FREEZE" },
       heart_refill: { price: 30, name: "Heart refill", reason: "HEART_REFILL" },
+      xp_boost: { price: 100, name: "Double XP", reason: "XP_BOOST" },
     });
-    expect(SHOP_ITEM_IDS).toEqual(["streak_freeze", "heart_refill"]);
+    expect(SHOP_ITEM_IDS).toEqual(["streak_freeze", "heart_refill", "xp_boost"]);
     expect(MAX_STREAK_FREEZES).toBe(2);
   });
 
@@ -60,5 +61,23 @@ describe("freezeCount", () => {
     expect(freezeCount(0)).toBe("0 streak freezes");
     expect(freezeCount(1)).toBe("1 streak freeze");
     expect(freezeCount(2)).toBe("2 streak freezes");
+  });
+});
+
+describe("xp_boost", () => {
+  it("refuses a second boost while one runs, before looking at the price", () => {
+    expect(canBuy("xp_boost", { gems: 0, streakFreezes: 0, hearts: MAX_HEARTS, boostActive: true })).toEqual({
+      ok: false,
+      reason: "boost_running",
+    });
+  });
+
+  it("sells a boost when none runs and the gems cover it", () => {
+    expect(canBuy("xp_boost", { gems: 100, streakFreezes: 0, hearts: MAX_HEARTS })).toEqual({ ok: true });
+    expect(canBuy("xp_boost", { gems: 60, streakFreezes: 0, hearts: MAX_HEARTS })).toEqual({
+      ok: false,
+      reason: "not_enough_gems",
+      missing: 40,
+    });
   });
 });
