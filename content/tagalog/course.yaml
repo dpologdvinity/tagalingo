@@ -6161,6 +6161,287 @@ units:
           - { root: gisa, en: sauté, affixes: [i] }
           - { root: laga, en: boil, affixes: [i] }
 
+  - slug: bahay-at-komunidad
+    title: Bahay at Komunidad
+    subtitle: Rent a place, get things fixed and get along with the barangay.
+    color: "#2F6A4F"
+    skills:
+      - slug: lipat-bahay
+        title: Lipat-bahay
+        emoji: "📦"
+        description: Renting, moving and repairs
+        lessons:
+          - title: Moving house
+            words: [lumipat, umupa, paupahan, may-ari, deposito, kontrata]
+            uses: [um-aspect]
+          - title: The tap is leaking
+            words: [gripo, tumutulo, barado, lababo, ayusin, tubero]
+            uses: [object-focus-in-i, commands-mo-paki]
+        words:
+          - {
+              tl: lumipat,
+              en: move,
+              accept: [moved, move house, moved house, move out, moved out],
+              pos: verb,
+              note: "From lipat. Lumipat kami means we moved house; lipat-bahay is the move itself.",
+              ex: ["Lumipat kami sa Maynila noong isang taon.", "We moved to Manila last year."],
+              exAccept: ["We moved to Manila a year ago."],
+            }
+          - {
+              tl: umupa,
+              en: rent,
+              accept: [rented, to rent, lease, leased],
+              pos: verb,
+              note: "From upa (rent, Unit 16): to rent a place from someone.",
+              ex: ["Umupa kami ng maliit na bahay.", "We rented a small house."],
+              exAccept: ["We rented a little house."],
+            }
+          - {
+              tl: paupahan,
+              en: place for rent,
+              accept: [rental, for rent, apartment for rent, room for rent, rental unit],
+              pos: noun,
+              note: "Signs say May paupahan, or simply For Rent.",
+              ex: ["May paupahan sa kanto.", "There's a place for rent on the corner."],
+              exAccept: ["There's a rental on the corner.", "There's a room for rent at the corner."],
+            }
+          - {
+              tl: may-ari,
+              en: owner,
+              accept: [landlord, landlady, owners],
+              pos: noun,
+              note: "Literally the one who has it. A landlady is also called kasera.",
+              ex: ["Siya ang may-ari ng bahay.", "She's the owner of the house."],
+              exAccept: ["He's the owner of the house.", "She owns the house.", "He owns the house."],
+            }
+          - {
+              tl: deposito,
+              en: deposit,
+              accept: [security deposit],
+              pos: noun,
+              note: "Renting often means one month's advance plus a deposit of one or two months.",
+              ex: ["Magkano ang deposito?", "How much is the deposit?"],
+            }
+          - {
+              tl: kontrata,
+              en: contract,
+              accept: [lease, agreement],
+              pos: noun,
+              ex: ["Pirmahan po ninyo ang kontrata.", "Please sign the contract."],
+              exAccept: ["Please sign the lease."],
+            }
+          - {
+              tl: gripo,
+              en: tap,
+              accept: [faucet],
+              pos: noun,
+              ex: ["Sira ang gripo sa kusina.", "The kitchen tap is broken."],
+              exAccept:
+                [
+                  "The tap in the kitchen is broken.",
+                  "The kitchen faucet is broken.",
+                  "The faucet in the kitchen is broken.",
+                ],
+              pic: "🚰",
+            }
+          - {
+              tl: tumutulo,
+              en: is leaking,
+              accept: [leaking, leaks, dripping, is dripping, drips],
+              pos: verb,
+              note: "From tulo (drip). Tumutulo ang bubong: the roof is leaking.",
+              ex: ["Tumutulo ang gripo.", "The tap is leaking."],
+              exAccept: ["The faucet is leaking.", "The tap is dripping.", "The faucet is dripping."],
+            }
+          - {
+              tl: barado,
+              en: clogged,
+              accept: [blocked, stopped up, clogged up],
+              pos: adjective,
+              ex: ["Barado ang banyo.", "The toilet is clogged."],
+              exAccept: ["The toilet is blocked.", "The bathroom is clogged."],
+            }
+          - {
+              tl: lababo,
+              en: sink,
+              accept: [kitchen sink],
+              pos: noun,
+              ex: ["Nasa lababo ang mga pinggan.", "The dishes are in the sink."],
+            }
+          - {
+              tl: ayusin,
+              en: fix,
+              accept: [repair, to fix, fix it, arrange],
+              pos: verb,
+              note: "From ayos (order). Ayos lang means it's okay.",
+              ex: ["Ayusin mo naman ang gripo.", "Could you fix the tap?"],
+              exAccept: ["Please fix the tap.", "Fix the faucet, please.", "Please fix the faucet."],
+            }
+          - {
+              tl: tubero,
+              en: plumber,
+              pos: noun,
+              ex: ["Tumawag tayo ng tubero.", "Let's call a plumber."],
+              exAccept: ["Let's call the plumber.", "Let's get a plumber."],
+            }
+        tips:
+          - "Renting usually means paying an advance and a deposit up front, then signing a kontrata with the may-ari."
+          - "Sira (broken, Unit 12) works for anything: Sira ang gripo, Sira ang ilaw. Tumutulo means it's leaking, and barado means it's clogged."
+          - "To ask for a repair politely, add po and ninyo, or use paki-: Ayusin po ninyo ang gripo. Pakiayos po ang lababo."
+          - "Moving house often means borrowing a jeep or a truck and help from relatives and friends."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Saan kayo lumipat?", "Where did you move to?"]
+              - [B, "Umupa kami ng bahay sa Pasig.", "We rented a house in Pasig."]
+            wrong: [Hiwain mo ang sibuyas., Masarap ang isda sa suka.]
+          - lesson: 2
+            lines:
+              - [A, "Ano ang sira?", "What's broken?"]
+              - [B, "Tumutulo po ang gripo sa kusina.", "The tap in the kitchen is leaking."]
+            wrong: [Mahal ang karne ngayon., Bumalik kami sa Palawan.]
+        verbs:
+          - { root: lipat, en: move, affixes: [um] }
+          - { root: upa, en: rent, affixes: [um] }
+          - { root: tulo, en: drip, affixes: [um] }
+          - { root: ayos, en: fix, affixes: [in] }
+
+      - slug: sa-barangay
+        title: Sa Barangay
+        emoji: "🏘️"
+        description: Neighbours, the barangay and garbage day
+        lessons:
+          - title: The barangay hall
+            words: [barangay, kapitan, tanod, kalye, paalala, reklamo]
+            uses: [ba-questions]
+          - title: Garbage day
+            words: [trak, Martes, Miyerkules, Huwebes, nabubulok, ihiwalay]
+            uses: [object-focus-in-i]
+        words:
+          - {
+              tl: barangay,
+              en: barangay,
+              accept: [neighbourhood, neighborhood, village, district],
+              pos: noun,
+              note: "The smallest unit of local government; every address has one. The barangay hall handles clearances and small disputes.",
+              ex: ["Malaki ang barangay namin.", "Our barangay is big."],
+              exAccept: ["Our neighbourhood is big.", "Our neighborhood is big."],
+            }
+          - {
+              tl: kapitan,
+              en: barangay captain,
+              accept: [captain, village chief],
+              pos: noun,
+              note: "The elected head of the barangay, addressed as Kapitan or Kap.",
+              ex: ["Kilala ng lahat ang kapitan.", "Everyone knows the barangay captain."],
+              exAccept: ["Everybody knows the captain.", "Everyone knows the captain."],
+            }
+          - {
+              tl: tanod,
+              en: barangay watchman,
+              accept: [tanod, watchman, village watchman, barangay tanod],
+              pos: noun,
+              note: "Barangay volunteers who patrol at night and keep the peace.",
+              ex: ["Tumawag kami ng tanod.", "We called a tanod."],
+              exAccept: ["We called the tanod.", "We called a barangay watchman."],
+            }
+          - {
+              tl: kalye,
+              en: street,
+              accept: [streets],
+              pos: noun,
+              note: "Also daan.",
+              ex: ["Maingay ang kalye namin.", "Our street is noisy."],
+            }
+          - {
+              tl: paalala,
+              en: reminder,
+              accept: [notice, reminders, warning],
+              pos: noun,
+              note: "Public signs often start with PAALALA, a reminder to everyone.",
+              ex: ["May paalala ang barangay.", "The barangay has put out a notice."],
+              exAccept: ["There's a notice from the barangay.", "The barangay has a reminder."],
+            }
+          - {
+              tl: reklamo,
+              en: complaint,
+              accept: [complaints],
+              pos: noun,
+              note: "Magreklamo is to complain. Noise complaints often go first to the barangay.",
+              ex: ["Ano ang reklamo nila?", "What's their complaint?"],
+              exAccept: ["What are they complaining about?", "What is their complaint?"],
+            }
+          - {
+              tl: trak,
+              en: truck,
+              accept: [lorry, trucks],
+              pos: noun,
+              note: "Trak ng basura is the garbage truck.",
+              ex: ["Sumakay kami sa trak ni Tito.", "We rode in Uncle's truck."],
+              exAccept: ["We rode on Uncle's truck.", "We got a ride in Uncle's truck."],
+              pic: "🚚",
+            }
+          - { tl: Martes, en: Tuesday, pos: noun, ex: ["Sa Martes ang pulong.", "The meeting is on Tuesday."] }
+          - {
+              tl: Miyerkules,
+              en: Wednesday,
+              pos: noun,
+              ex: ["Walang pasok sa Miyerkules.", "There's no work on Wednesday."],
+              exAccept: ["There's no school on Wednesday.", "We have Wednesday off."],
+            }
+          - {
+              tl: Huwebes,
+              en: Thursday,
+              pos: noun,
+              ex: ["Huwebes ngayon.", "Today is Thursday."],
+              exAccept: ["It's Thursday today."],
+            }
+          - {
+              tl: nabubulok,
+              en: biodegradable,
+              accept: [rots, rotting, is rotting, compostable, decomposes],
+              pos: verb,
+              note: "From bulok (rotten): literally “rots”. Bins are labelled nabubulok and di-nabubulok (not biodegradable).",
+              ex: ["Nabubulok ang gulay at prutas.", "Vegetables and fruit are biodegradable."],
+              exAccept: ["Vegetables and fruit rot.", "Fruit and vegetables are biodegradable."],
+            }
+          - {
+              tl: ihiwalay,
+              en: separate,
+              accept: [sort, segregate, set apart, keep apart],
+              pos: verb,
+              note: "From hiwalay (separate, Unit 5). Barangays ask everyone to sort their garbage.",
+              ex:
+                [
+                  "Ihiwalay mo ang nabubulok sa hindi nabubulok.",
+                  "Separate the biodegradable from the non-biodegradable.",
+                ],
+              exAccept:
+                [
+                  "Keep the biodegradable apart from the non-biodegradable.",
+                  "Sort the biodegradable from the non-biodegradable.",
+                ],
+            }
+        tips:
+          - "The barangay is the smallest unit of government. The kapitan leads it, and the tanod keep watch at night."
+          - "Garbage is sorted into nabubulok (biodegradable, like vegetable scraps) and di-nabubulok (not biodegradable, like plastic). The trak ng basura comes on set days."
+          - "The week runs Lunes, Martes, Miyerkules, Huwebes, Biyernes, Sabado, Linggo. Tuwing Martes means every Tuesday."
+          - "Public notices start with PAALALA (reminder) or BAWAL (not allowed): Bawal magtapon ng basura dito (No littering here)."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Nasaan po ang kapitan?", "Where's the barangay captain?"]
+              - [B, "Nasa pulong pa po siya.", "He's still in a meeting."]
+            wrong: [Igisa mo ang bawang at sibuyas., Umupa kami ng maliit na bahay.]
+          - lesson: 2
+            lines:
+              - [A, "Anong araw ang trak ng basura?", "What day does the garbage truck come?"]
+              - [B, "Tuwing Martes at Huwebes po.", "Every Tuesday and Thursday."]
+            wrong: [Hilaw pa ang manok., Barado ang lababo.]
+        verbs:
+          - { root: bulok, en: rot, affixes: [ma] }
+          - { root: hiwalay, en: separate, affixes: [i] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read

@@ -1,0 +1,515 @@
+{
+  "skill": "lipat-bahay",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Moving house",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "may-ari",
+            "options": [
+              "contract",
+              "place for rent",
+              "owner",
+              "deposit"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "kontrata",
+            "options": [
+              "rent",
+              "contract",
+              "deposit",
+              "owner"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "move",
+                "tl": "lumipat"
+              },
+              {
+                "en": "rent",
+                "tl": "umupa"
+              },
+              {
+                "en": "place for rent",
+                "tl": "paupahan"
+              },
+              {
+                "en": "deposit",
+                "tl": "deposito"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "contemplated",
+            "root": "lipat",
+            "affix": "um",
+            "answers": [
+              "lilipat"
+            ],
+            "mistakes": [
+              {
+                "why": "Lumipat is the past (moved), but this is next month.",
+                "answer": "lumipat"
+              },
+              {
+                "why": "Lumilipat is the present (is moving). Next month needs the future: lilipat.",
+                "answer": "lumilipat"
+              }
+            ],
+            "sentence": "___ kami sa Cebu sa susunod na buwan.",
+            "translation": "We'll move to Cebu next month."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "deposito",
+              "kontrata",
+              "may-ari"
+            ],
+            "sentence": "Kilala mo ba ang ___ ng paupahan?",
+            "answerIndex": 2,
+            "translation": "Do you know the owner of the rental?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "umupa",
+              "kami",
+              "ng",
+              "bahay",
+              "malapit",
+              "sa",
+              "paaralan"
+            ],
+            "prompt": "We rented a house near the school.",
+            "promptLang": "en",
+            "distractors": [
+              "ang",
+              "lumipat",
+              "tayo"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "deposito",
+            "answers": [
+              "deposit",
+              "security deposit",
+              "the deposit",
+              "a deposit"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Where did you move to?",
+                "tl": "Saan kayo lumipat?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Masarap ang isda sa suka.",
+              "Umupa kami ng bahay sa Pasig.",
+              "Hiwain mo ang sibuyas."
+            ],
+            "replyEn": "We rented a house in Pasig.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "there's",
+              "a",
+              "place",
+              "for",
+              "rent",
+              "near",
+              "the",
+              "market"
+            ],
+            "prompt": "May paupahan malapit sa palengke.",
+            "promptLang": "tl",
+            "distractors": [
+              "far",
+              "from",
+              "owner"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Magkano po ang deposito at upa?",
+            "translation": "How much are the deposit and the rent?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Lumipat kami noong isang taon.",
+            "options": [
+              "We moved last year.",
+              "We'll move next year.",
+              "We rented a house last year."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "kontrata",
+              "deposito",
+              "paupahan"
+            ],
+            "sentence": "Nakatira kami sa ___ malapit sa kanto.",
+            "answerIndex": 2,
+            "translation": "We live in a rental near the corner."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "owner",
+            "answers": [
+              "may-ari"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "The tap is leaking",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "tubero",
+            "options": [
+              "plumber",
+              "tap",
+              "sink",
+              "clogged"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "lababo",
+            "options": [
+              "tap",
+              "plumber",
+              "fix",
+              "sink"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "tap",
+                "tl": "gripo"
+              },
+              {
+                "en": "clogged",
+                "tl": "barado"
+              },
+              {
+                "en": "fix",
+                "tl": "ayusin"
+              },
+              {
+                "en": "is leaking",
+                "tl": "tumutulo"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ang already marks the tap, the thing in focus. The doer of inayos takes ng: ng tubero.",
+              "Si is for names. Tubero is a job, so the doer takes ng.",
+              null
+            ],
+            "options": [
+              "ang",
+              "si",
+              "ng"
+            ],
+            "sentence": "Inayos ___ tubero ang gripo.",
+            "answerIndex": 2,
+            "translation": "The plumber fixed the tap."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Payat",
+              "Barado",
+              "Masarap"
+            ],
+            "sentence": "___ ang lababo. Tumawag tayo ng tubero.",
+            "answerIndex": 1,
+            "translation": "The sink is clogged. Let's call a plumber."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "sira",
+              "ang",
+              "gripo",
+              "sa",
+              "banyo"
+            ],
+            "prompt": "The bathroom tap is broken.",
+            "promptLang": "en",
+            "distractors": [
+              "barado",
+              "kusina",
+              "kami"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "barado",
+            "answers": [
+              "clogged",
+              "blocked",
+              "stopped up",
+              "clogged up",
+              "blocked up"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What's broken?",
+                "tl": "Ano ang sira?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Tumutulo po ang gripo sa kusina.",
+              "Mahal ang karne ngayon.",
+              "Bumalik kami sa Palawan."
+            ],
+            "replyEn": "The tap in the kitchen is leaking.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "we",
+              "called",
+              "a",
+              "plumber",
+              "yesterday"
+            ],
+            "prompt": "Tumawag kami ng tubero kahapon.",
+            "alternates": [
+              [
+                "yesterday",
+                "we",
+                "called",
+                "a",
+                "plumber"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "will",
+              "tomorrow",
+              "sink"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Pakiayos po ang lababo.",
+            "translation": "Please fix the sink."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Barado ang lababo sa banyo.",
+            "options": [
+              "The bathroom tap is leaking.",
+              "The kitchen sink is clean.",
+              "The bathroom sink is clogged."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "gripo",
+              "tubero",
+              "lababo"
+            ],
+            "sentence": "Tumawag tayo ng ___. Sira ang gripo.",
+            "answerIndex": 1,
+            "translation": "Let's call a plumber. The tap is broken."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "fix",
+            "answers": [
+              "ayusin"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
