@@ -13,7 +13,7 @@ export type ResilientOptions = {
   retries?: number;
   backoffMs?: number;
   /**
-   * Called when an attempt timed out, before the next one starts. Next.js runs server actions one at a
+   * Called whenever an attempt timed out, including the last one (so the Retry button's call is not queued either). Next.js runs server actions one at a
    * time, so an action that never answers would queue the retry behind it; the caller uses this hook to
    * abandon the stalled one (the lesson player dispatches a navigation, which preempts it).
    */
