@@ -24,6 +24,8 @@ export const RATE_LIMITS = {
   profileReport: { limit: 10, windowSeconds: 24 * 60 * 60 },
   /** Speed-round starts per learner: a round lasts a minute, so an honest learner stays far below this. */
   challengeStart: { limit: 30, windowSeconds: 60 * 60 },
+  // One test-out try per unit per hour, so the jump-ahead test can't be brute-forced by retrying.
+  testOut: { limit: 1, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, Rule>;
 
 /** Record one attempt against `bucket` (null when none exists) at `now`. */
@@ -77,6 +79,7 @@ export const followKey = (userId: string) => `follow:user:${userId}`;
 export const userSearchKey = (userId: string) => `search:user:${userId}`;
 export const connectionsKey = (userId: string) => `connections:user:${userId}`;
 export const usernameChangeKey = (userId: string) => `username:user:${userId}`;
+export const testOutKey = (userId: string, unitId: string) => `testout:${userId}:${unitId}`;
 export const profileReportKey = (userId: string) => `report:user:${userId}`;
 
 /** "N minute(s)", rounded up with a one-minute floor. */

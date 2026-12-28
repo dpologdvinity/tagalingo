@@ -18,6 +18,7 @@
  *   - following        Follow rows where the learner is the follower
  *   - challengeBest    the best score (pairs matched) of any accepted speed round
  *   - boosts           XpBoostGrant rows: Double XP boosts bought or earned from quests (a grant that extends a running boost counts)
+ *   - crownedUnits     UnitCrown rows: units whose checkpoint the learner passed
  *
  * A tier is "reached" when its stat is at or above the threshold. Reaching it is recorded once as an
  * `AchievementUnlock` row and pays its gems once, keyed by `achievementCreditKey`, so a stat that later
@@ -43,6 +44,7 @@ export type AchievementStats = {
   following: number;
   challengeBest: number;
   boosts: number;
+  crownedUnits: number;
 };
 
 export type AchievementKey =
@@ -60,7 +62,8 @@ export type AchievementKey =
   | "league_climber"
   | "friendly"
   | "speedster"
-  | "overdrive";
+  | "overdrive"
+  | "unit_champion";
 
 /** One rung: reach `at` on the stat to earn `gems`. */
 export type AchievementTier = { at: number; gems: number };
@@ -271,6 +274,19 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
       { at: 1, gems: 5 },
       { at: 5, gems: 15 },
       { at: 20, gems: 40 },
+    ],
+  },
+  {
+    key: "unit_champion",
+    title: "Unit Champion",
+    tagalog: "Kampeon ng aralin",
+    stat: "crownedUnits",
+    goal: (n) => `Pass the checkpoint of ${plural(n, "unit")}`,
+    // The course has eight units; the top rung leaves two spare, so it survives a unit being cut.
+    tiers: [
+      { at: 1, gems: 10 },
+      { at: 3, gems: 25 },
+      { at: 6, gems: 60 },
     ],
   },
 ];

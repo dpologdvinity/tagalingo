@@ -30,6 +30,7 @@ const zero: AchievementStats = {
   following: 0,
   challengeBest: 0,
   boosts: 0,
+  crownedUnits: 0,
 };
 
 const find = (stats: AchievementStats, key: string) => achievementProgress(stats).find((p) => p.key === key)!;
@@ -52,6 +53,7 @@ describe("catalogue", () => {
       ["friendly", [1, 5, 10]],
       ["speedster", [10, 20, 30]],
       ["overdrive", [1, 5, 20]],
+      ["unit_champion", [1, 3, 6]],
     ]);
   });
 
@@ -90,6 +92,10 @@ describe("catalogue against the shipped course", () => {
   it("never asks for more pairs than a human round allows, with a wide margin", () => {
     const ceiling = Math.floor((CHALLENGE.defaultSeconds * 1000) / CHALLENGE.minMsPerPair);
     expect(top("speedster")).toBeLessThanOrEqual(ceiling / 2);
+  });
+
+  it("never asks for more crowned units than the course has", () => {
+    expect(top("unit_champion")).toBeLessThanOrEqual(course.units.length);
   });
 
   it("never asks for a league tier above Diamond", () => {
