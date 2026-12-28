@@ -62,6 +62,7 @@ describe("optional keys", () => {
       ...prod,
       CHAT_TUTOR: "gpt",
       CONTENT_GENERATOR: "x",
+      EXPLAINER: "always",
       HEART_REFILL_MINUTES: "soon",
       CHALLENGE_SECONDS: "9",
       DEMO_CAN_REVIEW: "maybe",
@@ -72,9 +73,11 @@ describe("optional keys", () => {
       "CHAT_TUTOR",
       "CONTENT_GENERATOR",
       "DEMO_CAN_REVIEW",
+      "EXPLAINER",
       "HEART_REFILL_MINUTES",
     ]);
-    expect(JSON.stringify(r.warnings)).not.toMatch(/gpt|soon|maybe/);
+    expect(JSON.stringify(r.warnings)).not.toMatch(/gpt|soon|maybe|always/);
+    expect(r.ok && r.env.EXPLAINER).toBeUndefined();
     expect(r.ok && r.env.CHAT_TUTOR).toBeUndefined();
     expect(r.ok && r.env.HEART_REFILL_MINUTES).toBe(30);
     expect(r.ok && r.env.CHALLENGE_SECONDS).toBe(60);
