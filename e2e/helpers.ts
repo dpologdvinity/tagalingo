@@ -238,12 +238,15 @@ export async function seedLeagueWeek(opts: {
       opts.tier,
       cohortId,
     ]);
-    await query(`insert into "XpEvent" (id, "userId", amount, reason, "createdAt") values ($1, $2, $3, 'lesson', $4)`, [
-      randomUUID(),
-      m.id,
-      m.xp,
-      at,
-    ]);
+    await query(
+      `insert into "XpEvent" (id, "userId", amount, reason, "createdAt") values ($1, $2, $3, 'lesson', ($4::timestamptz at time zone 'UTC'))`,
+      [
+        randomUUID(),
+        m.id,
+        m.xp,
+        at.toISOString(), // the column has no zone: pass UTC explicitly, not the test machine's local time
+      ],
+    );
   }
   return { week };
 }
