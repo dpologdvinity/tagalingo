@@ -406,7 +406,7 @@ Speed-round XP counts toward the daily goal and the league but never extends a s
 **Request:** a first-run flow, a placement test, unit checkpoints and a way to jump ahead.
 
 **What shipped:** `/onboarding` (reason, daily goal, new or find-my-level, skippable), `/placement`
-(adaptive, 15 questions), `/checkpoint/<unit>` (15 questions, 80% crowns the unit, 20 gems once),
+(adaptive, 23 questions since Units 9–12; 15 before), `/checkpoint/<unit>` (15 questions, 80% crowns the unit, 20 gems once),
 `/test-out/<unit>` behind "Jump here?" on locked units, trophies on the path, the **Unit Champion**
 achievement (1, 2 and 3 crowned units; 10/20/40 gems; tiers are added as units ship) and a demo with Unit 1 crowned.
 
@@ -422,7 +422,7 @@ achievement (1, 2 and 3 crowned units; 10/20/40 gems; tiers are added as units s
   back, only the next question. Placement picks each question from the answers so far, so its
   `exerciseIds` grows as it goes; a checkpoint snapshots 15 spread over the unit's skills.
 - **The staircase** starts in Unit 1, stays in a unit until it has two right answers, then steps up; a wrong answer steps
-  down. It ends after 15 questions (a perfect run over all eight planned units needs 14). A unit is known with at
+  down. It ends after 23 questions (a perfect run over all twelve units needs 22; it was 15 for eight units). A unit is known with at
   least two right answers and more right than wrong, so one lucky guess never counts, and the known units must
   be unbroken from Unit 1 (a lucky guess in Unit 6 cannot skip Units 3 to 5). It is capped so the learner always
   starts in a real unit. Units without approved exercises are not levels yet.

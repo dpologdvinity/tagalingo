@@ -4,6 +4,7 @@
  * by asking twice in a row.
  */
 import { expect, test } from "@playwright/test";
+import { PLACEMENT_LENGTH } from "../src/lib/game/assessment";
 import { finishUnit, logInAsDemo, playTest, query, signUpFreshLearner } from "./helpers";
 
 type UserRow = {
@@ -77,7 +78,7 @@ test.describe("placement", () => {
     await page.waitForURL("**/placement");
     await page.getByRole("button", { name: "Start the test" }).click();
 
-    expect(await playTest(page)).toBe(15);
+    expect(await playTest(page)).toBe(PLACEMENT_LENGTH);
     const heading = page.getByRole("heading", { name: /You placed into Unit/ });
     await expect(heading).toBeVisible();
     const unit = Number(/Unit (\d+)/.exec((await heading.textContent()) ?? "")?.[1]);
@@ -102,7 +103,7 @@ test.describe("placement", () => {
     const email = await signUpFreshLearner(page);
     await page.goto("/placement");
     await page.getByRole("button", { name: "Start the test" }).click();
-    expect(await playTest(page, { wrongFrom: 0 })).toBe(15);
+    expect(await playTest(page, { wrongFrom: 0 })).toBe(PLACEMENT_LENGTH);
     await expect(page.getByRole("heading", { name: "You placed into Unit 1" })).toBeVisible();
     const [{ n }] = await query<{ n: string }>(
       `select count(*) n from "LessonProgress" p join "User" u on u.id = p."userId" where u.email = $1`,

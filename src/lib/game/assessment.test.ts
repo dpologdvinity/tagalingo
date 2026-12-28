@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { loadCourseFile } from "@/lib/content/course";
+import { COURSE_FILE } from "@/lib/content/paths";
 import { rng, shuffle } from "@/lib/random";
 import {
   CHECKPOINT_LENGTH,
@@ -52,8 +54,12 @@ describe("placedUnits", () => {
   it("never places past the last unit, even after a perfect run", () => {
     expect(placedUnits(simulate(8, 8), 8)).toBe(7);
   });
-  it("fits a perfect run over every unit in the test length", () => {
-    expect(PLACEMENT_LENGTH).toBeGreaterThanOrEqual(PLACEMENT_RIGHT_TO_KNOW * 7);
+  it("fits a perfect run over every unit of the shipped course in the test length, with a slip to spare", () => {
+    const units = loadCourseFile(COURSE_FILE).units.length;
+    // Every unit but the last needs PLACEMENT_RIGHT_TO_KNOW right answers before the run can move on.
+    expect(PLACEMENT_LENGTH).toBeGreaterThanOrEqual(PLACEMENT_RIGHT_TO_KNOW * (units - 1) + 1);
+    const perfect = simulate(units, units);
+    expect(Math.max(...perfect.map((a) => a.level))).toBe(units - 1);
   });
   it("does not count a unit from one right answer", () => {
     expect(placedUnits(at(0, true), 8)).toBe(0);
