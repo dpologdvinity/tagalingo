@@ -528,7 +528,7 @@
         {
           "type": "type_translation",
           "payload": {
-            "prompt": "separate (not together)",
+            "prompt": "separate",
             "answers": [
               "hiwalay"
             ],
