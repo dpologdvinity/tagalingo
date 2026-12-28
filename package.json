@@ -25,6 +25,7 @@
     "content:load": "tsx scripts/load-content.ts",
     "grammar:draft": "tsx scripts/draft-verbs.ts",
     "content:check": "tsx scripts/content-report.ts",
+    "icons": "node scripts/generate-icons.mjs",
     "postinstall": "prisma generate",
     "setup": "npm run db:up && prisma migrate deploy && prisma db seed",
     "test:integration": "vitest run --config vitest.integration.config.ts",
