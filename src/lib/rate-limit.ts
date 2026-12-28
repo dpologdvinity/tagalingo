@@ -19,6 +19,7 @@ export const RATE_LIMITS = {
   // Social actions, per signed-in learner. Follow counts unfollows too, so toggling cannot be used to spam.
   follow: { limit: 60, windowSeconds: 60 * 60 },
   userSearch: { limit: 60, windowSeconds: 10 * 60 },
+  connections: { limit: 120, windowSeconds: 10 * 60 },
   usernameChange: { limit: 5, windowSeconds: 24 * 60 * 60 },
   profileReport: { limit: 10, windowSeconds: 24 * 60 * 60 },
 } as const satisfies Record<string, Rule>;
@@ -72,6 +73,7 @@ export const signupIpKey = (ip: string) => `signup:ip:${ip}`;
 export const generateDraftsKey = (userId: string) => `generate:user:${userId}`;
 export const followKey = (userId: string) => `follow:user:${userId}`;
 export const userSearchKey = (userId: string) => `search:user:${userId}`;
+export const connectionsKey = (userId: string) => `connections:user:${userId}`;
 export const usernameChangeKey = (userId: string) => `username:user:${userId}`;
 export const profileReportKey = (userId: string) => `report:user:${userId}`;
 

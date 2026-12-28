@@ -5,8 +5,8 @@
  */
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
+import { validateUsername } from "@/lib/social/username";
 import { RATE_LIMITS } from "@/lib/rate-limit";
-import { weekKeyStart } from "@/lib/game/league";
 import {
   checkUsernameChange,
   followUser,
@@ -127,8 +127,39 @@ describe("private profiles", () => {
     const profile = await getProfile(pub.id, target.username!);
     expect(profile?.stats?.followers).toBe(1);
     const list = await listConnections(pub.id, target.username!, "followers");
-    expect(list?.page.rows.map((r) => r.username)).toEqual([pub.username]);
+    expect(list && "page" in list && list.page.rows.map((r) => r.username)).toEqual([pub.username]);
     expect(await listConnections(pub.id, priv.username!, "following")).toBeNull();
+  });
+
+  it("meters other people's lists, never your own", async () => {
+    const [viewer, other] = [await makeUser("cn"), await makeUser("co")];
+    for (let i = 0; i < RATE_LIMITS.connections.limit; i++)
+      await listConnections(viewer.id, other.username!, "followers");
+    expect(await listConnections(viewer.id, other.username!, "followers")).toMatchObject({
+      limited: expect.stringMatching(/Too many attempts/),
+    });
+    expect(await listConnections(viewer.id, viewer.username!, "following")).toMatchObject({ isMe: true });
+  });
+
+  it("stops paging at the cap", async () => {
+    const tag = `cp${Date.now().toString(36).slice(-5)}`;
+    const viewer = await makeUser(`${tag}v`);
+    const target = await makeUser(`${tag}t`);
+    const rows = Array.from({ length: 110 }, (_, i) => ({
+      email: `${tag}${i}@t.local`,
+      name: "P",
+      passwordHash: "x",
+      username: `${tag}x${i}`,
+    }));
+    await db.user.createMany({ data: rows });
+    const ids = (await db.user.findMany({ where: { username: { startsWith: `${tag}x` } }, select: { id: true } })).map(
+      (u) => u.id,
+    );
+    await db.follow.createMany({ data: ids.map((followerId) => ({ followerId, followeeId: target.id })) });
+    const deep = await listConnections(viewer.id, target.username!, "followers", 99);
+    expect(deep && "page" in deep && [deep.page.rows.length, deep.page.hasMore]).toEqual([20, false]);
+    const search = await searchLearners(viewer.id, `${tag}x`, 99);
+    expect(search.ok && [search.page.rows.length, search.page.hasMore]).toEqual([20, false]);
   });
 
   it("returns null for an unknown username", async () => {
@@ -204,7 +235,6 @@ describe("search", () => {
 });
 
 describe("friends leaderboard", () => {
-  const thisWeek = () => new Date(Math.max(weekKeyStart(new Date().toISOString().slice(0, 10)).getTime(), 0));
   const earn = (userId: string, amount: number, at = new Date()) =>
     db.xpEvent.create({ data: { userId, amount, reason: "lesson", createdAt: at } });
 
@@ -232,7 +262,6 @@ describe("friends leaderboard", () => {
       [b.id, 3, 10],
     ]);
     expect(board.rows.find((r) => r.isMe)?.userId).toBe(me.id);
-    expect(thisWeek().getTime()).toBeLessThanOrEqual(now.getTime());
   });
 
   it("shows a learner with no friends and no XP alone at 0", async () => {
@@ -310,6 +339,28 @@ describe("usernames and reports", () => {
     const u = await makeUser("ua");
     for (let i = 0; i < RATE_LIMITS.usernameChange.limit + 2; i++)
       expect(await checkUsernameChange(u.id, u.username, u.username!)).toMatchObject({ ok: true });
+  });
+
+  it("lets a learner keep a handle today's rules would refuse, so other settings still save", async () => {
+    const u = await makeUser("ud", { username: `gago_${Date.now().toString(36).slice(-5)}` });
+    expect(await checkUsernameChange(u.id, u.username, u.username!)).toEqual({ ok: true, username: u.username });
+  });
+
+  it("reports a taken handle without spending the change allowance", async () => {
+    const [u, other] = [await makeUser("ue"), await makeUser("uf")];
+    for (let i = 0; i < RATE_LIMITS.usernameChange.limit + 2; i++)
+      expect(await checkUsernameChange(u.id, u.username, other.username!)).toMatchObject({
+        ok: false,
+        error: expect.stringMatching(/taken/),
+      });
+    expect(await checkUsernameChange(u.id, u.username, `free_${Date.now().toString(36).slice(-6)}`)).toMatchObject({
+      ok: true,
+    });
+  });
+
+  it("always generates a handle that passes validation", async () => {
+    for (const name of ["Josh", "Naz", "Ash"])
+      expect(validateUsername(await pickAvailableUsername(name)).ok).toBe(true);
   });
 
   it("rate-limits real changes and rejects invalid or reserved handles without spending the allowance", async () => {

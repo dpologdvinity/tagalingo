@@ -104,6 +104,7 @@ describe("limitMessage and keys", () => {
     expect(RATE_LIMITS.generateDrafts).toEqual({ limit: 20, windowSeconds: 3600 });
     expect(RATE_LIMITS.follow).toEqual({ limit: 60, windowSeconds: 3600 });
     expect(RATE_LIMITS.userSearch).toEqual({ limit: 60, windowSeconds: 600 });
+    expect(RATE_LIMITS.connections).toEqual({ limit: 120, windowSeconds: 600 });
     expect(RATE_LIMITS.usernameChange).toEqual({ limit: 5, windowSeconds: 86_400 });
     expect(RATE_LIMITS.profileReport).toEqual({ limit: 10, windowSeconds: 86_400 });
   });

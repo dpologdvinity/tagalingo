@@ -8,7 +8,7 @@ import Link from "next/link";
 import { CopyLink } from "@/components/copy-link";
 import { PersonList } from "@/components/person-row";
 import { Avatar, Button, Card } from "@/components/ui";
-import { MIN_SEARCH_CHARS, countFollowing, getFeed, searchLearners, searchTerm } from "@/server/social";
+import { MIN_SEARCH_CHARS, clampPage, countFollowing, getFeed, searchLearners, searchTerm } from "@/server/social";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Friends" };
@@ -19,7 +19,7 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
   const user = await requireUser();
   const { q: qParam, page: pageParam } = await searchParams;
   const q = typeof qParam === "string" ? qParam : "";
-  const page = Math.max(0, Number.parseInt(String(pageParam ?? "0"), 10) || 0);
+  const page = clampPage(Number.parseInt(String(pageParam ?? "0"), 10));
   const searching = searchTerm(q) !== null;
   const [search, feed, following] = await Promise.all([
     searching ? searchLearners(user.id, q, page) : null,
