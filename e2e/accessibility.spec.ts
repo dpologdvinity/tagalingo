@@ -20,6 +20,7 @@ import {
   query,
   signUpFreshLearner,
 } from "./helpers";
+import { stubPushApi } from "./push-stub";
 
 const THEMES = ["light", "dark"] as const;
 type ThemeName = (typeof THEMES)[number];
@@ -164,6 +165,20 @@ test.describe("accessibility", () => {
       await page.getByText("Delete account", { exact: true }).click();
       await expect(page.getByLabel(/Type DELETE/)).toBeVisible();
       await expectAccessible(page, testInfo, `/profile delete form (${theme})`);
+    });
+
+  // Headless Chromium has no notifications, so the reminder switch is scanned with the push API stubbed: switched on,
+  // with a changed time showing the "Save time" button.
+  for (const theme of THEMES)
+    test(`the profile with daily reminders on (${theme})`, async ({ page }, testInfo) => {
+      await stubPushApi(page, { permission: "granted" });
+      await signUpWithTheme(page, theme);
+      await page.goto("/profile");
+      await page.getByRole("switch", { name: "Daily reminder" }).click();
+      await expect(page.getByText("Reminders are on.")).toBeVisible();
+      await page.getByLabel("Reminder time").fill("07:30");
+      await expect(page.getByRole("button", { name: "Save time" })).toBeVisible();
+      await expectAccessible(page, testInfo, `/profile reminders (${theme})`);
     });
 
   test("spaced review caught-up screen", async ({ page }, testInfo) => {
