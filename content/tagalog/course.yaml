@@ -844,7 +844,7 @@ units:
         description: Introducing yourself
         lessons:
           - title: What's your name?
-            words: [pangalan, taga, saan, ba, taon]
+            words: [pangalan, taga, saan, ba, taon, ano]
             teaches: [ba-questions, taga]
             uses: [nasa-nasaan-saan]
           - title: Nice to meet you
@@ -890,6 +890,14 @@ units:
               note: "Ilang taon ka na? literally asks how many years you are.",
               ex: ["Ilang taon ka na?", "How old are you?"],
               exAccept: ["How old are you now?"],
+            }
+          - {
+              tl: ano,
+              en: what,
+              pos: pronoun,
+              note: "Ano ang …? asks what something is: Ano ang pangalan mo? Before a noun it takes the linker: Anong oras na? (What time is it?)",
+              ex: ["Ano ito?", "What is this?"],
+              exAccept: ["What's this?"],
             }
           - {
               tl: trabaho,
