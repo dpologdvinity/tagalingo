@@ -298,10 +298,17 @@ fly postgres create --name tagalingo-db --region sin --vm-size shared-cpu-1x \
   --initial-cluster-size 1 --volume-size 1
 fly postgres attach tagalingo-db --app tagalingo          # sets the DATABASE_URL secret
 openssl rand -base64 32 | fly secrets set AUTH_SECRET="$(cat)" --app tagalingo
-fly deploy --ha=false --build-arg APP_VERSION=$(git rev-parse --short HEAD)  # release_command runs prisma migrate deploy
+fly deploy --ha=false --build-arg APP_VERSION=$(git rev-parse --short HEAD)  # release_command: migrate deploy, then content:load
 fly machine start --app tagalingo   # the machine must be running; auto-stop stops it when idle
 fly ssh console --app tagalingo -C "npm run db:seed"      # once: course content + demo account
 ```
+
+Every deploy's release command runs `prisma migrate deploy` and then `npm run content:load`. The load
+is idempotent and keeps learner history, reviews and ids (an unchanged release changes nothing; the
+first load after the `Word.lessonOrder` migration fills that column, which the Words page and
+Wordsmith need). A release the loader rejects (for example a changed lesson title at an existing
+position) fails the deploy before any new machine starts, so fix `course.yaml` and redeploy. Run
+`fly ssh console -C "npm run db:seed"` only on a new database: it wipes the one it runs on.
 
 `fly postgres attach` prints the connection string once; do not paste it anywhere. Unmanaged
 Postgres was chosen for cost.

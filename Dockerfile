@@ -35,10 +35,12 @@ COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 # Read at runtime (course.yaml, verb tables) and by the seed.
 COPY --from=build /app/content ./content
-# Migrations (release_command) and seed (`fly ssh console -C "npm run db:seed"`).
+# Migrations and content load (release_command) and seed (`fly ssh console -C "npm run db:seed"`).
 COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/prisma.config.ts /app/package.json /app/tsconfig.json ./
 COPY --from=build /app/src ./src
+# `content:load` (release_command) runs scripts/load-content.ts.
+COPY --from=build /app/scripts ./scripts
 USER node
 EXPOSE 3000
 # Build id reported by /api/health: `fly deploy --build-arg APP_VERSION=$(git rev-parse --short HEAD)`.
