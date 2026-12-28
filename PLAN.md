@@ -346,7 +346,7 @@ CSS confetti; a "Sound effects" setting. Each tier pays gems once through the le
 
 **Decisions:** progress is derived from existing rows, not counted (see `ARCHITECTURE.md`); streak
 achievements use the longest streak so a broken streak keeps its badge; "words learned" counts the
-words of skills whose lessons are all finished (Wordsmith and Grammarian top tiers sit below what the course holds, checked by a test); page loads never write; an unlock is never revoked; the first completion or claim back-fills
+words whose introducing lesson is finished (Wordsmith and Grammarian top tiers sit below what the course holds, checked by a test); page loads never write; an unlock is never revoked; the first completion or claim back-fills
 all earned tiers uncapped, because each is a one-time payout of something already done and the whole
 catalogue pays 1,130 gems; Wildfire's 7, 30 and 100-day tiers deliberately stack with the streak milestones; achievement gems are outside the daily lesson-gem cap; sounds are
 generated in the browser, never played before a user gesture, and confetti is hidden under
@@ -385,10 +385,11 @@ promoted). Two achievements: **Barkada Champion** (wins, 1/3/10) and **Climber**
 **Request:** a place to see every word learned and how well it is known, and to practise the weak
 ones. The owner delegated the design.
 
-**Decisions:** "learned" means the words of any skill with a finished lesson, because words belong to
-skills rather than lessons (this is broader than the Wordsmith achievement, which needs whole skills).
-Strength is derived from existing answers, not stored: no new table, one column
-(`LessonAttempt.weakWords`, migration `20261227140000_weak_words_practice`). Sorting and search run in
+**Decisions:** "learned" means the lesson that introduces the word is finished, stored as
+`Word.lessonOrder`; the Words page and the Wordsmith achievement share that one rule. Strength is
+derived from existing answers, not stored, and an exercise credits only the Tagalog it tests (never
+distractors or English). Schema: `LessonAttempt.weakWords` (migration `20261228130000_weak_words_practice`)
+and `Word.lessonOrder` (`20261228140000_word_lesson_order`). Sorting and search run in
 the browser over the whole list, shown 50 rows at a time. Words is a side-rail item and a link from
 Grammar and Profile, not a sixth bottom tab, because six tabs crowd a 390px bar. Weak-word practice
 needs at least one weak word with an exercise; otherwise the button is disabled with a reason.
