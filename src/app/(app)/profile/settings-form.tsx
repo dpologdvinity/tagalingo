@@ -1,5 +1,5 @@
 "use client";
-/** Settings form: name, daily goal (radio cards), timezone and sound effects. */
+/** Settings form: name, username, profile privacy, daily goal (radio cards), timezone and sound effects. */
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { updateSettingsAction } from "@/app/actions/settings";
@@ -17,6 +17,8 @@ function Save() {
 
 export function SettingsForm(props: {
   name: string;
+  username: string | null;
+  profilePrivate: boolean;
   dailyGoalXp: number;
   timezone: string;
   timezones: string[];
@@ -29,6 +31,41 @@ export function SettingsForm(props: {
       <label className="block">
         <span className="mb-1 block font-bold">Name</span>
         <input name="name" defaultValue={props.name} maxLength={40} required className={field} />
+      </label>
+
+      <label className="block">
+        <span className="mb-1 block font-bold">Username</span>
+        <span id="username-hint" className="mb-2 block text-sm text-ink-soft">
+          3 to 20 letters, numbers or underscores. It is the link friends use to find you.
+        </span>
+        <input
+          name="username"
+          defaultValue={props.username ?? ""}
+          minLength={3}
+          maxLength={20}
+          pattern="[A-Za-z0-9_]+"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          aria-describedby="username-hint"
+          className={field}
+        />
+      </label>
+
+      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-line px-4 py-3 has-[:checked]:border-lagoon-bright has-[:checked]:bg-lagoon-soft">
+        <input
+          type="checkbox"
+          name="profilePrivate"
+          defaultChecked={props.profilePrivate}
+          className="mt-1 size-4 accent-lagoon"
+        />
+        <span>
+          <span className="block font-bold">Private profile</span>
+          <span className="text-sm text-ink-soft">
+            Others see only your name and username. You are left out of search, follower lists, friends leagues and
+            activity feeds, and nobody can follow you.
+          </span>
+        </span>
       </label>
 
       <fieldset>

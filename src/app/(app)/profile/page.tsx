@@ -118,11 +118,23 @@ export default async function ProfilePage() {
         <Avatar name={user.name} hue={user.avatarHue} size={72} />
         <div className="min-w-0">
           <h1 className="truncate font-display text-4xl">{user.name}</h1>
+          {user.username && <p className="truncate text-ink-soft">@{user.username}</p>}
           <p className="text-ink-soft">
             Learning since {user.createdAt.toLocaleDateString("en", { month: "long", year: "numeric" })}
           </p>
         </div>
       </header>
+
+      {user.username && (
+        <p className="flex gap-6 font-bold text-lagoon">
+          <Link href={`/u/${user.username}`} className="hover:underline">
+            View public profile
+          </Link>
+          <Link href="/friends" className="hover:underline">
+            Find friends
+          </Link>
+        </p>
+      )}
 
       <dl className="grid grid-cols-2 gap-3">
         {tiles.map(({ icon: Icon, color, value, label }) => (
@@ -177,6 +189,8 @@ export default async function ProfilePage() {
         <h2 className="mb-4 font-display text-2xl">Settings</h2>
         <SettingsForm
           name={user.name}
+          username={user.username}
+          profilePrivate={user.profilePrivate}
           dailyGoalXp={user.dailyGoalXp}
           timezone={user.timezone}
           timezones={timezones}

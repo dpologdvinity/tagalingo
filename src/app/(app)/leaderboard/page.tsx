@@ -9,6 +9,7 @@ import { TrophyIcon } from "@/components/icons";
 import { tierName } from "@/lib/game/league";
 import { getLeagueView, type LeagueRow, type LeagueView } from "@/server/league";
 import { getWeeklyLeaderboard } from "@/server/leaderboard";
+import { getFriendsBoard } from "@/server/social";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Barkada League" };
@@ -82,7 +83,7 @@ function CohortList({ league }: { league: LeagueView }) {
   );
 }
 
-function Tabs({ board }: { board: "league" | "all" }) {
+function Tabs({ board }: { board: "league" | "friends" | "all" }) {
   const link = (active: boolean) =>
     `rounded-2xl px-4 py-2 font-bold ${active ? "bg-lagoon-soft text-lagoon" : "text-ink-soft hover:bg-seaglass"}`;
   return (
@@ -93,6 +94,13 @@ function Tabs({ board }: { board: "league" | "all" }) {
         aria-current={board === "league" ? "page" : undefined}
       >
         My league
+      </Link>
+      <Link
+        href="/leaderboard?board=friends"
+        className={link(board === "friends")}
+        aria-current={board === "friends" ? "page" : undefined}
+      >
+        Friends
       </Link>
       <Link
         href="/leaderboard?board=all"
@@ -108,7 +116,39 @@ function Tabs({ board }: { board: "league" | "all" }) {
 export default async function LeaderboardPage({ searchParams }: PageProps<"/leaderboard">) {
   const user = await requireUser();
   const { board: boardParam } = await searchParams;
-  const board = boardParam === "all" ? "all" : "league";
+  const board = boardParam === "all" ? "all" : boardParam === "friends" ? "friends" : "league";
+
+  if (board === "friends") {
+    const friends = await getFriendsBoard(user.id);
+    return (
+      <div className="space-y-6">
+        <header className="flex items-center gap-4">
+          <TrophyIcon size={56} className="text-mango" />
+          <div>
+            <h1 className="font-display text-4xl">Barkada League</h1>
+            <p className="text-ink-soft">
+              You and the learners you follow, by XP since Monday. It resets in {timeUntil(friends.resetsAt)}.
+            </p>
+          </div>
+        </header>
+        <Tabs board="friends" />
+        {friends.following === 0 && (
+          <p className="rounded-3xl border-2 border-dashed border-line p-8 text-center text-ink-soft">
+            You aren’t following anyone yet.{" "}
+            <Link href="/friends" className="font-bold text-lagoon hover:underline">
+              Find friends
+            </Link>{" "}
+            to race them here.
+          </p>
+        )}
+        <ol aria-label="Friends this week" className="space-y-1 rounded-3xl border-2 border-line bg-surface p-2 sm:p-3">
+          {friends.rows.map((r) => (
+            <LeagueRowItem key={r.userId} row={{ ...r, zone: "stay" }} />
+          ))}
+        </ol>
+      </div>
+    );
+  }
 
   if (board === "all") {
     const all = await getWeeklyLeaderboard(user.id);
