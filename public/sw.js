@@ -1,5 +1,5 @@
 /*
- * Tagalingo service worker: an offline fallback, nothing more.
+ * Tagalingo service worker: an offline fallback and daily-reminder notifications, nothing more.
  *
  *  - Versioned per build: the page registers /sw.js?v=<build id>, so every deploy is a new worker URL. The new worker
  *    installs, takes over at once, and deletes every cache that isn't its own, so nothing piles up across deploys.
@@ -11,6 +11,9 @@
  *  - Build files under /_next/static/ are fingerprinted and never change, so they are cached after first use.
  *  - Everything else (API routes, sign-in, server actions, lesson answers, text-to-speech) is not touched:
  *    the worker only handles same-origin GET requests, and only for the two cases above.
+ *  - Push: a daily reminder from the server (`lib/reminders/run.ts`) arrives as JSON { title, body, url, tag } and
+ *    is shown as a notification. Nothing from it is stored. Clicking it focuses an open Tagalingo window on the
+ *    reminder's page (/learn), or opens one. Only same-origin paths are followed.
  */
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
 const CACHE = `tagalingo-${VERSION}`;
@@ -75,4 +78,49 @@ self.addEventListener("fetch", (event) => {
       })(),
     );
   }
+});
+
+/** A same-origin path from a push payload, or /learn: a payload must never send the learner to another site. */
+const reminderPath = (value) =>
+  typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : "/learn";
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    // Not JSON: fall back to the generic reminder below rather than dropping it (browsers penalise silent pushes).
+  }
+  const title = typeof data.title === "string" && data.title ? data.title : "Tagalingo";
+  const body = typeof data.body === "string" && data.body ? data.body : "Time for a Tagalog lesson.";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: "/icons/icon-192.png",
+      // One reminder at a time: a newer one replaces an unread one instead of stacking.
+      tag: typeof data.tag === "string" && data.tag ? data.tag : "daily-reminder",
+      data: { url: reminderPath(data.url) },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(reminderPath(event.notification.data?.url), self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+      if (open) {
+        try {
+          // navigate() only works on a window this worker controls; otherwise open a fresh one below.
+          await (await open.navigate(target))?.focus();
+          return;
+        } catch {
+          // Fall through.
+        }
+      }
+      await self.clients.openWindow(target);
+    })(),
+  );
 });
