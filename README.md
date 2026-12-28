@@ -55,7 +55,7 @@ morphology engine, and every verb table is reviewed by hand before a drill may u
 
 Grammar is taught and drilled, not only noted. 15 patterns (po and opo, the pronouns, ng objects,
 linkers, nasa/nasaan/saan, ba-questions, how um- and mag- verbs change with aspect and more) each
-have a short card, and 44 verb tables list each verb's forms by aspect.
+have a short card, and 64 verb tables list each verb's forms by aspect.
 
 - **Grammar cards in lessons:** the lesson that teaches a pattern opens its first drill with a
   card: the rule, a table and examples. It isn't graded and costs no hearts. You see each card
