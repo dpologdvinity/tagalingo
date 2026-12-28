@@ -29,7 +29,8 @@
     "postinstall": "prisma generate",
     "setup": "npm run db:up && prisma migrate deploy && prisma db seed",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "user:make-reviewer": "tsx scripts/make-reviewer.ts"
+    "user:make-reviewer": "tsx scripts/make-reviewer.ts",
+    "reminders:send": "tsx scripts/send-reminders.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
