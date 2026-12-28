@@ -74,7 +74,7 @@ async function populate(userId: string, email: string, other: string) {
       `generate:user:${userId}`,
       `challenge:start:${userId}`,
       `username:user:${userId}`,
-      `login:email:someone-else@test.local`,
+      `login:email:someone-else-${me.id}@test.local`,
     ].map((key) => ({ key, count: 1, windowStart: new Date() })),
   });
   return cohort.id;
@@ -119,7 +119,7 @@ describe("deleteAccount", () => {
     expect(kept[0].reporterId).toBeNull();
     expect((await db.exercise.findUniqueOrThrow({ where: { id: exerciseId } })).reviewedById).toBeNull();
     // Another learner's rate-limit row is untouched, and the open cohort lost one seat.
-    expect(await db.rateLimitBucket.count({ where: { key: "login:email:someone-else@test.local" } })).toBe(1);
+    expect(await db.rateLimitBucket.count({ where: { key: `login:email:someone-else-${me.id}@test.local` } })).toBe(1);
     expect((await db.leagueCohort.findUniqueOrThrow({ where: { id: cohortId } })).size).toBe(1);
     expect(await db.user.findUnique({ where: { id: other.id } })).not.toBeNull();
   });

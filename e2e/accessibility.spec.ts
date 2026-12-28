@@ -175,8 +175,7 @@ test.describe("accessibility", () => {
 
   for (const theme of THEMES)
     test(`a lesson: exercise and feedback (${theme})`, async ({ page }, testInfo) => {
-      const email = await signUpWithTheme(page, theme);
-      await page.reload();
+      await signUpWithTheme(page, theme);
       await page.getByRole("button", { name: /Pagbati/ }).click();
       await page.getByRole("link", { name: "Start lesson" }).click();
       await page.waitForURL("**/lesson/**");
