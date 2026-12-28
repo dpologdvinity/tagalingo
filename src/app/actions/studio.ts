@@ -86,10 +86,10 @@ export async function reviewExerciseAction(exerciseId: string, status: string, n
     const user = await reviewer();
     const next = statusSchema.parse(status);
     const row = await db.exercise.findUniqueOrThrow({ where: { id: exerciseId } });
-    if (row.status === "RETIRED") return { ok: false, message: RETIRED_EXERCISE };
     if (next === "APPROVED") parseExercise(row.type as ExerciseType, row.payload); // never approve invalid content
-    await db.exercise.update({
-      where: { id: exerciseId },
+    // The status condition is in the write itself, so a content:load retiring the row meanwhile wins.
+    const { count } = await db.exercise.updateMany({
+      where: { id: exerciseId, status: { not: "RETIRED" } },
       data: {
         status: next,
         reviewedById: user.id,
@@ -97,6 +97,7 @@ export async function reviewExerciseAction(exerciseId: string, status: string, n
         reviewNote: note?.trim() ? note.trim().slice(0, 500) : row.reviewNote,
       },
     });
+    if (!count) return { ok: false, message: RETIRED_EXERCISE };
     revalidateContent(await skillPathFor(exerciseId));
     return {
       ok: true,
@@ -120,16 +121,16 @@ export async function saveExerciseAction(exerciseId: string, payloadJson: string
       return { ok: false, message: "That isn’t valid JSON. Check for a missing comma or quote." };
     }
     const row = await db.exercise.findUniqueOrThrow({ where: { id: exerciseId } });
-    if (row.status === "RETIRED") return { ok: false, message: RETIRED_EXERCISE };
     const parsed = parseExercise(row.type as ExerciseType, payload);
-    await db.exercise.update({
-      where: { id: exerciseId },
+    const { count } = await db.exercise.updateMany({
+      where: { id: exerciseId, status: { not: "RETIRED" } },
       data: {
         payload: parsed.payload,
         reviewedById: user.id,
         reviewedAt: new Date(),
       },
     });
+    if (!count) return { ok: false, message: RETIRED_EXERCISE };
     revalidateContent(await skillPathFor(exerciseId));
     return { ok: true, message: "Saved." };
   } catch (e) {
