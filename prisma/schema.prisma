@@ -290,6 +290,9 @@ model LessonAttempt {
   completedAt DateTime?
   mistakes    Int             @default(0)
   xpAwarded   Int             @default(0)
+  /// The `LessonResult` returned when a lesson or practice attempt completed, replayed if the client
+  /// retries completion after a dropped response (so XP is never awarded twice).
+  result      Json?
   /// Set for PRACTICE attempts scoped to one grammar pattern.
   patternId   String?
   pattern     GrammarPattern? @relation(fields: [patternId], references: [id], onDelete: Cascade)
@@ -319,8 +322,14 @@ model AttemptAnswer {
   exercise   Exercise      @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
   correct    Boolean
   answer     Json
+  /// Client-generated key of one "Check" press. A retry after a dropped response carries the same key,
+  /// so the server returns `feedback` instead of grading (and charging a heart for) the answer twice.
+  requestId  String?
+  /// The feedback returned for `requestId`, replayed on a retry.
+  feedback   Json?
   createdAt  DateTime      @default(now())
 
+  @@unique([attemptId, requestId])
   @@index([attemptId])
 }
 

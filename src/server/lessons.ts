@@ -363,6 +363,7 @@ export async function gradeInTx(
   answer: unknown,
   now: Date,
   scope: GradeScope,
+  requestId?: string,
 ): Promise<AnswerFeedback> {
   const attempt = await tx.lessonAttempt.findFirst({ where: { id: attemptId, userId }, include: { user: true } });
   if (!attempt || attempt.status !== "IN_PROGRESS" || TEST_KINDS.has(attempt.kind) !== (scope === "test"))
@@ -397,7 +398,10 @@ export async function gradeInTx(
   const isTest = TEST_KINDS.has(attempt.kind);
   if (isTest && earlier.length > 0) throw new LessonError("invalid", "That question was already answered");
   const first = earlier.every((a) => gradeAnswer(parsed, a.answer).skipped === true);
-  await tx.attemptAnswer.create({ data: { attemptId, exerciseId, correct: result.correct, answer: answer ?? {} } });
+  const saved = await tx.attemptAnswer.create({
+    data: { attemptId, exerciseId, correct: result.correct, answer: answer ?? {}, requestId },
+    select: { id: true },
+  });
   if (first && !result.skipped && !isTest) {
     await recordPatternAnswer(
       tx,
@@ -426,7 +430,7 @@ export async function gradeInTx(
       }
     }
   }
-  return {
+  const feedback: AnswerFeedback = {
     correct: result.correct,
     correctAnswer: result.correctAnswer,
     typo: !!result.typo,
@@ -437,19 +441,35 @@ export async function gradeInTx(
     explanation: result.explanation ?? null,
     wrongCells: result.wrongCells ?? null,
   };
+  // Keep the feedback so a retry of this request (the response was lost) can replay it.
+  if (requestId) await tx.attemptAnswer.update({ where: { id: saved.id }, data: { feedback } });
+  return feedback;
 }
 
-/** Grade one answer of a lesson or practice attempt. Test attempts are refused (see `GradeScope`). */
+/**
+ * Grade one answer of a lesson or practice attempt. Test attempts are refused (see `GradeScope`).
+ * `requestId` makes the call idempotent: the client sends the same id when it retries a request whose
+ * response it never saw, and gets the original feedback back (even if that answer ended the attempt)
+ * instead of a second grade, heart or mistake.
+ */
 export async function submitAnswer(
   userId: string,
   attemptId: string,
   exerciseId: string,
   answer: unknown,
   now = new Date(),
+  requestId?: string,
 ): Promise<AnswerFeedback> {
   return db.$transaction(async (tx) => {
     await lockLearner(tx, userId);
-    return gradeInTx(tx, userId, attemptId, exerciseId, answer, now, "lesson");
+    if (requestId) {
+      const seen = await tx.attemptAnswer.findFirst({
+        where: { attemptId, requestId, exerciseId, attempt: { userId } },
+        select: { feedback: true },
+      });
+      if (seen?.feedback) return seen.feedback as AnswerFeedback;
+    }
+    return gradeInTx(tx, userId, attemptId, exerciseId, answer, now, "lesson", requestId);
   });
 }
 
@@ -483,9 +503,12 @@ export type LessonResult = {
 };
 
 export async function completeAttempt(userId: string, attemptId: string, now = new Date()): Promise<LessonResult> {
-  const result: LessonResult = await db.$transaction(async (tx) => {
+  const { value: result } = await db.$transaction(async (tx): Promise<{ replayed: boolean; value: LessonResult }> => {
     await lockLearner(tx, userId);
     const attempt = await tx.lessonAttempt.findFirst({ where: { id: attemptId, userId }, include: { user: true } });
+    // A retry after a lost response: hand back the result stored when it first completed (no second award).
+    if (attempt?.status === "COMPLETED" && attempt.result)
+      return { replayed: true, value: attempt.result as LessonResult };
     if (!attempt || attempt.status !== "IN_PROGRESS")
       throw new LessonError("not_in_progress", "This lesson attempt is over");
     if (TEST_KINDS.has(attempt.kind)) throw new LessonError("invalid", "Tests are finished from the test screen");
@@ -612,7 +635,7 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
     const balance = unlocks.balance;
 
     const before = activity.xp - earned;
-    return {
+    const fresh: LessonResult = {
       kind: isLesson ? "LESSON" : "PRACTICE",
       xp,
       boostBonus: bonus,
@@ -633,6 +656,9 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
       questsReady: await countQuestsReady(tx, updated, now),
       achievements: unlocks.unlocked,
     };
+    // Stored so a retry whose response was lost replays this result instead of awarding again.
+    await tx.lessonAttempt.update({ where: { id: attemptId }, data: { result: fresh } });
+    return { replayed: false, value: fresh };
   });
   // The first XP of a league week seats the learner in a cohort. It is its own transaction after the
   // lesson committed, so a failure here never loses the lesson; the next page load joins instead.

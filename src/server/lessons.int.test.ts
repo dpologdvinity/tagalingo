@@ -203,10 +203,47 @@ describe("lesson loop", () => {
 
   it("awards XP only once even if completion is submitted twice", async () => {
     const [first] = await firstLessons();
-    const { attemptId } = await playPerfect(first.id);
-    await expect(completeAttempt(user.id, attemptId)).rejects.toMatchObject({ code: "not_in_progress" });
+    const { attemptId, result } = await playPerfect(first.id);
+    // A retry after a dropped response gets the stored result back instead of an error or a second award.
+    expect(await completeAttempt(user.id, attemptId)).toEqual(result);
     expect((await db.user.findUniqueOrThrow({ where: { id: user.id } })).totalXp).toBe(20);
     expect(await db.xpEvent.count({ where: { userId: user.id } })).toBe(1);
+  });
+
+  it("replays a completion only to its owner", async () => {
+    const [first] = await firstLessons();
+    const { attemptId } = await playPerfect(first.id);
+    const other = await db.user.create({
+      data: { email: `other${Date.now()}@test.local`, name: "Other", passwordHash: "x", timezone: "Asia/Manila" },
+    });
+    await expect(completeAttempt(other.id, attemptId)).rejects.toMatchObject({ code: "not_in_progress" });
+  });
+
+  it("grades a retried answer once: same request id replays the feedback and charges one heart", async () => {
+    const [first] = await firstLessons();
+    const { attemptId } = await startAttempt(user, first.id);
+    const target = (await lessonExercises(first.id)).find((e) => e.ex.type !== "match_pairs")!;
+    const wrong = wrongAnswer(target.ex);
+    const a = await submitAnswer(user.id, attemptId, target.id, wrong, new Date(), "req-1");
+    const b = await submitAnswer(user.id, attemptId, target.id, wrong, new Date(), "req-1");
+    expect(b).toEqual(a);
+    expect(a).toMatchObject({ correct: false, hearts: 4 });
+    expect(await db.attemptAnswer.count({ where: { attemptId } })).toBe(1);
+    expect((await db.user.findUniqueOrThrow({ where: { id: user.id } })).hearts).toBe(4);
+    expect((await db.lessonAttempt.findUniqueOrThrow({ where: { id: attemptId } })).mistakes).toBe(1);
+    // A new request id is a new try and is graded again.
+    await submitAnswer(user.id, attemptId, target.id, wrong, new Date(), "req-2");
+    expect(await db.attemptAnswer.count({ where: { attemptId } })).toBe(2);
+  });
+
+  it("replays the feedback of the answer that failed the attempt", async () => {
+    const [first] = await firstLessons();
+    await db.user.update({ where: { id: user.id }, data: { hearts: 1 } });
+    const { attemptId } = await startAttempt(user, first.id);
+    const target = (await lessonExercises(first.id)).find((e) => e.ex.type !== "match_pairs")!;
+    const a = await submitAnswer(user.id, attemptId, target.id, wrongAnswer(target.ex), new Date(), "req-1");
+    expect(a.outOfHearts).toBe(true);
+    expect(await submitAnswer(user.id, attemptId, target.id, wrongAnswer(target.ex), new Date(), "req-1")).toEqual(a);
   });
 
   it("fails the attempt when the last heart is lost and blocks new lessons", async () => {
@@ -803,10 +840,10 @@ describe("gems", () => {
       completeAttempt(user.id, attemptId),
       completeAttempt(user.id, attemptId),
     ]);
-    expect(settled.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    const rejected = settled.filter((r): r is PromiseRejectedResult => r.status === "rejected");
-    expect(rejected).toHaveLength(1);
-    expect(rejected[0].reason).toMatchObject({ code: "not_in_progress" });
+    // The second call replays the first one's stored result; nothing is paid twice.
+    const results = settled.map((r) => (r.status === "fulfilled" ? r.value : null));
+    expect(results.every((r) => r !== null)).toBe(true);
+    expect(results[1]).toEqual(results[0]);
     expect(await gemsOf()).toBe(GEM_RULES.lesson + GEM_RULES.perfect);
     await expectLedgerConsistent(user.id);
   });
