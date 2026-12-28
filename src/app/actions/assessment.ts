@@ -2,7 +2,8 @@
 /**
  * Server actions for the placement test, unit checkpoints and test-outs (`src/server/assessment.ts`).
  * Like the lesson actions they validate input, re-check the session and return a typed result.
- * An answer's verdict is never returned: `answerTestAction` sends only the next question.
+ * An answer's verdict is never returned: `answerTestAction` sends only the next question. (A placement's
+ * next question, and the point where it ends, do depend on the answers.)
  */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";

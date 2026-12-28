@@ -115,7 +115,11 @@ export function TestPlayer({ request, intro }: { request: TestRequest; intro: Te
         >
           <CloseIcon />
         </button>
-        {total > 0 && (
+        {total > 0 && request.kind === "placement" && (
+          // Placement stops early, so a count out of the cap would promise questions that may never come.
+          <span className="flex-1 text-right font-bold text-ink-soft">Question {answered + 1}</span>
+        )}
+        {total > 0 && request.kind !== "placement" && (
           <>
             <div
               className="h-4 flex-1 overflow-hidden rounded-full bg-line"
