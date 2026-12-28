@@ -12,8 +12,9 @@
  *  - Everything else (API routes, sign-in, server actions, lesson answers, text-to-speech) is not touched:
  *    the worker only handles same-origin GET requests, and only for the two cases above.
  *  - Push: a daily reminder from the server (`lib/reminders/run.ts`) arrives as JSON { title, body, url, tag } and
- *    is shown as a notification. Nothing from it is stored. Clicking it focuses an open Tagalingo window on the
- *    reminder's page (/learn), or opens one. Only same-origin paths are followed.
+ *    is shown as a notification. Nothing from it is stored. Clicking it focuses a Tagalingo window already on the
+ *    path or in a lesson, else brings an open one to the reminder's page (/learn), else opens one. Only same-origin
+ *    paths are followed.
  */
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
 const CACHE = `tagalingo-${VERSION}`;
@@ -121,11 +122,20 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+      const ours = windows.filter((client) => new URL(client.url).origin === self.location.origin);
+      // A window already on the path or in a lesson is only focused: navigating would throw away a lesson in progress.
+      const learning = ours.find((client) => /^\/(learn|lesson|practice)(\/|$)/.test(new URL(client.url).pathname));
+      if (learning) {
+        await learning.focus();
+        return;
+      }
+      const open = ours[0];
       if (open) {
         try {
+          // Focus first (permission to focus from a click is short-lived), then go to the reminder's page.
           // navigate() only works on a window this worker controls; otherwise open a fresh one below.
-          await (await open.navigate(target))?.focus();
+          await open.focus();
+          await open.navigate(target);
           return;
         } catch {
           // Fall through.

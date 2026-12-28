@@ -10,7 +10,9 @@ import { describe, expect, it, vi } from "vitest";
 
 type Listener = (event: Record<string, unknown>) => void;
 
-function loadWorker({ windows = [] as { url: string; navigate: ReturnType<typeof vi.fn> }[] } = {}) {
+type FakeWindow = { url: string; navigate: ReturnType<typeof vi.fn>; focus?: ReturnType<typeof vi.fn> };
+
+function loadWorker({ windows = [] as FakeWindow[] } = {}) {
   const listeners = new Map<string, Listener>();
   const showNotification = vi.fn(async () => undefined);
   const openWindow = vi.fn(async () => null);
@@ -85,21 +87,39 @@ describe("service worker notification click", () => {
     expect(sw.openWindow).toHaveBeenCalledWith("https://tagalingo.example/learn");
   });
 
-  it("brings an open window to the reminder's page instead", async () => {
-    const focus = vi.fn(async () => undefined);
-    const navigate = vi.fn(async () => ({ focus }));
-    const sw = loadWorker({ windows: [{ url: "https://tagalingo.example/profile", navigate }] });
+  it("brings an open window to the reminder's page instead, focusing it first", async () => {
+    const order: string[] = [];
+    const focus = vi.fn(async () => void order.push("focus"));
+    const navigate = vi.fn(async () => void order.push("navigate"));
+    const sw = loadWorker({ windows: [{ url: "https://tagalingo.example/profile", navigate, focus }] });
     await sw.dispatch("notificationclick", click("/learn"));
     expect(navigate).toHaveBeenCalledWith("https://tagalingo.example/learn");
-    expect(focus).toHaveBeenCalled();
+    // Focus first: the browser's permission to focus from a click is short-lived.
+    expect(order).toEqual(["focus", "navigate"]);
     expect(sw.openWindow).not.toHaveBeenCalled();
+  });
+
+  it("only focuses a window already on the path or in a lesson, so a lesson in progress isn't lost", async () => {
+    for (const url of ["https://tagalingo.example/learn", "https://tagalingo.example/lesson/abc"]) {
+      const focus = vi.fn(async () => undefined);
+      const navigate = vi.fn(async () => undefined);
+      const other = { url: "https://tagalingo.example/profile", navigate: vi.fn(), focus: vi.fn() };
+      const sw = loadWorker({ windows: [other, { url, navigate, focus }] });
+      await sw.dispatch("notificationclick", click("/learn"));
+      expect(focus).toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
+      expect(other.navigate).not.toHaveBeenCalled();
+      expect(sw.openWindow).not.toHaveBeenCalled();
+    }
   });
 
   it("opens a window when the open one can't be navigated, and stays on this site", async () => {
     const navigate = vi.fn(async () => {
       throw new TypeError("not controlled");
     });
-    const sw = loadWorker({ windows: [{ url: "https://tagalingo.example/", navigate }] });
+    const sw = loadWorker({
+      windows: [{ url: "https://tagalingo.example/", navigate, focus: vi.fn(async () => undefined) }],
+    });
     await sw.dispatch("notificationclick", click("https://evil.example/"));
     expect(sw.openWindow).toHaveBeenCalledWith("https://tagalingo.example/learn");
   });
