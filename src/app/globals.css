@@ -24,6 +24,9 @@
   --color-ink: #17233b;
   --color-ink-soft: #52607a;
   --color-tarsier: #8b6b4a;
+  /* League podium fills (ink text: 9:1 on silver, 6.6:1 on bronze). */
+  --color-podium-silver: #c9d3df;
+  --color-podium-bronze: #d99a5e;
 
   --font-display: var(--font-lilita), "Arial Rounded MT Bold", system-ui, sans-serif;
   --font-sans: var(--font-atkinson), system-ui, sans-serif;

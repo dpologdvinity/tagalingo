@@ -1,8 +1,9 @@
 "use client";
 /**
  * The card shown on the first app screen after a league week is settled: where the learner finished and
- * what it did to their tier. A promotion gets confetti (which respects reduced motion). It is a polite
- * status region, not a modal, so it never traps focus or blocks the page; "Got it" records that it was seen.
+ * what it did to their tier. A promotion gets confetti (which respects reduced motion). It is a labelled
+ * section above the page, not a modal, so it never traps focus or blocks the page; the headline is a
+ * paragraph so it does not sit above the page's own h1. "Got it" records that it was seen.
  */
 import { useTransition } from "react";
 import { dismissLeagueResultAction } from "@/app/actions/league";
@@ -26,11 +27,11 @@ function headline(r: LeagueResultView): string {
 export function LeagueResultCard({ result }: { result: LeagueResultView }) {
   const [pending, start] = useTransition();
   return (
-    <Card className="mb-4 flex items-center gap-4">
+    <Card label="Last week’s league result" className="mb-4 flex items-center gap-4">
       {result.outcome === "promoted" && <Confetti />}
       <TierBadge tier={result.toTier} size={56} />
-      <div role="status" className="min-w-0 flex-1" data-testid="league-result">
-        <h2 className="font-display text-2xl">{headline(result)}</h2>
+      <div className="min-w-0 flex-1" data-testid="league-result">
+        <p className="font-display text-2xl">{headline(result)}</p>
         <p className="text-ink-soft">
           Last week’s {result.fromName} League: you finished {ordinal(result.rank)} of {result.size}.
           {result.gems > 0 && ` You earned ${result.gems} gems for the podium.`}

@@ -39,8 +39,21 @@ export function ButtonLink({
   return <Link className={buttonClass(variant, className)} {...props} />;
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-3xl border-2 border-line bg-surface p-5 ${className}`}>{children}</section>;
+export function Card({
+  children,
+  className = "",
+  label,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Accessible name; gives the section a landmark. */
+  label?: string;
+}) {
+  return (
+    <section aria-label={label} className={`rounded-3xl border-2 border-line bg-surface p-5 ${className}`}>
+      {children}
+    </section>
+  );
 }
 
 /** Round avatar showing the learner's initials on their colour (darkened as needed for contrast). */

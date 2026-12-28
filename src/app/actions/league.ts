@@ -10,6 +10,11 @@ import { getCurrentUser } from "@/server/session";
 export async function dismissLeagueResultAction(): Promise<void> {
   const user = await getCurrentUser();
   if (!user) return;
-  await markLeagueResultsSeen(user.id);
-  revalidatePath("/", "layout");
+  try {
+    await markLeagueResultsSeen(user.id);
+    revalidatePath("/", "layout");
+  } catch (e) {
+    // The card stays; dismissing again retries.
+    console.error("dismissing the league result failed", e);
+  }
 }
