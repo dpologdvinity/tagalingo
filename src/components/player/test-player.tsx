@@ -160,8 +160,8 @@ export function TestPlayer({ request, intro }: { request: TestRequest; intro: Te
         {phase === "finishing" && <p className="text-ink-soft">Marking your test…</p>}
         {phase === "error" && (
           <div role="alert" className="space-y-4 rounded-3xl bg-gumamela-soft p-6">
-            <p className="font-bold text-gumamela">{error}</p>
-            <Link href={"/learn" as Route} className="font-bold text-lagoon underline">
+            <p className="font-bold text-gumamela-fg">{error}</p>
+            <Link href={"/learn" as Route} className="font-bold text-lagoon-fg underline">
               Back to the path
             </Link>
           </div>

@@ -46,7 +46,7 @@ function Choice({
     <label
       className={`relative flex w-full cursor-pointer flex-col rounded-2xl border-2 px-4 py-3.5 text-left transition-[transform,box-shadow] active:translate-y-[2px] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-mango ${
         checked
-          ? "border-lagoon-bright bg-lagoon-soft text-lagoon shadow-press-lagoon"
+          ? "border-lagoon-bright bg-lagoon-soft text-lagoon-fg shadow-press-lagoon"
           : "border-line bg-surface text-ink shadow-press"
       }`}
     >
@@ -58,7 +58,7 @@ function Choice({
         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
       />
       <span className="text-lg font-bold">{label}</span>
-      {hint && <span className={checked ? "text-lagoon" : "text-ink-soft"}>{hint}</span>}
+      {hint && <span className={checked ? "text-lagoon-fg" : "text-ink-soft"}>{hint}</span>}
     </label>
   );
 }
@@ -118,7 +118,7 @@ export function OnboardingFlow({ name }: { name: string }) {
           onClick={() => setStep(step - 1)}
           disabled={step === 0 || busy}
           aria-label="Back"
-          className="rounded-xl px-2 py-1 text-lg font-bold text-lagoon hover:bg-lagoon-soft disabled:invisible"
+          className="rounded-xl px-2 py-1 text-lg font-bold text-lagoon-fg hover:bg-lagoon-soft disabled:invisible"
         >
           <span aria-hidden>←</span>
         </button>
@@ -205,7 +205,7 @@ export function OnboardingFlow({ name }: { name: string }) {
         )}
 
         {error && (
-          <p role="alert" className="mt-4 rounded-2xl bg-gumamela-soft p-3 font-bold text-gumamela">
+          <p role="alert" className="mt-4 rounded-2xl bg-gumamela-soft p-3 font-bold text-gumamela-fg">
             {error}
           </p>
         )}
