@@ -4306,6 +4306,309 @@ units:
           - { root: likas, en: evacuate, affixes: [um] }
           - { root: handa, en: prepare, affixes: [mag] }
 
+  - slug: pera-at-gawain
+    title: Pera at Gawain
+    subtitle: Handle cash, the bank and bigger numbers, and get your errands done.
+    color: "#1F6E6A"
+    skills:
+      - slug: sa-bangko
+        title: Sa Bangko
+        emoji: "🏦"
+        description: Banks, savings and bigger numbers
+        lessons:
+          - title: At the bank
+            words: [bangko, kumuha, pitaka, barya, mag-ipon, utang]
+            uses: [nasa-nasaan-saan]
+          - title: Bigger numbers
+            words: [dalawampu, limampu, isandaan, libo, lahat, kulang]
+            uses: [linkers]
+        words:
+          - {
+              tl: bangko,
+              en: bank,
+              pos: noun,
+              note: "Bangko also means a bench.",
+              ex: ["Pupunta ako sa bangko mamaya.", "I'm going to the bank later."],
+              exAccept: ["I'll go to the bank later.", "I will go to the bank later."],
+            }
+          - {
+              tl: kumuha,
+              en: take,
+              accept: [took, get, got, withdraw, withdrew],
+              pos: verb,
+              ex: ["Kumuha ako ng pera sa ATM.", "I got money from the ATM."],
+              exAccept:
+                ["I took money out of the ATM.", "I withdrew money from the ATM.", "I got some money from the ATM."],
+            }
+          - {
+              tl: pitaka,
+              en: wallet,
+              accept: [purse],
+              pos: noun,
+              ex: ["Nasaan ang pitaka ko?", "Where's my wallet?"],
+              exAccept: ["Where is my wallet?", "Where's my purse?"],
+              pic: 👛,
+            }
+          - {
+              tl: barya,
+              en: coins,
+              accept: [coin, small change, loose change],
+              pos: noun,
+              note: "Barya is coins or small change; sukli is the change you get back.",
+              ex: ["Wala po akong barya.", "I don't have any coins."],
+              exAccept: ["I don't have small change.", "I have no coins.", "I don't have any small change."],
+              pic: 🪙,
+            }
+          - {
+              tl: mag-ipon,
+              en: save,
+              accept: [save money, save up, saved],
+              pos: verb,
+              ex: ["Mag-ipon ka ng pera.", "Save some money."],
+              exAccept: ["Save money.", "Save up some money."],
+            }
+          - {
+              tl: utang,
+              en: debt,
+              accept: [debts, loan, owe],
+              pos: noun,
+              note: "May utang ako sa iyo means I owe you.",
+              ex: ["May utang ako sa iyo.", "I owe you."],
+              exAccept: ["I owe you money.", "I owe you something."],
+            }
+          - {
+              tl: dalawampu,
+              en: twenty,
+              accept: ["20"],
+              pos: number,
+              note: "Dalawa (two) plus -m- plus pu (ten). Before a noun: dalawampung piso.",
+              ex: ["Dalawampu ang bisita namin.", "We have twenty guests."],
+              exAccept: ["We've got twenty guests.", "Our guests number twenty."],
+            }
+          - {
+              tl: limampu,
+              en: fifty,
+              accept: ["50"],
+              pos: number,
+              ex: ["Limampung piso lang po.", "Just fifty pesos."],
+              exAccept: ["Only fifty pesos.", "It's only fifty pesos."],
+            }
+          - {
+              tl: isandaan,
+              en: one hundred,
+              accept: [a hundred, hundred, "100"],
+              pos: number,
+              note: "Also sandaan or isang daan.",
+              ex: ["Isandaang piso ang tiket.", "The ticket is a hundred pesos."],
+              exAccept:
+                [
+                  "The ticket costs a hundred pesos.",
+                  "The ticket is one hundred pesos.",
+                  "The ticket costs one hundred pesos.",
+                ],
+            }
+          - {
+              tl: libo,
+              en: thousand,
+              accept: [a thousand, one thousand, "1000"],
+              pos: number,
+              note: "Isang libo is one thousand; limang libo is five thousand.",
+              ex: ["Mahal! Isang libong piso?", "So expensive! A thousand pesos?"],
+              exAccept: ["That's expensive! A thousand pesos?", "Expensive! One thousand pesos?"],
+            }
+          - {
+              tl: lahat,
+              en: all,
+              accept: [everything, everyone, altogether, in total],
+              pos: pronoun,
+              ex: ["Magkano lahat?", "How much for everything?"],
+              exAccept:
+                ["How much is it altogether?", "How much is everything?", "How much in total?", "How much is it all?"],
+            }
+          - {
+              tl: kulang,
+              en: not enough,
+              accept: [short, lacking, insufficient],
+              pos: adjective,
+              note: "Kulang po ng sampu: you're ten short.",
+              ex: ["Kulang ang pera ko.", "I don't have enough money."],
+              exAccept: ["My money isn't enough.", "My money is not enough.", "I'm short of money."],
+            }
+        tips:
+          - "Tens end in -pu: dalawampu (20), tatlumpu (30), apatnapu (40), limampu (50). Then isandaan (100) and isang libo (1,000). Like sampu, they take -ng before a noun: dalawampung piso."
+          - "Prices are often said in English (one fifty) or in numbers from Spanish (singkuwenta, fifty), so expect all three."
+          - "Jeepney drivers like exact fares; a classic sign reads Barya lang po sa umaga (Coins only in the morning, please)."
+          - "May utang ako sa iyo means I owe you. Utang na loob, a debt of gratitude, is a deep Filipino value."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Nasaan ang pitaka ko?", "Where's my wallet?"]
+              - [B, "Nasa mesa sa kusina.", "On the table in the kitchen."]
+            wrong: [Malakas ang alon ngayon., Maligayang Pasko po!]
+          - lesson: 2
+            lines:
+              - [A, "Magkano lahat?", "How much for everything?"]
+              - [B, "Isandaan at limampung piso po.", "A hundred and fifty pesos."]
+            wrong: [Lumikas kami sa paaralan., May aso kami.]
+        verbs:
+          - { root: kuha, en: take, affixes: [um] }
+          - { root: ipon, en: save, affixes: [mag] }
+
+      - slug: mga-gawain
+        title: Mga Gawain
+        emoji: "🧺"
+        description: Bills, rent and everyday errands
+        lessons:
+          - title: Paying the bills
+            words: [bayarin, upa, suweldo, buwan, kada, magpadala]
+            uses: [mag-aspect]
+          - title: Errands
+            words: [marami, kailangan, mamalengke, maglaba, magpagupit, sarado]
+            uses: [ba-questions]
+        words:
+          - {
+              tl: bayarin,
+              en: bills,
+              accept: [bills to pay, dues, bill],
+              pos: noun,
+              note: "Bills you owe, such as rent or electricity. A restaurant bill is the bill.",
+              ex: ["Magbabayad ako ng mga bayarin bukas.", "I'll pay the bills tomorrow."],
+              exAccept:
+                ["I will pay the bills tomorrow.", "I'm paying the bills tomorrow.", "I'll pay my bills tomorrow."],
+            }
+          - {
+              tl: upa,
+              en: rent,
+              accept: [rental],
+              pos: noun,
+              note: "Many people also say renta.",
+              ex: ["Magkano ang upa dito?", "How much is the rent here?"],
+              exAccept: ["How much is rent here?", "What's the rent here?"],
+            }
+          - {
+              tl: suweldo,
+              en: salary,
+              accept: [pay, wage, wages, paycheck, payday],
+              pos: noun,
+              note: "Also spelled sweldo; sahod means the same.",
+              ex: ["Sa Biyernes ang suweldo namin.", "We get paid on Friday."],
+              exAccept:
+                [
+                  "Our payday is Friday.",
+                  "Payday is on Friday.",
+                  "Our salary comes on Friday.",
+                  "We get paid on Fridays.",
+                ],
+            }
+          - {
+              tl: buwan,
+              en: month,
+              accept: [months, moon],
+              pos: noun,
+              note: "Buwan also means moon.",
+              ex: ["Sa susunod na buwan ang bakasyon ko.", "My vacation is next month."],
+              exAccept: ["My holiday is next month.", "I'm on vacation next month."],
+            }
+          - {
+              tl: kada,
+              en: per,
+              accept: [every, each],
+              pos: adverb,
+              note: "Everyday speech for bawat: kada buwan (every month).",
+              ex: ["Nagbabayad ako ng upa kada buwan.", "I pay rent every month."],
+              exAccept: ["I pay the rent every month.", "I pay rent monthly.", "I pay rent each month."],
+            }
+          - {
+              tl: magpadala,
+              en: send,
+              accept: [send money, sent, send home],
+              pos: verb,
+              note: "From dala (carry). Many families live on money a relative abroad sends home (padala).",
+              ex: ["Gusto kong magpadala ng pera kay Nanay.", "I want to send money to Mom."],
+              exAccept:
+                ["I'd like to send money to Mom.", "I want to send Mom some money.", "I want to send money to Mum."],
+            }
+          - {
+              tl: marami,
+              en: a lot,
+              accept: [many, lots, much, plenty, a lot of],
+              pos: adjective,
+              note: "Before a noun it takes the linker: maraming bisita (a lot of guests).",
+              ex: ["Maraming bisita sa pista.", "There are a lot of guests at the fiesta."],
+              exAccept: ["There are many guests at the fiesta.", "There are lots of guests at the fiesta."],
+            }
+          - {
+              tl: kailangan,
+              en: need,
+              accept: [have to, must, needs, needed],
+              pos: verb,
+              note: "Like gusto, it takes ko: Kailangan ko ng pera. Before a verb add the linker: Kailangan kong umalis.",
+              ex: ["Kailangan ko ng pera.", "I need money."],
+              exAccept: ["I need some money."],
+            }
+          - {
+              tl: mamalengke,
+              en: go to the market,
+              accept: [go marketing, shop at the market, do the market shopping, go to market],
+              pos: verb,
+              note: "From palengke, with mang-: namalengke (went to the market).",
+              ex: ["Sasama ka bang mamalengke?", "Are you coming to the market?"],
+              exAccept:
+                [
+                  "Are you coming along to the market?",
+                  "Will you come to the market with me?",
+                  "Are you coming to the market with me?",
+                ],
+            }
+          - {
+              tl: maglaba,
+              en: do the laundry,
+              accept: [do laundry, wash clothes, did the laundry, wash the clothes],
+              pos: verb,
+              ex: ["Kailangan kong maglaba ngayon.", "I need to do the laundry today."],
+              exAccept:
+                ["I have to do the laundry today.", "I need to do laundry today.", "I have to wash clothes today."],
+            }
+          - {
+              tl: magpagupit,
+              en: get a haircut,
+              accept: [have a haircut, got a haircut, have my hair cut],
+              pos: verb,
+              note: "magpa- means to have something done for you: magpagupit, from gupit (cut), like magpatingin.",
+              ex: ["Gusto kong magpagupit.", "I want to get a haircut."],
+              exAccept: ["I'd like to get a haircut.", "I want a haircut.", "I'd like a haircut."],
+            }
+          - {
+              tl: sarado,
+              en: closed,
+              accept: [shut],
+              pos: adjective,
+              note: "The opposite is bukas (open), which also means tomorrow.",
+              ex: ["Sarado na ang bangko.", "The bank is already closed."],
+              exAccept: ["The bank has closed.", "The bank is closed now.", "The bank's already closed."],
+            }
+        tips:
+          - "Kada buwan (every month) is everyday speech; bawat buwan is the formal version."
+          - "Payday usually comes twice a month, around the 15th and the 30th."
+          - "Errands are often one verb: mag- in maglaba (do the laundry) and magbayad (pay), mang- in mamalengke (go to the market, from palengke), magpa- in magpagupit (get a haircut)."
+          - "Kailangan (need) works like gusto: Kailangan kong pumunta sa bangko (I need to go to the bank)."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Magkano ang upa dito?", "How much is the rent here?"]
+              - [B, "Limang libo kada buwan.", "Five thousand a month."]
+            wrong: [Takot ako sa paputok., Burahin mo iyan.]
+          - lesson: 2
+            lines:
+              - [A, "Sasama ka bang mamalengke?", "Are you coming to the market?"]
+              - [B, "Hindi ako puwede. Magpapagupit ako.", "I can't. I'm getting a haircut."]
+            wrong: [Mabilis ang Wi-Fi sa opisina., Bumili ka ng kandila.]
+        verbs:
+          - { root: dala, en: send, affixes: [magpa] }
+          - { root: palengke, en: go to the market, affixes: [mang] }
+          - { root: laba, en: do the laundry, affixes: [mag] }
+          - { root: gupit, en: get a haircut, affixes: [magpa] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read

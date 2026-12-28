@@ -260,6 +260,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "dala",
+      "affix": "magpa",
+      "en": "send",
+      "forms": {
+        "infinitive": [
+          "magpadala"
+        ],
+        "completed": [
+          "nagpadala"
+        ],
+        "incompleted": [
+          "nagpapadala"
+        ],
+        "contemplated": [
+          "magpapadala"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "dating",
       "affix": "um",
       "en": "arrive",
@@ -306,6 +327,27 @@
         "recent": [
           "kagagana",
           "kakagana"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "gupit",
+      "affix": "magpa",
+      "en": "get a haircut",
+      "forms": {
+        "infinitive": [
+          "magpagupit"
+        ],
+        "completed": [
+          "nagpagupit"
+        ],
+        "incompleted": [
+          "nagpapagupit"
+        ],
+        "contemplated": [
+          "magpapagupit"
         ]
       },
       "irregular": [],
@@ -398,6 +440,31 @@
         "recent": [
           "kaiinom",
           "kakainom"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "ipon",
+      "affix": "mag",
+      "en": "save",
+      "forms": {
+        "infinitive": [
+          "mag-ipon"
+        ],
+        "completed": [
+          "nag-ipon"
+        ],
+        "incompleted": [
+          "nag-iipon"
+        ],
+        "contemplated": [
+          "mag-iipon"
+        ],
+        "recent": [
+          "kaiipon",
+          "kakaipon"
         ]
       },
       "irregular": [],
@@ -547,6 +614,31 @@
     },
     {
       "root": "kuha",
+      "affix": "um",
+      "en": "take",
+      "forms": {
+        "infinitive": [
+          "kumuha"
+        ],
+        "completed": [
+          "kumuha"
+        ],
+        "incompleted": [
+          "kumukuha"
+        ],
+        "contemplated": [
+          "kukuha"
+        ],
+        "recent": [
+          "kakukuha",
+          "kakakuha"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "kuha",
       "affix": "an",
       "en": "take a photo of",
       "forms": {
@@ -561,6 +653,31 @@
         ],
         "contemplated": [
           "kukuhanan"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "laba",
+      "affix": "mag",
+      "en": "do the laundry",
+      "forms": {
+        "infinitive": [
+          "maglaba"
+        ],
+        "completed": [
+          "naglaba"
+        ],
+        "incompleted": [
+          "naglalaba"
+        ],
+        "contemplated": [
+          "maglalaba"
+        ],
+        "recent": [
+          "kalalaba",
+          "kakalaba"
         ]
       },
       "irregular": [],
@@ -782,6 +899,27 @@
         "recent": [
           "kapapaalam",
           "kakapaalam"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "palengke",
+      "affix": "mang",
+      "en": "go to the market",
+      "forms": {
+        "infinitive": [
+          "mamalengke"
+        ],
+        "completed": [
+          "namalengke"
+        ],
+        "incompleted": [
+          "namamalengke"
+        ],
+        "contemplated": [
+          "mamamalengke"
         ]
       },
       "irregular": [],
