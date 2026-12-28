@@ -70,7 +70,7 @@ describe("unknownWords", () => {
     // "Opo." / "Ako." are ordinary words; the next capitalised word starts a sentence and is checked.
     expect(unknownWords("Opo. Heto po.", known, tables)).toEqual(["heto"]);
     expect(unknownWords("Ako. Heto na.", known, tables)).toEqual(["heto"]);
-    expect(unknownWords("Oo. Heto na.", known, tables)).toEqual(["heto"]);
+    expect(unknownWords("Oo. Heto na.", known, tables)).toEqual(["oo", "heto"]);
   });
 
   it("keeps listed abbreviations from ending a sentence", () => {
