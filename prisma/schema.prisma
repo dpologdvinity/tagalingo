@@ -139,6 +139,9 @@ model Word {
   exampleEn    String?
   /// Optional emoji shown on flashcards and word lists.
   pic          String?
+  /// Order of the first lesson in the skill that teaches this word (`lesson.words` in course.yaml).
+  /// A word is learned once that lesson is finished; null means no lesson teaches it yet.
+  lessonOrder  Int?
 
   @@unique([skillId, tagalog])
 }
