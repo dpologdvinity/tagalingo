@@ -210,6 +210,9 @@ enum ExerciseStatus {
   DRAFT
   APPROVED
   REJECTED
+  /// Exercises only: a shipped exercise that a later release edited or removed. Never served or reviewed
+  /// again, but kept (with its answers) so learner history and in-progress attempts stay intact.
+  RETIRED
 }
 
 enum ExerciseSource {
@@ -234,6 +237,9 @@ model Exercise {
   reviewedBy      User?               @relation("ReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
   reviewedAt      DateTime?
   reviewNote      String?
+  /// md5 of `type` and `payload` as `content:load` last loaded them from the shipped files (computed in SQL,
+  /// see lib/content/released.ts). While it still matches, the release owns the row and may retire it.
+  releasedHash    String?
   createdAt       DateTime            @default(now())
   updatedAt       DateTime            @updatedAt
   answers         AttemptAnswer[]
@@ -485,6 +491,9 @@ model VerbTable {
   reviewedById String?
   reviewedBy   User?          @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
   reviewedAt   DateTime?
+  /// md5 of `en` and `forms` as `content:load` last loaded them from verbs.json. While it still matches,
+  /// the release owns the row and may update it in place.
+  releasedHash String?
 
   @@unique([courseId, root, affix])
 }
