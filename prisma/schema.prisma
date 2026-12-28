@@ -263,6 +263,8 @@ model LessonAttempt {
   pattern     GrammarPattern? @relation(fields: [patternId], references: [id], onDelete: Cascade)
   /// PRACTICE attempt built from the learner's weakest grammar patterns.
   weakGrammar Boolean         @default(false)
+  /// PRACTICE attempt built from the learner's weakest vocabulary words.
+  weakWords   Boolean         @default(false)
   answers     AttemptAnswer[]
 
   @@index([userId, startedAt])
