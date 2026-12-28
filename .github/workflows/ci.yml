@@ -9,8 +9,8 @@
 #  screenshots  → posts those screenshots on the pull request (same-repo PRs only)
 #
 # Each job writes what it measured (course content, coverage, page weight) to the run's summary
-# page. No repository secrets are required: the database is a throwaway service container and
-# AUTH_SECRET is generated per run. Deploy settings are covered under "Deploying" in README.md.
+# page. No repository secrets are required: the database is a throwaway service container, and
+# AUTH_SECRET and the VAPID keys are generated per run. Deploy settings are covered under "Deploying" in README.md.
 name: CI
 
 on:
@@ -106,6 +106,9 @@ jobs:
       - run: npm ci
       - name: Generate a throwaway AUTH_SECRET
         run: echo "AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      # Reminders are only shown with VAPID keys; e2e/reminders.spec.ts needs them in the server's and its own env.
+      - name: Generate throwaway VAPID keys
+        run: node scripts/ci-vapid-keys.mjs
       - run: npx prisma migrate deploy
       # Fails when schema.prisma changed without a migration (exit code 2 means "drift").
       - name: Check the migrations match schema.prisma
