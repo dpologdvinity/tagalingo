@@ -4,7 +4,7 @@
  * by asking twice in a row.
  */
 import { expect, test } from "@playwright/test";
-import { PLACEMENT_LENGTH } from "../src/lib/game/assessment";
+import { PLACEMENT_RIGHT_TO_KNOW } from "../src/lib/game/assessment";
 import { finishUnit, logInAsDemo, playTest, query, signUpFreshLearner } from "./helpers";
 
 type UserRow = {
@@ -78,7 +78,8 @@ test.describe("placement", () => {
     await page.waitForURL("**/placement");
     await page.getByRole("button", { name: "Start the test" }).click();
 
-    expect(await playTest(page)).toBe(PLACEMENT_LENGTH);
+    // A perfect run asks two questions in every unit but the last, so it is far shorter than the cap.
+    expect(await playTest(page)).toBeGreaterThanOrEqual(PLACEMENT_RIGHT_TO_KNOW * 2);
     const heading = page.getByRole("heading", { name: /You placed into Unit/ });
     await expect(heading).toBeVisible();
     const unit = Number(/Unit (\d+)/.exec((await heading.textContent()) ?? "")?.[1]);
@@ -103,7 +104,8 @@ test.describe("placement", () => {
     const email = await signUpFreshLearner(page);
     await page.goto("/placement");
     await page.getByRole("button", { name: "Start the test" }).click();
-    expect(await playTest(page, { wrongFrom: 0 })).toBe(PLACEMENT_LENGTH);
+    // Failing Unit 1 ends the test after two questions instead of running the full length.
+    expect(await playTest(page, { wrongFrom: 0 })).toBe(2);
     await expect(page.getByRole("heading", { name: "You placed into Unit 1" })).toBeVisible();
     const [{ n }] = await query<{ n: string }>(
       `select count(*) n from "LessonProgress" p join "User" u on u.id = p."userId" where u.email = $1`,
