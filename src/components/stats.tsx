@@ -71,9 +71,9 @@ export function BoostChip({ until }: { until: string }) {
       href="/shop"
       aria-label={label}
       title={label}
-      className="inline-flex items-center gap-1 rounded-full bg-mango-soft px-2.5 py-0.5 text-base text-mango-deep"
+      className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-mango-soft px-2 py-0.5 text-sm text-mango-deep sm:px-2.5 sm:text-base"
     >
-      <BoltIcon size={18} className="text-mango" />
+      <BoltIcon size={18} className="hidden text-mango sm:block" />
       <span aria-hidden>2× XP{remaining === null ? "" : ` · ${formatCountdown(remaining)}`}</span>
     </Link>
   );
@@ -83,7 +83,7 @@ export function StatStrip({ stats }: { stats: LearnerStats }) {
   const countdown = useHeartCountdown(stats.nextHeartAt);
   const streakLabel = `${stats.streak}-day streak${stats.streakFreezes > 0 ? `, ${freezeCount(stats.streakFreezes)}` : ""}`;
   return (
-    <div className="flex items-center gap-4 text-lg font-bold">
+    <div className="flex items-center gap-2.5 text-base font-bold sm:gap-4 sm:text-lg">
       {stats.xpBoostUntil && <BoostChip until={stats.xpBoostUntil} />}
       <span className="inline-flex items-center gap-1.5 text-mango-deep" title={streakLabel}>
         <SunIcon size={24} className={stats.streakSafeToday ? "text-mango" : "text-line"} />
