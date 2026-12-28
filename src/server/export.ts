@@ -49,6 +49,9 @@ export async function buildExport(userId: string) {
     following,
     followers,
     reportsMade,
+    reviewedExercises,
+    reviewedVerbTables,
+    generationRuns,
   ] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: userId }, omit: { passwordHash: true } }),
     db.lessonAttempt.findMany({
@@ -83,6 +86,14 @@ export async function buildExport(userId: string) {
       orderBy: { createdAt: "asc" },
       select: { reason: true, createdAt: true, reported: { select: { username: true } } },
     }),
+    // Course work a reviewer did: kept after deletion without their name, so it is listed here while it is theirs.
+    db.exercise.findMany({ where: { reviewedById: userId }, select: { id: true, status: true, reviewedAt: true } }),
+    db.verbTable.findMany({ where: { reviewedById: userId }, select: { id: true, status: true, reviewedAt: true } }),
+    db.generationRun.findMany({
+      where: { requestedById: userId },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, skillId: true, provider: true, model: true, exerciseCount: true, createdAt: true },
+    }),
   ]);
 
   const { id, email, name, username, createdAt, timezone, dailyGoalXp, soundEffects, theme, profilePrivate, ...rest } =
@@ -97,11 +108,14 @@ export async function buildExport(userId: string) {
     streakFreezes: rest.streakFreezes,
     leagueTier: rest.leagueTier,
     xpBoostUntil: rest.xpBoostUntil,
+    // Hearts are stored as of `heartsUpdatedAt` and refill with time; the app computes the live value from both.
+    heartsUpdatedAt: rest.heartsUpdatedAt,
+    streakBrokenOn: rest.streakBrokenOn,
   };
   return {
     formatVersion: EXPORT_FORMAT_VERSION,
     exportedAt: new Date(),
-    profile: { id, email, name, username, createdAt, isReviewer: rest.isReviewer },
+    profile: { id, email, name, username, createdAt, avatarHue: rest.avatarHue, isReviewer: rest.isReviewer },
     settings: { dailyGoalXp, timezone, soundEffects, theme, profilePrivate },
     stats,
     lessonAttempts,
@@ -119,6 +133,9 @@ export async function buildExport(userId: string) {
     leagueResults,
     following: people(following.map((f) => ({ createdAt: f.createdAt, user: f.followee }))),
     followers: people(followers.map((f) => ({ createdAt: f.createdAt, user: f.follower }))),
+    reviewedExercises,
+    reviewedVerbTables,
+    generationRuns,
     reportsMade: reportsMade.map((r) => ({
       reportedUsername: r.reported.username,
       reason: r.reason,
