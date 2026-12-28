@@ -2,6 +2,9 @@
 -- tables in place. A row belongs to the release while its content matches `releasedHash`; see
 -- src/lib/content/released.ts, whose fingerprint expressions these backfills repeat exactly.
 
+-- Fail fast instead of queueing behind a long read (and blocking app reads behind this migration).
+SET lock_timeout = '10s';
+
 -- AlterEnum (the new value is not used in this migration, so it can share the transaction)
 ALTER TYPE "ExerciseStatus" ADD VALUE 'RETIRED';
 
