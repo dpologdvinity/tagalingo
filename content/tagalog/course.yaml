@@ -1357,17 +1357,18 @@ units:
               accept: [costly],
               pos: adjective,
               note: "Also means love/dear (Mahal kita = I love you).",
-              ex: ["Mahal ang karne.", "The meat is expensive."],
+              ex: ["Mahal ang mangga ngayon.", "Mangoes are expensive today."],
+              exAccept: ["The mangoes are expensive today."],
             }
           - {
               tl: mura,
               en: cheap,
               accept: [inexpensive],
               pos: adjective,
-              ex: ["Mura ang gulay dito.", "The vegetables are cheap here."],
-              exAccept: ["Vegetables are cheap here."],
+              ex: ["Mura ang isda dito.", "The fish is cheap here."],
+              exAccept: ["Fish is cheap here."],
             }
-          - { tl: mangga, en: mango, pos: noun, ex: ["Matamis ang mangga.", "The mango is sweet."], pic: 🥭 }
+          - { tl: mangga, en: mango, pos: noun, ex: ["Masarap ang mangga.", "The mango is delicious."], pic: 🥭 }
           - {
               tl: bili,
               en: buy,
@@ -1400,7 +1401,13 @@ units:
               ex: ["Bayad po.", "Here's my fare."],
               exAccept: ["Here is my payment.", "Here's my payment.", "Here is my fare."],
             }
-          - { tl: ito, en: this, pos: pronoun, ex: ["Gusto ko ito.", "I like this."], exAccept: ["I want this."] }
+          - {
+              tl: ito,
+              en: this,
+              pos: pronoun,
+              ex: ["Ito po ang bayad ko.", "Here's my payment."],
+              exAccept: ["Here is my payment."],
+            }
         tips:
           - "Magkano asks how much something costs: Magkano ito? (How much is this?)."
           - Mahal means both “expensive” and “dear/beloved”. Mahal kita means “I love you”, so mind the context at the market.
@@ -1415,7 +1422,7 @@ units:
                 - Sampung piso po ang isa.
                 - Ten pesos each.
             wrong:
-              - Matamis ang kape.
+              - Masarap ang kape.
               - Wala akong kapatid.
           - lesson: 2
             lines:
@@ -1426,8 +1433,8 @@ units:
                 - Salamat po. Ito po ang sukli ninyo.
                 - Thank you. Here's your change.
             wrong:
-              - Gusto ko ng mangga.
-              - Mahal ang karne.
+              - Masarap ang mangga.
+              - Bibili ako ng isda.
         verbs:
           - { root: bili, en: buy, affixes: [um], stem: bilh }
 
@@ -1443,26 +1450,32 @@ units:
             words: [puti, itim, kulay, kahel]
             uses: [ba-questions]
         words:
-          - { tl: pula, en: red, pos: adjective, ex: ["Pula ang bulaklak.", "The flower is red."], pic: 🟥 }
-          - { tl: asul, en: blue, pos: adjective, ex: ["Asul ang langit.", "The sky is blue."], pic: 🟦 }
+          - { tl: pula, en: red, pos: adjective, ex: ["Pula ang kotse ni Tatay.", "Dad's car is red."], pic: 🟥 }
+          - { tl: asul, en: blue, pos: adjective, ex: ["Asul ang pinto.", "The door is blue."], pic: 🟦 }
           - { tl: dilaw, en: yellow, pos: adjective, ex: ["Dilaw ang mangga.", "The mango is yellow."], pic: 🟨 }
-          - { tl: berde, en: green, pos: adjective, ex: ["Berde ang dahon.", "The leaf is green."], pic: 🟩 }
-          - { tl: puti, en: white, pos: adjective, ex: ["Puti ang ulap.", "The cloud is white."], pic: ⬜ }
-          - { tl: itim, en: black, pos: adjective, ex: ["Itim ang pusa.", "The cat is black."], pic: ⬛ }
+          - {
+              tl: berde,
+              en: green,
+              pos: adjective,
+              ex: ["Berde ang upuan sa kusina.", "The chair in the kitchen is green."],
+              pic: 🟩,
+            }
+          - { tl: puti, en: white, pos: adjective, ex: ["Puti ang mesa.", "The table is white."], pic: ⬜ }
+          - { tl: itim, en: black, pos: adjective, ex: ["Itim ang kotse ko.", "My car is black."], pic: ⬛ }
           - {
               tl: kulay,
               en: colour,
               accept: [color],
               pos: noun,
-              ex: ["Anong kulay ito?", "What colour is this?"],
-              exAccept: ["What color is this?"],
+              ex: ["Pula ang kulay ng bahay namin.", "Our house is red."],
+              exAccept: ["The colour of our house is red.", "The color of our house is red."],
             }
           - {
               tl: kahel,
               en: orange,
               pos: adjective,
               note: "Kahel here names the colour.",
-              ex: ["Kahel ang langit sa hapon.", "The sky is orange in the afternoon."],
+              ex: ["Kahel ang kotse ni Kuya.", "My older brother's car is orange."],
               pic: 🟧,
             }
         tips:
@@ -1476,22 +1489,22 @@ units:
                 - Anong kulay ang gusto mo?
                 - What colour do you like?
               - - B
-                - Gusto ko ang asul.
+                - Asul ang gusto ko.
                 - I like blue.
             wrong:
-              - Malaki ang bahay namin.
-              - Tatlo ang aso ko.
+              - Tatlo ang kapatid ko.
+              - Nasa bahay si Nanay.
           - lesson: 2
             lines:
               - - A
-                - Itim ba ang pusa mo?
-                - Is your cat black?
+                - Itim ba ang kotse mo?
+                - Is your car black?
               - - B
-                - Hindi, puti ang pusa ko.
-                - No, my cat is white.
+                - Hindi, puti ang kotse ko.
+                - No, my car is white.
             wrong:
-              - Asul ang langit.
               - Gutom na ako.
+              - Nasa palengke si Nanay.
 
   - slug: sa-kainan
     title: Sa Kainan
@@ -1520,14 +1533,14 @@ units:
               ex: ["Isda ang ulam namin ngayon.", "Fish is our main dish today."],
               exAccept: ["We're having fish today."],
             }
-          - { tl: sabaw, en: soup, accept: [broth], pos: noun, ex: ["Mainit pa ang sabaw.", "The soup is still hot."] }
+          - { tl: sabaw, en: soup, accept: [broth], pos: noun, ex: ["Masarap ang sabaw.", "The soup is delicious."] }
           - {
               tl: inumin,
               en: beverage,
               accept: [drink],
               pos: noun,
-              ex: ["Malamig ang inumin ko.", "My drink is cold."],
-              exAccept: ["My beverage is cold."],
+              ex: ["Tubig ang inumin ko.", "My drink is water."],
+              exAccept: ["My beverage is water.", "I'm drinking water."],
             }
           - {
               tl: panghimagas,
@@ -1586,7 +1599,7 @@ units:
                 - Mangga po ang panghimagas ngayon.
                 - Today's dessert is mango.
             wrong:
-              - Mainit pa po ang sabaw.
+              - Masarap po ang sabaw.
               - May kanin pa po.
           - lesson: 2
             lines:
@@ -1616,8 +1629,8 @@ units:
               tl: kutsara,
               en: spoon,
               pos: noun,
-              ex: ["Nasa tabi ng sabaw ang kutsara.", "The spoon is next to the soup."],
-              exAccept: ["The spoon is beside the soup."],
+              ex: ["Nasa kanan ng plato ang kutsara.", "The spoon is to the right of the plate."],
+              exAccept: ["The spoon is on the right of the plate."],
               pic: 🥄,
             }
           - {
@@ -1674,7 +1687,7 @@ units:
               accept: [included with],
               pos: adjective,
               note: "Kasama can also mean 'companion'. Here it means that something is included.",
-              ex: ["Kasama ba ang inumin sa presyo?", "Is the drink included in the price?"],
+              ex: ["Kasama ba ang inumin?", "Is the drink included?"],
             }
           - {
               tl: hiwalay,
@@ -1695,7 +1708,7 @@ units:
                 - May kutsara po ba kayo?
                 - Do you have a spoon?
               - - B
-                - Opo. Heto po ang kutsara.
+                - Opo. Ito po ang kutsara.
                 - Yes. Here's the spoon.
             wrong:
               - Wala pong yelo ang inumin.
@@ -1706,10 +1719,10 @@ units:
                 - Puwede po bang hiwalay ang bayad namin?
                 - Could we pay separately, please?
               - - B
-                - Opo. Magkahiwalay po ang mga resibo.
-                - Yes. The receipts will be separate.
+                - Opo, puwede po.
+                - Yes, you can.
             wrong:
-              - Nasa tabi po ng plato ang tinidor.
+              - Nasa kaliwa po ng plato ang tinidor.
               - Maanghang po ang sabaw.
         verbs:
           - { root: bayad, en: pay, affixes: [mag] }
@@ -1737,8 +1750,8 @@ units:
               accept: [free],
               pos: adjective,
               note: "Libre can also mean free of charge. Here it means you have time.",
-              ex: ["Libre ako pagkatapos ng klase.", "I'm free after class."],
-              exAccept: ["I am available after class."],
+              ex: ["Libre ako bukas ng hapon.", "I'm free tomorrow afternoon."],
+              exAccept: ["I am free tomorrow afternoon.", "I'm available tomorrow afternoon."],
             }
           - { tl: abala, en: busy, pos: adjective, ex: ["Abala ako ngayong hapon.", "I'm busy this afternoon."] }
           - {
@@ -1766,7 +1779,7 @@ units:
               exAccept: ["We'll watch a movie tomorrow."],
               pic: 🎬,
             }
-          - { tl: Sabado, en: Saturday, pos: noun, ex: ["Sabado ang kaarawan ko.", "My birthday is on Saturday."] }
+          - { tl: Sabado, en: Saturday, pos: noun, ex: ["May lakad kami sa Sabado.", "We have plans on Saturday."] }
           - {
               tl: mamaya,
               en: later today,
@@ -1779,16 +1792,16 @@ units:
               tl: sa susunod na linggo,
               en: next week,
               pos: phrase,
-              ex: ["Pupunta kami sa bayan sa susunod na linggo.", "We're going to town next week."],
-              exAccept: ["We'll go to town next week."],
+              ex: ["Pupunta kami sa palengke sa susunod na linggo.", "We're going to the market next week."],
+              exAccept: ["We'll go to the market next week."],
             }
           - {
               tl: alas tres,
               en: three o'clock,
               accept: [three, "3 o'clock"],
               pos: phrase,
-              ex: ["Alas tres ng hapon ang laro.", "The game is at three in the afternoon."],
-              exAccept: ["The game is at 3 p.m."],
+              ex: ["Alas tres ng hapon ang sine.", "The movie is at three in the afternoon."],
+              exAccept: ["The movie is at 3 p.m."],
               pic: 🕒,
             }
           - {
@@ -1808,12 +1821,12 @@ units:
             lines:
               - [A, "Libre ka ba bukas? Manood tayo ng sine.", "Are you free tomorrow? Let's go see a movie."]
               - [B, "Sige! Gusto kong sumama.", "Sure! I'd like to come along."]
-            wrong: [Malamig ang inumin ko., Nasa mesa ang susi.]
+            wrong: [Maanghang ang sabaw., Nasa mesa ang resibo.]
           - lesson: 2
             lines:
               - [A, "Anong oras ang laro sa Sabado?", "What time is the game on Saturday?"]
               - [B, "Alas tres ng hapon.", "Three in the afternoon."]
-            wrong: [Sa tabi ng simbahan., Dalawang piso lang.]
+            wrong: [Malapit sa simbahan., Dalawang piso lang.]
         verbs:
           - { root: sama, en: come along, affixes: [um] }
 
@@ -1842,7 +1855,7 @@ units:
               en: entrance,
               accept: [entryway],
               pos: noun,
-              ex: ["Nasa pasukan ng parke ako.", "I'm at the park entrance."],
+              ex: ["Nasa pasukan ng paaralan ako.", "I'm at the school entrance."],
               pic: 🚪,
             }
           - {
@@ -1865,31 +1878,32 @@ units:
               en: waiting area,
               accept: [waiting place],
               pos: noun,
-              ex: ["Nasa hintayan ng bus si Ana.", "Ana is at the bus waiting area."],
+              ex: ["Nasa hintayan ng bus si Ana.", "Ana is at the bus stop."],
+              exAccept: ["Ana is at the bus waiting area."],
             }
           - {
               tl: papunta,
               en: on the way,
               accept: [heading to, headed to],
               pos: phrase,
-              ex: ["Papunta na ako sa parke.", "I'm on my way to the park."],
-              exAccept: ["I'm heading to the park."],
+              ex: ["Papunta na ako sa palengke.", "I'm on my way to the market."],
+              exAccept: ["I'm heading to the market."],
             }
           - {
               tl: mahuhuli,
               en: will be late,
               accept: [going to be late, running late],
               pos: verb,
-              ex: ["Mahuhuli ako dahil sa trapik.", "I'll be late because of traffic."],
-              exAccept: ["I'm running late because of traffic."],
+              ex: ["Mahuhuli ang bus.", "The bus will be late."],
+              exAccept: ["The bus is going to be late."],
             }
           - {
               tl: minuto,
               en: minute,
               accept: [minutes],
               pos: noun,
-              ex: ["Darating ako sa loob ng limang minuto.", "I'll arrive in five minutes."],
-              exAccept: ["I'll be there in five minutes."],
+              ex: ["Limang minuto na lang.", "Just five more minutes."],
+              exAccept: ["Only five more minutes."],
             }
           - {
               tl: sandali,
@@ -1904,8 +1918,8 @@ units:
               en: sorry about that,
               accept: [sorry, I'm sorry],
               pos: phrase,
-              ex: ["Pasensya na, hindi ako makakarating.", "Sorry, I won't be able to make it."],
-              exAccept: ["I'm sorry, I won't be able to come."],
+              ex: ["Pasensya na, mahuhuli ako.", "Sorry, I'll be late."],
+              exAccept: ["I'm sorry, I'll be late."],
             }
         tips:
           - "Magkita tayo means “let's meet”. Tayo includes the person you're speaking to."
@@ -1915,13 +1929,13 @@ units:
           - lesson: 1
             lines:
               - [A, "Saan tayo magkikita mamaya?", "Where are we meeting later?"]
-              - [B, "Sa pasukan ng parke.", "At the park entrance."]
+              - [B, "Sa pasukan ng paaralan.", "At the school entrance."]
             wrong: [Sa susunod na linggo., Isang sabaw po.]
           - lesson: 2
             lines:
               - [A, "Mahuhuli ako nang kaunti. Papunta na ako.", "I'll be a little late. I'm on my way."]
               - [B, "Sige. Hihintayin kita sa labas.", "Okay. I'll wait for you outside."]
-            wrong: [Asul ang langit., Nasa plato ang isda.]
+            wrong: [Nasa plato ang isda., Asul ang kotse ko.]
         verbs:
           - { root: kita, en: meet up, affixes: [mag] }
 
@@ -1946,7 +1960,7 @@ units:
               tl: kuwaderno,
               en: notebook,
               pos: noun,
-              ex: ["Nasa bag ko ang kuwaderno.", "The notebook is in my bag."],
+              ex: ["Nasa bahay ang kuwaderno ko.", "My notebook is at home."],
               pic: 📓,
             }
           - { tl: lapis, en: pencil, pos: noun, ex: ["May dalawang lapis si Ben.", "Ben has two pencils."], pic: ✏️ }
@@ -1954,8 +1968,8 @@ units:
               tl: papel,
               en: paper,
               pos: noun,
-              ex: ["Pahingi po ng isang pirasong papel.", "May I have a piece of paper, please?"],
-              exAccept: ["May I have a sheet of paper, please?"],
+              ex: ["Pahingi po ng papel.", "May I have some paper, please?"],
+              exAccept: ["Can I have some paper, please?"],
               pic: 📄,
             }
           - {
@@ -1971,21 +1985,15 @@ units:
               en: classroom board,
               accept: [board, blackboard, chalkboard, whiteboard],
               pos: noun,
-              ex: ["Nasa harap ng klase ang pisara.", "The board is at the front of the classroom."],
+              ex: ["Berde ang pisara namin.", "Our board is green."],
             }
           - {
               tl: pahina,
               en: page,
               pos: noun,
-              ex: ["Buksan ang libro sa ikalimang pahina.", "Open the book to page five."],
+              ex: ["Buksan mo ang libro sa pahina lima.", "Open the book to page five."],
             }
-          - {
-              tl: basahin,
-              en: read,
-              accept: [read it],
-              pos: verb,
-              ex: ["Basahin mo ang unang linya.", "Read the first line."],
-            }
+          - { tl: basahin, en: read, accept: [read it], pos: verb, ex: ["Basahin mo ang libro.", "Read the book."] }
           - {
               tl: isulat,
               en: write down,
@@ -1998,7 +2006,7 @@ units:
               en: circle,
               accept: [draw a circle around],
               pos: verb,
-              ex: ["Bilugan mo ang bilang na tatlo.", "Circle the number three."],
+              ex: ["Bilugan mo ang pangalan mo.", "Circle your name."],
             }
           - {
               tl: makinig,
@@ -2014,8 +2022,8 @@ units:
           - lesson: 1
             lines:
               - [A, "Nasaan ang lapis mo?", "Where is your pencil?"]
-              - [B, "Nasa tabi ng kuwaderno ko.", "It's next to my notebook."]
-            wrong: [Mainit pa ang sabaw., "Oo, Biyernes ngayon."]
+              - [B, "Nasa mesa ko.", "It's on my desk."]
+            wrong: [Masarap ang sabaw., "Oo, Biyernes ngayon."]
           - lesson: 2
             lines:
               - [A, "Anong pahina po ang babasahin namin?", "What page should we read?"]
@@ -2057,7 +2065,7 @@ units:
               tl: paliwanag,
               en: explanation,
               pos: noun,
-              ex: ["Malinaw ang paliwanag ninyo.", "Your explanation is clear."],
+              ex: ["Hindi ko po naiintindihan ang paliwanag.", "I don't understand the explanation."],
             }
           - {
               tl: naiintindihan,
@@ -2092,8 +2100,8 @@ units:
               en: turn in,
               accept: [submit, hand in],
               pos: verb,
-              ex: ["Kailangan nating ipasa ang proyekto bukas.", "We have to turn in the project tomorrow."],
-              exAccept: ["We need to submit the project tomorrow."],
+              ex: ["Ipasa ninyo ang proyekto bukas.", "Turn in the project tomorrow."],
+              exAccept: ["Submit the project tomorrow."],
             }
           - {
               tl: tapos na,
@@ -2115,12 +2123,12 @@ units:
                   "I don't understand. Could you say it again, please?",
                 ]
               - [B, "Sige. Uulitin ko ang tanong.", "Sure. I'll repeat the question."]
-            wrong: [Nasa labas ang bisikleta., Pahingi po ng baso.]
+            wrong: [Nasa labas ang bus., Pahingi po ng baso.]
           - lesson: 2
             lines:
               - [A, "Kailan natin ipapasa ang proyekto?", "When are we turning in the project?"]
               - [B, "Bukas ng umaga.", "Tomorrow morning."]
-            wrong: [Sa tabi ng pisara., Pula ang kuwaderno.]
+            wrong: [Sa tapat ng pisara., Pula ang kuwaderno.]
         verbs:
           - { root: ulit, en: repeat, affixes: [in] }
           - { root: pasa, en: turn in, affixes: [i] }
@@ -2165,14 +2173,14 @@ units:
               ex: ["Nasa mesa mo ang dokumento.", "The document is on your desk."],
               pic: 📄,
             }
-          - { tl: kopya, en: copy, pos: noun, ex: ["Kailangan ko ng dalawang kopya.", "I need two copies."] }
+          - { tl: kopya, en: copy, pos: noun, ex: ["Dalawang kopya po.", "Two copies, please."] }
           - {
               tl: telepono,
               en: telephone,
               accept: [phone],
               pos: noun,
-              ex: ["Tumunog ang telepono sa opisina.", "The phone in the office rang."],
-              exAccept: ["The office phone rang."],
+              ex: ["Nasa mesa ko ang telepono.", "The phone is on my desk."],
+              exAccept: ["The telephone is on my desk."],
               pic: ☎️,
             }
           - {
@@ -2187,9 +2195,15 @@ units:
               en: list of meeting topics,
               accept: [agenda, meeting agenda],
               pos: noun,
-              ex: ["May tatlong paksa sa agenda.", "There are three topics on the agenda."],
+              ex: ["Nasa agenda ang ulat ko.", "My report is on the agenda."],
             }
-          - { tl: ulat, en: report, pos: noun, ex: ["Handa na ang ulat ko.", "My report is ready."] }
+          - {
+              tl: ulat,
+              en: report,
+              pos: noun,
+              ex: ["Tapos na ang ulat ko.", "My report is finished."],
+              exAccept: ["My report is done."],
+            }
           - {
               tl: magsimula,
               en: start,
@@ -2200,9 +2214,10 @@ units:
             }
           - {
               tl: magtala,
-              en: make a note,
-              accept: [take notes, write down, record],
+              en: take notes,
+              accept: [make a note, write down, record],
               pos: verb,
+              note: "A bit formal; in offices you'll also hear magsulat ng notes.",
               ex: ["Puwede ka bang magtala sa pulong?", "Can you take notes at the meeting?"],
             }
         tips:
@@ -2221,7 +2236,7 @@ units:
             wrong: [Nasa labas ang bus., Libre ako sa Linggo.]
         verbs:
           - { root: simula, en: start, affixes: [mag] }
-          - { root: tala, en: make a note, affixes: [mag] }
+          - { root: tala, en: take notes, affixes: [mag] }
 
       - slug: oras-ng-trabaho
         title: Oras ng Trabaho
@@ -2240,7 +2255,7 @@ units:
               en: schedule,
               accept: [timetable],
               pos: noun,
-              ex: ["Nagbago ang iskedyul ko.", "My schedule changed."],
+              ex: ["Nasa telepono ko ang iskedyul ko.", "My schedule is on my phone."],
             }
           - {
               tl: pasok,
@@ -2256,25 +2271,30 @@ units:
               en: time to go home,
               accept: [leaving time, dismissal],
               pos: noun,
-              ex: ["Alas singko ang uwian namin.", "We go home at five o'clock."],
-              exAccept: ["We finish at five o'clock."],
+              ex: ["Alas tres ang uwian ng mga estudyante.", "The students go home at three."],
+              exAccept: ["The students go home at three o'clock."],
             }
           - {
               tl: pahinga,
               en: rest,
               accept: [break, a break],
               pos: noun,
-              ex: ["Kailangan ko ng kaunting pahinga.", "I need a little rest."],
-              exAccept: ["I need a short break."],
+              ex: ["Alas tres ang pahinga namin.", "Our break is at three."],
+              exAccept: ["Our break is at three o'clock."],
             }
-          - { tl: maaga, en: early, pos: adverb, ex: ["Maaga akong dumating ngayon.", "I arrived early today."] }
+          - {
+              tl: maaga,
+              en: early,
+              pos: adverb,
+              ex: ["Maaga ang uwian namin ngayon.", "We're going home early today."],
+            }
           - {
               tl: magpaalam,
               en: ask permission,
               accept: [ask for permission],
               pos: verb,
               note: "In other contexts, magpaalam also means to say goodbye.",
-              ex: ["Kailangan kong magpaalam bago umalis.", "I have to ask permission before leaving."],
+              ex: ["Puwede ka bang magpaalam kay Dina?", "Can you ask Dina for permission?"],
             }
           - {
               tl: bakasyon,
@@ -2304,7 +2324,7 @@ units:
               en: permission,
               accept: [authorisation, authorization],
               pos: noun,
-              ex: ["Humingi ako ng pahintulot na umuwi nang maaga.", "I asked for permission to go home early."],
+              ex: ["May pahintulot ka ba?", "Do you have permission?"],
             }
         tips:
           - "May pasok means you have work or class that day. Walang pasok means you have the day off."
@@ -2322,8 +2342,8 @@ units:
               - [B, "Puwede. Sabihan mo muna ang kasamahan mo.", "Yes. Let your coworker know first."]
             wrong: [Nasa mesa ang ulat., Maanghang ang ulam.]
         verbs:
-          - { root: paalam, en: ask permission, affixes: [mag] }
-          - { root: palit, en: switch, affixes: [mag] }
+          - { root: paalam, en: ask permission; say goodbye, affixes: [mag] }
+          - { root: palit, en: "change, swap", affixes: [mag] }
 
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
