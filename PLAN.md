@@ -129,6 +129,8 @@ content/tagalog/exercises/*.json  (approved, version-controlled, loaded by the s
 | `/learn`                   | Winding skill path grouped by unit, with stats (streak, hearts, XP), daily-goal ring and leaderboard teaser           |
 | `/lesson/[lessonId]`       | Full-screen lesson player: progress bar, hearts, check/continue footer, mistakes re-queued at the end, results screen |
 | `/leaderboard`             | The learner's weekly league cohort (zones, tier badge, countdown) and an "All learners" board                         |
+| `/friends`                 | Your profile link, search for learners, who you follow and their recent activity (1.6)                                |
+| `/u/[username]`            | A learner's public profile, with `/followers` and `/following` lists and a report link (1.6)                          |
 | `/profile`                 | Stats, 12-week streak calendar, daily goal and timezone settings, sign-out                                            |
 | `/studio`                  | Reviewer dashboard: per-skill counts of draft, approved and rejected exercises                                        |
 | `/studio/skills/[skillId]` | Word list, "Generate drafts", and a review queue with a live preview, an editor and approve/reject                    |
@@ -149,7 +151,7 @@ The layout has a left sidebar on desktop and a bottom tab bar on mobile.
 
 ## Out of scope for v1
 
-- Audio (listening and speaking exercises), plus TTS and speech recognition.
+- Direct messages, friend requests and blocking. (Following and public profiles shipped in [version 1.6](#version-16-friends-and-public-profiles-done); tiered leagues in [version 1.5](#version-15-tiered-leagues-done).)
 - OAuth providers, email verification, password reset and transactional email.
 - Friends and following. (Tiered leagues shipped in [version 1.5](#version-15-tiered-leagues-done).)
 - Paid subscriptions and ads. (Streak freezes, gems and a shop shipped in [version 1.3](#version-13-rewards-done).)
@@ -395,3 +397,34 @@ Grammar and Profile, not a sixth bottom tab, because six tabs crowd a 390px bar.
 needs at least one weak word with an exercise; otherwise the button is disabled with a reason.
 
 **Left out:** per-word spaced-repetition scheduling, and a manual "mark as known".
+
+## Version 1.6: friends and public profiles (done)
+
+**Request:** a social layer: usernames, public profiles, a follow graph, a friends league and a light
+activity feed.
+
+**What shipped:** usernames (backfilled for everyone), `/u/<username>` with followers and following
+lists, `/friends` (share link, search, following summary, 14-day feed), a **Friends** tab on the league
+page, the **Friendly** achievement (follow 1, 5 and 10 learners, 5/10/20 gems), a "Report profile" link
+that records a `ProfileReport` row, a **Private profile** setting and a modest abuse list for names and
+usernames. The demo follows four league rivals and has one follower.
+
+**Decisions (the owner delegated the design):**
+
+- Usernames are lowercase only (`a-z0-9_`, 3 to 20): one canonical form, so case never creates a second
+  handle. Reserved words are refused; generated handles always end in digits, so they cannot collide
+  with one. Changing it is rate-limited (5 a day), and the unique index decides a race.
+- Profiles are **public by default** (to signed-in learners; signed-out visitors go to log in, like the
+  rest of the app). The toggle is all-or-nothing: private shows only name and username and removes the
+  learner from search, lists, boards and feeds. Following a private profile is refused, since a follower
+  would see nothing; existing follows stay but disappear from everyone else's views.
+- No approval flow, blocking or messaging. Reports go to the `ProfileReport` table for the owner to read;
+  there is no review screen (a Studio list is a follow-up).
+- Following syncs achievements immediately so Friendly pays at once. The catalogue now pays 1,480 gems.
+- The Friends page is not in the main navigation (to keep the rail and tab bar unchanged); it is linked
+  from Profile, the profile's own page and the league tabs.
+- The feed shows streak milestones through Wildfire unlocks and league promotions from stored rows; it
+  does not announce "lessons finished", which would need per-event storage.
+
+**Data model changes:** `User.username`, `User.profilePrivate`, `Follow`, `ProfileReport` (migration
+`20261229100000_friends`, including the username backfill and two CHECK constraints).
