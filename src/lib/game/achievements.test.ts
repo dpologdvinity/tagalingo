@@ -26,6 +26,7 @@ const zero: AchievementStats = {
   practices: 0,
   leagueWins: 0,
   leagueTier: 0,
+  following: 0,
 };
 
 const find = (stats: AchievementStats, key: string) => achievementProgress(stats).find((p) => p.key === key)!;
@@ -45,6 +46,7 @@ describe("catalogue", () => {
       ["regular", [10, 50]],
       ["league_champion", [1, 3, 10]],
       ["league_climber", [2, 5, 9]],
+      ["friendly", [1, 5, 10]],
     ]);
   });
 
