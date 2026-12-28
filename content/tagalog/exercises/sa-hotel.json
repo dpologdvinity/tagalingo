@@ -8,23 +8,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "reservation",
-            "options": [
-              "reserbasyon",
-              "ilan",
-              "marumi",
-              "palapag"
-            ],
-            "promptLang": "en",
-            "answerIndex": 0
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "susi",
             "options": [
               "floor",
@@ -134,7 +117,7 @@
             "promptLang": "en",
             "distractors": [
               "pakibukas",
-              "po",
+              "ng",
               "aircon"
             ]
           },
@@ -266,23 +249,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "broken",
-            "options": [
-              "sira",
-              "reserbasyon",
-              "marumi",
-              "ilan"
-            ],
-            "promptLang": "en",
-            "answerIndex": 0
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "aircon",
             "options": [
               "dirty",
@@ -343,24 +309,24 @@
           "type": "transform",
           "payload": {
             "mode": "build",
-            "source": "Binuksan ko ang bintana.",
+            "source": "Binuksan ko ang aircon.",
             "answers": [
               [
                 "buksan",
                 "mo",
                 "ang",
-                "bintana"
+                "aircon"
               ]
             ],
-            "sourceEn": "I opened the window.",
+            "sourceEn": "I turned on the aircon.",
             "distractors": [
               "binuksan",
               "binubuksan",
               "bubuksan"
             ],
-            "instruction": "Tell someone to open the window"
+            "instruction": "Tell someone to turn on the aircon"
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "commands-mo-paki"
@@ -417,7 +383,7 @@
             "promptLang": "en",
             "distractors": [
               "puwede",
-              "po",
+              "ng",
               "bang"
             ]
           },

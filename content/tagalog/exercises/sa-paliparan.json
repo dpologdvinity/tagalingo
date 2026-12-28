@@ -8,23 +8,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "airport",
-            "options": [
-              "bagahe",
-              "naantala",
-              "paliparan",
-              "pasaporte"
-            ],
-            "promptLang": "en",
-            "answerIndex": 2
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "pasaporte",
             "options": [
               "ticket",
@@ -90,15 +73,15 @@
               "Nasaan is a question word, not a place."
             ],
             "options": [
-              "simbahan",
-              "sa simbahan",
+              "paliparan",
+              "sa paliparan",
               "nasaan"
             ],
-            "sentence": "Nasa ___ si Lola.",
+            "sentence": "Nasa ___ na kami.",
             "answerIndex": 0,
-            "translation": "Grandma is at church."
+            "translation": "We're at the airport now."
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "nasa-nasaan-saan"
@@ -280,23 +263,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "arrived",
-            "options": [
-              "tiket",
-              "dumating",
-              "maleta",
-              "pila"
-            ],
-            "promptLang": "en",
-            "answerIndex": 1
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "umalis",
             "options": [
               "left",
@@ -357,20 +323,20 @@
           "type": "fill_blank",
           "payload": {
             "why": [
-              "Iinom is the future (will drink), but this happened kahapon, yesterday.",
-              "Umiinom is the present (is drinking), but “drank” is the past.",
+              "Darating is the future (will arrive), but this happened kahapon, yesterday.",
+              "Dumarating is the present (is arriving), but “arrived” is the past.",
               null
             ],
             "options": [
-              "Iinom",
-              "Umiinom",
-              "Uminom"
+              "Darating",
+              "Dumarating",
+              "Dumating"
             ],
-            "sentence": "___ siya ng tubig kahapon.",
+            "sentence": "___ kami sa Maynila kahapon.",
             "answerIndex": 2,
-            "translation": "He drank water yesterday."
+            "translation": "We arrived in Manila yesterday."
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "um-aspect"
@@ -549,7 +515,9 @@
           "payload": {
             "prompt": "was delayed",
             "answers": [
-              "naantala"
+              "naantala",
+              "na-delay",
+              "nadelay"
             ],
             "promptLang": "en"
           },
