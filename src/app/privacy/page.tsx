@@ -51,12 +51,12 @@ export default function PrivacyPage() {
             reason they chose), so we can look into abuse.
           </li>
           <li>
-            <strong>Daily reminders (only if you turn them on):</strong> the time you chose and when we last sent you
-            one. For each browser you turned them on in, what that browser gives us to reach it: the address of its push
-            service (a long, random-looking web address from your browser’s maker), two encryption keys the browser made
-            for it, when a reminder last reached it and how many attempts in a row failed. Turning reminders off deletes
-            them for every browser. On a shared device, turn reminders off before you sign out: a browser receives the
-            reminders of whoever turned them on in it.
+            <strong>Daily reminders:</strong> every account has a reminder time setting (19:00 unless you change it).
+            Once we have sent you a reminder, we keep when we last did. For each browser you turned reminders on in,
+            what that browser gives us to reach it: the address of its push service (a long, random-looking web address
+            from your browser’s maker), two encryption keys the browser made for it, when a reminder last reached it and
+            how many attempts in a row failed. Turning reminders off deletes them for every browser. On a shared device,
+            turn reminders off before you sign out: a browser receives the reminders of whoever turned them on in it.
           </li>
           <li>
             <strong>Chat with Tala:</strong> the conversation stays in your browser. We do not save it. Each message is
@@ -120,10 +120,11 @@ export default function PrivacyPage() {
           <li>
             <strong>Your browser’s push service (only if you turn on reminders):</strong> Google for Chrome and most
             other Chromium browsers, Mozilla for Firefox, Apple for Safari, Microsoft for Edge. We send each reminder to
-            the push address your browser gave us. Its text (a Tagalog phrase, your streak length and whether a streak
-            freeze would cover the day) is encrypted with your browser’s keys, so only your device can read it. The push
-            service sees the push address, when we sent it, how long to hold it (4 hours), a label that lets a newer
-            reminder replace one not yet delivered, our public key and our contact address, and delivers it to your
+            the push address your browser gave us. Its text (a Tagalog phrase, your streak length, whether a streak
+            freeze would cover the day, or how much XP is left to your daily goal) is encrypted with your browser’s
+            keys, so only your device can read it. The push service sees the push address, when we sent it, how long to
+            hold it (at most 4 hours, and never past your midnight), a label that lets a newer reminder replace one not
+            yet delivered, our public key and our contact address (the Tagalingo website), and delivers it to your
             device. Your name and email are never sent.
           </li>
           <li>
