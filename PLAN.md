@@ -125,6 +125,7 @@ content/tagalog/exercises/*.json  (approved, version-controlled, loaded by the s
 | `/`                        | Landing page with the mascot, pitch and sign-up/demo CTAs (signed-in users go to `/learn`)                            |
 | `/login`, `/signup`        | Credentials auth and a "Try the demo" button                                                                          |
 | `/privacy`, `/terms`       | Public draft legal pages (banner until the owner has them reviewed); linked from sign-up, landing and profile         |
+| `/offline`                 | Public offline fallback the service worker shows when a page can't load; the app is installable (`manifest.ts`)       |
 | `not-found`, `error`       | Friendly 404 and error screens (`global-error` is the last resort); the error screen shows only a digest reference    |
 | `/learn`                   | Winding skill path grouped by unit, with stats (streak, hearts, XP), daily-goal ring and leaderboard teaser           |
 | `/lesson/[lessonId]`       | Full-screen lesson player: progress bar, hearts, check/continue footer, mistakes re-queued at the end, results screen |
