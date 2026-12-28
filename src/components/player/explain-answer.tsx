@@ -6,7 +6,8 @@
  * server actions run one at a time, so a slow explanation would hold up the next Check.
  *
  * The wrapper carries `data-explain`, which tells the player's Enter handler to leave Enter on the
- * button and the panel's links alone. Results stay announced through the sheet's polite live region.
+ * button and the panel's links alone. It sits beside the sheet's verdict (its live region), not inside
+ * it, and announces only its own text through a polite live region of its own.
  */
 import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState } from "react";
@@ -65,6 +66,7 @@ export function ExplainAnswer({ target, shownNote }: { target: ExplainTarget; sh
   const expanded = state.kind !== "closed";
   return (
     <div data-explain className="mt-3 space-y-3">
+      {/* The label stays "Explain"; aria-expanded alone says whether it is open. */}
       <Button
         variant="secondary"
         onClick={toggle}
@@ -72,23 +74,26 @@ export function ExplainAnswer({ target, shownNote }: { target: ExplainTarget; sh
         aria-controls={panelId}
         className="px-4 py-2"
       >
-        {state.kind === "open" ? "Hide explanation" : "Explain"}
+        Explain
       </Button>
-      <div
-        id={panelId}
-        role="region"
-        aria-label="Explanation"
-        hidden={!expanded}
-        tabIndex={expanded ? 0 : undefined}
-        className="max-h-[40dvh] overflow-y-auto rounded-2xl bg-surface p-4"
-      >
-        {state.kind === "loading" && <p className="text-ink">Explaining…</p>}
-        {state.kind === "error" && <p className="font-bold text-gumamela-fg">{state.message}</p>}
-        {state.kind === "open" && (
-          <ExplanationPanel
-            explanation={state.explanation}
-            hideSummary={shownNote !== null && shownNote === state.explanation.summary}
-          />
+      {/* Always mounted, so a screen reader politely announces the text when it arrives. */}
+      <div id={panelId} aria-live="polite">
+        {expanded && (
+          <div
+            role="region"
+            aria-label="Explanation"
+            tabIndex={0}
+            className="max-h-[40dvh] overflow-y-auto rounded-2xl bg-surface p-4"
+          >
+            {state.kind === "loading" && <p className="text-ink">Explaining…</p>}
+            {state.kind === "error" && <p className="font-bold text-gumamela-fg">{state.message}</p>}
+            {state.kind === "open" && (
+              <ExplanationPanel
+                explanation={state.explanation}
+                hideSummary={shownNote !== null && shownNote === state.explanation.summary}
+              />
+            )}
+          </div>
         )}
       </div>
     </div>
