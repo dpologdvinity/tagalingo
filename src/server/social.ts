@@ -105,11 +105,12 @@ export async function searchLearners(viewerId: string, raw: string, page = 0): P
   const limit = await consume(userSearchKey(viewerId), RATE_LIMITS.userSearch);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit.retryAfterSeconds) };
   // Raw SQL, because Prisma's startsWith does not escape "%" and "_", and "_" is legal in a username.
+  // Both predicates are lower-case prefix matches so the text_pattern_ops indexes on lower(username) and lower(name) serve them.
   const pattern = `${term.replace(/[\\%_]/g, "\\$&")}%`;
   const rows = await db.$queryRaw<{ id: string; name: string; username: string; avatarHue: number }[]>`
     SELECT id, name, username, "avatarHue" FROM "User"
     WHERE username IS NOT NULL AND NOT "profilePrivate" AND id <> ${viewerId}
-      AND (username LIKE ${pattern.toLowerCase()} OR name ILIKE ${pattern})
+      AND (lower(username) LIKE ${pattern.toLowerCase()} OR lower(name) LIKE ${pattern.toLowerCase()})
     ORDER BY username ASC, id ASC
     OFFSET ${clampPage(page) * PAGE_SIZE} LIMIT ${PAGE_SIZE + 1}`;
   const people = rows.slice(0, PAGE_SIZE).map(toPerson);
