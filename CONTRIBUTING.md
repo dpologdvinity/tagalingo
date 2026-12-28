@@ -64,7 +64,8 @@ lesson. Each pattern is taught by exactly one lesson, and `requires` and `uses` 
 `npm test` validates all of it, including the **vocabulary check**: every Tagalog word in a card or
 drill must be a course word taught by then, a `FUNCTION_WORDS` entry (`src/lib/grammar/vocab-check.ts`;
 extend it only by commit, with a comment saying why) or a name. An inflected verb form counts as known
-only if it is in an approved table in `grammar/verbs.json`.
+only if it is in an approved table in `grammar/verbs.json`, and a superlative only if the word after
+pinaka- is known (pinakamatangkad needs matangkad).
 
 **Adding a verb**
 
