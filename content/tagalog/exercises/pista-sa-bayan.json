@@ -1,0 +1,550 @@
+{
+  "skill": "pista-sa-bayan",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "The town fiesta",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "handa",
+            "options": [
+              "guest",
+              "full",
+              "ask an elder's blessing",
+              "party food"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "lechon",
+            "options": [
+              "roast pig",
+              "fiesta",
+              "party food",
+              "gift from a trip"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "fiesta",
+                "tl": "pista"
+              },
+              {
+                "en": "roast pig",
+                "tl": "lechon"
+              },
+              {
+                "en": "noodles",
+                "tl": "pancit"
+              },
+              {
+                "en": "guest",
+                "tl": "bisita"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Ang already marks the guests, the ones who ate. What they ate takes ng.",
+              "Sa marks a place. The food you eat takes ng."
+            ],
+            "options": [
+              "ng",
+              "ang",
+              "sa"
+            ],
+            "sentence": "Kumain ___ lechon ang mga bisita.",
+            "answerIndex": 0,
+            "translation": "The guests ate roast pig."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ng-object"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "lechon",
+              "malapit",
+              "kahapon"
+            ],
+            "sentence": "May ___ sa pista!",
+            "answerIndex": 0,
+            "translation": "There's roast pig at the fiesta!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "kumain",
+              "kami",
+              "ng",
+              "pancit",
+              "sa",
+              "kaarawan",
+              "ni",
+              "Lolo"
+            ],
+            "prompt": "We ate noodles at Grandpa's birthday.",
+            "alternates": [
+              [
+                "sa",
+                "kaarawan",
+                "ni",
+                "Lolo",
+                "kumain",
+                "kami",
+                "ng",
+                "pancit"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "sumama",
+              "ka",
+              "kay"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ng-object"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "bisita",
+            "answers": [
+              "guest",
+              "guests",
+              "visitor",
+              "visitors"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "There's a fiesta at our place on Sunday. Come along!",
+                "tl": "May pista sa amin sa Linggo. Sumama ka!",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sige! May lechon ba?",
+              "Nasaan ang pasaporte mo?",
+              "Masakit ang likod ko."
+            ],
+            "replyEn": "Sure! Will there be roast pig?",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "our",
+              "fiesta",
+              "is",
+              "on",
+              "Sunday"
+            ],
+            "prompt": "Sa Linggo ang pista namin.",
+            "alternates": [
+              [
+                "our",
+                "town",
+                "fiesta",
+                "is",
+                "on",
+                "Sunday"
+              ],
+              [
+                "our",
+                "festival",
+                "is",
+                "on",
+                "Sunday"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "we",
+              "have",
+              "guests"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Masarap ang handa ni Lola.",
+            "translation": "Grandma's party food is delicious."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "May bisita tayo!",
+            "options": [
+              "We have guests!",
+              "Your blessing, Grandpa.",
+              "Grandpa is old now."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "kamag-anak",
+              "masarap",
+              "kahapon"
+            ],
+            "sentence": "Dumating ang mga ___ namin.",
+            "answerIndex": 0,
+            "translation": "Our relatives arrived."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "roast pig",
+            "answers": [
+              "lechon",
+              "litson"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Mano po",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "matanda",
+            "options": [
+              "guest",
+              "roast pig",
+              "old",
+              "relative"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "tuloy po kayo",
+            "options": [
+              "party food",
+              "old",
+              "please come in",
+              "guest"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "ask an elder's blessing",
+                "tl": "magmano"
+              },
+              {
+                "en": "old",
+                "tl": "matanda"
+              },
+              {
+                "en": "please come in",
+                "tl": "tuloy po kayo"
+              },
+              {
+                "en": "full",
+                "tl": "busog"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Opo is a polite “yes” on its own. The greeting is Mano po.",
+              "Oo means “yes”, and it isn't polite enough for an elder."
+            ],
+            "options": [
+              "po",
+              "opo",
+              "oo"
+            ],
+            "sentence": "Mano ___, Lola.",
+            "answerIndex": 0,
+            "translation": "Your blessing, Grandma."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Magmamano is the future (will ask), but this happened kahapon, yesterday.",
+              "Nagmamano is the present (is asking). Yesterday needs the past: nagmano."
+            ],
+            "options": [
+              "Nagmano",
+              "Magmamano",
+              "Nagmamano"
+            ],
+            "sentence": "___ kami kay Lola kahapon.",
+            "answerIndex": 0,
+            "translation": "We asked Grandma for her blessing yesterday."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Matanda",
+              "Salamat",
+              "Kahapon"
+            ],
+            "sentence": "___ na si Lolo.",
+            "answerIndex": 0,
+            "translation": "Grandpa is old now."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "busog",
+              "na",
+              "ako",
+              "salamat"
+            ],
+            "prompt": "I'm full, thank you.",
+            "alternates": [
+              [
+                "salamat",
+                "busog",
+                "na",
+                "ako"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "kumain",
+              "kami",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "busog",
+            "answers": [
+              "full",
+              "full up",
+              "stuffed",
+              "not hungry"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Please come in! Let's eat.",
+                "tl": "Tuloy po kayo! Kain po tayo.",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Takot ako sa paputok.",
+              "Salamat po. Busog pa po ako.",
+              "Nasa pila pa kami."
+            ],
+            "replyEn": "Thank you. I'm still full.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "your",
+              "blessing",
+              "Grandpa"
+            ],
+            "prompt": "Mano po, Lolo.",
+            "alternates": [
+              [
+                "bless",
+                "me",
+                "Grandpa"
+              ],
+              [
+                "your",
+                "hand",
+                "Grandpa"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "please",
+              "come",
+              "in"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Magmano ka kay Lolo.",
+            "translation": "Ask Grandpa for his blessing."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "May pasalubong ako sa iyo.",
+            "options": [
+              "Our fiesta is on Sunday.",
+              "I brought you a gift.",
+              "Grandma's party food is delicious."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "old",
+            "answers": [
+              "matanda"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

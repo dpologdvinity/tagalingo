@@ -3425,6 +3425,295 @@ units:
         verbs:
           - { root: tanong, en: ask, affixes: [mag] }
 
+  - slug: pista-at-kultura
+    title: Pista at Kultura
+    subtitle: Celebrate the holidays and the town fiesta, and greet your elders the Filipino way.
+    color: "#B23A1E"
+    skills:
+      - slug: pasko-at-bagong-taon
+        title: Pasko at Bagong Taon
+        emoji: "🎄"
+        description: Christmas, Noche Buena and New Year's Eve
+        lessons:
+          - title: Merry Christmas
+            words: [Pasko, Maligayang Pasko, parol, Simbang Gabi, Noche Buena, hamon]
+            uses: [po-opo]
+          - title: New Year's Eve
+            words: [Bagong Taon, Manigong Bagong Taon, paputok, hatinggabi, maingay, tumalon]
+            uses: [um-aspect]
+        words:
+          - {
+              tl: Pasko,
+              en: Christmas,
+              pos: noun,
+              ex: ["Malapit na ang Pasko!", "Christmas is almost here!"],
+              exAccept: ["Christmas is coming soon!", "Christmas is nearly here!", "Christmas is near!"],
+            }
+          - {
+              tl: Maligayang Pasko,
+              en: Merry Christmas,
+              accept: [Happy Christmas],
+              pos: phrase,
+              note: "Many people also just say Merry Christmas!",
+              ex: ["Maligayang Pasko po, Lolo!", "Merry Christmas, Grandpa!"],
+            }
+          - {
+              tl: parol,
+              en: Christmas lantern,
+              accept: [star lantern, lantern, parol],
+              pos: noun,
+              note: "A star-shaped lantern hung in windows and streets for the whole Christmas season.",
+              ex: ["May parol sa bintana namin.", "There's a Christmas lantern in our window."],
+              exAccept: ["We have a star lantern in our window.", "There's a lantern in our window."],
+              pic: ⭐,
+            }
+          - {
+              tl: Simbang Gabi,
+              en: dawn Mass,
+              accept: [Christmas dawn Mass, dawn Masses, night Mass, Simbang Gabi],
+              pos: noun,
+              note: "Nine Masses from 16 to 24 December, traditionally before dawn (many parishes now also hold them the evening before).",
+              ex: ["Pupunta kami sa Simbang Gabi bukas ng umaga.", "We're going to the dawn Mass tomorrow morning."],
+              exAccept:
+                [
+                  "We'll go to the dawn Mass tomorrow morning.",
+                  "We're going to Simbang Gabi tomorrow morning.",
+                  "We will go to the dawn Mass tomorrow morning.",
+                ],
+            }
+          - {
+              tl: Noche Buena,
+              en: Christmas Eve dinner,
+              accept: [Christmas Eve feast, Christmas Eve meal, Noche Buena],
+              pos: noun,
+              note: "The family feast at midnight on Christmas Eve, often after the late Mass. From Spanish.",
+              ex: ["Kumakain kami ng hamon sa Noche Buena.", "We eat ham at Christmas Eve dinner."],
+              exAccept:
+                ["We have ham at Noche Buena.", "We eat ham at Noche Buena.", "We have ham for Christmas Eve dinner."],
+            }
+          - {
+              tl: hamon,
+              en: ham,
+              pos: noun,
+              ex: ["Bumili si Tatay ng hamon kahapon.", "Dad bought a ham yesterday."],
+              exAccept: ["Dad bought ham yesterday."],
+              pic: 🍖,
+            }
+          - {
+              tl: Bagong Taon,
+              en: New Year,
+              accept: [New Year's, New Year's Day],
+              pos: noun,
+              note: "Bago (new) plus the linker -ng plus taon (year).",
+              ex: ["Saan kayo sa Bagong Taon?", "Where are you spending New Year?"],
+              exAccept:
+                [
+                  "Where will you be for New Year?",
+                  "Where are you spending New Year's?",
+                  "Where will you spend New Year?",
+                ],
+            }
+          - {
+              tl: Manigong Bagong Taon,
+              en: Happy New Year,
+              pos: phrase,
+              note: "Many people also just say Happy New Year!",
+              ex: ["Manigong Bagong Taon po, Lola!", "Happy New Year, Grandma!"],
+            }
+          - {
+              tl: paputok,
+              en: firecrackers,
+              accept: [firecracker, fireworks],
+              pos: noun,
+              ex: ["Takot ako sa paputok.", "I'm scared of firecrackers."],
+              exAccept: ["I'm afraid of firecrackers.", "I am scared of firecrackers.", "Firecrackers scare me."],
+              pic: 🧨,
+            }
+          - {
+              tl: hatinggabi,
+              en: midnight,
+              pos: noun,
+              note: "Hati (half) plus the linker plus gabi (night).",
+              ex: ["Sa hatinggabi ang Noche Buena.", "Noche Buena is at midnight."],
+              exAccept: ["The Christmas Eve dinner is at midnight.", "Christmas Eve dinner is at midnight."],
+            }
+          - {
+              tl: maingay,
+              en: noisy,
+              accept: [loud],
+              pos: adjective,
+              ex: ["Maingay ang mga paputok.", "The firecrackers are loud."],
+              exAccept: ["The firecrackers are noisy."],
+            }
+          - {
+              tl: tumalon,
+              en: jump,
+              accept: [jumped, jumps],
+              pos: verb,
+              note: "Children jump at midnight on New Year's Eve, in the hope of growing taller.",
+              ex: ["Tumalon ka sa hatinggabi!", "Jump at midnight!"],
+            }
+        tips:
+          - "Filipinos start Christmas early: carols and parol lanterns appear in September, the first of the -ber months, and the season runs into January."
+          - "Add po for elders: Maligayang Pasko po! (Merry Christmas!) and Manigong Bagong Taon po! (Happy New Year!)"
+          - "Noche Buena is the family feast at midnight on Christmas Eve. On New Year's Eve many families set out round fruits for a prosperous year, and children jump (tumalon) at midnight to grow taller."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Maligayang Pasko po, Lola!", "Merry Christmas, Grandma!"]
+              - [B, "Salamat. Maligayang Pasko rin!", "Thank you. Merry Christmas to you too!"]
+            wrong: [Nasa pila pa kami., Masakit ang tiyan ko.]
+          - lesson: 2
+            lines:
+              - [A, "Saan kayo sa Bagong Taon?", "Where are you spending New Year?"]
+              - [B, "Sa bahay ni Lola. Kayo?", "At Grandma's house. And you?"]
+            wrong: [Umalis na ang eroplano., Malamig ang kape.]
+        verbs:
+          - { root: talon, en: jump, affixes: [um] }
+
+      - slug: pista-sa-bayan
+        title: Pista sa Bayan
+        emoji: "🎉"
+        description: The town fiesta, family visits and greeting elders
+        lessons:
+          - title: The town fiesta
+            words: [pista, handa, lechon, pancit, bisita, kamag-anak]
+            uses: [ng-object]
+          - title: Mano po
+            words: [mano po, magmano, matanda, tuloy po kayo, busog, pasalubong]
+            uses: [po-opo, mag-aspect]
+        words:
+          - {
+              tl: pista,
+              en: fiesta,
+              accept: [festival, feast day, town fiesta, feast],
+              pos: noun,
+              note: "Each town celebrates its patron saint's day with a Mass, a procession and open houses.",
+              ex: ["Sa Linggo ang pista namin.", "Our fiesta is on Sunday."],
+              exAccept: ["Our town fiesta is on Sunday.", "Our festival is on Sunday."],
+            }
+          - {
+              tl: handa,
+              en: party food,
+              accept: [feast, spread, food for guests, prepared food],
+              pos: noun,
+              note: "The food a family prepares for guests at a fiesta, birthday or holiday. Handa also means ready: Handa na ako (I'm ready).",
+              ex: ["Masarap ang handa ni Lola.", "Grandma's party food is delicious."],
+              exAccept:
+                [
+                  "Grandma's feast is delicious.",
+                  "Grandma's spread is delicious.",
+                  "The food Grandma made is delicious.",
+                ],
+            }
+          - {
+              tl: lechon,
+              en: roast pig,
+              accept: [roast pork, roasted pig, whole roast pig, lechon],
+              pos: noun,
+              note: "Also spelled litson. The centrepiece of a fiesta table.",
+              ex: ["May lechon sa pista!", "There's roast pig at the fiesta!"],
+              exAccept: ["There's lechon at the fiesta!", "There is roast pig at the fiesta!"],
+              pic: 🐖,
+            }
+          - {
+              tl: pancit,
+              en: noodles,
+              accept: [noodle dish, pancit, pansit],
+              pos: noun,
+              note: "Also spelled pansit. Long noodles at a birthday stand for a long life.",
+              ex: ["Kumain kami ng pancit sa kaarawan ni Lolo.", "We ate noodles at Grandpa's birthday."],
+              exAccept: ["We had noodles at Grandpa's birthday.", "We ate pancit at Grandpa's birthday."],
+              pic: 🍜,
+            }
+          - {
+              tl: bisita,
+              en: guest,
+              accept: [guests, visitor, visitors],
+              pos: noun,
+              ex: ["May bisita tayo!", "We have guests!"],
+              exAccept: ["We have a guest!", "We've got guests!", "We have visitors!", "We have a visitor!"],
+            }
+          - {
+              tl: kamag-anak,
+              en: relative,
+              accept: [relatives, relations, family members],
+              pos: noun,
+              ex: ["Dumating ang mga kamag-anak namin.", "Our relatives arrived."],
+              exAccept: ["Our relatives have arrived.", "Our relatives came."],
+            }
+          - {
+              tl: mano po,
+              en: (asking an elder's blessing),
+              pos: phrase,
+              note: "Said as you take an elder's right hand and touch the back of it to your forehead. Many people now say Bless po.",
+              ex: ["Mano po, Lolo.", "Your blessing, Grandpa."],
+              exAccept: ["Bless me, Grandpa.", "Your hand, Grandpa."],
+            }
+          - {
+              tl: magmano,
+              en: ask an elder's blessing,
+              accept: [do the mano, greet an elder with the mano, ask for a blessing, ask for an elder's blessing],
+              pos: verb,
+              note: "From mano (hand). Parents remind children: Magmano ka kay Lolo.",
+              ex: ["Magmano ka kay Lolo.", "Ask Grandpa for his blessing."],
+              exAccept: ["Greet Grandpa with the mano.", "Do the mano to Grandpa.", "Ask for Grandpa's blessing."],
+            }
+          - {
+              tl: matanda,
+              en: old,
+              accept: [elderly, older, elder, aged],
+              pos: adjective,
+              note: "Used for people; an old thing is luma. As a noun, ang matanda is an elder.",
+              ex: ["Matanda na si Lolo.", "Grandpa is old now."],
+              exAccept: ["Grandpa is old.", "Grandpa is already old.", "Grandpa is elderly now."],
+            }
+          - {
+              tl: tuloy po kayo,
+              en: please come in,
+              accept: [come in, come in please, welcome, do come in],
+              pos: phrase,
+              note: "How a host welcomes guests at the door. Tuloy kayo is the same without po.",
+              ex: ["Tuloy po kayo! Kain po tayo.", "Please come in! Let's eat."],
+              exAccept: ["Come in! Let's eat.", "Please come in! Come and eat."],
+            }
+          - {
+              tl: busog,
+              en: full,
+              accept: [full up, stuffed, not hungry],
+              pos: adjective,
+              note: "Full from eating; the opposite of gutom.",
+              ex: ["Busog na ako, salamat.", "I'm full, thank you."],
+              exAccept: ["I'm full, thanks.", "I am full, thank you.", "I'm already full, thank you."],
+            }
+          - {
+              tl: pasalubong,
+              en: gift from a trip,
+              accept: [homecoming gift, souvenir, treat from a trip, present from a trip, gift],
+              pos: noun,
+              note: "A treat or gift you bring home from a trip, or bring when you visit.",
+              ex: ["May pasalubong ako sa iyo.", "I brought you a gift."],
+              exAccept: ["I have a gift for you.", "I brought something for you.", "I've brought you something."],
+            }
+        tips:
+          - "Pagmamano: take an elder's right hand, bow and touch the back of it to your forehead, saying Mano po. The elder answers God bless or Kaawaan ka ng Diyos (God bless you)."
+          - "Kain tayo! (Let's eat!) is a friendly offer to whoever is around when you sit down to eat. To turn food down politely, say Busog pa po ako (I'm still full)."
+          - "Use po and kayo with anyone older, even when talking to one person: Tuloy po kayo (Please come in)."
+          - "On fiesta day families open their homes and feed whoever visits. Coming back from a trip, bring pasalubong for the family."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "May pista sa amin sa Linggo. Sumama ka!", "There's a fiesta at our place on Sunday. Come along!"]
+              - [B, "Sige! May lechon ba?", "Sure! Will there be roast pig?"]
+            wrong: [Nasaan ang pasaporte mo?, Masakit ang likod ko.]
+          - lesson: 2
+            lines:
+              - [A, "Tuloy po kayo! Kain po tayo.", "Please come in! Let's eat."]
+              - [B, "Salamat po. Busog pa po ako.", "Thank you. I'm still full."]
+            wrong: [Takot ako sa paputok., Nasa pila pa kami.]
+        verbs:
+          - { root: mano, en: ask an elder's blessing, affixes: [mag] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read

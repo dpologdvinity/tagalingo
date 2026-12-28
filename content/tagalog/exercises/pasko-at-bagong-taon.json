@@ -1,0 +1,504 @@
+{
+  "skill": "pasko-at-bagong-taon",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Merry Christmas",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Maligayang Pasko",
+            "options": [
+              "ham",
+              "Christmas lantern",
+              "Merry Christmas",
+              "dawn Mass"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "parol",
+            "options": [
+              "jump",
+              "Christmas lantern",
+              "Merry Christmas",
+              "Christmas Eve dinner"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "Christmas",
+                "tl": "Pasko"
+              },
+              {
+                "en": "Merry Christmas",
+                "tl": "Maligayang Pasko"
+              },
+              {
+                "en": "Christmas lantern",
+                "tl": "parol"
+              },
+              {
+                "en": "dawn Mass",
+                "tl": "Simbang Gabi"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Opo is a polite “yes” on its own. Inside a greeting, use po.",
+              "Oo means “yes”. It doesn't make a greeting polite."
+            ],
+            "options": [
+              "po",
+              "opo",
+              "oo"
+            ],
+            "sentence": "Maligayang Pasko ___ sa inyo!",
+            "answerIndex": 0,
+            "translation": "Merry Christmas to you! (to elders)"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "parol",
+              "kahapon",
+              "malapit"
+            ],
+            "sentence": "May ___ sa bintana namin.",
+            "answerIndex": 0,
+            "translation": "There's a Christmas lantern in our window."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "pupunta",
+              "kami",
+              "sa",
+              "Simbang",
+              "Gabi",
+              "bukas",
+              "ng",
+              "umaga"
+            ],
+            "prompt": "We're going to the dawn Mass tomorrow morning.",
+            "alternates": [
+              [
+                "pupunta",
+                "kami",
+                "bukas",
+                "ng",
+                "umaga",
+                "sa",
+                "Simbang",
+                "Gabi"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "kumakain",
+              "hamon",
+              "ang"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "Noche Buena",
+            "answers": [
+              "Christmas Eve dinner",
+              "Christmas Eve feast",
+              "Christmas Eve meal"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Merry Christmas, Grandma!",
+                "tl": "Maligayang Pasko po, Lola!",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Nasa pila pa kami.",
+              "Masakit ang tiyan ko.",
+              "Salamat. Maligayang Pasko rin!"
+            ],
+            "replyEn": "Thank you. Merry Christmas to you too!",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Christmas",
+              "is",
+              "almost",
+              "here"
+            ],
+            "prompt": "Malapit na ang Pasko!",
+            "alternates": [
+              [
+                "Christmas",
+                "is",
+                "coming",
+                "soon"
+              ],
+              [
+                "Christmas",
+                "is",
+                "nearly",
+                "here"
+              ],
+              [
+                "Christmas",
+                "is",
+                "near"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "we",
+              "eat",
+              "ham"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Maligayang Pasko po, Lolo!",
+            "translation": "Merry Christmas, Grandpa!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Kumakain kami ng hamon sa Noche Buena.",
+            "options": [
+              "The firecrackers are loud.",
+              "Jump at midnight!",
+              "We eat ham at Christmas Eve dinner."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "malapit",
+              "hamon",
+              "ngayon"
+            ],
+            "sentence": "Bumili si Tatay ng ___ kahapon.",
+            "answerIndex": 1,
+            "translation": "Dad bought a ham yesterday."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "Christmas lantern",
+            "answers": [
+              "parol"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "New Year's Eve",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Manigong Bagong Taon",
+            "options": [
+              "Happy New Year",
+              "midnight",
+              "jump",
+              "Merry Christmas"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "paputok",
+            "options": [
+              "firecrackers",
+              "Happy New Year",
+              "midnight",
+              "Christmas"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "New Year",
+                "tl": "Bagong Taon"
+              },
+              {
+                "en": "Happy New Year",
+                "tl": "Manigong Bagong Taon"
+              },
+              {
+                "en": "firecrackers",
+                "tl": "paputok"
+              },
+              {
+                "en": "midnight",
+                "tl": "hatinggabi"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Tumalon is the past (jumped), but mamaya means later today.",
+              "Tumatalon is the present (is jumping). Later tonight needs the future: tatalon."
+            ],
+            "options": [
+              "Tatalon",
+              "Tumalon",
+              "Tumatalon"
+            ],
+            "sentence": "___ tayo mamayang hatinggabi.",
+            "answerIndex": 0,
+            "translation": "We'll jump at midnight tonight."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "paputok",
+              "ngayon",
+              "kahapon"
+            ],
+            "sentence": "Takot ako sa ___.",
+            "answerIndex": 0,
+            "translation": "I'm scared of firecrackers."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "sa",
+              "hatinggabi",
+              "ang",
+              "Noche",
+              "Buena"
+            ],
+            "prompt": "Noche Buena is at midnight.",
+            "promptLang": "en",
+            "distractors": [
+              "kumakain",
+              "kami",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "maingay",
+            "answers": [
+              "noisy",
+              "loud"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Where are you spending New Year?",
+                "tl": "Saan kayo sa Bagong Taon?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sa bahay ni Lola. Kayo?",
+              "Malamig ang kape.",
+              "Umalis na ang eroplano."
+            ],
+            "replyEn": "At Grandma's house. And you?",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "happy",
+              "New",
+              "Year",
+              "Grandma"
+            ],
+            "prompt": "Manigong Bagong Taon po, Lola!",
+            "promptLang": "tl",
+            "distractors": [
+              "I'm",
+              "scared",
+              "of"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Maingay ang mga paputok.",
+            "translation": "The firecrackers are loud."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Tumalon ka sa hatinggabi!",
+            "options": [
+              "Jump at midnight!",
+              "Dad bought a ham yesterday.",
+              "Christmas is almost here!"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "firecrackers",
+            "answers": [
+              "paputok"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
