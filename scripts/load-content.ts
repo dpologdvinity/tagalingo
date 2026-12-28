@@ -23,6 +23,7 @@ async function main() {
       );
       for (const conflict of counts.conflicts) console.log(`  ${conflict}`);
     }
+    console.log(`Superseded drafts deleted ${exercises.supersededDrafts}.`);
   } finally {
     await client.$disconnect();
   }
