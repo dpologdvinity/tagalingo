@@ -131,6 +131,28 @@ function VerbSheet({ word, onClose }: { word: string; onClose: () => void }) {
   );
 }
 
+/**
+ * A button that opens the sheet for `lookup`, a form of the verb (its infinitive, for a word list that
+ * shows the root). `label` is the accessible name, e.g. "Verb table for kain".
+ */
+export function VerbTableButton({ lookup, label }: { lookup: string; label: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        variant="ghost"
+        aria-haspopup="dialog"
+        aria-label={label}
+        onClick={() => setOpen(true)}
+        className="!px-2 !py-1 text-sm"
+      >
+        Verb table
+      </Button>
+      {open && createPortal(<VerbSheet word={lookup} onClose={() => setOpen(false)} />, document.body)}
+    </>
+  );
+}
+
 type KnownVerbWords = Readonly<Record<string, true>>;
 const NO_KNOWN_WORDS: KnownVerbWords = {};
 

@@ -8,6 +8,8 @@ import "server-only";
  * there are. Used by the Words page and by the "Practise weak words" session.
  */
 import { db } from "@/lib/db";
+import { loadApprovedVerbTables } from "@/lib/content/grammar-persist";
+import { normalizeAnswer } from "@/lib/normalize";
 import {
   exerciseMentions,
   payloadStrings,
@@ -31,6 +33,8 @@ export type WordEntry = {
   attempts: number;
   /** When the learner first finished a lesson of the word's skill. */
   learnedAt: Date;
+  /** Infinitive of the word's approved verb table (the form the verb sheet looks up), when it has one. */
+  verbForm?: string;
 };
 
 /** A word plus the exercises that test it (server only: ids feed the practice builder, never the page). */
@@ -118,10 +122,28 @@ export async function wordStates(userId: string, now: Date): Promise<WordState[]
 
 /** The words for the page: no exercise ids, weakest first (the client re-sorts on request). */
 export async function listWords(userId: string, now: Date): Promise<WordEntry[]> {
+  const words = (await wordStates(userId, now)).map((s) => s.word);
+  const verbs = words.some((w) => w.partOfSpeech === "verb") ? await infinitives() : new Map<string, string>();
   return sortWords(
-    (await wordStates(userId, now)).map((s) => s.word),
+    words.map((w) => {
+      const verbForm = w.partOfSpeech === "verb" ? verbs.get(normalizeAnswer(w.tagalog)) : undefined;
+      return verbForm ? { ...w, verbForm } : w;
+    }),
     "weakest",
   );
+}
+
+/** Root -> infinitive of its first approved verb table (tables run in affix order), keyed by normalised root. */
+async function infinitives(): Promise<Map<string, string>> {
+  const course = await db.course.findFirst({ select: { id: true } });
+  const tables = course ? await loadApprovedVerbTables(db, course.id, undefined, { skipInvalid: true }) : [];
+  const out = new Map<string, string>();
+  for (const t of tables) {
+    const key = normalizeAnswer(t.root);
+    const infinitive = t.forms.infinitive[0];
+    if (infinitive && !out.has(key)) out.set(key, infinitive);
+  }
+  return out;
 }
 
 /** How many of the weakest words a weak-word session draws from. */
