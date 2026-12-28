@@ -212,12 +212,15 @@ describe("explainAnswer", () => {
 
   it("lists a learner's cached explanations in their data export, and deletes them with the account", async () => {
     const { writer } = fakeWriter();
-    await explainAnswer(user.id, await answered(user, "wrong"), { writer });
+    const req = await answered(user, "wrong");
+    await explainAnswer(user.id, req, { writer });
     const exported = await buildExport(user.id);
     expect(exported.answerExplanations).toHaveLength(1);
     expect(exported.answerExplanations[0]).toMatchObject({ text: "Claude says: look at the marker." });
+    expect(await db.answerExplanation.count({ where: { exerciseId: req.exerciseId } })).toBe(1);
     await deleteAccount(user);
-    expect(await db.answerExplanation.count({ where: { userId: user.id } })).toBe(0);
+    // The row itself is gone (cascade), not just unreachable through the deleted user.
+    expect(await db.answerExplanation.count({ where: { exerciseId: req.exerciseId } })).toBe(0);
   });
 
   it("purges cached explanations written more than EXPLANATION_TTL_DAYS ago, also from the rate-limit purge", async () => {
@@ -234,5 +237,13 @@ describe("explainAnswer", () => {
     resetPurgeThrottle();
     await maybePurge(Date.now(), new Date());
     expect(await db.answerExplanation.count({ where: { userId: other.id } })).toBe(0);
+  });
+
+  it("with a daily max of 0, answers with the rules without touching the Claude buckets", async () => {
+    const { writer, write } = fakeWriter();
+    const e = await explainAnswer(user.id, await answered(user, "wrong"), { writer, dailyMax: 0 });
+    expect(e.source).toBe("rules");
+    expect(write).not.toHaveBeenCalled();
+    expect(await db.rateLimitBucket.count({ where: { key: explainClaudeKey(user.id) } })).toBe(0);
   });
 });

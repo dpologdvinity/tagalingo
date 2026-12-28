@@ -67,12 +67,16 @@ function within<T>(p: Promise<T>, ms: number): Promise<T> {
 
 /**
  * The explanation for one graded answer (see the module comment). `writer` defaults to the configured
- * one (Claude with a key, else none); tests pass their own or null.
+ * one (Claude with a key, else none) and `dailyMax` to `EXPLAIN_CLAUDE_DAILY_MAX`; tests pass their own.
  */
 export async function explainAnswer(
   userId: string,
   { attemptId, exerciseId, requestId }: ExplainRequest,
-  { now = new Date(), writer = selectExplanationWriter() }: { now?: Date; writer?: ExplanationWriter | null } = {},
+  {
+    now = new Date(),
+    writer = selectExplanationWriter(),
+    dailyMax = explainClaudeDailyMax(),
+  }: { now?: Date; writer?: ExplanationWriter | null; dailyMax?: number } = {},
 ): Promise<Explanation> {
   const limit = await consume(explainKey(userId), RATE_LIMITS.explain, now);
   if (!limit.allowed)
@@ -144,8 +148,10 @@ export async function explainAnswer(
   if (cached?.factsHash === factsHash) return withWrittenText(draft, cached.text);
 
   // Only fresh text costs quota, so only a cache miss spends the learner's Claude budget.
+  // 0 switches fresh Claude texts off: answer with the rules without spending either bucket.
+  if (dailyMax === 0) return draft;
   if (!(await consume(explainClaudeKey(userId), RATE_LIMITS.explainClaude, now)).allowed) return draft;
-  const daily = { limit: explainClaudeDailyMax(), windowSeconds: 24 * 3600 };
+  const daily = { limit: dailyMax, windowSeconds: 24 * 3600 };
   if (!(await consume(explainClaudeAllKey, daily, now)).allowed) return draft;
   try {
     // The SDK has its own timeout; this one also bounds a writer that ignores it.

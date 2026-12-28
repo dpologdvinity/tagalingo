@@ -1,8 +1,8 @@
 /**
  * Account deletion. Deleting the `User` row cascades through everything the learner owns (attempts and their
  * answers, progress, XP and gem ledgers, streak freezes, achievements, boosts, speed rounds, league seats and
- * results, follows both ways, reports about them, card flags, cached explanations of their answers). Three relations are `SET NULL` instead because the
- * row belongs to someone else or to the course: a report the learner sent about another profile (kept for the
+ * results, follows both ways, reports about them, card flags, cached explanations of their answers). Three
+ * relations are `SET NULL` instead because the row belongs to someone else or to the course: a report the learner sent about another profile (kept for the
  * owner, reporter erased), and the reviewer on exercises and verb tables they approved.
  *
  * Two things have no foreign key and are cleaned here: the rate-limit counters keyed by their email or id, and
