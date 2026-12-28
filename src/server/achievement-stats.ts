@@ -69,6 +69,7 @@ export async function loadAchievementStats(
       masteredPatterns(client, userId, now),
       wordsLearned(client, userId),
       timeOfDayLessons(client, userId, user.timezone),
+      // A win is a first place that paid the podium: the same eligibility as `rewardFor` (a test pins it).
       client.leagueResult.count({
         where: { userId, rank: 1, cohortSize: { gte: REWARD_MIN_COHORT }, xp: { gte: REWARD_MIN_XP } },
       }),

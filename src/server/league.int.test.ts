@@ -5,11 +5,13 @@
  * Each test works in its own far-future week, so the tests never share a (week, tier) cohort with each
  * other or with leftovers of other suites.
  */
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
+import type { PrismaClient } from "@/generated/prisma/client";
 import { COHORT_SIZE, SETTLE_GRACE_MS, weekKey, weekKeyEnd, weekKeyStart } from "@/lib/game/league";
 import { expectLedgerConsistent } from "@/test/ledger";
 import {
+  getLeagueView,
   getUnseenLeagueResult,
   joinLeagueIfEarned,
   markLeagueResultsSeen,
@@ -21,6 +23,8 @@ let weekNo = 0;
 let userNo = 0;
 /** A distinct Monday-start week per call, far from any real date. */
 const freshWeek = (): string => weekKey(new Date(Date.UTC(2040, 0, 2 + 7 * ++weekNo)));
+/** A distinct week long before today, so `getLeagueView` (which reads the real clock) finds it due. */
+const freshPastWeek = (): string => weekKey(new Date(Date.UTC(2020, 0, 6 + 7 * ++weekNo)));
 /** An instant a minute into the week, so XP is inside it. */
 const inWeek = (week: string, minutes = 1): Date => new Date(weekKeyStart(week).getTime() + minutes * 60_000);
 /** The first instant the week can be settled, plus a minute. */
@@ -52,6 +56,9 @@ const cohortSizes = async (week: string, tier: number) =>
   (await db.leagueCohort.findMany({ where: { week, tier }, orderBy: { createdAt: "asc" } })).map((c) => c.size);
 
 afterAll(() => db.$disconnect());
+
+/** The Prisma client behind the lazy `db` proxy, which has no own properties to spy on. */
+const realClient = (): PrismaClient => (globalThis as unknown as { prisma: PrismaClient }).prisma;
 
 describe("joining", () => {
   it("seats a learner at their first XP of the week, once", async () => {
@@ -282,5 +289,64 @@ describe("result card", () => {
     });
     await markLeagueResultsSeen(users[0].id);
     expect(await getUnseenLeagueResult(users[0].id)).toBeNull();
+  });
+});
+
+describe("the league view", () => {
+  it("costs a seated learner no transaction and no lock", async () => {
+    const user = await makeUser();
+    await db.xpEvent.create({ data: { userId: user.id, amount: 10, reason: "lesson" } });
+    await getLeagueView(user.id); // joins this week's cohort
+    const spies = [
+      vi.spyOn(realClient(), "$transaction"),
+      vi.spyOn(realClient(), "$executeRaw"),
+      vi.spyOn(realClient(), "$queryRaw"),
+    ];
+    try {
+      const view = await getLeagueView(user.id);
+      expect(view.joined).toBe(true);
+      expect(view.rows.some((r) => r.isMe)).toBe(true);
+      for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+  });
+
+  it("costs a learner with no XP no transaction and no lock either", async () => {
+    const user = await makeUser();
+    const spy = vi.spyOn(realClient(), "$transaction");
+    try {
+      expect((await getLeagueView(user.id)).joined).toBe(false);
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("still renders when a settlement fails, and settles on the next request", async () => {
+    const week = freshPastWeek();
+    const { cohort, users } = await seatCohort(week, 0, [60, 50, 40, 30, 20, 10]);
+    const failing = vi.spyOn(realClient(), "$transaction").mockRejectedValueOnce(new Error("lock timeout"));
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const view = await getLeagueView(users[0].id);
+      expect(view.joined).toBe(false);
+      expect(logged).toHaveBeenCalled();
+      expect((await db.leagueCohort.findUniqueOrThrow({ where: { id: cohort.id } })).settledAt).toBeNull();
+    } finally {
+      failing.mockRestore();
+      logged.mockRestore();
+    }
+    await getLeagueView(users[0].id);
+    expect((await db.leagueCohort.findUniqueOrThrow({ where: { id: cohort.id } })).settledAt).not.toBeNull();
+  });
+
+  it("does not count a first place that paid nothing as a league win", async () => {
+    const week = freshPastWeek();
+    const { cohort, users } = await seatCohort(week, 0, [100, 50]); // two learners: below REWARD_MIN_COHORT
+    await settleCohort(cohort.id, afterWeek(week));
+    expect((await db.leagueResult.findFirstOrThrow({ where: { userId: users[0].id } })).rank).toBe(1);
+    const { loadAchievementStats } = await import("./achievement-stats");
+    expect((await loadAchievementStats(db, users[0].id)).leagueWins).toBe(0);
   });
 });
