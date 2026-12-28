@@ -301,7 +301,8 @@ After a load, each shipped lesson's approved exercises are exactly the ones in i
 file's order. Exercise payloads are never edited in place: a changed payload is a new exercise,
 and the previous version is **retired** (status `RETIRED`). A retired exercise is never served,
 reviewed or exported again, but it keeps its answers and review history, and an attempt already
-in progress can still grade and finish it. Reverting the edit restores the original row. Edited
+in progress can still grade and finish it (attempts from before exercise snapshots simply no longer
+require it). Reverting the edit restores the original row. Edited
 verb tables in `verbs.json` are updated in place.
 
 The loader only retires or updates rows the release owns: rows whose content is still what a

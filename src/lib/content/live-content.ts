@@ -132,6 +132,7 @@ export function planVerbTableLoad(entries: VerbFileEntry[], rows: ExistingVerb[]
  * Plan making one lesson's APPROVED exercises match its exported list: the same set, in the file's order
  * (`order` 1, 2, …). `rows` are all the lesson's exercises in their current order.
  *
+ * - Every listed verb drill must agree with the approved verb tables (merged first), or the load fails.
  * - A listed exercise already approved is kept (and moved to its position). A matching draft is approved
  *   and a matching retired row is restored (so reverting an edit brings back the original row and its
  *   history); a rejected one is a conflict. Anything else is added.
@@ -181,6 +182,9 @@ export function planLessonLoad(
       counts.conflicts.push(`${location} (rejected in the database)`);
       continue;
     }
+    // Every listed drill, kept ones too, must agree with the merged tables: verbs.json may have corrected one.
+    const [issue] = verbDrillIssues(ex, tables);
+    if (issue) throw new Error(`${location}: ${issue}`);
     order++;
     if (row?.status === "APPROVED") {
       counts.kept++;
@@ -188,8 +192,6 @@ export function planLessonLoad(
       if (row.order !== order) reorders.push({ id: row.id, order });
       continue;
     }
-    const [issue] = verbDrillIssues(ex, tables);
-    if (issue) throw new Error(`${location}: ${issue}`);
 
     const reviewNote = row?.reviewNote ?? entry.reviewNote ?? null;
     // Legacy attempts infer the exercise set from creation times. A new row keeps an old draft

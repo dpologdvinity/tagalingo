@@ -247,6 +247,19 @@ describe("planLessonLoad", () => {
     };
     expect(() => planLessonLoad("skill", exported, [], [])).toThrow(/skill lesson 1 exercise 1: No approved table/);
     expect(planLessonLoad("skill", exported, [], verbs).counts.added).toBe(1);
+    // A drill already approved is checked too: verbs.json may have just corrected its table.
+    const [entry] = exported.exercises;
+    const kept = {
+      id: "kept",
+      ...entry,
+      status: "APPROVED" as const,
+      order: 1,
+      reviewNote: null,
+      createdAt,
+      released: true,
+    };
+    const corrected = { root, affix, en: "eat", forms: { ...forms, contemplated: ["kakainin"] } };
+    expect(() => planLessonLoad("skill", exported, [kept], [corrected])).toThrow(/skill lesson 1 exercise 1:/);
   });
 });
 
