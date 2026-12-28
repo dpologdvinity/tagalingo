@@ -64,6 +64,37 @@ export async function deleteSupersededDrafts(tx: Prisma.TransactionClient, lesso
   return count;
 }
 
+/** A shipped verb drill disagrees with the approved verb tables; `root` (and `affix`) name its table(s). */
+export class DrillMismatchError extends Error {
+  constructor(
+    message: string,
+    readonly root: string,
+    readonly affix?: string,
+  ) {
+    super(message);
+    this.name = "DrillMismatchError";
+  }
+}
+
+/**
+ * The release-log message for a drill mismatch: the drill, then the verb-table conflicts behind it (usually a
+ * table edited in Studio and not exported) and what to do. `conflicts` are the verb-table load's conflicts,
+ * each starting with its `root/affix` key.
+ */
+export function explainDrillMismatch(error: DrillMismatchError, conflicts: readonly string[]): string {
+  const prefix = error.affix ? `${error.root}/${error.affix} ` : `${error.root}/`;
+  const causes = conflicts.filter((conflict) => conflict.startsWith(prefix));
+  const remedy = causes.length
+    ? causes
+        .map((conflict) => {
+          const [key, ...rest] = conflict.split(" ");
+          return `Verb table ${key} in the database differs from verbs.json ${rest.join(" ")}, most likely changed in Studio and not exported.`;
+        })
+        .join("\n") + "\nExport it (`npm run content:export`) and commit it, or revert it in Studio, then redeploy."
+    : "Fix the drill or its table in verbs.json, then redeploy.";
+  return `${error.message}\n${remedy}\nNothing was loaded; the previous release keeps serving.`;
+}
+
 const newCounts = () => ({ added: 0, approvedDrafts: 0, kept: 0, conflicts: [] as string[], warnings: [] as string[] });
 const verbKey = ({ root, affix }: Pick<VerbFileEntry, "root" | "affix">) => `${root}/${affix}`;
 const exerciseKey = (type: ExerciseType, payload: unknown) => `${type}:${canonicalJson(payload)}`;
@@ -184,7 +215,10 @@ export function planLessonLoad(
     }
     // Every listed drill, kept ones too, must agree with the merged tables: verbs.json may have corrected one.
     const [issue] = verbDrillIssues(ex, tables);
-    if (issue) throw new Error(`${location}: ${issue}`);
+    if (issue) {
+      const table = "root" in ex.payload ? ex.payload : { root: "" };
+      throw new DrillMismatchError(`${location}: ${issue}`, table.root, "affix" in table ? table.affix : undefined);
+    }
     order++;
     if (row?.status === "APPROVED") {
       counts.kept++;
@@ -374,7 +408,13 @@ export async function loadLiveContent(prisma: PrismaClient, def: CourseDefinitio
           const course = await syncCourseStructure(tx, def, { live: true });
           const reviewedAt = new Date();
           const verbTables = await mergeVerbTables(tx, course.id, verbs, reviewedAt);
-          return { verbTables, exercises: await mergeExercises(tx, course.id, exercises, reviewedAt) };
+          try {
+            return { verbTables, exercises: await mergeExercises(tx, course.id, exercises, reviewedAt) };
+          } catch (error) {
+            // Verb-table conflicts are only printed after a successful load, so name the one behind a drill here.
+            if (error instanceof DrillMismatchError) throw new Error(explainDrillMismatch(error, verbTables.conflicts));
+            throw error;
+          }
         },
         { isolationLevel: "Serializable", timeout: 60_000 },
       );
