@@ -38,6 +38,8 @@ export const RATE_LIMITS = {
   explainClaude: { limit: 30, windowSeconds: 60 * 60 },
   /** Turning daily reminders on or off, or changing their time, per learner: each push subscription is a stored row. */
   reminders: { limit: 30, windowSeconds: 60 * 60 },
+  /** Authorised scheduler runs app-wide: four an hour plus retries and manual runs, so a leaked secret can't hammer. */
+  cronReminders: { limit: 12, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, Rule>;
 
 /** Record one attempt against `bucket` (null when none exists) at `now`. */
@@ -100,6 +102,7 @@ export const explainKey = (userId: string) => `explain:user:${userId}`;
 export const explainClaudeKey = (userId: string) => `explain-claude:user:${userId}`;
 export const explainClaudeAllKey = "explain-claude:all";
 export const remindersKey = (userId: string) => `reminders:user:${userId}`;
+export const cronRemindersKey = "cron:reminders";
 
 /** "N minute(s)", rounded up with a one-minute floor. */
 export function retryInMinutes(retryAfterSeconds: number): string {
