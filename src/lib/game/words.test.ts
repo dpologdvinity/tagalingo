@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { parseExercise, type ExerciseType } from "@/lib/content/schema";
 import {
   WORD_STRENGTH,
   exerciseMentions,
-  payloadStrings,
+  learnedWords,
+  testedText,
   sortWords,
   wordStanding,
   type WordAnswer,
@@ -52,18 +54,182 @@ describe("wordStanding", () => {
   });
 });
 
-describe("payloadStrings / exerciseMentions", () => {
-  it("collects every string in a nested payload", () => {
-    expect(payloadStrings({ a: "x", b: ["y", { c: "z" }], n: 3, t: true, u: null }).sort()).toEqual(["x", "y", "z"]);
-  });
-
+describe("exerciseMentions", () => {
   it("matches whole words and phrases, ignoring case, accents and punctuation", () => {
-    const strings = payloadStrings({ sentence: "Salamat, Ana!", options: ["Hindi"] });
+    const strings = ["Salamat, Ana!", "Hindi"];
     expect(exerciseMentions("salamat", strings)).toBe(true);
     expect(exerciseMentions("hindi", strings)).toBe(true);
     expect(exerciseMentions("sala", strings)).toBe(false);
-    expect(exerciseMentions("salamat ana", payloadStrings({ s: "Salamat, Ana" }))).toBe(true);
+    expect(exerciseMentions("salamat ana", ["Salamat, Ana"])).toBe(true);
     expect(exerciseMentions("", strings)).toBe(false);
+  });
+
+  it("does not match a phrase across two separate strings", () => {
+    expect(exerciseMentions("salamat hindi", ["salamat", "hindi"])).toBe(false);
+  });
+});
+
+describe("testedText: only the Tagalog being tested, never distractors or English", () => {
+  const t = (type: ExerciseType, payload: unknown) => testedText(parseExercise(type, payload));
+
+  it("select_translation: the Tagalog prompt, or the correct Tagalog option", () => {
+    expect(
+      t("select_translation", { prompt: "kumusta", promptLang: "tl", options: ["bye", "how are you"], answerIndex: 1 }),
+    ).toEqual(["kumusta"]);
+    expect(
+      t("select_translation", { prompt: "thank you", promptLang: "en", options: ["hindi", "salamat"], answerIndex: 1 }),
+    ).toEqual(["salamat"]);
+  });
+
+  it("type_translation: the Tagalog prompt, or the accepted answers", () => {
+    expect(t("type_translation", { prompt: "hindi", promptLang: "tl", answers: ["no"] })).toEqual(["hindi"]);
+    expect(t("type_translation", { prompt: "no", promptLang: "en", answers: ["hindi", "ayaw"] })).toEqual([
+      "hindi",
+      "ayaw",
+    ]);
+  });
+
+  it("word_bank: never the distractor tiles", () => {
+    expect(
+      t("word_bank", {
+        prompt: "Yes, I'm hungry.",
+        promptLang: "en",
+        answer: ["oo", "gutom", "ako"],
+        distractors: ["kanan"],
+      }),
+    ).toEqual(["oo gutom ako"]);
+    expect(
+      t("word_bank", {
+        prompt: "oo gutom ako",
+        promptLang: "tl",
+        answer: ["yes", "hungry"],
+        alternates: [["hungry", "yes"]],
+        distractors: ["kanan"],
+      }),
+    ).toEqual(["oo gutom ako"]);
+  });
+
+  it("match_pairs: the Tagalog side", () => {
+    expect(
+      t("match_pairs", {
+        pairs: [
+          { tl: "kumusta", en: "how are you" },
+          { tl: "oo", en: "yes" },
+          { tl: "ate", en: "older sister" },
+        ],
+      }),
+    ).toEqual(["kumusta", "oo", "ate"]);
+  });
+
+  it("fill_blank: the sentence with the right option filled in, not the wrong options", () => {
+    expect(
+      t("fill_blank", {
+        sentence: "___, Ana.",
+        translation: "Thank you, Ana.",
+        options: ["Hindi", "Salamat"],
+        answerIndex: 1,
+      }),
+    ).toEqual(["Salamat, Ana."]);
+  });
+
+  it("listen_select: the audio text, not the English options", () => {
+    expect(t("listen_select", { audio: "oo", options: ["no", "yes"], answerIndex: 1 })).toEqual(["oo"]);
+  });
+
+  it("speak: the sentence to say", () => {
+    expect(testedText({ type: "speak", payload: { text: "Salamat po", translation: "Thank you" } })).toEqual([
+      "Salamat po",
+    ]);
+  });
+
+  it("dialogue: the Tagalog lines and the correct reply", () => {
+    expect(
+      t("dialogue", {
+        lines: [{ speaker: "A", tl: "Kumusta?", en: "How are you?" }],
+        options: ["Paalam", "Mabuti"],
+        answerIndex: 1,
+        replyEn: "Good",
+      }),
+    ).toEqual(["Kumusta?", "Mabuti"]);
+  });
+
+  it("transform: the source and the accepted answers, not the distractors", () => {
+    expect(
+      t("transform", {
+        source: "Kumain ako",
+        sourceEn: "I ate",
+        instruction: "Make it future",
+        mode: "build",
+        answers: [["kakain", "ako"]],
+        distractors: ["bumili"],
+      }),
+    ).toEqual(["Kumain ako", "kakain ako"]);
+  });
+
+  it("paradigm: the root and its cell values, not the distractors", () => {
+    expect(
+      t("paradigm", {
+        root: "kain",
+        affix: "um",
+        en: "eat",
+        cells: [
+          { form: "infinitive", value: "kumain", hidden: false },
+          { form: "completed", value: "kumain", hidden: true },
+        ],
+        distractors: ["bumili"],
+      }),
+    ).toEqual(["kain", "kumain", "kumain"]);
+  });
+
+  it("conjugate and find_root: the root and the Tagalog sentence or word", () => {
+    expect(
+      t("conjugate", {
+        sentence: "___ ako ng kanin.",
+        translation: "I ate rice.",
+        root: "kain",
+        affix: "um",
+        form: "completed",
+        answers: ["kumain"],
+      }),
+    ).toEqual(["kumain ako ng kanin.", "kain"]);
+    expect(t("find_root", { word: "kumain", mode: "type", root: "kain", hint: "um verb" })).toEqual(["kumain", "kain"]);
+  });
+
+  it("credits a word only from the tested text: a distractor, or an English 'ate', earns nothing", () => {
+    const bank = t("word_bank", {
+      prompt: "I ate rice.",
+      promptLang: "en",
+      answer: ["kumain", "ako"],
+      distractors: ["ate"],
+    });
+    expect(exerciseMentions("ate", bank)).toBe(false);
+    expect(exerciseMentions("kumain", bank)).toBe(true);
+    const pick = t("select_translation", {
+      prompt: "I ate",
+      promptLang: "en",
+      options: ["kanan", "kumain"],
+      answerIndex: 1,
+    });
+    expect(exerciseMentions("kanan", pick)).toBe(false);
+  });
+});
+
+describe("learnedWords", () => {
+  const word = (tagalog: string, skillId: string, lessonOrder: number | null) => ({ tagalog, skillId, lessonOrder });
+  const done = (skillId: string, order: number, day: number) => ({ skillId, order, firstCompletedAt: daysAgo(day) });
+  const words = [word("a", "s1", 1), word("b", "s1", 2), word("c", "s2", 1), word("untaught", "s1", null)];
+
+  it("learns a word when the lesson that introduces it is finished, dated by that lesson", () => {
+    const got = learnedWords(words, [done("s1", 1, 9), done("s2", 1, 4)]);
+    expect(got.map((w) => [w.tagalog, w.learnedAt])).toEqual([
+      ["a", daysAgo(9)],
+      ["c", daysAgo(4)],
+    ]);
+  });
+
+  it("does not learn later lessons' words, words in no lesson, or another skill's lesson with the same order", () => {
+    expect(learnedWords(words, [done("s1", 1, 1)]).map((w) => w.tagalog)).toEqual(["a"]);
+    expect(learnedWords(words, [done("s3", 1, 1)])).toEqual([]);
   });
 });
 

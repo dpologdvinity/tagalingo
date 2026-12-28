@@ -72,9 +72,12 @@ describe("catalogue against the shipped course", () => {
   const course = loadCourseFile(COURSE_FILE);
   const top = (key: string) => ACHIEVEMENTS.find((a) => a.key === key)!.tiers.at(-1)!.at;
 
-  it("never asks for more words than the course teaches", () => {
-    const words = course.units.flatMap((u) => u.skills).reduce((sum, s) => sum + s.words.length, 0);
-    expect(top("wordsmith")).toBeLessThanOrEqual(words);
+  it("never asks for more words than the course's lessons teach", () => {
+    // A word counts as learned only when some lesson introduces it, so count distinct lesson words.
+    const taught = course.units
+      .flatMap((u) => u.skills)
+      .reduce((sum, s) => sum + new Set(s.lessons.flatMap((l) => l.words)).size, 0);
+    expect(top("wordsmith")).toBeLessThanOrEqual(taught);
   });
 
   it("never asks for a league tier above Diamond", () => {
