@@ -15,13 +15,22 @@ import { registerServiceWorker, SERVICE_WORKER_ENABLED } from "@/components/serv
 import { applicationServerKey, isSameKey } from "@/lib/reminders/browser-key";
 import { formatReminderTime } from "@/lib/reminders/schedule";
 
-type Support = "checking" | "unsupported" | "development" | "denied" | "ready";
+type Support = "checking" | "demo" | "unsupported" | "development" | "denied" | "ready";
 
 const UNSUPPORTED =
   "This browser can’t show reminders from websites. On an iPhone or iPad, add Tagalingo to your Home Screen (Share, then Add to Home Screen), open it from there and turn reminders on.";
 const DEVELOPMENT = "Reminders need the service worker, which only runs in a production build.";
+const DEMO = "The shared demo account can’t get reminders. Create your own account to turn them on.";
 const DENIED =
   "Notifications are blocked for Tagalingo. Allow them in your browser’s site settings, then reload this page to turn reminders on.";
+
+/** What to say instead of the switch, for each state that can't offer one. */
+const EXPLANATIONS: Partial<Record<Support, string>> = {
+  demo: DEMO,
+  unsupported: UNSUPPORTED,
+  development: DEVELOPMENT,
+  denied: DENIED,
+};
 
 function pushSupported(): boolean {
   return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -52,6 +61,8 @@ export function ReminderSettings(props: {
   /** Endpoints of the browsers the server sends this learner's reminders to. */
   savedEndpoints: string[];
   timezone: string;
+  /** The shared demo account: reminders would reach everyone who tried the demo, so it only gets an explanation. */
+  isDemo: boolean;
 }) {
   const [support, setSupport] = useState<Support>("checking");
   const [on, setOn] = useState(false);
@@ -65,7 +76,8 @@ export function ReminderSettings(props: {
     (async () => {
       let next: Support;
       let subscribed = false;
-      if (!pushSupported()) next = "unsupported";
+      if (props.isDemo) next = "demo";
+      else if (!pushSupported()) next = "unsupported";
       else if (!SERVICE_WORKER_ENABLED) next = "development";
       else if (Notification.permission === "denied") next = "denied";
       else {
@@ -80,7 +92,7 @@ export function ReminderSettings(props: {
     return () => {
       live = false;
     };
-  }, [props.savedEndpoints]);
+  }, [props.savedEndpoints, props.isDemo]);
 
   async function turnOn() {
     const permission = await Notification.requestPermission();
@@ -129,14 +141,7 @@ export function ReminderSettings(props: {
     setMessage({ text: `Saved. Reminders now come at ${time}.` });
   }
 
-  const explanation =
-    support === "unsupported"
-      ? UNSUPPORTED
-      : support === "development"
-        ? DEVELOPMENT
-        : support === "denied"
-          ? DENIED
-          : null;
+  const explanation = EXPLANATIONS[support] ?? null;
 
   return (
     <div className="space-y-4">

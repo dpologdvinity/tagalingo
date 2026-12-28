@@ -11,7 +11,7 @@ import { mkdtempSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { query, signUpFreshLearner } from "./helpers";
+import { logInAsDemo, query, signUpFreshLearner } from "./helpers";
 import { stubPushApi } from "./push-stub";
 
 /** Run `npm run reminders:send` against the e2e database, writing pushes to `outbox`; returns its log. */
@@ -130,5 +130,13 @@ test("blocked notifications are explained, with where to allow them", async ({ p
   await signUpFreshLearner(page);
   await page.goto("/profile");
   await expect(page.getByText("Notifications are blocked for Tagalingo.")).toBeVisible();
+  await expect(reminderSwitch(page)).toHaveCount(0);
+});
+
+test("the shared demo account explains that it can't get reminders", async ({ page }) => {
+  await stubPushApi(page, { permission: "granted" });
+  await logInAsDemo(page);
+  await page.goto("/profile");
+  await expect(page.getByText("The shared demo account can’t get reminders.")).toBeVisible();
   await expect(reminderSwitch(page)).toHaveCount(0);
 });

@@ -99,8 +99,10 @@ function ActivityCalendar({
 export default async function ProfilePage() {
   const user = await requireUser();
   const today = dayKey(new Date(), user.timezone);
-  // Reminders exist only when the VAPID keys are set; otherwise the card is left out.
+  // Reminders exist only when the VAPID keys are set; otherwise the card is left out. The shared demo account gets
+  // an explanation instead, and never sees the devices other visitors turned reminders on in.
   const vapid = getEnv().VAPID;
+  const isDemo = user.email === DEMO_ACCOUNT.email;
   const [stats, activity, frozenRows, lessonsDone, achievements, reminders] = await Promise.all([
     getLearnerStats(user),
     db.dailyActivity.findMany({ where: { userId: user.id, day: { gte: addDays(today, -WEEKS * 7) } } }),
@@ -110,7 +112,7 @@ export default async function ProfilePage() {
     }),
     db.lessonProgress.count({ where: { userId: user.id, source: "PLAYED" } }),
     getAchievements(user.id),
-    vapid ? reminderSettings(user.id) : null,
+    vapid && !isDemo ? reminderSettings(user.id) : null,
   ]);
   const timezones = Intl.supportedValuesOf("timeZone");
 
@@ -208,19 +210,20 @@ export default async function ProfilePage() {
         />
       </Card>
 
-      {vapid && reminders && (
+      {vapid && (
         <Card>
           <h2 className="mb-3 font-display text-2xl">Reminders</h2>
           <ReminderSettings
             publicKey={vapid.publicKey}
-            minutes={reminders.minutes}
-            savedEndpoints={reminders.endpoints}
+            minutes={reminders?.minutes ?? user.reminderMinutes}
+            savedEndpoints={reminders?.endpoints ?? []}
+            isDemo={isDemo}
             timezone={user.timezone}
           />
         </Card>
       )}
 
-      <AccountSection email={user.email} isDemo={user.email === DEMO_ACCOUNT.email} />
+      <AccountSection email={user.email} isDemo={isDemo} />
 
       <form action={logoutAction}>
         <button type="submit" className="font-bold text-gumamela-fg hover:underline">
