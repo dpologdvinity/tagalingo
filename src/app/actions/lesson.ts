@@ -58,12 +58,20 @@ export async function answerAction(
   attemptId: string,
   exerciseId: string,
   answer: unknown,
+  requestId?: string,
 ): Promise<ActionResult<AnswerFeedback>> {
   return run(async () => {
     const user = await userOrError();
     // Answers are tiny; refuse anything suspiciously large before touching the database.
     if (JSON.stringify(answer ?? null).length > 4000) throw new LessonError("invalid", "That answer is too long.");
-    return submitAnswer(user.id, id.parse(attemptId), id.parse(exerciseId), answer);
+    return submitAnswer(
+      user.id,
+      id.parse(attemptId),
+      id.parse(exerciseId),
+      answer,
+      undefined,
+      requestId ? id.parse(requestId) : undefined,
+    );
   });
 }
 
