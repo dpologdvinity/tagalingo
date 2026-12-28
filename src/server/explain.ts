@@ -17,11 +17,12 @@
  *
  * Every request counts against the learner's `explain` bucket. With a writer (Claude), a cached text
  * for the same exercise and normalised answer is reused; otherwise a fresh one spends the learner's
- * `explainClaude` budget and the app-wide daily `explainClaudeAll` one. A spent budget, a timeout or any failure falls back to the rule-based text.
+ * `explainClaude` budget and the app-wide daily one (`EXPLAIN_CLAUDE_DAILY_MAX`, default 500). A spent budget, a timeout or any failure falls back to the rule-based text.
  */
 import "server-only";
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
+import { explainClaudeDailyMax } from "@/lib/env";
 import { loadApprovedVerbTables } from "@/lib/content/grammar-persist";
 import { safeParseExercise, type ExerciseType } from "@/lib/content/schema";
 import { gradeAnswer } from "@/lib/game/grading";
@@ -144,7 +145,8 @@ export async function explainAnswer(
 
   // Only fresh text costs quota, so only a cache miss spends the learner's Claude budget.
   if (!(await consume(explainClaudeKey(userId), RATE_LIMITS.explainClaude, now)).allowed) return draft;
-  if (!(await consume(explainClaudeAllKey, RATE_LIMITS.explainClaudeAll, now)).allowed) return draft;
+  const daily = { limit: explainClaudeDailyMax(), windowSeconds: 24 * 3600 };
+  if (!(await consume(explainClaudeAllKey, daily, now)).allowed) return draft;
   try {
     // The SDK has its own timeout; this one also bounds a writer that ignores it.
     const text = await within(writer.write(facts, draft), EXPLAIN_TIMEOUT_MS + 1_000);
