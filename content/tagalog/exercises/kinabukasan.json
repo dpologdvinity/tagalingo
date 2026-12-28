@@ -1,0 +1,517 @@
+{
+  "skill": "kinabukasan",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Plans for the future",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "bansa",
+            "options": [
+              "future",
+              "plan",
+              "get married",
+              "country"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "magpakasal",
+            "options": [
+              "country",
+              "future",
+              "get married",
+              "work"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "plan",
+                "tl": "plano"
+              },
+              {
+                "en": "future",
+                "tl": "kinabukasan"
+              },
+              {
+                "en": "other",
+                "tl": "iba"
+              },
+              {
+                "en": "work",
+                "tl": "magtrabaho"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "contemplated",
+            "root": "trabaho",
+            "affix": "mag",
+            "answers": [
+              "magtatrabaho"
+            ],
+            "mistakes": [
+              {
+                "why": "Nagtrabaho is the past (worked), but this is next month.",
+                "answer": "nagtrabaho"
+              },
+              {
+                "why": "Nagtatrabaho is the present (is working). Next month needs the future: magtatrabaho.",
+                "answer": "nagtatrabaho"
+              }
+            ],
+            "sentence": "___ ako sa ospital sa susunod na buwan.",
+            "translation": "I'll work at the hospital next month."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "kinabukasan",
+              "bansa",
+              "plano"
+            ],
+            "sentence": "Gusto kong magtrabaho sa ibang ___.",
+            "answerIndex": 1,
+            "translation": "I want to work abroad."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "magpapakasal",
+              "kami",
+              "sa",
+              "ibang",
+              "bansa"
+            ],
+            "prompt": "We'll get married in another country.",
+            "alternates": [
+              [
+                "sa",
+                "ibang",
+                "bansa",
+                "kami",
+                "magpapakasal"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "nagpakasal",
+              "iba",
+              "sila"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "kinabukasan",
+            "answers": [
+              "future",
+              "the future",
+              "one's future"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Do you have plans for next year?",
+                "tl": "May plano ka ba sa susunod na taon?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Oo. Magtatrabaho ako sa ibang bansa.",
+              "Sarado ang tulay ngayon.",
+              "Hiwain mo ang kamatis."
+            ],
+            "replyEn": "Yes. I'm going to work abroad.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Kuya",
+              "will",
+              "work",
+              "abroad"
+            ],
+            "prompt": "Magtatrabaho si Kuya sa ibang bansa.",
+            "promptLang": "tl",
+            "distractors": [
+              "worked",
+              "here",
+              "Ate"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Ano ang plano mo sa kinabukasan?",
+            "translation": "What are your plans for the future?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Iba na ang plano namin.",
+            "options": [
+              "We have the same plan.",
+              "We have no plans.",
+              "Our plans are different now."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "kinabukasan",
+              "plano",
+              "bansa"
+            ],
+            "sentence": "Ano ang ___ mo sa Sabado?",
+            "answerIndex": 1,
+            "translation": "What are your plans for Saturday?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "get married",
+            "answers": [
+              "magpakasal"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "If I get the chance",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "pangako",
+            "options": [
+              "finish",
+              "promise",
+              "chance",
+              "succeed"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "pagkakataon",
+            "options": [
+              "chance",
+              "promise",
+              "work hard",
+              "come what may"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "finish",
+                "tl": "matapos"
+              },
+              {
+                "en": "come what may",
+                "tl": "bahala na"
+              },
+              {
+                "en": "work hard",
+                "tl": "magsikap"
+              },
+              {
+                "en": "succeed",
+                "tl": "magtagumpay"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Bumabalik is the present (is going back). The result of kung is still to come: babalik.",
+              null,
+              "Bumalik is the past (went back). The result of kung is still to come: babalik."
+            ],
+            "options": [
+              "bumabalik",
+              "babalik",
+              "bumalik"
+            ],
+            "sentence": "Kung may pagkakataon ako, ___ ako sa Cebu.",
+            "answerIndex": 1,
+            "translation": "If I get the chance, I'll go back to Cebu."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Magsikap",
+              "Matapos",
+              "Pangako"
+            ],
+            "sentence": "___ ka sa trabaho, at magtatagumpay ka.",
+            "answerIndex": 0,
+            "translation": "Work hard at your job, and you'll succeed."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "sana",
+              "magtagumpay",
+              "ka"
+            ],
+            "prompt": "I hope you succeed!",
+            "alternates": [
+              [
+                "magtagumpay",
+                "ka",
+                "sana"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "kung",
+              "nagtagumpay",
+              "ko"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "bahala na",
+            "answers": [
+              "come what may",
+              "whatever happens",
+              "leave it to fate",
+              "what will be will be",
+              "let fate decide"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Will you come back to the Philippines?",
+                "tl": "Babalik ka ba sa Pilipinas?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Barado ang lababo.",
+              "May reklamo ang kapitbahay namin.",
+              "Kung may pagkakataon, babalik ako. Pangako!"
+            ],
+            "replyEn": "If I get the chance, I'll come back. I promise!",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "our",
+              "project",
+              "is",
+              "finished"
+            ],
+            "prompt": "Natapos na ang proyekto namin.",
+            "promptLang": "tl",
+            "distractors": [
+              "will",
+              "promise",
+              "started"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Magsisikap ako. Pangako!",
+            "translation": "I'll work hard. I promise!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Kung may pagkakataon, mag-aaral ako sa Maynila.",
+            "options": [
+              "I hope I can study in Manila.",
+              "If I get the chance, I'll study in Manila.",
+              "I studied in Manila because I had the chance."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kung-sana"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "bahala na",
+              "magsikap",
+              "pagkakataon"
+            ],
+            "sentence": "Hindi ako sigurado, pero ___! Pupunta ako.",
+            "answerIndex": 0,
+            "translation": "I'm not sure, but come what may! I'm going."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "promise",
+            "answers": [
+              "pangako",
+              "mangako"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

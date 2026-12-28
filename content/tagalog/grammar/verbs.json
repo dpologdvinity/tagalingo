@@ -910,6 +910,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "kasal",
+      "affix": "magpa",
+      "en": "get married",
+      "forms": {
+        "infinitive": [
+          "magpakasal"
+        ],
+        "completed": [
+          "nagpakasal"
+        ],
+        "incompleted": [
+          "nagpapakasal"
+        ],
+        "contemplated": [
+          "magpapakasal"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "kilala",
       "affix": "ma_obj",
       "en": "meet (for the first time)",
@@ -1789,6 +1810,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "sikap",
+      "affix": "mag",
+      "en": "work hard",
+      "forms": {
+        "infinitive": [
+          "magsikap"
+        ],
+        "completed": [
+          "nagsikap"
+        ],
+        "incompleted": [
+          "nagsisikap"
+        ],
+        "contemplated": [
+          "magsisikap"
+        ],
+        "recent": [
+          "kasisikap",
+          "kakasikap"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "simula",
       "affix": "mag",
       "en": "start",
@@ -1936,6 +1982,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "tagumpay",
+      "affix": "mag",
+      "en": "succeed",
+      "forms": {
+        "infinitive": [
+          "magtagumpay"
+        ],
+        "completed": [
+          "nagtagumpay"
+        ],
+        "incompleted": [
+          "nagtatagumpay"
+        ],
+        "contemplated": [
+          "magtatagumpay"
+        ],
+        "recent": [
+          "katatagumpay",
+          "kakatagumpay"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "tala",
       "affix": "mag",
       "en": "take notes",
@@ -1955,6 +2026,27 @@
         "recent": [
           "katatala",
           "kakatala"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "talo",
+      "affix": "mang",
+      "en": "win",
+      "forms": {
+        "infinitive": [
+          "manalo"
+        ],
+        "completed": [
+          "nanalo"
+        ],
+        "incompleted": [
+          "nananalo"
+        ],
+        "contemplated": [
+          "mananalo"
         ]
       },
       "irregular": [],
@@ -2057,6 +2149,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "tapos",
+      "affix": "ma",
+      "en": "finish",
+      "forms": {
+        "infinitive": [
+          "matapos"
+        ],
+        "completed": [
+          "natapos"
+        ],
+        "incompleted": [
+          "natatapos"
+        ],
+        "contemplated": [
+          "matatapos"
+        ],
+        "recent": [
+          "katatapos",
+          "kakatapos"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "tawag",
       "affix": "um",
       "en": "call",
@@ -2143,6 +2260,31 @@
         ],
         "contemplated": [
           "titingnan"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "trabaho",
+      "affix": "mag",
+      "en": "work",
+      "forms": {
+        "infinitive": [
+          "magtrabaho"
+        ],
+        "completed": [
+          "nagtrabaho"
+        ],
+        "incompleted": [
+          "nagtatrabaho"
+        ],
+        "contemplated": [
+          "magtatrabaho"
+        ],
+        "recent": [
+          "katatrabaho",
+          "kakatrabaho"
         ]
       },
       "irregular": [],
@@ -2243,6 +2385,31 @@
         "recent": [
           "katutulong",
           "kakatulong"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "tupad",
+      "affix": "ma",
+      "en": "come true",
+      "forms": {
+        "infinitive": [
+          "matupad"
+        ],
+        "completed": [
+          "natupad"
+        ],
+        "incompleted": [
+          "natutupad"
+        ],
+        "contemplated": [
+          "matutupad"
+        ],
+        "recent": [
+          "katutupad",
+          "kakatupad"
         ]
       },
       "irregular": [],
