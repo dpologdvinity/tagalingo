@@ -708,6 +708,19 @@ and `…kailangan ko ng pera.` ([#10170391](https://tatoeba.org/en/sentences/sho
 - pasko-at-bagong-taon / Pasko: `Malapit na ang Pasko!` = Christmas is almost here! — **attested** ([#11368829](https://tatoeba.org/en/sentences/show/11368829))
 - dagat-at-bagyo / buhangin: `Mainit ang buhangin.` = The sand is hot. — **attested** ([#5214199](https://tatoeba.org/en/sentences/show/5214199))
 
+## Units 17–20 (added 2026-12-28)
+
+Every example sentence and dialogue line of Units 17–20 was searched on Tatoeba (the API, exact phrase).
+Two match a Tatoeba sentence verbatim. The rest are original, built on patterns Tatoeba attests, for
+example `Mas matanda ako kaysa kay Tom.` ([#11567880](https://tatoeba.org/en/sentences/show/11567880)), `Sino sa inyo ang pinakamatanda?`
+([#11571451](https://tatoeba.org/en/sentences/show/11571451)), `Nag-taxi ako kasi umuulan.` ([#1122288](https://tatoeba.org/en/sentences/show/1122288)), `Lumaki ako sa Yokohama.`
+([#11612258](https://tatoeba.org/en/sentences/show/11612258)), `Nawala ang bagahe ko.` ([#11457616](https://tatoeba.org/en/sentences/show/11457616)), `Naiwan ko ang aking susi sa aking kuwarto.`
+([#5214720](https://tatoeba.org/en/sentences/show/5214720)), `Ninakaw ang pluma ko.` ([#11690211](https://tatoeba.org/en/sentences/show/11690211)) and `Noong bata ako, wala akong kinakatakutan.`
+([#5214824](https://tatoeba.org/en/sentences/show/5214824)).
+
+- mga-kamag-anak / kamukha: `Kamukha mo ang tatay mo.` = You look like your dad. — **attested** ([#11574683](https://tatoeba.org/en/sentences/show/11574683))
+- saklolo / pulis: `Tumawag ka ng pulis!` = Call the police! — **attested** ([#8749036](https://tatoeba.org/en/sentences/show/8749036))
+
 ## Excluded sentences
 
 - #11731457: kape: mistranslated as cola
