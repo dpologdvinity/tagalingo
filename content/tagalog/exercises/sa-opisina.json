@@ -1,0 +1,565 @@
+{
+  "skill": "sa-opisina",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Leave a message",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "coworker",
+            "options": [
+              "mensahe",
+              "kopya",
+              "kasamahan",
+              "kaibigan"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "telepono",
+            "options": [
+              "document",
+              "telephone",
+              "copy",
+              "message"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "coworker",
+                "tl": "kasamahan"
+              },
+              {
+                "en": "message",
+                "tl": "mensahe"
+              },
+              {
+                "en": "document",
+                "tl": "dokumento"
+              },
+              {
+                "en": "copy",
+                "tl": "kopya"
+              },
+              {
+                "en": "telephone",
+                "tl": "telepono"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "mensahe",
+              "telepono",
+              "kopya"
+            ],
+            "sentence": "May ___ para sa iyo.",
+            "answerIndex": 0,
+            "translation": "There's a message for you."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Sa marks a place, not the thing you ask for.",
+              null,
+              "Ang marks who a sentence is about. The thing you ask for takes ng."
+            ],
+            "options": [
+              "sa",
+              "ng",
+              "ang"
+            ],
+            "sentence": "Pahingi po ___ kopya.",
+            "answerIndex": 1,
+            "translation": "May I have a copy, please?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ng-object"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "nasa",
+              "mesa",
+              "mo",
+              "ang",
+              "dokumento"
+            ],
+            "prompt": "The document is on your desk.",
+            "promptLang": "en",
+            "distractors": [
+              "ko",
+              "sa",
+              "kopya"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "kopya",
+            "answers": [
+              "copy",
+              "a copy"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Is Dina in the office?",
+                "tl": "Nasa opisina ba si Dina?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Masarap ang panghimagas.",
+              "Wala pa siya. Puwede kang mag-iwan ng mensahe.",
+              "Puti ang lapis ko."
+            ],
+            "replyEn": "She's not here yet. You can leave a message.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Dina",
+              "is",
+              "my",
+              "coworker",
+              "at",
+              "the",
+              "office"
+            ],
+            "prompt": "Kasamahan ko sa opisina si Dina.",
+            "alternates": [
+              [
+                "Dina",
+                "is",
+                "my",
+                "colleague",
+                "at",
+                "the",
+                "office"
+              ],
+              [
+                "Dina",
+                "is",
+                "my",
+                "coworker",
+                "in",
+                "the",
+                "office"
+              ],
+              [
+                "Dina",
+                "is",
+                "my",
+                "colleague",
+                "in",
+                "the",
+                "office"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "colleague",
+              "friend",
+              "in"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "May mensahe para sa iyo.",
+            "translation": "There's a message for you."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Nasa mesa ni Dina ang kopya.",
+            "options": [
+              "The document is on Dina's desk.",
+              "The copy is on Dina's desk.",
+              "Dina has the copy."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "message",
+            "answers": [
+              "mensahe"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "Dalawang kopya po.",
+            "options": [
+              "Two messages, please.",
+              "Two documents, please.",
+              "Two copies, please."
+            ],
+            "answerIndex": 2
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "In the meeting",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "meeting",
+            "options": [
+              "agenda",
+              "mensahe",
+              "ulat",
+              "pulong"
+            ],
+            "promptLang": "en",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "ulat",
+            "options": [
+              "start",
+              "meeting",
+              "agenda",
+              "report"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "meeting",
+                "tl": "pulong"
+              },
+              {
+                "en": "list of topics",
+                "tl": "agenda"
+              },
+              {
+                "en": "report",
+                "tl": "ulat"
+              },
+              {
+                "en": "start",
+                "tl": "magsimula"
+              },
+              {
+                "en": "take notes",
+                "tl": "magtala"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "ulat",
+              "pulong",
+              "agenda"
+            ],
+            "sentence": "May ___ tayo mamayang hapon.",
+            "answerIndex": 1,
+            "translation": "We have a meeting this afternoon."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "contemplated",
+            "root": "simula",
+            "affix": "mag",
+            "answers": [
+              "magsisimula"
+            ],
+            "sentence": "___ na ang pulong.",
+            "translation": "The meeting is about to start."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "completed",
+            "root": "tala",
+            "affix": "mag",
+            "answers": [
+              "nagtala"
+            ],
+            "sentence": "___ si Dina sa pulong kahapon.",
+            "translation": "Dina took notes at the meeting yesterday."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Nagtala ako sa pulong.",
+            "answers": [
+              [
+                "magtatala",
+                "ako",
+                "sa",
+                "pulong"
+              ]
+            ],
+            "sourceEn": "I took notes at the meeting.",
+            "distractors": [
+              "nagtatala",
+              "magtala",
+              "nagtala"
+            ],
+            "instruction": "Make it future: “I will take notes at the meeting.”"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "puwede",
+              "na",
+              "tayong",
+              "magsimula"
+            ],
+            "prompt": "We can start now.",
+            "alternates": [
+              [
+                "puwede",
+                "na",
+                "kaming",
+                "magsimula"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "nagsimula",
+              "ba",
+              "kaming"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "pulong",
+            "answers": [
+              "meeting",
+              "a meeting"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Is your report ready?",
+                "tl": "Handa na ba ang ulat mo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Libre ako sa Linggo.",
+              "Oo. Puwede na tayong magsimula.",
+              "Nasa labas ang bus."
+            ],
+            "replyEn": "Yes. We can start now.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "can",
+              "you",
+              "take",
+              "notes",
+              "at",
+              "the",
+              "meeting"
+            ],
+            "prompt": "Puwede ka bang magtala sa pulong?",
+            "alternates": [
+              [
+                "can",
+                "you",
+                "take",
+                "notes",
+                "in",
+                "the",
+                "meeting"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "in",
+              "report",
+              "I"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Nasa agenda ang ulat ko.",
+            "translation": "My report is on the agenda."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Nagsisimula na ang pulong.",
+            "options": [
+              "The meeting will start tomorrow.",
+              "The meeting is starting.",
+              "The meeting is finished."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "report",
+            "answers": [
+              "ulat"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
