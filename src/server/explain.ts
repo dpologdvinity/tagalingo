@@ -1,0 +1,135 @@
+/**
+ * "Explain my answer": why one graded answer was right or wrong.
+ *
+ * Answer secrecy: an explanation names the accepted answer, so it is given only for an answer the
+ * server has already graded for this learner. The request names the attempt, the exercise and the
+ * `requestId` of the Check press; the stored `AttemptAnswer` row with all three (in an attempt of this
+ * learner) is the proof of grading, and its stored answer, not anything the client sends now, is what
+ * gets explained. Test attempts (placement, checkpoint, test-out) are refused like a missing answer:
+ * their screens never say right or wrong.
+ *
+ * Every request counts against the learner's `explain` bucket. With a writer (Claude), a cached text
+ * for the same exercise and normalised answer is reused; otherwise a fresh one spends the learner's
+ * `explainClaude` budget. A spent budget, a timeout or any failure falls back to the rule-based text.
+ */
+import "server-only";
+import { createHash } from "node:crypto";
+import { db } from "@/lib/db";
+import { loadApprovedVerbTables } from "@/lib/content/grammar-persist";
+import { safeParseExercise, type ExerciseType } from "@/lib/content/schema";
+import { gradeAnswer } from "@/lib/game/grading";
+import { assembleExplanation } from "@/lib/explain/assemble";
+import {
+  EXPLAIN_TIMEOUT_MS,
+  explanationPrompt,
+  selectExplanationWriter,
+  withWrittenText,
+  type ExplanationWriter,
+} from "@/lib/explain/claude";
+import { answerKey, gatherFacts } from "@/lib/explain/facts";
+import type { Explanation, PatternFact } from "@/lib/explain/types";
+import { RATE_LIMITS, explainClaudeKey, explainKey, retryInMinutes } from "@/lib/rate-limit";
+import { cardOf } from "./grammar";
+import { TEST_KINDS } from "./lessons";
+import { consume } from "./rate-limit-db";
+
+export class ExplainError extends Error {
+  constructor(
+    readonly code: "not_found" | "rate_limited",
+    message: string,
+  ) {
+    super(message);
+    this.name = "ExplainError";
+  }
+}
+
+/** Which graded answer to explain: the attempt, the exercise and the Check press's request id. */
+export type ExplainRequest = { attemptId: string; exerciseId: string; requestId: string };
+
+const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+
+/** Rejects if `p` has not settled within `ms`, so a hung writer can't hold the request. */
+function within<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`explanation writer timed out after ${ms} ms`)), ms);
+  });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * The explanation for one graded answer (see the module comment). `writer` defaults to the configured
+ * one (Claude with a key, else none); tests pass their own or null.
+ */
+export async function explainAnswer(
+  userId: string,
+  { attemptId, exerciseId, requestId }: ExplainRequest,
+  { now = new Date(), writer = selectExplanationWriter() }: { now?: Date; writer?: ExplanationWriter | null } = {},
+): Promise<Explanation> {
+  const limit = await consume(explainKey(userId), RATE_LIMITS.explain, now);
+  if (!limit.allowed)
+    throw new ExplainError(
+      "rate_limited",
+      `That's a lot of explanations. Try again in ${retryInMinutes(limit.retryAfterSeconds)}.`,
+    );
+
+  const row = await db.attemptAnswer.findFirst({
+    where: { attemptId, exerciseId, requestId, attempt: { userId } },
+    select: {
+      answer: true,
+      attempt: { select: { kind: true } },
+      exercise: {
+        select: {
+          type: true,
+          payload: true,
+          lesson: { select: { skill: { select: { unit: { select: { courseId: true } } } } } },
+          patterns: {
+            select: { pattern: { select: { slug: true, title: true, card: true } } },
+            orderBy: [{ pattern: { order: "asc" } }, { pattern: { slug: "asc" } }],
+          },
+        },
+      },
+    },
+  });
+  const parsed = row && safeParseExercise(row.exercise.type as ExerciseType, row.exercise.payload);
+  if (!row || !parsed || TEST_KINDS.has(row.attempt.kind))
+    throw new ExplainError("not_found", "Answer this exercise first, then ask why.");
+
+  const cards = row.exercise.patterns.flatMap(({ pattern }) => {
+    const card = cardOf(pattern);
+    return card ? [{ slug: pattern.slug, card }] : [];
+  });
+  const patterns: PatternFact[] = cards.map(({ slug, card }) => ({
+    slug,
+    title: card.title,
+    rule: card.rule,
+    examples: card.examples,
+  }));
+  const courseId = row.exercise.lesson.skill.unit.courseId;
+  const verbTables = await loadApprovedVerbTables(db, courseId, undefined, { skipInvalid: true });
+  const grade = gradeAnswer(parsed, row.answer, {
+    verbTables,
+    patternMistakes: cards.flatMap(({ card }) => card.mistakes),
+  });
+  const facts = gatherFacts(parsed, row.answer, grade, { verbTables, patterns });
+  const draft = assembleExplanation(facts);
+  if (!writer) return draft;
+
+  const where = { exerciseId_answerHash: { exerciseId, answerHash: sha256(answerKey(parsed, row.answer)) } };
+  const factsHash = sha256(`${writer.model}\n${explanationPrompt(facts, draft)}`);
+  const cached = await db.answerExplanation.findUnique({ where, select: { text: true, factsHash: true } });
+  if (cached?.factsHash === factsHash) return withWrittenText(draft, cached.text);
+
+  // Only fresh text costs quota, so only a cache miss spends the learner's Claude budget.
+  if (!(await consume(explainClaudeKey(userId), RATE_LIMITS.explainClaude, now)).allowed) return draft;
+  try {
+    // The SDK has its own timeout; this one also bounds a writer that ignores it.
+    const text = await within(writer.write(facts, draft), EXPLAIN_TIMEOUT_MS + 1_000);
+    const data = { text, factsHash, model: writer.model };
+    await db.answerExplanation.upsert({ where, create: { ...where.exerciseId_answerHash, ...data }, update: data });
+    return withWrittenText(draft, text);
+  } catch (e) {
+    console.error("explanation writer failed; using the rules", e);
+    return draft;
+  }
+}
