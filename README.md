@@ -115,6 +115,12 @@ card, and 111 verb tables list each verb's forms by aspect.
   the account and everything in it after you type `DELETE` or your email. The shared demo account can't be deleted.
 - **Install:** browsers that support it offer to install Tagalingo as an app (opens on your path). Offline,
   a page says so; lessons need a connection. The service worker runs in production builds only.
+- **Daily reminder** (profile, "Reminders"): a web-push notification at a time you pick (19:00 by default, in your
+  timezone), only on days you haven't reached your daily goal, never more than once a day. A short Tagalog line
+  with its English meaning, then one true sentence about your streak: it says when no streak freeze would cover
+  the day, and never claims a streak is ending when a freeze would save it. Clicking it opens your path. Shown only
+  when the VAPID keys are set; browsers without push (Safari outside the Home Screen) or with notifications blocked
+  get an explanation instead of the switch. Turning it off stops reminders on all your devices.
 
 ### Friends and public profiles
 
@@ -249,6 +255,9 @@ override, create `.env` (it's git-ignored) with any of:
 | `CHALLENGE_SECONDS`        | no                     | `60`                                                        | Length of a speed round, 10 to 300; ignored on Fly (CI uses 10 so the end-to-end specs stay quick)        |
 | `APP_VERSION`              | no                     | package version                                             | Build id returned by `/api/health` (falls back to `VERCEL_GIT_COMMIT_SHA`)                                |
 | `DEMO_CAN_REVIEW`          | no                     | demo is a reviewer outside production                       | Set `true` to let the public demo account use the Studio in production (not recommended)                  |
+| `VAPID_PUBLIC_KEY`         | no                     | unset (reminders hidden)                                    | Web-push public key for daily reminders. `npx web-push generate-vapid-keys`                               |
+| `VAPID_PRIVATE_KEY`        | no                     | unset                                                       | Its private key; signs each push. A secret: never commit or print it                                      |
+| `VAPID_SUBJECT`            | no                     | unset                                                       | A `mailto:` (or `https:`) contact the push services can reach. All three or reminders stay off            |
 
 ### Security and operations
 
@@ -257,7 +266,10 @@ override, create `.env` (it's git-ignored) with any of:
   the offending variable names, never their values.
 - **Rate limits** (Postgres-backed, shared across instances): log-in 10 attempts per 15 minutes per
   email and 30 per 15 minutes per IP, sign-up 5 per hour per IP, "Generate drafts" 20 per hour per
-  reviewer. The client address is `Fly-Client-IP` on Fly.io (detected by `FLY_APP_NAME`); elsewhere it is the first `x-forwarded-for` entry, which only a host that overwrites that header makes trustworthy. Optional variables with a bad value log a warning and use their default; only `DATABASE_URL` and `AUTH_SECRET` can stop startup.
+  reviewer, reminder changes (on, off, time) 30 per hour per learner. The client address is `Fly-Client-IP` on Fly.io (detected by `FLY_APP_NAME`); elsewhere it is the first `x-forwarded-for` entry, which only a host that overwrites that header makes trustworthy. Optional variables with a bad value log a warning and use their default; only `DATABASE_URL` and `AUTH_SECRET` can stop startup.
+- **Push endpoints:** the reminder sender only ever POSTs to the browsers' push services (FCM, Mozilla, Apple,
+  Windows), over https on the default port; any other subscription endpoint is refused when it is saved and again
+  before each send, so a learner can't point the server at an internal address.
 - **Health check:** point the host's probe at `GET /api/health` (200 when the app and database
   respond, 503 otherwise).
 - **Headers:** `nosniff`, a strict referrer policy, no framing, a Permissions-Policy that allows only
@@ -358,6 +370,7 @@ drills only. [CONTRIBUTING.md](CONTRIBUTING.md) has the full workflow.
 | `npm run content:check`      | Validate the shipped content and print a report             |
 | `npm run grammar:draft`      | Draft verb tables from the course's `verbs:` for review     |
 | `npm run user:make-reviewer` | Give an account Studio access (`-- --email …`)              |
+| `npm run reminders:send`     | Send due daily reminders; prune explanations over 90 days   |
 
 ## Deploying
 
@@ -420,6 +433,40 @@ DB restore. Optional keys:
 `fly secrets set ANTHROPIC_API_KEY=... GOOGLE_TTS_API_KEY=...`. Custom domain: `fly certs add <domain>`.
 Seeding wipes the database and refuses to run once real accounts exist (see `SEED_FORCE`), so
 later content updates use `npm run content:load` instead.
+
+### Daily reminders
+
+`npm run reminders:send` sends the reminders that are due and prunes "Explain my answer" texts older than 90
+days. It is safe at any interval and when two runs overlap (each learner's reminder is claimed under their row
+lock, once per local day), so any scheduler works; elsewhere, cron every 15 minutes is ideal.
+
+On Fly it runs on a **scheduled machine, hourly**. The app machine stops when idle (`min_machines_running = 0`),
+so a timer inside the app would only tick while someone has the site open, which is exactly when nobody needs a
+reminder; a scheduled machine starts by itself, runs the script for a few seconds and stops. Fly schedules are
+hourly at the finest, so a reminder arrives within the hour after the learner's chosen time (the settings say
+"at or soon after"). Set the keys first, because a machine copies the app's secrets when it is created:
+
+```bash
+npx web-push generate-vapid-keys --json > vapid.json      # keep the pair: new keys orphan every subscription
+fly secrets set --app tagalingo --stage VAPID_SUBJECT="mailto:<contact>" \
+  VAPID_PUBLIC_KEY="$(jq -r .publicKey vapid.json)" VAPID_PRIVATE_KEY="$(jq -r .privateKey vapid.json)"
+fly deploy --build-arg APP_VERSION=$(git rev-parse --short HEAD)   # applies the staged secrets
+IMAGE=$(fly machine list --app tagalingo --json \
+  | jq -r '[.[] | select(.config.metadata.fly_process_group == "app")][0].config.image')
+fly machine run --app tagalingo --name reminders --region sin --schedule hourly \
+  --vm-size shared-cpu-1x --vm-memory 512 --restart on-fail "$IMAGE" npm run reminders:send
+```
+
+Store `vapid.json` in a password manager and delete the file. `fly deploy` and `fly secrets set` only update the
+machines Fly Launch manages, not ones made with `fly machine run`, so **after every deploy** (and after changing a
+secret) point the reminders machine at the new image, or it keeps running old code against a newer schema:
+
+```bash
+fly machine update <reminders-machine-id> --app tagalingo --image "$IMAGE" --yes
+```
+
+Its log (`fly logs --app tagalingo --machine <id>`) shows counts only: learners reminded, pushes delivered,
+failed and subscriptions removed.
 
 ## Continuous integration
 
