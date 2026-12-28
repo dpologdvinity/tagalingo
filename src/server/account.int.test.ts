@@ -25,6 +25,7 @@ async function newUser(label: string) {
 let lessonId: string;
 let exerciseId: string;
 let patternId: string;
+let unitId: string;
 
 beforeAll(async () => {
   const lesson = await db.lesson.findFirstOrThrow({
@@ -33,6 +34,7 @@ beforeAll(async () => {
   });
   lessonId = lesson.id;
   exerciseId = lesson.exercises[0].id;
+  unitId = (await db.unit.findFirstOrThrow()).id;
   patternId = (await db.grammarPattern.findFirstOrThrow()).id;
 });
 
@@ -41,6 +43,7 @@ async function populate(userId: string, email: string, other: string) {
   const attempt = await db.lessonAttempt.create({ data: { userId, lessonId, exerciseIds: [exerciseId] } });
   await db.attemptAnswer.create({ data: { attemptId: attempt.id, exerciseId, correct: true, answer: { a: 1 } } });
   await db.lessonProgress.create({ data: { userId, lessonId } });
+  await db.unitCrown.create({ data: { userId, unitId } });
   await db.xpEvent.create({ data: { userId, amount: 10, reason: "lesson" } });
   await db.dailyActivity.create({ data: { userId, day: "2026-12-01", xp: 10 } });
   await db.patternProgress.create({ data: { userId, patternId } });
@@ -78,6 +81,8 @@ async function populate(userId: string, email: string, other: string) {
       `generate:user:${userId}`,
       `challenge:start:${userId}`,
       `username:user:${userId}`,
+      `testout:${userId}:some-unit`,
+      `placement:${userId}`,
       `login:email:someone-else-${userId}@test.local`,
     ].map((key) => ({ key, count: 1, windowStart: new Date() })),
   });
@@ -97,6 +102,7 @@ describe("deleteAccount", () => {
       db.lessonAttempt.count(byUser),
       db.lessonProgress.count(byUser),
       db.xpEvent.count(byUser),
+      db.unitCrown.count(byUser),
       db.dailyActivity.count(byUser),
       db.patternProgress.count(byUser),
       db.cardFlag.count(byUser),

@@ -33,7 +33,14 @@ export async function deleteAccount(user: { id: string; email: string }): Promis
 
     // Keys end in the learner's id (`generate:user:<id>`, `challenge:start:<id>`, ...); log-in counters use the email.
     await tx.rateLimitBucket.deleteMany({
-      where: { OR: [{ key: loginEmailKey(user.email) }, { key: { endsWith: `:${user.id}` } }] },
+      where: {
+        OR: [
+          { key: loginEmailKey(user.email) },
+          { key: { endsWith: `:${user.id}` } },
+          // `testout:<id>:<unit>` and `placement:<id>` (assessment limiter) have the id in the middle or the end.
+          { key: { startsWith: `testout:${user.id}:` } },
+        ],
+      },
     });
     await tx.user.deleteMany({ where: { id: user.id } });
   });
