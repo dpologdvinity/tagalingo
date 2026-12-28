@@ -613,7 +613,9 @@ model ChallengeRound {
   finishedAt DateTime?
   /// Pairs matched, after the server's plausibility cap; null until the round is finished and accepted.
   score      Int?
+  /// Base XP the round paid, and the Double XP bonus on top (both also written as XpEvents).
   xpAwarded  Int       @default(0)
+  xpBonus    Int       @default(0)
 
   @@index([userId, score])
 }

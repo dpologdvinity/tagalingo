@@ -24,6 +24,7 @@ CREATE TABLE "ChallengeRound" (
     "finishedAt" TIMESTAMP(3),
     "score" INTEGER,
     "xpAwarded" INTEGER NOT NULL DEFAULT 0,
+    "xpBonus" INTEGER NOT NULL DEFAULT 0,
 
     CONSTRAINT "ChallengeRound_pkey" PRIMARY KEY ("id")
 );
