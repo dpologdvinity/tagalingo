@@ -21,7 +21,7 @@
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { parseExercise, type ExerciseType, type ParsedExercise } from "../src/lib/content/schema";
 import { createGrammarFixture, FIXTURE, removeGrammarFixture } from "./grammar-fixture";
-import { dismissGrammarCard, logInAsDemo, query, signUpFreshLearner } from "./helpers";
+import { dismissGrammarCard, failSkill, finishSkill, logInAsDemo, query, signUpFreshLearner } from "./helpers";
 
 const SECRET_KEY = /\\?"(answerIndex|answers|answer|alternates|distractors|replyEn|hint)\\?"\s*:/;
 const MIN_SECRET_LENGTH = 4;
@@ -258,6 +258,22 @@ test.describe("answer secrecy on the wire", () => {
       [skill.id],
     );
     await expectNoLeaks(captured, `/practice?skill=${skill.id}`, exercises);
+  });
+
+  test("starting weak-word practice sends no answers", async ({ page }) => {
+    const email = await signUpFreshLearner(page);
+    await finishSkill(email, "pagbati");
+    await failSkill(email, "pagbati");
+    const stop = recordResponses(page);
+    await page.goto("/practice?weak=words");
+    await expect(page.locator("[data-exercise-id]")).toBeVisible();
+    const captured = await stop();
+
+    const exercises = await query<{ id: string; type: string; payload: unknown }>(
+      `select e.id, e.type, e.payload from "Exercise" e join "Lesson" l on l.id = e."lessonId"
+       join "Skill" s on s.id = l."skillId" where s.slug = 'pagbati' and e.status = 'APPROVED'`,
+    );
+    await expectNoLeaks(captured, "/practice?weak=words", exercises);
   });
 
   // The shipped Pagbati lesson holds one grammar exercise, so the grammar types get their own lesson: the
