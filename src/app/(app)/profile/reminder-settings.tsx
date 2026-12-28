@@ -1,0 +1,197 @@
+"use client";
+/**
+ * The "Daily reminder" settings: a switch that turns web-push reminders on in this browser (asking for notification
+ * permission and subscribing through the service worker) or off on every device, and the time they come at.
+ *
+ * Before it can offer the switch it checks what the browser allows, so a learner never meets a switch that can't
+ * work: without push support (or in a development build, where the service worker is off) it explains why, and with
+ * notifications blocked it says where to allow them. The switch shows "on" only when this browser's subscription is
+ * one the server holds for this learner.
+ */
+import { useEffect, useState } from "react";
+import { setReminderTimeAction, turnOffRemindersAction, turnOnRemindersAction } from "@/app/actions/reminders";
+import { Button } from "@/components/ui";
+import { registerServiceWorker, SERVICE_WORKER_ENABLED } from "@/components/service-worker-register";
+import { applicationServerKey, isSameKey } from "@/lib/reminders/browser-key";
+import { formatReminderTime } from "@/lib/reminders/schedule";
+
+type Support = "checking" | "unsupported" | "development" | "denied" | "ready";
+
+const UNSUPPORTED =
+  "This browser can’t show reminders from websites. On an iPhone or iPad, add Tagalingo to your Home Screen (Share, then Add to Home Screen), open it from there and turn reminders on.";
+const DEVELOPMENT = "Reminders need the service worker, which only runs in a production build.";
+const DENIED =
+  "Notifications are blocked for Tagalingo. Allow them in your browser’s site settings, then reload this page to turn reminders on.";
+
+function pushSupported(): boolean {
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
+/** This browser's current push subscription, if the worker is registered and has one. */
+async function currentSubscription(): Promise<PushSubscription | null> {
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  return (await registration?.pushManager.getSubscription()) ?? null;
+}
+
+/** Subscribe this browser, reusing its subscription unless it was made with an older VAPID key. */
+async function subscribe(publicKey: string): Promise<PushSubscription> {
+  await registerServiceWorker();
+  const registration = await navigator.serviceWorker.ready;
+  const key = applicationServerKey(publicKey);
+  const existing = await registration.pushManager.getSubscription();
+  if (existing && isSameKey(existing.options.applicationServerKey, key)) return existing;
+  await existing?.unsubscribe();
+  return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+}
+
+export function ReminderSettings(props: {
+  /** The VAPID public key (URL-safe base64). */
+  publicKey: string;
+  /** The saved time, minutes after local midnight. */
+  minutes: number;
+  /** Endpoints of the browsers the server sends this learner's reminders to. */
+  savedEndpoints: string[];
+  timezone: string;
+}) {
+  const [support, setSupport] = useState<Support>("checking");
+  const [on, setOn] = useState(false);
+  const [time, setTime] = useState(formatReminderTime(props.minutes));
+  const [savedTime, setSavedTime] = useState(time);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      let next: Support;
+      let subscribed = false;
+      if (!pushSupported()) next = "unsupported";
+      else if (!SERVICE_WORKER_ENABLED) next = "development";
+      else if (Notification.permission === "denied") next = "denied";
+      else {
+        next = "ready";
+        const sub = await currentSubscription().catch(() => null);
+        subscribed = Notification.permission === "granted" && !!sub && props.savedEndpoints.includes(sub.endpoint);
+      }
+      if (!live) return;
+      setSupport(next);
+      setOn(subscribed);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [props.savedEndpoints]);
+
+  async function turnOn() {
+    const permission = await Notification.requestPermission();
+    if (permission === "denied") return setSupport("denied");
+    if (permission !== "granted") {
+      return setMessage({ text: "Allow notifications when your browser asks, to turn reminders on.", error: true });
+    }
+    let sub: PushSubscription;
+    try {
+      sub = await subscribe(props.publicKey);
+    } catch {
+      return setMessage({ text: "This browser couldn’t set up reminders. Try again in a moment.", error: true });
+    }
+    const result = await turnOnRemindersAction(sub.toJSON(), time);
+    if (!result.ok) return setMessage({ text: result.error, error: true });
+    setOn(true);
+    setSavedTime(time);
+    setMessage({ text: `Reminders are on. The next one comes at ${time} if you haven’t reached your daily goal.` });
+  }
+
+  async function turnOff() {
+    const result = await turnOffRemindersAction();
+    if (!result.ok) return setMessage({ text: result.error, error: true });
+    // The server has forgotten every device; dropping this browser's subscription too is tidy, not required.
+    await (await currentSubscription().catch(() => null))?.unsubscribe().catch(() => false);
+    setOn(false);
+    setMessage({ text: "Reminders are off on all your devices." });
+  }
+
+  async function run(task: () => Promise<unknown>) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await task();
+    } catch {
+      setMessage({ text: "Something went wrong. Try again in a moment.", error: true });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveTime() {
+    const result = await setReminderTimeAction(time);
+    if (!result.ok) return setMessage({ text: result.error, error: true });
+    setSavedTime(time);
+    setMessage({ text: `Saved. Reminders now come at ${time}.` });
+  }
+
+  const explanation =
+    support === "unsupported"
+      ? UNSUPPORTED
+      : support === "development"
+        ? DEVELOPMENT
+        : support === "denied"
+          ? DENIED
+          : null;
+
+  return (
+    <div className="space-y-4">
+      <p className="text-ink-soft">
+        A notification at your chosen time on days you haven’t reached your daily goal yet. At most one a day, and it
+        tells you when no streak freeze would cover the day.
+      </p>
+
+      {explanation ? (
+        <p className="rounded-2xl border-2 border-line px-4 py-3">{explanation}</p>
+      ) : (
+        <>
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-line px-4 py-3 has-[:checked]:border-lagoon-bright has-[:checked]:bg-lagoon-soft has-[:disabled]:cursor-not-allowed">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={on}
+              disabled={busy || support === "checking"}
+              onChange={(e) => run(e.target.checked ? turnOn : turnOff)}
+              className="mt-1 size-4 accent-lagoon"
+            />
+            <span>
+              <span className="block font-bold">Daily reminder</span>
+              <span className="text-sm text-ink-soft">Turning it off stops reminders on all your devices.</span>
+            </span>
+          </label>
+
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="block">
+              <span className="mb-1 block font-bold">Reminder time</span>
+              <span id="reminder-time-hint" className="mb-2 block text-sm text-ink-soft">
+                At or soon after this time, in your timezone ({props.timezone.replace(/_/g, " ")}).
+              </span>
+              <input
+                type="time"
+                name="reminderTime"
+                required
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+                aria-describedby="reminder-time-hint"
+                className="rounded-2xl border-2 border-line bg-surface px-4 py-3 outline-none focus:border-lagoon-bright"
+              />
+            </label>
+            {on && time !== savedTime && (
+              <Button type="button" variant="secondary" disabled={busy || !time} onClick={() => run(saveTime)}>
+                Save time
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+
+      <p role="status" className={message?.error ? "font-bold text-gumamela-fg" : "font-bold text-lagoon-fg"}>
+        {message?.text ?? ""}
+      </p>
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { getEnv } from "@/lib/env";
 import { DEMO_ACCOUNT } from "@/lib/demo";
 import { featuredAchievements } from "@/lib/game/achievements";
 import { addDays, dayKey } from "@/lib/game/streak";
@@ -9,10 +10,12 @@ import { AchievementCard } from "@/components/achievement-card";
 import { Avatar, Card } from "@/components/ui";
 import { getAchievements } from "@/server/achievements";
 import { getLearnerStats } from "@/server/learner";
+import { reminderSettings } from "@/server/reminders";
 import { requireUser } from "@/server/session";
 import { logoutAction } from "@/app/actions/auth";
 import { parseTheme } from "@/lib/theme";
 import { AccountSection } from "./account-section";
+import { ReminderSettings } from "./reminder-settings";
 import { SettingsForm } from "./settings-form";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -96,7 +99,9 @@ function ActivityCalendar({
 export default async function ProfilePage() {
   const user = await requireUser();
   const today = dayKey(new Date(), user.timezone);
-  const [stats, activity, frozenRows, lessonsDone, achievements] = await Promise.all([
+  // Reminders exist only when the VAPID keys are set; otherwise the card is left out.
+  const vapid = getEnv().VAPID;
+  const [stats, activity, frozenRows, lessonsDone, achievements, reminders] = await Promise.all([
     getLearnerStats(user),
     db.dailyActivity.findMany({ where: { userId: user.id, day: { gte: addDays(today, -WEEKS * 7) } } }),
     db.streakFreezeUse.findMany({
@@ -105,6 +110,7 @@ export default async function ProfilePage() {
     }),
     db.lessonProgress.count({ where: { userId: user.id, source: "PLAYED" } }),
     getAchievements(user.id),
+    vapid ? reminderSettings(user.id) : null,
   ]);
   const timezones = Intl.supportedValuesOf("timeZone");
 
@@ -201,6 +207,18 @@ export default async function ProfilePage() {
           theme={parseTheme(user.theme)}
         />
       </Card>
+
+      {vapid && reminders && (
+        <Card>
+          <h2 className="mb-3 font-display text-2xl">Reminders</h2>
+          <ReminderSettings
+            publicKey={vapid.publicKey}
+            minutes={reminders.minutes}
+            savedEndpoints={reminders.endpoints}
+            timezone={user.timezone}
+          />
+        </Card>
+      )}
 
       <AccountSection email={user.email} isDemo={user.email === DEMO_ACCOUNT.email} />
 
