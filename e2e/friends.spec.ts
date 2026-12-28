@@ -51,7 +51,14 @@ test.describe("friends", () => {
 
     // Following someone unlocks "Friendly", paid straight away.
     await page.goto("/achievements");
-    await expect(page.getByText("Friendly")).toBeVisible();
+    const friendly = page.getByRole("listitem").filter({ hasText: "Friendly" });
+    await expect(friendly).toContainText("Tier 1 of 3");
+    const unlocks = await query(
+      `select 1 from "AchievementUnlock" au join "User" u on u.id = au."userId"
+       where u.email = $1 and au."achievementKey" = 'friendly' and au.tier = 1`,
+      [a.email],
+    );
+    expect(unlocks).toHaveLength(1);
 
     // B's page counts the new follower.
     await signOut(page);
