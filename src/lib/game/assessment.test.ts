@@ -8,7 +8,9 @@ import {
   MIN_TEST_POOL,
   nextLevel,
   passedTest,
-  PLACEMENT_LENGTH,
+  PLACEMENT_MAX_LENGTH,
+  placementFinished,
+  placementLength,
   PLACEMENT_RIGHT_TO_KNOW,
   placedUnits,
   spreadPick,
@@ -16,10 +18,10 @@ import {
   type PlacementAnswer,
 } from "./assessment";
 
-/** Play a staircase where the learner answers right exactly at levels below `knows` (0-based). */
-function simulate(knows: number, levels: number, length = PLACEMENT_LENGTH): PlacementAnswer[] {
+/** Play a staircase, as the server does, where the learner answers right exactly at levels below `knows` (0-based). */
+function simulate(knows: number, levels: number): PlacementAnswer[] {
   const history: PlacementAnswer[] = [];
-  for (let i = 0; i < length; i++) {
+  while (!placementFinished(history, levels)) {
     const level = nextLevel(history, levels);
     history.push({ level, correct: level < knows });
   }
@@ -54,12 +56,12 @@ describe("placedUnits", () => {
   it("never places past the last unit, even after a perfect run", () => {
     expect(placedUnits(simulate(8, 8), 8)).toBe(7);
   });
-  it("fits a perfect run over every unit of the shipped course in the test length, with a slip to spare", () => {
+  it("fits a perfect run over every unit of the shipped course in the test length", () => {
     const units = loadCourseFile(COURSE_FILE).units.length;
-    // Every unit but the last needs PLACEMENT_RIGHT_TO_KNOW right answers before the run can move on.
-    expect(PLACEMENT_LENGTH).toBeGreaterThanOrEqual(PLACEMENT_RIGHT_TO_KNOW * (units - 1) + 1);
     const perfect = simulate(units, units);
-    expect(Math.max(...perfect.map((a) => a.level))).toBe(units - 1);
+    expect(placedUnits(perfect, units)).toBe(units - 1);
+    expect(perfect.length).toBe(PLACEMENT_RIGHT_TO_KNOW * (units - 1));
+    expect(perfect.length).toBeLessThanOrEqual(placementLength(units));
   });
   it("does not count a unit from one right answer", () => {
     expect(placedUnits(at(0, true), 8)).toBe(0);
@@ -74,6 +76,62 @@ describe("placedUnits", () => {
   });
   it("counts a unit nobody asked about as unknown", () => {
     expect(placedUnits([], 8)).toBe(0);
+  });
+});
+
+describe("placementLength", () => {
+  it("scales with the number of units: two right answers each but the last, plus slack", () => {
+    expect(placementLength(2)).toBe(PLACEMENT_RIGHT_TO_KNOW + 3);
+    expect(placementLength(12) - placementLength(11)).toBe(PLACEMENT_RIGHT_TO_KNOW);
+    expect(placementLength(16)).toBeGreaterThan(placementLength(12));
+  });
+  it("is capped however large the course grows", () => {
+    expect(placementLength(500)).toBe(PLACEMENT_MAX_LENGTH);
+  });
+});
+
+describe("placementFinished", () => {
+  it("is not finished before anything is asked", () => expect(placementFinished([], 8)).toBe(false));
+  it("ends a learner who fails Unit 1 after two wrong answers", () => {
+    expect(placementFinished(at(0, false), 8)).toBe(false);
+    expect(placementFinished(at(0, false, false), 8)).toBe(true);
+    expect(simulate(0, 8)).toHaveLength(2);
+  });
+  it("ends after wrong, right, wrong and right, wrong, wrong, but not on a pass despite a slip", () => {
+    expect(placementFinished(at(0, false, true, false), 8)).toBe(true);
+    expect(placementFinished(at(0, true, false, false), 8)).toBe(true);
+    expect(placementFinished(at(0, false, true, true), 8)).toBe(false);
+  });
+  it("judges the first unit the learner doesn't know, not an earlier one they passed", () => {
+    // Unit 1 known; a slip in it later (after stepping down) isn't a failure of the frontier unit.
+    const history = [...at(0, true, true), ...at(1, false), ...at(0, false)];
+    expect(placementFinished(history, 8)).toBe(false);
+  });
+  it("ends a learner who knows some units at the first one they fail", () => {
+    for (const knows of [1, 3, 5]) {
+      const history = simulate(knows, 8);
+      expect(placedUnits(history, 8)).toBe(knows);
+      expect(history.length).toBeLessThanOrEqual(PLACEMENT_RIGHT_TO_KNOW * knows + 3);
+      expect(history.length).toBeLessThan(placementLength(8));
+    }
+  });
+  it("ends a perfect run at the last unit, still within the length", () => {
+    const history = simulate(8, 8);
+    expect(placedUnits(history, 8)).toBe(7);
+    expect(history).toHaveLength(PLACEMENT_RIGHT_TO_KNOW * 7);
+  });
+  it("ends a run with a slip on the way up that still reaches the last unit", () => {
+    const history: PlacementAnswer[] = [];
+    while (!placementFinished(history, 6)) {
+      const level = nextLevel(history, 6);
+      history.push({ level, correct: history.length !== 4 });
+    }
+    expect(placedUnits(history, 6)).toBe(5);
+    expect(history.length).toBeLessThanOrEqual(placementLength(6));
+  });
+  it("ends at the length cap", () => {
+    const stuck = Array.from({ length: placementLength(8) }, () => ({ level: 7, correct: true }));
+    expect(placementFinished(stuck, 8)).toBe(true);
   });
 });
 

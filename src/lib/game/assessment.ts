@@ -4,8 +4,8 @@
  *
  * Three tests share one player and one set of rules:
  *  - PLACEMENT: an adaptive staircase over the course's units. It starts in Unit 1, steps up a unit after enough
- *    correct answers and down after a wrong one, and ends after `PLACEMENT_LENGTH` questions. A unit counts
- *    correct answers and down after a wrong one, and ends after `PLACEMENT_LENGTH` questions. A unit counts
+ *    correct answers and down after a wrong one. It ends when the learner reaches the last unit, when they
+ *    fail the first unit they don't know yet (`placementFinished`), or after `placementLength` questions. A unit counts
  *    as known when it has at least two right answers and more right than wrong, and the known units must be unbroken from
  *    Unit 1: one lucky guess in Unit 6 cannot skip Units 3 to 5.
  *  - TESTOUT: the same test over the unit before a locked unit. Passing unlocks everything before it.
@@ -15,12 +15,10 @@
  */
 import type { ExerciseType } from "@/lib/content/schema";
 
-/**
- * Questions in a placement test. A perfect run needs `PLACEMENT_RIGHT_TO_KNOW` questions in each unit but the
- * last, so 23 covers all twelve units (2 × 11 = 22) with a slip to spare. Grow it when units are added; a unit
- * test checks it against course.yaml.
- */
-export const PLACEMENT_LENGTH = 23;
+/** Questions a placement may ask beyond the minimum perfect run: room for a few slips, each costing about three. */
+export const PLACEMENT_SLACK = 3;
+/** Hard ceiling on a placement's length however large the course grows. */
+export const PLACEMENT_MAX_LENGTH = 60;
 /**
  * Right answers a unit needs to count as known. One is a coin flip on a four-option question; two
  * independent right answers are guessed about 6% of the time, and a wrong answer in between drops the
@@ -65,6 +63,31 @@ export function placedUnits(history: readonly PlacementAnswer[], levels: number)
     known++;
   }
   return known;
+}
+
+/**
+ * The most questions a placement over `levels` testable units asks. A perfect run needs
+ * `PLACEMENT_RIGHT_TO_KNOW` right answers in each unit but the last, plus `PLACEMENT_SLACK` for slips, capped at
+ * `PLACEMENT_MAX_LENGTH`. It follows the course, so adding units needs no edit here. Most learners stop sooner.
+ */
+export function placementLength(levels: number): number {
+  return Math.min(PLACEMENT_MAX_LENGTH, PLACEMENT_RIGHT_TO_KNOW * Math.max(0, levels - 1) + PLACEMENT_SLACK);
+}
+
+/**
+ * Is the placement over? Yes once the learner has shown they know every unit but the last (a perfect run), once
+ * they've failed the first unit they don't know yet, or once `placementLength` questions are used.
+ * Failing a unit means two or more wrong answers in it with no more right than wrong: the unit can't be passed
+ * without a run of luck the test won't wait for, and every unit above it would only be harder.
+ */
+export function placementFinished(history: readonly PlacementAnswer[], levels: number): boolean {
+  if (history.length >= placementLength(levels)) return true;
+  const known = placedUnits(history, levels);
+  if (known >= levels - 1) return true;
+  const here = history.filter((a) => a.level === known);
+  const right = here.filter((a) => a.correct).length;
+  const wrong = here.length - right;
+  return wrong >= 2 && right <= wrong;
 }
 
 /** Did a checkpoint or test-out pass? Unanswered questions count as wrong. */
