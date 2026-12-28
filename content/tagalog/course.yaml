@@ -7012,6 +7012,308 @@ units:
           - { root: sikap, en: work hard, affixes: [mag] }
           - { root: tagumpay, en: succeed, affixes: [mag] }
 
+  - slug: kasaysayan-at-bayani
+    title: Kasaysayan at Bayani
+    subtitle: Meet the national heroes, mark Independence Day and say what you managed to do.
+    color: "#7A4A1E"
+    skills:
+      - slug: mga-bayani
+        title: Mga Bayani
+        emoji: "🎖️"
+        description: National heroes and Independence Day
+        lessons:
+          - title: Our national hero
+            words: [bayani, pambansa, kasaysayan, ipinanganak, namatay, nobela]
+            uses: [si-names]
+          - title: Independence Day
+            words: [kalayaan, watawat, Kastila, rebolusyon, ipinagdiriwang, Hunyo]
+            uses: [mag-aspect]
+        words:
+          - {
+              tl: bayani,
+              en: hero,
+              accept: [heroes],
+              pos: noun,
+              ex: ["Bayani rin si Andres Bonifacio.", "Andres Bonifacio is a hero too."],
+              exAccept: ["Andres Bonifacio is also a hero."],
+            }
+          - {
+              tl: pambansa,
+              en: national,
+              pos: adjective,
+              note: "Before a noun it takes the linker: pambansang bayani (national hero).",
+              ex: ["Si Jose Rizal ang pambansang bayani.", "Jose Rizal is the national hero."],
+            }
+          - {
+              tl: kasaysayan,
+              en: history,
+              pos: noun,
+              ex: ["Mahilig ako sa kasaysayan.", "I love history."],
+              exAccept: ["I'm into history.", "I'm fond of history."],
+            }
+          - {
+              tl: ipinanganak,
+              en: was born,
+              accept: [born, were born],
+              pos: verb,
+              note: "Ipinanganak si Rizal sa Calamba, Laguna, noong 1861.",
+              ex: ["Ipinanganak si Rizal sa Calamba.", "Rizal was born in Calamba."],
+            }
+          - {
+              tl: namatay,
+              en: died,
+              accept: [die, passed away],
+              pos: verb,
+              note: "From patay (dead). People also say pumanaw (passed away), which is gentler.",
+              ex: ["Namatay si Rizal noong 1896.", "Rizal died in 1896."],
+            }
+          - {
+              tl: nobela,
+              en: novel,
+              accept: [novels],
+              pos: noun,
+              ex: ["Dalawa ang nobela ni Rizal.", "Rizal has two novels."],
+              exAccept: ["Rizal wrote two novels."],
+            }
+          - {
+              tl: kalayaan,
+              en: freedom,
+              accept: [independence, liberty],
+              pos: noun,
+              note: "Araw ng Kalayaan (Independence Day) is 12 June: in 1898 Emilio Aguinaldo declared independence from Spain in Kawit, Cavite.",
+              ex: ["Gusto nila ng kalayaan.", "They want freedom."],
+              exAccept: ["They want independence.", "They wanted freedom."],
+            }
+          - {
+              tl: watawat,
+              en: flag,
+              accept: [the flag],
+              pos: noun,
+              note: "The sun's eight rays stand for the first eight provinces to revolt; the three stars for Luzon, the Visayas and Mindanao.",
+              ex: ["Asul, pula, puti at dilaw ang watawat natin.", "Our flag is blue, red, white and yellow."],
+              pic: "🇵🇭",
+            }
+          - {
+              tl: Kastila,
+              en: Spaniard,
+              accept: [Spanish, Spaniards, the Spanish],
+              pos: noun,
+              note: "Spain ruled the Philippines for over 300 years, from 1565 to 1898. Many Tagalog words come from Spanish: mesa, kutsara, bintana.",
+              ex: ["Dumating ang mga Kastila noong 1521.", "The Spanish arrived in 1521."],
+              exAccept: ["The Spaniards arrived in 1521."],
+            }
+          - {
+              tl: rebolusyon,
+              en: revolution,
+              accept: [uprising],
+              pos: noun,
+              note: "Also himagsikan. Andres Bonifacio's Katipunan began the revolution against Spain in 1896.",
+              ex: ["Si Bonifacio ang nagsimula ng rebolusyon.", "Bonifacio started the revolution."],
+              exAccept: ["It was Bonifacio who started the revolution."],
+            }
+          - {
+              tl: ipinagdiriwang,
+              en: is celebrated,
+              accept: [celebrated, celebrate, we celebrate, are celebrating],
+              pos: verb,
+              note: "From diwang. Ipagdiwang is to celebrate: Ipagdiwang natin! (Let's celebrate!)",
+              ex: ["Ipinagdiriwang natin ang Araw ng Kalayaan sa Hunyo.", "We celebrate Independence Day in June."],
+            }
+          - {
+              tl: Hunyo,
+              en: June,
+              pos: noun,
+              note: "The months come from Spanish: Enero, Pebrero, Marso … Disyembre.",
+              ex: ["Umuulan na sa Hunyo.", "It's already raining in June."],
+              exAccept: ["The rains start in June.", "It rains in June."],
+            }
+        tips:
+          - "Jose Rizal (1861–1896) is honoured as the national hero. His novels Noli Me Tangere and El Filibusterismo criticised Spanish rule, and he was executed in Bagumbayan, now Luneta, on 30 December, Rizal Day."
+          - "Andres Bonifacio founded the Katipunan, which began the revolution against Spain in 1896. Bonifacio Day is 30 November."
+          - "Araw ng Kalayaan (Independence Day) is 12 June, for Emilio Aguinaldo's declaration in Kawit, Cavite, in 1898."
+          - "Ipinanganak (was born) and ipinagdiriwang (is celebrated) look long, but the person or thing in focus still takes si or ang: Ipinanganak si Rizal sa Calamba."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Saan ipinanganak si Rizal?", "Where was Rizal born?"]
+              - [B, "Sa Calamba, Laguna.", "In Calamba, Laguna."]
+            wrong: [Masarap ang inihaw na isda., Tumutulo ang gripo.]
+          - lesson: 2
+            lines:
+              - [
+                  A,
+                  "Ipinagdiriwang ba natin ang Araw ng Kalayaan sa Hunyo?",
+                  "Do we celebrate Independence Day in June?",
+                ]
+              - [B, "Oo, at walang pasok!", "Yes, and there's no work!"]
+            wrong: [Ayusin mo naman ang gripo., Sana manalo tayo.]
+        verbs:
+          # mang- turns the p of patay (dead) into m: mamatay, namatay.
+          - { root: patay, en: die, affixes: [mang] }
+          # d becomes r between vowels in the repeated syllable (ipinagdiriwang), as in dumarating.
+          - {
+              root: diwang,
+              en: celebrate,
+              affixes: [ipag],
+              forms:
+                { ipag: { incompleted: [ipinagdiriwang, ipinagdidiwang], contemplated: [ipagdiriwang, ipagdidiwang] } },
+            }
+
+      - slug: sa-museo
+        title: Sa Museo
+        emoji: "🏛️"
+        description: Visiting historic places, and what you could or couldn't do
+        lessons:
+          - title: Have you been?
+            words: [museo, monumento, luma, nakapunta, nakarating, makapasok]
+            teaches: [abilitative-maka]
+            uses: [um-aspect]
+          - title: I couldn't read it
+            words: [makita, mabasa, makakain, gabay, sulat-kamay, mahirap]
+            uses: [abilitative-maka]
+        words:
+          - {
+              tl: museo,
+              en: museum,
+              accept: [museums],
+              pos: noun,
+              ex: ["Libre ang Pambansang Museo.", "The National Museum is free."],
+              pic: "🏛️",
+            }
+          - {
+              tl: monumento,
+              en: monument,
+              accept: [statue, memorial],
+              pos: noun,
+              note: "Rizal's monument stands in Luneta (Rizal Park), near where he was executed.",
+              ex: ["Nasa Luneta ang monumento ni Rizal.", "Rizal's monument is in Luneta."],
+            }
+          - {
+              tl: luma,
+              en: old (not new),
+              accept: [old, worn, used],
+              pos: adjective,
+              note: "For things. An old person is matanda (Unit 13).",
+              ex: ["Luma na ang simbahan.", "The church is old."],
+              exAccept: ["The church is old now."],
+            }
+          - {
+              tl: nakapunta,
+              en: got to go,
+              accept: [have been, has been, been, managed to go, went],
+              pos: verb,
+              note: "From punta with maka-: the visit really happened. Nakapunta ka na ba sa …? asks Have you ever been to …?",
+              ex: ["Nakapunta na ako sa Intramuros.", "I've been to Intramuros."],
+              exAccept: ["I have been to Intramuros.", "I've already been to Intramuros."],
+            }
+          - {
+              tl: nakarating,
+              en: made it,
+              accept: [reached, got there, managed to come, arrived],
+              pos: verb,
+              note: "From dating with maka-; the d turns into r between vowels, as in darating. Hindi ako nakarating: I didn't make it.",
+              ex: ["Hindi ako nakarating sa handaan.", "I didn't make it to the party."],
+              exAccept: ["I couldn't make it to the party.", "I wasn't able to come to the party."],
+            }
+          - {
+              tl: makapasok,
+              en: get in,
+              accept: [enter, be able to enter, can enter, get inside],
+              pos: verb,
+              note: "From pasok (going in; Unit 8's pasok is the work or school day).",
+              ex: ["Hindi kami makapasok. Sarado ang museo.", "We can't get in. The museum is closed."],
+              exAccept: ["We couldn't get in. The museum was closed."],
+            }
+          - {
+              tl: makita,
+              en: get to see,
+              accept: [see, find, be able to see, can see, catch sight of],
+              pos: verb,
+              note: "Ma- puts the thing in focus: Nakita ko ang monumento (I saw the monument). Makikita mo: you'll see.",
+              ex: ["Gusto kong makita ang monumento.", "I want to see the monument."],
+            }
+          - {
+              tl: mabasa,
+              en: be able to read,
+              accept: [read, can read, could read, manage to read],
+              pos: verb,
+              ex: ["Hindi ko mabasa ang sulat-kamay niya.", "I can't read his handwriting."],
+              exAccept:
+                [
+                  "I can't read her handwriting.",
+                  "I couldn't read his handwriting.",
+                  "I couldn't read her handwriting.",
+                ],
+            }
+          - {
+              tl: makakain,
+              en: be able to eat,
+              accept: [can eat, get to eat, could eat],
+              pos: verb,
+              note: "From kain with maka-. Nakakain ka na ba? (Have you managed to eat yet?) is a caring question.",
+              ex: ["Hindi ako makakain. Masakit ang ngipin ko.", "I can't eat. My tooth hurts."],
+            }
+          - {
+              tl: gabay,
+              en: guide,
+              accept: [tour guide, guides],
+              pos: noun,
+              ex: ["Sumunod kami sa gabay.", "We followed the guide."],
+            }
+          - {
+              tl: sulat-kamay,
+              en: handwriting,
+              pos: noun,
+              ex: ["Maganda ang sulat-kamay ni Rizal.", "Rizal's handwriting is beautiful."],
+            }
+          - {
+              tl: mahirap,
+              en: difficult,
+              accept: [hard, poor],
+              pos: adjective,
+              note: "Also means poor: Mahirap ang pamilya nila (Their family is poor). Easy is madali.",
+              ex: ["Mahirap basahin ang sulat-kamay niya.", "His handwriting is hard to read."],
+              exAccept: ["Her handwriting is hard to read.", "His handwriting is difficult to read."],
+            }
+        tips:
+          - "Maka- verbs say what someone can do or managed to do: Nakapunta ako sa Intramuros (I got to go to Intramuros). Hindi ako nakarating: I didn't make it."
+          - "In everyday speech the future doubles the ka: makakapunta (will get to go). Writing repeats the root's first syllable instead: makapupunta."
+          - "When the thing is in focus, the ability form is ma- and the doer is ko: Nakita ko ang monumento. Hindi ko mabasa ang sulat."
+          - "Intramuros is Manila's old walled city; Rizal was held in Fort Santiago inside it before his execution. The National Museum in Manila is free."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Nakarating ka na ba sa Luneta?", "Have you ever been to Luneta?"]
+              - [B, "Oo, pero hindi ako nakapasok sa museo.", "Yes, but I didn't get into the museum."]
+            wrong: [May reklamo ang kapitbahay namin., Hiwain mo ang kamatis.]
+          - lesson: 2
+            lines:
+              - [A, "Nabasa mo ba ang sulat ni Rizal?", "Did you get to read Rizal's letter?"]
+              - [B, "Hindi. Mahirap basahin ang sulat-kamay niya.", "No. His handwriting is hard to read."]
+            wrong: [Sa palagay ko, tama ka., Lumipat kami noong isang taon.]
+        verbs:
+          - { root: punta, en: get to go, affixes: [maka] }
+          # maka- + dating: the d turns into r between vowels in every form (makarating, nakarating).
+          - {
+              root: dating,
+              en: make it (arrive),
+              affixes: [maka],
+              forms:
+                {
+                  maka:
+                    {
+                      infinitive: [makarating],
+                      completed: [nakarating],
+                      incompleted: [nakararating, nakakarating],
+                      contemplated: [makararating, makakarating],
+                    },
+                },
+            }
+          - { root: pasok, en: get in, affixes: [maka] }
+          - { root: kita, en: get to see, affixes: [ma_obj] }
+          - { root: basa, en: be able to read, affixes: [ma_obj] }
+          - { root: kain, en: be able to eat, affixes: [maka] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read
@@ -8006,3 +8308,78 @@ grammar:
               "Kung already opens the condition at the start. In the result, would is sana.",
               "Ay can't follow the verb. In the result, would is sana.",
             ]
+
+  - id: abilitative-maka
+    title: "Maka- and ma-: can, could, managed to"
+    rule: "Maka- says that someone can do something, or managed to: Nakapunta ako sa Intramuros (I got to go to Intramuros). The doer takes ang (ako), as with -um- verbs. The completed naka- form says it really happened; with hindi it says it didn't work out: Hindi ako nakarating (I didn't make it). When the thing is in focus, the ability form is ma- and the doer is ko: Hindi ko mabasa ang sulat (I can't read the letter)."
+    table:
+      head: [plain, can (maka-), managed to (naka-)]
+      rows:
+        - [pumunta, makapunta, nakapunta]
+        - [dumating, makarating, nakarating]
+        - [kumain, makakain, nakakain]
+    examples:
+      - [Nakapunta na ako sa Intramuros., "I've been to Intramuros."]
+      - [Hindi ako nakarating sa handaan., "I didn't make it to the party."]
+      - [Hindi ko mabasa ang sulat., "I can't read the letter."]
+    notes:
+      - "In everyday speech the present and the future double the ka: nakakapunta (gets to go), makakapunta (will get to go). Writing repeats the root's first syllable instead: nakapupunta, makapupunta."
+      - "Puwede (Unit 5) is about being allowed. Maka- is about being able, or managing: Hindi ako makapasok means something stopped you."
+      - "Nakapunta ka na ba sa …? (Have you ever been to …?) is the everyday way to ask about experience."
+      - "Ma- verbs such as makita (see) and mabasa (read) keep the doer as ko, mo or ni Ana, just like -in verbs: Nakita ko ang monumento."
+    mistakes:
+      - [Hindi ko nakarating., "Maka- verbs take ako, not ko: Hindi ako nakarating."]
+      - [Hindi ako mabasa ang sulat., "With ma- the thing is in focus and the doer is ko: Hindi ko mabasa ang sulat."]
+      - [Nakapunta ako na sa Intramuros., "Na comes right after the verb, before ako: Nakapunta na ako sa Intramuros."]
+    requires: [um-aspect]
+    drills:
+      frames:
+        - [___ na ako sa Intramuros., "I've been to Intramuros.", maka, completed, punta]
+        - [Hindi ako ___ sa handaan kahapon., "I couldn't make it to the party yesterday.", maka, completed, dating]
+        - [Bukas ___ na ako sa museo., "Tomorrow I'll be able to go to the museum.", maka, contemplated, punta]
+      transforms:
+        - [
+            Pumunta ako sa museo.,
+            I went to the museum.,
+            "Say you managed to go: “I got to go to the museum.”",
+            [Nakapunta ako sa museo.],
+          ]
+        - [
+            Dumating ako sa handaan.,
+            I came to the party.,
+            "Say you didn't make it: “I couldn't make it to the party.”",
+            [Hindi ako nakarating sa handaan., Hindi ako makarating sa handaan.],
+          ]
+      choices:
+        - - Hindi ako ___ sa handaan kahapon.
+          - "I couldn't make it to the party yesterday."
+          - [nakarating, makakarating, nakakarating]
+          - 0
+          - [
+              null,
+              "Makakarating is the future (will make it), but this was yesterday.",
+              "Nakakarating is the present (usually makes it). Yesterday needs the completed form: nakarating.",
+            ]
+        - - ___ ka na ba sa Intramuros?
+          - Have you ever been to Intramuros?
+          - [Nakapunta, Makakapunta, Nakakapunta]
+          - 0
+          - [
+              null,
+              "Makakapunta is the future (will get to go). Have you ever been asks about the past: nakapunta.",
+              "Nakakapunta is the present (gets to go, as a habit). Have you ever been asks about the past: nakapunta.",
+            ]
+        - - Hindi ___ mabasa ang sulat.
+          - "I can't read the letter."
+          - [ko, ako, ka]
+          - 0
+          - [
+              null,
+              "With ma- the thing is in focus, so the doer takes the ng form: ko, not ako.",
+              "Ka is the doer of -um- and maka- verbs. With ma- the doer is ko (or mo for you).",
+            ]
+        - - Nakapunta ___ sa Luneta noong Sabado.
+          - I got to go to Luneta on Saturday.
+          - [ako, ko, ka]
+          - 0
+          - [null, "Maka- verbs take ako, like -um- verbs: Nakapunta ako.", "Ka means you, but the sentence says I."]

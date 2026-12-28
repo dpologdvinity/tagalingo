@@ -1,0 +1,536 @@
+{
+  "skill": "mga-bayani",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Our national hero",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "bayani",
+            "options": [
+              "hero",
+              "history",
+              "novel",
+              "national"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "kasaysayan",
+            "options": [
+              "hero",
+              "was born",
+              "died",
+              "history"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "national",
+                "tl": "pambansa"
+              },
+              {
+                "en": "was born",
+                "tl": "ipinanganak"
+              },
+              {
+                "en": "died",
+                "tl": "namatay"
+              },
+              {
+                "en": "novel",
+                "tl": "nobela"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ni shows whose something is, as in nobela ni Rizal. Here Rizal is who the sentence is about, so si.",
+              null,
+              "Ang is for ordinary nouns. Rizal is a name, so it takes si."
+            ],
+            "options": [
+              "ni",
+              "si",
+              "ang"
+            ],
+            "sentence": "Namatay ___ Rizal noong 1896.",
+            "answerIndex": 1,
+            "translation": "Rizal died in 1896."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "si-names"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "bayani",
+              "nobela",
+              "kasaysayan"
+            ],
+            "sentence": "Si Rizal ang pambansang ___.",
+            "answerIndex": 0,
+            "translation": "Rizal is the national hero."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "ipinanganak",
+              "si",
+              "Rizal",
+              "sa",
+              "Calamba"
+            ],
+            "prompt": "Rizal was born in Calamba.",
+            "alternates": [
+              [
+                "sa",
+                "Calamba",
+                "ipinanganak",
+                "si",
+                "Rizal"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "namatay",
+              "ang",
+              "ni"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "si-names"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "kasaysayan",
+            "answers": [
+              "history",
+              "the history"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Where was Rizal born?",
+                "tl": "Saan ipinanganak si Rizal?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Masarap ang inihaw na isda.",
+              "Tumutulo ang gripo.",
+              "Sa Calamba, Laguna."
+            ],
+            "replyEn": "In Calamba, Laguna.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "si-names"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Grandpa",
+              "loves",
+              "history"
+            ],
+            "prompt": "Mahilig si Lolo sa kasaysayan.",
+            "promptLang": "tl",
+            "distractors": [
+              "novels",
+              "Grandma",
+              "hates"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "si-names"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Bayani si Jose Rizal.",
+            "translation": "Jose Rizal is a hero."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Isinulat ni Rizal ang dalawang nobela.",
+            "options": [
+              "Rizal was born in two places.",
+              "Rizal wrote two novels.",
+              "Rizal read two novels."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Ipinanganak",
+              "Pambansa",
+              "Nobela"
+            ],
+            "sentence": "___ si Bonifacio noong 1863.",
+            "answerIndex": 0,
+            "translation": "Bonifacio was born in 1863."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "hero",
+            "answers": [
+              "bayani"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Independence Day",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "watawat",
+            "options": [
+              "June",
+              "flag",
+              "freedom",
+              "revolution"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "Kastila",
+            "options": [
+              "Spaniard",
+              "flag",
+              "revolution",
+              "freedom"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "freedom",
+                "tl": "kalayaan"
+              },
+              {
+                "en": "revolution",
+                "tl": "rebolusyon"
+              },
+              {
+                "en": "is celebrated",
+                "tl": "ipinagdiriwang"
+              },
+              {
+                "en": "June",
+                "tl": "Hunyo"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "completed",
+            "root": "simula",
+            "affix": "mag",
+            "answers": [
+              "nagsimula"
+            ],
+            "mistakes": [
+              {
+                "why": "Magsisimula is the future (will begin), but 1896 is long past.",
+                "answer": "magsisimula"
+              },
+              {
+                "why": "Nagsisimula is the present (is beginning). 1896 needs the past: nagsimula.",
+                "answer": "nagsisimula"
+              }
+            ],
+            "sentence": "___ ang rebolusyon noong 1896.",
+            "translation": "The revolution began in 1896."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "watawat",
+              "kalayaan",
+              "Hunyo"
+            ],
+            "sentence": "Asul, pula, puti at dilaw ang ___.",
+            "answerIndex": 0,
+            "translation": "The flag is blue, red, white and yellow."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "ipinagdiriwang",
+              "natin",
+              "ang",
+              "Araw",
+              "ng",
+              "Kalayaan",
+              "sa",
+              "Hunyo"
+            ],
+            "prompt": "We celebrate Independence Day in June.",
+            "alternates": [
+              [
+                "sa",
+                "Hunyo",
+                "natin",
+                "ipinagdiriwang",
+                "ang",
+                "Araw",
+                "ng",
+                "Kalayaan"
+              ],
+              [
+                "ipinagdiriwang",
+                "natin",
+                "sa",
+                "Hunyo",
+                "ang",
+                "Araw",
+                "ng",
+                "Kalayaan"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "Kastila",
+              "kami",
+              "watawat"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "rebolusyon",
+            "answers": [
+              "revolution",
+              "the revolution",
+              "uprising"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Do we celebrate Independence Day in June?",
+                "tl": "Ipinagdiriwang ba natin ang Araw ng Kalayaan sa Hunyo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Ayusin mo naman ang gripo.",
+              "Sana manalo tayo.",
+              "Oo, at walang pasok!"
+            ],
+            "replyEn": "Yes, and there's no work!",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "the",
+              "Spanish",
+              "arrived",
+              "in",
+              "1521"
+            ],
+            "prompt": "Dumating ang mga Kastila noong 1521.",
+            "alternates": [
+              [
+                "in",
+                "1521",
+                "the",
+                "Spanish",
+                "arrived"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "left",
+              "Americans",
+              "will"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Gusto nila ng kalayaan.",
+            "translation": "They want freedom."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Walang pasok sa Araw ng Kalayaan.",
+            "options": [
+              "We work on Independence Day.",
+              "There's no work on Independence Day.",
+              "Independence Day is in June."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "rebolusyon",
+              "watawat",
+              "Hunyo"
+            ],
+            "sentence": "Si Bonifacio ang nagsimula ng ___.",
+            "answerIndex": 0,
+            "translation": "Bonifacio started the revolution."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "freedom",
+            "answers": [
+              "kalayaan"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
