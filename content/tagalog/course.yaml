@@ -5215,6 +5215,333 @@ units:
               - [B, "Hindi. Mas matangkad si Kuya kaysa sa akin.", "No. Kuya is taller than me."]
             wrong: [Ayaw kong magplantsa., Maluwag sa akin ang damit.]
 
+  - slug: tulong-at-serbisyo
+    title: Tulong at Serbisyo
+    subtitle: Call for help in an emergency, report something lost and get things done at the post office and town hall.
+    color: "#B0322A"
+    skills:
+      - slug: saklolo
+        title: Saklolo!
+        emoji: "🚨"
+        description: Emergencies, and things lost or stolen
+        lessons:
+          - title: Call for help!
+            words: [saklolo, pulis, bumbero, sunog, aksidente, ambulansiya]
+            uses: [commands-mo-paki]
+          - title: Lost and stolen
+            words: [nawala, naiwan, ninakaw, hanapin, magnanakaw, presinto]
+            uses: [ba-questions]
+        words:
+          - {
+              tl: saklolo,
+              en: help!,
+              accept: [help, save me, somebody help],
+              pos: phrase,
+              note: "A cry for help in danger. Tulong! (help) works too.",
+              ex: ["Saklolo! May sunog!", "Help! There's a fire!"],
+            }
+          - {
+              tl: pulis,
+              en: police,
+              accept: [police officer, policeman, policewoman, cop, the police],
+              pos: noun,
+              ex: ["Tumawag ka ng pulis!", "Call the police!"],
+              exAccept: ["Call a police officer!", "Call the cops!"],
+              pic: 👮,
+            }
+          - {
+              tl: bumbero,
+              en: firefighter,
+              accept: [firefighters, fireman, firemen, fire department],
+              pos: noun,
+              ex: ["Dumating na ang mga bumbero.", "The firefighters are here."],
+              exAccept: ["The firefighters have arrived.", "The firemen have arrived.", "The firefighters arrived."],
+              pic: 🧑‍🚒,
+            }
+          - {
+              tl: sunog,
+              en: fire,
+              accept: [a fire, blaze],
+              pos: noun,
+              note: "A fire that burns a building or a field. A flame or a cooking fire is apoy.",
+              ex: ["May sunog sa kanto!", "There's a fire at the corner!"],
+              exAccept: ["There's a fire on the corner!", "There is a fire at the corner!"],
+              pic: 🔥,
+            }
+          - {
+              tl: aksidente,
+              en: accident,
+              accept: [crash, an accident],
+              pos: noun,
+              ex: ["May aksidente sa EDSA.", "There's an accident on EDSA."],
+              exAccept: ["There's been an accident on EDSA.", "There was an accident on EDSA."],
+            }
+          - {
+              tl: ambulansiya,
+              en: ambulance,
+              pos: noun,
+              note: "Also spelled ambulansya.",
+              ex: ["Tumawag kayo ng ambulansiya!", "Call an ambulance!"],
+              exAccept: ["Call for an ambulance!"],
+              pic: 🚑,
+            }
+          - {
+              tl: nawala,
+              en: lost,
+              accept: [got lost, was lost, went missing, missing, disappeared, lose],
+              pos: verb,
+              note: "The lost thing is the subject: Nawala ang susi ko means I lost my key, literally “my key got lost”.",
+              ex: ["Nawala ang pitaka ko.", "I lost my wallet."],
+              exAccept: ["My wallet is lost.", "My wallet got lost.", "My wallet is missing.", "I've lost my wallet."],
+            }
+          - {
+              tl: naiwan,
+              en: left behind,
+              accept: [left, forgot, forgotten, was left behind, got left behind],
+              pos: verb,
+              note: "Naiwan ko is how people say they forgot something somewhere.",
+              ex: ["Naiwan ko ang payong ko sa jeep.", "I left my umbrella on the jeepney."],
+              exAccept:
+                [
+                  "I left my umbrella in the jeepney.",
+                  "I left my umbrella on the jeep.",
+                  "I left my umbrella in the jeep.",
+                  "I forgot my umbrella on the jeepney.",
+                ],
+            }
+          - {
+              tl: ninakaw,
+              en: stolen,
+              accept: [was stolen, got stolen, stole, robbed],
+              pos: verb,
+              note: "From nakaw (stealing). The stolen thing is the subject: Ninakaw ang bag ko (My bag was stolen).",
+              ex: ["Ninakaw ang cellphone ko!", "My phone was stolen!"],
+              exAccept:
+                [
+                  "My cellphone was stolen!",
+                  "My cell phone was stolen!",
+                  "Someone stole my phone!",
+                  "My phone got stolen!",
+                ],
+            }
+          - {
+              tl: hanapin,
+              en: look for,
+              accept: [find, search for, look for it, search],
+              pos: verb,
+              note: "Hinahanap ko ang susi ko: I'm looking for my key.",
+              ex: ["Puwede mo bang hanapin ang susi ko?", "Could you look for my key?"],
+              exAccept:
+                [
+                  "Can you look for my key?",
+                  "Can you find my key?",
+                  "Could you find my key?",
+                  "Could you look for my keys?",
+                ],
+            }
+          - {
+              tl: magnanakaw,
+              en: thief,
+              accept: [thieves, robber, burglar, pickpocket, pickpockets],
+              pos: noun,
+              note: "From nakaw (stealing). Shout Magnanakaw! to raise the alarm.",
+              ex: ["Ingat sa magnanakaw!", "Watch out for thieves!"],
+              exAccept:
+                ["Beware of thieves!", "Watch out for pickpockets!", "Beware of pickpockets!", "Look out for thieves!"],
+            }
+          - {
+              tl: presinto,
+              en: police station,
+              accept: [precinct, station],
+              pos: noun,
+              ex: ["Nasaan po ang presinto?", "Where's the police station?"],
+              exAccept: ["Where is the police station?", "Where's the precinct?"],
+            }
+        tips:
+          - "The emergency number in the Philippines is 911."
+          - "Saklolo! and Tulong! both mean Help! Shout Sunog! for a fire and Magnanakaw! for a thief."
+          - "Nawala (got lost) and ninakaw (was stolen) make the lost thing the subject: Nawala ang susi ko (I lost my key), Ninakaw ang cellphone ko (My phone was stolen)."
+          - "Every neighbourhood (barangay) has a barangay hall, and its officials and tanod (watchmen) help with small problems before you go to the police."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Saklolo! May sunog!", "Help! There's a fire!"]
+              - [B, "Tumawag ka ng bumbero!", "Call the fire department!"]
+            wrong: [Puwede ko po bang isukat ito?, Pareho kami ng sapatos.]
+          - lesson: 2
+            lines:
+              - [A, "Ninakaw po ang pitaka ko.", "My wallet was stolen."]
+              - [B, "Pumunta po kayo sa presinto.", "Please go to the police station."]
+            wrong: [Mahaba ang buhok ni Ate., Bata pa siya.]
+        verbs:
+          - { root: wala, en: get lost, affixes: [ma] }
+          - { root: iwan, en: leave behind, affixes: [ma_obj] }
+          - { root: nakaw, en: steal, affixes: [in] }
+          - { root: hanap, en: look for, affixes: [in] }
+
+      - slug: mga-serbisyo
+        title: Mga Serbisyo
+        emoji: "🏤"
+        description: The post office, the town hall and polite requests
+        lessons:
+          - title: At the post office
+            words: [koreo, sulat, selyo, pakete, tirahan, pumila]
+            uses: [um-aspect]
+          - title: At the town hall
+            words: [munisipyo, pormularyo, punan, pirmahan, maghintay, pakisuyo]
+            uses: [commands-mo-paki]
+        words:
+          - {
+              tl: koreo,
+              en: post office,
+              accept: [mail, post, postal service],
+              pos: noun,
+              note: "Koreo is the mail and the post office; many people just say post office.",
+              ex: ["Malapit lang ang koreo.", "The post office is close by."],
+              exAccept: ["The post office is near.", "The post office is nearby.", "The post office is just nearby."],
+            }
+          - {
+              tl: sulat,
+              en: letter,
+              accept: [letters, note, writing],
+              pos: noun,
+              note: "Isulat (write it) comes from the same root.",
+              ex: ["May sulat para sa iyo.", "There's a letter for you."],
+              exAccept: ["You've got a letter.", "There is a letter for you.", "You have a letter."],
+              pic: ✉️,
+            }
+          - {
+              tl: selyo,
+              en: stamp,
+              accept: [stamps, postage stamp],
+              pos: noun,
+              ex: ["Magkano ang selyo?", "How much is a stamp?"],
+              exAccept: ["How much is the stamp?", "How much are stamps?"],
+            }
+          - {
+              tl: pakete,
+              en: package,
+              accept: [parcel, packet],
+              pos: noun,
+              ex: ["Magpapadala ako ng pakete sa Cebu.", "I'm sending a package to Cebu."],
+              exAccept:
+                [
+                  "I'll send a package to Cebu.",
+                  "I'm going to send a parcel to Cebu.",
+                  "I'll send a parcel to Cebu.",
+                  "I will send a package to Cebu.",
+                ],
+              pic: 📦,
+            }
+          - {
+              tl: tirahan,
+              en: address,
+              accept: [home address, residence, where you live],
+              pos: noun,
+              note: "From tira (live, as in nakatira). Many people just say address.",
+              ex: ["Isulat mo ang tirahan mo dito.", "Write your address here."],
+              exAccept: ["Write down your address here."],
+            }
+          - {
+              tl: pumila,
+              en: line up,
+              accept: [queue, queue up, stand in line, get in line, lined up, queued],
+              pos: verb,
+              note: "From pila (a queue).",
+              ex: ["Pumila po kayo dito.", "Please line up here."],
+              exAccept:
+                ["Please queue here.", "Line up here, please.", "Please get in line here.", "Queue here, please."],
+            }
+          - {
+              tl: munisipyo,
+              en: town hall,
+              accept: [municipal hall, city hall],
+              pos: noun,
+              note: "The municipal hall, where the town's offices are. In a city it's the city hall.",
+              ex: ["Nasa munisipyo si Tatay.", "Dad is at the town hall."],
+              exAccept: ["Father is at the town hall.", "Dad is at the municipal hall."],
+            }
+          - {
+              tl: pormularyo,
+              en: form,
+              accept: [application form, forms],
+              pos: noun,
+              note: "The official word; most people just say form.",
+              ex: ["Kumuha ka ng pormularyo doon.", "Get a form over there."],
+              exAccept: ["Take a form over there.", "Pick up a form over there.", "Get a form from over there."],
+            }
+          - {
+              tl: punan,
+              en: fill out,
+              accept: [fill in, fill up, complete, filled out, filled in],
+              pos: verb,
+              note: "From puno (full). In everyday Taglish: i-fill up.",
+              ex: ["Pakipunan po ang pormularyo.", "Please fill out the form."],
+              exAccept:
+                [
+                  "Please fill in the form.",
+                  "Kindly fill out the form.",
+                  "Please fill out the form, sir.",
+                  "Please fill out the form, ma'am.",
+                ],
+            }
+          - {
+              tl: pirmahan,
+              en: sign,
+              accept: [signed, sign it],
+              pos: verb,
+              note: "From pirma (signature): Pirmahan mo dito (Sign here).",
+              ex: ["Pirmahan po ninyo dito.", "Please sign here."],
+              exAccept:
+                ["Sign here, please.", "Please sign here, sir.", "Please sign here, ma'am.", "Kindly sign here."],
+            }
+          - {
+              tl: maghintay,
+              en: wait,
+              accept: [waited, wait for],
+              pos: verb,
+              note: "From hintay, like hintayan (a waiting area).",
+              ex: ["Maghintay po kayo sandali.", "Please wait a moment."],
+              exAccept:
+                ["Wait a moment, please.", "Please wait a minute.", "Please wait for a moment.", "Please wait a bit."],
+            }
+          - {
+              tl: pakisuyo,
+              en: please,
+              accept: [could you please, would you mind, do me a favour, do me a favor],
+              pos: phrase,
+              note: "A polite way to ask a favour, usually before a request: Pakisuyo po, pakisara ang pinto.",
+              ex: ["Pakisuyo, pakisara ang pinto.", "Could you please close the door?"],
+              exAccept:
+                [
+                  "Please close the door.",
+                  "Would you please close the door?",
+                  "Do me a favour and close the door.",
+                  "Do me a favor and close the door.",
+                ],
+            }
+        tips:
+          - "Paki- turns a verb into a polite request: Pakipunan po ang pormularyo (Please fill out the form). Pakisuyo po before it makes it softer still."
+          - "Puwede po bang … asks permission or a favour: Puwede po bang magtanong? (May I ask something?) Puwede po bang pumila dito? (May I line up here?)"
+          - "Government offices often have long queues, with a separate priority lane for seniors, people with disabilities and pregnant women."
+          - "Offices often ask for a photocopy (kopya) of your ID, so bring one."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Magpapadala po ako ng pakete sa Cebu.", "I'd like to send a package to Cebu."]
+              - [B, "Pumila po kayo doon.", "Please line up over there."]
+            wrong: [Nawala ang pitaka ko., Kulot ang buhok niya.]
+          - lesson: 2
+            lines:
+              - [A, "Tapos na po ang pormularyo ko.", "I've finished my form."]
+              - [B, "Salamat po. Pirmahan po ninyo dito.", "Thank you. Please sign here."]
+            wrong: [Ingat sa magnanakaw!, Mas bata ako kaysa kay Ate.]
+        verbs:
+          - { root: pila, en: line up, affixes: [um] }
+          - { root: puno, en: fill out, affixes: [an], stem: pun }
+          - { root: pirma, en: sign, affixes: [an] }
+          - { root: hintay, en: wait, affixes: [mag] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read

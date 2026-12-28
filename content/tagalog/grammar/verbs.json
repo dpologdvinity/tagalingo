@@ -354,6 +354,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "hanap",
+      "affix": "in",
+      "en": "look for",
+      "forms": {
+        "infinitive": [
+          "hanapin"
+        ],
+        "completed": [
+          "hinanap"
+        ],
+        "incompleted": [
+          "hinahanap"
+        ],
+        "contemplated": [
+          "hahanapin"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "handa",
       "affix": "mag",
       "en": "prepare",
@@ -394,6 +415,31 @@
         ],
         "contemplated": [
           "magpapahinga"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "hintay",
+      "affix": "mag",
+      "en": "wait",
+      "forms": {
+        "infinitive": [
+          "maghintay"
+        ],
+        "completed": [
+          "naghintay"
+        ],
+        "incompleted": [
+          "naghihintay"
+        ],
+        "contemplated": [
+          "maghihintay"
+        ],
+        "recent": [
+          "kahihintay",
+          "kakahintay"
         ]
       },
       "irregular": [],
@@ -490,6 +536,27 @@
         "recent": [
           "kaiipon",
           "kakaipon"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "iwan",
+      "affix": "ma_obj",
+      "en": "leave behind",
+      "forms": {
+        "infinitive": [
+          "maiwan"
+        ],
+        "completed": [
+          "naiwan"
+        ],
+        "incompleted": [
+          "naiiwan"
+        ],
+        "contemplated": [
+          "maiiwan"
         ]
       },
       "irregular": [],
@@ -888,6 +955,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "nakaw",
+      "affix": "in",
+      "en": "steal",
+      "forms": {
+        "infinitive": [
+          "nakawin"
+        ],
+        "completed": [
+          "ninakaw"
+        ],
+        "incompleted": [
+          "ninanakaw"
+        ],
+        "contemplated": [
+          "nanakawin"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "nood",
       "affix": "mang",
       "en": "watch",
@@ -1048,6 +1136,52 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "pila",
+      "affix": "um",
+      "en": "line up",
+      "forms": {
+        "infinitive": [
+          "pumila"
+        ],
+        "completed": [
+          "pumila"
+        ],
+        "incompleted": [
+          "pumipila"
+        ],
+        "contemplated": [
+          "pipila"
+        ],
+        "recent": [
+          "kapipila",
+          "kakapila"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "pirma",
+      "affix": "an",
+      "en": "sign",
+      "forms": {
+        "infinitive": [
+          "pirmahan"
+        ],
+        "completed": [
+          "pinirmahan"
+        ],
+        "incompleted": [
+          "pinipirmahan"
+        ],
+        "contemplated": [
+          "pipirmahan"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "plantsa",
       "affix": "mag",
       "en": "iron",
@@ -1067,6 +1201,27 @@
         "recent": [
           "kapaplantsa",
           "kakaplantsa"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "puno",
+      "affix": "an",
+      "en": "fill out",
+      "forms": {
+        "infinitive": [
+          "punan"
+        ],
+        "completed": [
+          "pinunan"
+        ],
+        "incompleted": [
+          "pinupunan"
+        ],
+        "contemplated": [
+          "pupunan"
         ]
       },
       "irregular": [],
@@ -1690,6 +1845,31 @@
         ],
         "contemplated": [
           "uutusan"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "wala",
+      "affix": "ma",
+      "en": "get lost",
+      "forms": {
+        "infinitive": [
+          "mawala"
+        ],
+        "completed": [
+          "nawala"
+        ],
+        "incompleted": [
+          "nawawala"
+        ],
+        "contemplated": [
+          "mawawala"
+        ],
+        "recent": [
+          "kawawala",
+          "kakawala"
         ]
       },
       "irregular": [],

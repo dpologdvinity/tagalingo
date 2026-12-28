@@ -1,0 +1,524 @@
+{
+  "skill": "saklolo",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Call for help!",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "bumbero",
+            "options": [
+              "police",
+              "ambulance",
+              "fire",
+              "firefighter"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "sunog",
+            "options": [
+              "help!",
+              "police",
+              "fire",
+              "accident"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "police",
+                "tl": "pulis"
+              },
+              {
+                "en": "fire",
+                "tl": "sunog"
+              },
+              {
+                "en": "accident",
+                "tl": "aksidente"
+              },
+              {
+                "en": "ambulance",
+                "tl": "ambulansiya"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Mo goes with commands about a thing marked by ang. Tumawag is an -um- verb, so it takes ka.",
+              "Ako means I, but a command speaks to you.",
+              null
+            ],
+            "options": [
+              "mo",
+              "ako",
+              "ka"
+            ],
+            "sentence": "Tumawag ___ ng pulis!",
+            "answerIndex": 2,
+            "translation": "Call the police!"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "bumbero",
+              "sunog",
+              "pulis"
+            ],
+            "sentence": "May ___ sa kanto!",
+            "answerIndex": 1,
+            "translation": "There's a fire at the corner!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "tumawag",
+              "kayo",
+              "ng",
+              "ambulansiya"
+            ],
+            "prompt": "Call an ambulance!",
+            "promptLang": "en",
+            "distractors": [
+              "mo",
+              "ang",
+              "pulis"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "aksidente",
+            "answers": [
+              "accident",
+              "crash",
+              "an accident"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Help! There's a fire!",
+                "tl": "Saklolo! May sunog!",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Tumawag ka ng bumbero!",
+              "Puwede ko po bang isukat ito?",
+              "Pareho kami ng sapatos."
+            ],
+            "replyEn": "Call the fire department!",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "The",
+              "firefighters",
+              "have",
+              "arrived"
+            ],
+            "prompt": "Dumating na ang mga bumbero.",
+            "alternates": [
+              [
+                "The",
+                "firefighters",
+                "arrived"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "police",
+              "will",
+              "fire"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Dumating na ang mga pulis.",
+            "translation": "The police are here."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "May aksidente sa EDSA.",
+            "options": [
+              "There's a fire on EDSA.",
+              "There's traffic on EDSA.",
+              "There's an accident on EDSA."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "sunog",
+              "ambulansiya",
+              "aksidente"
+            ],
+            "sentence": "Nasa kanto ang ___.",
+            "answerIndex": 1,
+            "translation": "The ambulance is at the corner."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "police",
+            "answers": [
+              "pulis"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Lost and stolen",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "magnanakaw",
+            "options": [
+              "thief",
+              "police station",
+              "stolen",
+              "lost"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "presinto",
+            "options": [
+              "thief",
+              "ambulance",
+              "accident",
+              "police station"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "lost",
+                "tl": "nawala"
+              },
+              {
+                "en": "left behind",
+                "tl": "naiwan"
+              },
+              {
+                "en": "stolen",
+                "tl": "ninakaw"
+              },
+              {
+                "en": "look for",
+                "tl": "hanapin"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ng doesn't make a question. A yes/no question needs ba after the first word.",
+              null,
+              "Ay can't go here. In a yes/no question, ba comes right after the first word."
+            ],
+            "options": [
+              "ng",
+              "ba",
+              "ay"
+            ],
+            "sentence": "Nawala ___ ang pitaka mo?",
+            "answerIndex": 1,
+            "translation": "Did you lose your wallet?"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Ninakaw",
+              "Naiwan",
+              "Magnanakaw"
+            ],
+            "sentence": "___ ang cellphone ko!",
+            "answerIndex": 0,
+            "translation": "My phone was stolen!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "naiwan",
+              "ko",
+              "ang",
+              "payong",
+              "sa",
+              "jeep"
+            ],
+            "prompt": "I left the umbrella on the jeepney.",
+            "alternates": [
+              [
+                "naiwan",
+                "ko",
+                "sa",
+                "jeep",
+                "ang",
+                "payong"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "ninakaw",
+              "mo",
+              "bus"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "hanapin",
+            "answers": [
+              "look for",
+              "find",
+              "search for",
+              "look for it",
+              "search",
+              "to look for",
+              "find it"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "My wallet was stolen.",
+                "tl": "Ninakaw po ang pitaka ko.",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Mahaba ang buhok ni Ate.",
+              "Bata pa siya.",
+              "Pumunta po kayo sa presinto."
+            ],
+            "replyEn": "Please go to the police station.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I",
+              "left",
+              "my",
+              "key",
+              "at",
+              "the",
+              "office"
+            ],
+            "prompt": "Naiwan ko ang susi ko sa opisina.",
+            "alternates": [
+              [
+                "I",
+                "left",
+                "my",
+                "key",
+                "in",
+                "the",
+                "office"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "in",
+              "lost",
+              "home"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Nasaan po ang presinto?",
+            "translation": "Where's the police station?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Puwede mo bang hanapin ang susi ko?",
+            "options": [
+              "Where's my key?",
+              "Could you look for my key?",
+              "Did you lose my key?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "magnanakaw",
+              "ninakaw",
+              "presinto"
+            ],
+            "sentence": "Ingat sa ___!",
+            "answerIndex": 0,
+            "translation": "Watch out for thieves!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "thief",
+            "answers": [
+              "magnanakaw"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
