@@ -1,0 +1,518 @@
+{
+  "skill": "ang-balita",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "In the news",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "balita",
+            "options": [
+              "news",
+              "newspaper",
+              "price",
+              "happened"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "presyo",
+            "options": [
+              "news",
+              "went up",
+              "according to",
+              "price"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "newspaper",
+                "tl": "diyaryo"
+              },
+              {
+                "en": "happened",
+                "tl": "nangyari"
+              },
+              {
+                "en": "according to",
+                "tl": "ayon sa"
+              },
+              {
+                "en": "went up",
+                "tl": "tumaas"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "contemplated",
+            "root": "taas",
+            "affix": "um",
+            "answers": [
+              "tataas"
+            ],
+            "mistakes": [
+              {
+                "why": "Tumaas is the past (went up), but this is next month.",
+                "answer": "tumaas"
+              },
+              {
+                "why": "Tumataas is the present (is going up). Next month needs the future: tataas.",
+                "answer": "tumataas"
+              }
+            ],
+            "sentence": "___ ang presyo ng kuryente sa susunod na buwan.",
+            "translation": "The price of electricity will go up next month."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "nangyari",
+              "presyo",
+              "diyaryo"
+            ],
+            "sentence": "Ano ang ___? Bakit may pulis?",
+            "answerIndex": 0,
+            "translation": "What happened? Why are there police?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "tumaas",
+              "ang",
+              "presyo",
+              "ng",
+              "isda"
+            ],
+            "prompt": "The price of fish went up.",
+            "promptLang": "en",
+            "distractors": [
+              "bumaba",
+              "sa",
+              "manok"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "ayon sa",
+            "answers": [
+              "according to"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What happened at the corner?",
+                "tl": "Ano ang nangyari sa kanto?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Ihiwalay mo ang nabubulok.",
+              "Sa Martes ang pulong.",
+              "May aksidente raw, ayon sa balita."
+            ],
+            "replyEn": "There was an accident, according to the news.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "the",
+              "news",
+              "is",
+              "in",
+              "the",
+              "newspaper"
+            ],
+            "prompt": "Nasa diyaryo ang balita.",
+            "promptLang": "tl",
+            "distractors": [
+              "price",
+              "phone",
+              "on"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Tumaas na naman ang presyo.",
+            "translation": "Prices have gone up again."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Ano ang nangyari kahapon?",
+            "options": [
+              "What's the price today?",
+              "What happened yesterday?",
+              "What's the news today?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Ayon",
+              "Tumaas",
+              "Presyo"
+            ],
+            "sentence": "___ sa diyaryo, tataas ang presyo ng itlog.",
+            "answerIndex": 0,
+            "translation": "According to the newspaper, egg prices will go up."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "newspaper",
+            "answers": [
+              "diyaryo",
+              "dyaryo"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "A new bridge",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "gobyerno",
+            "options": [
+              "bridge",
+              "building",
+              "government",
+              "city"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "tulay",
+            "options": [
+              "new",
+              "bridge",
+              "building",
+              "city"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "city",
+                "tl": "lungsod"
+              },
+              {
+                "en": "building",
+                "tl": "gusali"
+              },
+              {
+                "en": "new",
+                "tl": "bago"
+              },
+              {
+                "en": "build",
+                "tl": "magtayo"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Before a noun, bago needs the linker -ng: bagong tulay.",
+              "Na is the linker after a consonant. Bago ends in a vowel, so it takes -ng: bagong tulay."
+            ],
+            "options": [
+              "bagong",
+              "bago",
+              "bago na"
+            ],
+            "sentence": "May ___ tulay sa lungsod.",
+            "answerIndex": 0,
+            "translation": "There's a new bridge in the city."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "gobyerno",
+              "lungsod",
+              "tulay"
+            ],
+            "sentence": "Sarado ang ___ ngayon. Sumakay kami ng bangka.",
+            "answerIndex": 2,
+            "translation": "The bridge is closed today. We took a boat."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "magtatayo",
+              "ang",
+              "gobyerno",
+              "ng",
+              "bagong",
+              "paaralan"
+            ],
+            "prompt": "The government will build a new school.",
+            "alternates": [
+              [
+                "magtatayo",
+                "ng",
+                "bagong",
+                "paaralan",
+                "ang",
+                "gobyerno"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "nagtayo",
+              "bago",
+              "sila"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers",
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "lungsod",
+            "answers": [
+              "city",
+              "town",
+              "the city",
+              "cities"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Is there a new bridge in the city?",
+                "tl": "May bagong tulay ba sa lungsod?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Pahingi ng paminta.",
+              "Wala pa, pero magtatayo ang gobyerno.",
+              "Tumutulo ang gripo."
+            ],
+            "replyEn": "Not yet, but the government is going to build one.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "there",
+              "are",
+              "many",
+              "new",
+              "buildings",
+              "in",
+              "the",
+              "city"
+            ],
+            "prompt": "Maraming bagong gusali sa lungsod.",
+            "promptLang": "tl",
+            "distractors": [
+              "old",
+              "bridge",
+              "few"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Nagtatayo sila ng bagong tulay.",
+            "translation": "They're building a new bridge."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Bago ang gusali ng ospital.",
+            "options": [
+              "The hospital building is new.",
+              "The hospital is far.",
+              "The building is old."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "tulay",
+              "gusali",
+              "gobyerno"
+            ],
+            "sentence": "May bagong proyekto ang ___ sa lungsod.",
+            "answerIndex": 2,
+            "translation": "The government has a new project in the city."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "bridge",
+            "answers": [
+              "tulay"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

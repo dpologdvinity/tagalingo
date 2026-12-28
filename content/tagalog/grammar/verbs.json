@@ -1911,6 +1911,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "taas",
+      "affix": "um",
+      "en": "go up",
+      "forms": {
+        "infinitive": [
+          "tumaas"
+        ],
+        "completed": [
+          "tumaas"
+        ],
+        "incompleted": [
+          "tumataas"
+        ],
+        "contemplated": [
+          "tataas"
+        ],
+        "recent": [
+          "katataas",
+          "kakataas"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "tala",
       "affix": "mag",
       "en": "take notes",
@@ -2051,6 +2076,31 @@
         "recent": [
           "katatawag",
           "kakatawag"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "tayo",
+      "affix": "mag",
+      "en": "build",
+      "forms": {
+        "infinitive": [
+          "magtayo"
+        ],
+        "completed": [
+          "nagtayo"
+        ],
+        "incompleted": [
+          "nagtatayo"
+        ],
+        "contemplated": [
+          "magtatayo"
+        ],
+        "recent": [
+          "katatayo",
+          "kakatayo"
         ]
       },
       "irregular": [],
@@ -2385,6 +2435,27 @@
         "recent": [
           "kawawalis",
           "kakawalis"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "yari",
+      "affix": "mang",
+      "en": "happen",
+      "forms": {
+        "infinitive": [
+          "mangyari"
+        ],
+        "completed": [
+          "nangyari"
+        ],
+        "incompleted": [
+          "nangyayari"
+        ],
+        "contemplated": [
+          "mangyayari"
         ]
       },
       "irregular": [],

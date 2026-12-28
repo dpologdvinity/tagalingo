@@ -6442,6 +6442,279 @@ units:
           - { root: bulok, en: rot, affixes: [ma] }
           - { root: hiwalay, en: separate, affixes: [i] }
 
+  - slug: balita-at-opinyon
+    title: Balita at Opinyon
+    subtitle: Read short news items, say what you think and disagree politely.
+    color: "#3D5A80"
+    skills:
+      - slug: ang-balita
+        title: Ang Balita
+        emoji: "📰"
+        description: Short news items about prices and the city
+        lessons:
+          - title: In the news
+            words: [balita, diyaryo, nangyari, ayon sa, presyo, tumaas]
+            uses: [um-aspect]
+          - title: A new bridge
+            words: [lungsod, tulay, gusali, bago, gobyerno, magtayo]
+            uses: [linkers, mag-aspect]
+        words:
+          - {
+              tl: balita,
+              en: news,
+              accept: [the news, news report],
+              pos: noun,
+              note: "Ano'ng balita? (What's the news?) is also a friendly what's new?",
+              ex: ["Ano ang balita?", "What's the news?"],
+              exAccept: ["What's new?", "Any news?"],
+            }
+          - {
+              tl: diyaryo,
+              en: newspaper,
+              accept: [paper, the paper, newspapers],
+              pos: noun,
+              note: "Also spelled dyaryo.",
+              ex: ["Bumili si Lolo ng diyaryo.", "Grandpa bought a newspaper."],
+              exAccept: ["Grandpa bought the paper.", "Grandpa bought a paper."],
+              pic: "📰",
+            }
+          - {
+              tl: nangyari,
+              en: happened,
+              accept: [happen, took place, occurred],
+              pos: verb,
+              note: "From yari. Ano ang nangyari? (What happened?) is one of the most useful questions.",
+              ex: ["May nangyari ba sa iyo?", "Did something happen to you?"],
+              exAccept: ["Did anything happen to you?", "Did something happen to you?"],
+            }
+          - {
+              tl: ayon sa,
+              en: according to,
+              pos: phrase,
+              note: "Before a name it becomes ayon kay: ayon kay Kapitan.",
+              ex: ["Ayon sa balita, uulan bukas.", "According to the news, it will rain tomorrow."],
+              exAccept: ["According to the news, it's going to rain tomorrow."],
+            }
+          - {
+              tl: presyo,
+              en: price,
+              accept: [prices, cost],
+              pos: noun,
+              ex: ["Bumaba ang presyo ng gulay.", "The price of vegetables went down."],
+              exAccept:
+                ["Vegetable prices went down.", "Vegetable prices dropped.", "The price of vegetables dropped."],
+            }
+          - {
+              tl: tumaas,
+              en: went up,
+              accept: [rose, increased, go up, rise, got higher],
+              pos: verb,
+              note: "From taas (height). The opposite here is bumaba (went down).",
+              ex: ["Tumaas ang presyo ng itlog.", "The price of eggs went up."],
+              exAccept: ["Egg prices went up.", "Egg prices rose.", "The price of eggs rose."],
+            }
+          - {
+              tl: lungsod,
+              en: city,
+              accept: [cities, town],
+              pos: noun,
+              note: "Also siyudad. Metro Manila is made up of many cities: Quezon City is Lungsod Quezon.",
+              ex: ["Nakatira kami sa lungsod.", "We live in the city."],
+            }
+          - {
+              tl: tulay,
+              en: bridge,
+              accept: [bridges],
+              pos: noun,
+              ex: ["Mahaba ang bagong tulay.", "The new bridge is long."],
+              pic: "🌉",
+            }
+          - {
+              tl: gusali,
+              en: building,
+              accept: [buildings],
+              pos: noun,
+              ex: ["Malaki ang gusali ng munisipyo.", "The town hall building is big."],
+              exAccept: ["The town hall is a big building."],
+              pic: "🏢",
+            }
+          - {
+              tl: bago,
+              en: new,
+              pos: adjective,
+              note: "Before a noun it takes the linker: bagong tulay (a new bridge). Bago also means before: bago kumain (before eating).",
+              ex: ["Bago ang cellphone ko.", "My phone is new."],
+              exAccept: ["My cellphone is new.", "My mobile phone is new."],
+            }
+          - {
+              tl: gobyerno,
+              en: government,
+              pos: noun,
+              ex: ["Ayon sa gobyerno, walang pasok bukas.", "According to the government, there's no school tomorrow."],
+              exAccept:
+                [
+                  "According to the government, there's no work tomorrow.",
+                  "The government says there's no school tomorrow.",
+                ],
+            }
+          - {
+              tl: magtayo,
+              en: build,
+              accept: [put up, construct, set up, built],
+              pos: verb,
+              note: "From tayo (stand), spelled like tayo (we). Magtayo is to make something stand: a house, a bridge, or a business.",
+              ex: ["Kailangan nating magtayo ng bagong tulay.", "We need to build a new bridge."],
+              exAccept: ["We have to build a new bridge."],
+            }
+        tips:
+          - "News Tagalog uses ayon sa (according to) to say where a report comes from: Ayon sa balita, …"
+          - "Tumaas (went up) and bumaba (went down) are how prices move: Tumaas ang presyo ng bigas (The price of rice went up)."
+          - "Before a noun, a description needs the linker: bagong tulay (a new bridge), malaking gusali (a big building)."
+          - "TV and radio news is often in Taglish. The big broadsheet newspapers are in English; the cheaper tabloids are in Tagalog."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Ano ang nangyari sa kanto?", "What happened at the corner?"]
+              - [B, "May aksidente raw, ayon sa balita.", "There was an accident, according to the news."]
+            wrong: [Ihiwalay mo ang nabubulok., Sa Martes ang pulong.]
+          - lesson: 2
+            lines:
+              - [A, "May bagong tulay ba sa lungsod?", "Is there a new bridge in the city?"]
+              - [B, "Wala pa, pero magtatayo ang gobyerno.", "Not yet, but the government is going to build one."]
+            wrong: [Tumutulo ang gripo., Pahingi ng paminta.]
+        verbs:
+          - { root: yari, en: happen, affixes: [mang] }
+          - { root: taas, en: go up, affixes: [um] }
+          # Tayo (stand) is spelled like the pronoun tayo (we); only the affixed forms are analysed.
+          - { root: tayo, en: build, affixes: [mag] }
+
+      - slug: opinyon
+        title: Opinyon
+        emoji: "💬"
+        description: Giving opinions, agreeing and disagreeing politely
+        lessons:
+          - title: I agree
+            words: [opinyon, sang-ayon, sa palagay ko, tama, mali, sigurado]
+            uses: [ba-questions]
+          - title: Disagreeing politely
+            words: [totoo, talaga, medyo, dahil, punto, depende]
+            uses: [kasi-kaya]
+        words:
+          - {
+              tl: opinyon,
+              en: opinion,
+              accept: [view, opinions],
+              pos: noun,
+              ex: ["Ano ang opinyon mo?", "What's your opinion?"],
+              exAccept: ["What do you think?", "What is your opinion?"],
+            }
+          - {
+              tl: sang-ayon,
+              en: agree,
+              accept: [agreed, agrees, in agreement],
+              pos: adjective,
+              note: "Sang-ayon ako (I agree); sang-ayon ako sa iyo (I agree with you); hindi ako sang-ayon (I disagree).",
+              ex: ["Sang-ayon ako sa iyo.", "I agree with you."],
+            }
+          - {
+              tl: sa palagay ko,
+              en: in my opinion,
+              accept: [I think, I believe, in my view],
+              pos: phrase,
+              note: "Means the same as sa tingin ko (Unit 10), and sounds a little more considered.",
+              ex: ["Sa palagay ko, tama ka.", "In my opinion, you're right."],
+              exAccept: ["I think you're right.", "I believe you're right."],
+            }
+          - {
+              tl: tama,
+              en: right,
+              accept: [correct],
+              pos: adjective,
+              note: "Tama ka: you're right. Tama na! means that's enough!",
+              ex: ["Tama ang sagot mo.", "Your answer is right."],
+              exAccept: ["Your answer is correct."],
+            }
+          - {
+              tl: mali,
+              en: wrong,
+              accept: [incorrect, mistaken],
+              pos: adjective,
+              ex: ["Mali ang presyo sa resibo.", "The price on the receipt is wrong."],
+            }
+          - {
+              tl: sigurado,
+              en: sure,
+              accept: [certain, definitely, for sure],
+              pos: adjective,
+              ex: ["Sigurado ka ba?", "Are you sure?"],
+            }
+          - {
+              tl: totoo,
+              en: "true",
+              accept: [real, it's true],
+              pos: adjective,
+              note: "Sa totoo lang means to be honest.",
+              ex: ["Totoo ba ang balita?", "Is the news true?"],
+            }
+          - {
+              tl: talaga,
+              en: really,
+              accept: [truly, very, indeed],
+              pos: adverb,
+              note: "Talaga? on its own means Really?",
+              ex: ["Pagod na talaga ako.", "I'm really tired now."],
+              exAccept: ["I'm really tired.", "I'm so tired."],
+            }
+          - {
+              tl: medyo,
+              en: a bit,
+              accept: [somewhat, a little, kind of, rather, fairly],
+              pos: adverb,
+              note: "Medyo softens what follows. Medyo hindi ako sang-ayon (I don't quite agree) is gentler than a flat no.",
+              ex: ["Medyo mahal ang bagong cellphone.", "The new phone is a bit expensive."],
+              exAccept: ["The new cellphone is a bit expensive.", "The new phone is kind of expensive."],
+            }
+          - {
+              tl: dahil,
+              en: because,
+              accept: [since, due to],
+              pos: particle,
+              note: "Means the same as kasi and sounds more formal, so it's the because of the news. Dahil sa means because of.",
+              ex: ["Sarado ang paaralan dahil sa bagyo.", "The school is closed because of the typhoon."],
+              exAccept: ["School is closed because of the typhoon."],
+            }
+          - {
+              tl: punto,
+              en: point,
+              accept: [a point, good point],
+              pos: noun,
+              note: "May punto ka (You have a point) is a kind way to start disagreeing.",
+              ex: ["May punto ka.", "You have a point."],
+            }
+          - {
+              tl: depende,
+              en: it depends,
+              accept: [depends, depending],
+              pos: phrase,
+              ex: ["Depende sa panahon.", "It depends on the weather."],
+            }
+        tips:
+          - "Sa tingin ko and sa palagay ko both mean I think, and both usually open the sentence: Sa palagay ko, tama ka."
+          - "To agree, say Sang-ayon ako or Tama ka. To disagree, soften it first: May punto ka, pero… or Medyo hindi ako sang-ayon."
+          - "A flat no can sound rude. Depende (it depends) and medyo (a bit) leave the other person room."
+          - "Dahil and kasi both mean because. Dahil sounds more formal, so you'll hear it in the news: dahil sa bagyo (because of the typhoon)."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Sang-ayon ka ba sa akin?", "Do you agree with me?"]
+              - [B, "Oo, sa palagay ko tama ka.", "Yes, I think you're right."]
+            wrong: [Dumating na ang trak ng basura., Bumili si Lolo ng diyaryo.]
+          - lesson: 2
+            lines:
+              - [A, "Totoo ba na tataas ang presyo ng kuryente?", "Is it true that electricity is going up?"]
+              - [B, "Depende. Hindi pa sigurado.", "It depends. It's not certain yet."]
+            wrong: [Ilaga mo ang itlog., Tumawag kami ng tanod.]
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read
