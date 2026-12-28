@@ -98,7 +98,7 @@ export function ReminderSettings(props: {
     if (!result.ok) return setMessage({ text: result.error, error: true });
     setOn(true);
     setSavedTime(time);
-    setMessage({ text: `Reminders are on. The next one comes at ${time} if you haven’t reached your daily goal.` });
+    setMessage({ text: `Reminders are on. They come at ${time} on days you haven’t reached your daily goal.` });
   }
 
   async function turnOff() {
@@ -175,7 +175,11 @@ export function ReminderSettings(props: {
                 name="reminderTime"
                 required
                 value={time}
-                onChange={(e) => setTime(e.target.value)}
+                onChange={(e) => {
+                  setTime(e.target.value);
+                  // An earlier "on at 19:00" or "Saved" would contradict the unsaved time.
+                  setMessage(null);
+                }}
                 aria-describedby="reminder-time-hint"
                 className="rounded-2xl border-2 border-line bg-surface px-4 py-3 outline-none focus:border-lagoon-bright"
               />
