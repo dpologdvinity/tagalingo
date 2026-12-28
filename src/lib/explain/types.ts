@@ -10,6 +10,9 @@ import type { VerbContrast, VerbReading } from "./verbs";
 
 export type Verdict = "correct" | "typo" | "wrong";
 
+/** One course word: its Tagalog and its English meaning. */
+export type GlossaryEntry = { tl: string; en: string };
+
 /** A grammar pattern the exercise drills, with the parts of its card an explanation can quote. */
 export type PatternFact = { slug: string; title: string; rule: string; examples: [string, string][] };
 
@@ -38,6 +41,8 @@ export type ExplainFacts = {
   /** Paradigm only: the hidden cells filled wrongly. */
   cells: { form: VerbForm; given: string; expected: string }[];
   patterns: PatternFact[];
+  /** Course words (tl, en) for the Tagalog words in play, or for a picked English option. */
+  meanings: GlossaryEntry[];
 };
 
 /** A grammar pattern as an explanation links to it (its card is at /grammar#slug). */

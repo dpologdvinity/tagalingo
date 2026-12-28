@@ -28,7 +28,10 @@ const ex = parseExercise("word_bank", {
   distractors: ["sa"],
 });
 const answer = { tokens: ["Kumain", "ako", "sa", "isda"] };
-const facts = gatherFacts(ex, answer, gradeAnswer(ex, answer), { patterns: [pattern] });
+const facts = gatherFacts(ex, answer, gradeAnswer(ex, answer), {
+  patterns: [pattern],
+  glossary: [{ tl: "isda", en: "fish" }],
+});
 const draft = assembleExplanation(facts);
 
 /** A fake client that records its calls and answers with `text` through the forced tool. */
@@ -54,6 +57,7 @@ describe("explanationPrompt", () => {
     expect(prompt).toContain("Graded: wrong");
     expect(prompt).toContain("You wrote sa where the answer has ng.");
     expect(prompt).toContain("ng before the object: The thing an actor-focus verb acts on takes ng.");
+    expect(prompt).toContain("Course words:\n- isda: fish");
   });
 
   it("cuts a very long answer so it can't crowd out the facts", () => {
