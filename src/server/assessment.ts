@@ -5,12 +5,14 @@
  *  - Every test is a `LessonAttempt` of its own kind. Questions are served one at a time and only the
  *    next one is ever sent; an answer's right or wrong is never sent back, so a test cannot be used to
  *    read the pool. (Placement picks each question from the answers so far, so it can't be snapshotted
- *    up front: `exerciseIds` grows as it goes.)
+ *    up front: `exerciseIds` grows as it goes. Placement's adaptive flow, and the point where it stops, do
+ *    reflect the answers; that is the only signal, and retakes are rate-limited.)
  *  - There are no hearts, XP, streak or gems for playing, and no pattern strength: a test isn't learning.
  *  - Finishing writes the result under the per-learner lock, once (the attempt flips IN_PROGRESS to
  *    COMPLETED by compare-and-swap):
- *      PLACEMENT  (it stops once the learner fails a unit or reaches the last) lessons of the units the learner knows become `LessonProgress` with source PLACEMENT:
- *                 they unlock the path but are not "played" (no words learned, no practice, no stats);
+ *      PLACEMENT  lessons of the units the learner knows become `LessonProgress` with source PLACEMENT:
+ *                 they unlock the path but are not "played" (no words learned, no practice, no stats).
+ *                 It ends once the learner reaches the last unit or fails one (`placementFinished`);
  *      CHECKPOINT a pass crowns the unit (`UnitCrown`), pays `CHECKPOINT_GEMS` once through the ledger
  *                 (`checkpoint:<unitId>`) and records achievement tiers;
  *      TESTOUT    a pass unlocks, like placement, every lesson before the target unit. It pays nothing and
@@ -32,6 +34,7 @@ import {
   UNTESTABLE_TYPES,
   type PlacementAnswer,
 } from "@/lib/game/assessment";
+import { isPlayableLesson } from "@/lib/game/path";
 import { checkpointCredit } from "@/lib/game/gems";
 import { dayKey } from "@/lib/game/streak";
 import { hash, rng, shuffle } from "@/lib/random";
@@ -50,7 +53,14 @@ export type TestKind = "PLACEMENT" | "CHECKPOINT" | "TESTOUT";
 export type TestSpec = { kind: "PLACEMENT" } | { kind: "CHECKPOINT" | "TESTOUT"; unitId: string };
 
 /** A course unit with its lessons, in course order. */
-type UnitInfo = { id: string; order: number; title: string; lessonIds: string[] };
+type UnitInfo = {
+  id: string;
+  order: number;
+  title: string;
+  lessonIds: string[];
+  /** Lessons with approved content (`isPlayableLesson`): the only ones a test unlocks or a checkpoint needs. */
+  playableLessonIds: string[];
+};
 
 export type StartedTest = {
   attemptId: string;
@@ -100,7 +110,12 @@ async function loadUnits(client: Client): Promise<UnitInfo[]> {
       title: true,
       skills: {
         orderBy: { order: "asc" },
-        select: { lessons: { orderBy: { order: "asc" }, select: { id: true } } },
+        select: {
+          lessons: {
+            orderBy: { order: "asc" },
+            select: { id: true, _count: { select: { exercises: { where: { status: "APPROVED" } } } } },
+          },
+        },
       },
     },
   });
@@ -109,6 +124,9 @@ async function loadUnits(client: Client): Promise<UnitInfo[]> {
     order: u.order,
     title: u.title,
     lessonIds: u.skills.flatMap((s) => s.lessons.map((l) => l.id)),
+    playableLessonIds: u.skills.flatMap((s) =>
+      s.lessons.filter((l) => isPlayableLesson(l._count.exercises)).map((l) => l.id),
+    ),
   }));
 }
 
@@ -188,10 +206,10 @@ export async function startTest(user: User, spec: TestSpec, now = new Date()): P
     const tested = spec.kind === "CHECKPOINT" ? unit : units.find((u) => u.order === unit!.order - 1);
     if (!tested) throw new LessonError("invalid", "There is no unit before the first one to test out of.");
     if (spec.kind === "CHECKPOINT") {
-      if (!unit.lessonIds.every((id) => done.has(id)))
+      if (!unit.playableLessonIds.every((id) => done.has(id)))
         throw new LessonError("locked", "Finish every lesson in this unit to take its checkpoint.");
     } else {
-      const before = units.filter((u) => u.order < unit!.order).flatMap((u) => u.lessonIds);
+      const before = units.filter((u) => u.order < unit!.order).flatMap((u) => u.playableLessonIds);
       if (before.every((id) => done.has(id))) throw new LessonError("invalid", "This unit is already open.");
     }
     if (spec.kind === "TESTOUT" && ((await unitTestPools()).get(unit.id) ?? 0) === 0)
@@ -341,10 +359,11 @@ export async function finishTest(userId: string, attemptId: string, now = new Da
       const levelById = await levelsOf(tx, attempt.exerciseIds, levels);
       const history = answers.map((a) => ({ level: levelById.get(a.exerciseId) ?? 0, correct: a.correct }));
       const known = placedUnits(history, levels.length);
-      // Unlock the lessons of the units shown to be known. Units too empty to test are never marked known, so
-      // content added to them later still has to be played.
+      // Unlock every lesson with approved content before the unit the learner starts in. Lessons without any are
+      // never marked done, so content added to them later still has to be played.
       const start = levels[known];
-      const unlocked = await unlockLessons(tx, userId, lessonsToUnlock(levels, known), now);
+      const before = units.filter((u) => u.order < start.order).map((u) => ({ lessonIds: u.playableLessonIds }));
+      const unlocked = await unlockLessons(tx, userId, lessonsToUnlock(before, before.length), now);
       await tx.lessonAttempt.update({ where: { id: attemptId }, data: { passed: true, placedUnits: known } });
       return { ...base, passed: true, unit: pick(start), unlockedLessons: unlocked, gems };
     }
@@ -355,9 +374,8 @@ export async function finishTest(userId: string, attemptId: string, now = new Da
     if (!unit || !passed) return { ...base, passed, unit: pick(unit), gems };
 
     if (kind === "TESTOUT") {
-      // Only units with approved content count as passed; empty ones stay to be played once they have lessons.
-      const pools = await unitTestPools();
-      const before = units.filter((u) => u.order < unit.order && (pools.get(u.id) ?? 0) > 0);
+      // Only lessons with approved content count as passed; the rest stay to be played once they have content.
+      const before = units.filter((u) => u.order < unit.order).map((u) => ({ lessonIds: u.playableLessonIds }));
       const unlocked = await unlockLessons(tx, userId, lessonsToUnlock(before, before.length), now);
       return { ...base, passed, unit: pick(unit), unlockedLessons: unlocked, gems };
     }

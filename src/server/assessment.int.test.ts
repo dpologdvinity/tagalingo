@@ -23,6 +23,7 @@ import { getPathForUser } from "./course";
 import { learnedWordRows } from "./learned-words";
 import { getDayActivity } from "./quests";
 import { getDueReviewIds } from "./review";
+import { resetTestPools } from "./test-pools";
 import { wordStates } from "./words";
 import { completeAttempt, startAttempt, submitAnswer } from "./lessons";
 
@@ -455,5 +456,86 @@ describe("placement limits", () => {
   it("lets a learner who has not placed yet restart an unfinished first placement", async () => {
     await startTest(user, { kind: "PLACEMENT" });
     await expect(startTest(user, { kind: "PLACEMENT" })).resolves.toBeTruthy();
+  });
+});
+
+describe("units and lessons without approved content", () => {
+  /** Run `fn` with the given exercises demoted to DRAFT, then put them back (and the pool cache with them). */
+  async function withoutApproved(where: object, fn: () => Promise<void>) {
+    const ids = (await db.exercise.findMany({ where: { status: "APPROVED", ...where }, select: { id: true } })).map(
+      (e) => e.id,
+    );
+    await db.exercise.updateMany({ where: { id: { in: ids } }, data: { status: "DRAFT" } });
+    resetTestPools();
+    try {
+      await fn();
+    } finally {
+      await db.exercise.updateMany({ where: { id: { in: ids } }, data: { status: "APPROVED" } });
+      resetTestPools();
+    }
+  }
+
+  it("placement skips an empty middle unit: it is never marked known, and the units after it still open", async () => {
+    const all = await units();
+    expect(all.length).toBeGreaterThanOrEqual(4);
+    const empty = all[1];
+    await withoutApproved({ lesson: { skill: { unitId: empty.id } } }, async () => {
+      const { started, finish } = await playTest(user, { kind: "PLACEMENT" });
+      expect(started.total).toBe(placementLength(all.length - 1));
+      const result = await finish();
+      expect(result.unit?.order).toBe(all.at(-1)!.order);
+      const rows = await db.lessonProgress.findMany({ where: { userId: user.id } });
+      const expected = all
+        .slice(0, -1)
+        .filter((u) => u.id !== empty.id)
+        .flatMap(lessonIdsOf);
+      expect(rows.map((r) => r.lessonId).sort()).toEqual([...expected].sort());
+    });
+    // Once the unit has content, its lessons are still to be played.
+    const path = await getPathForUser(user.id);
+    expect(path!.units[all.indexOf(empty)].skills.some((s) => s.state === "active")).toBe(true);
+  });
+
+  it("placement does not mark a lesson without approved exercises done inside a tested unit", async () => {
+    const all = await units();
+    const lessonId = lessonIdsOf(all[1])[0];
+    await withoutApproved({ lessonId }, async () => {
+      await (await playTest(user, { kind: "PLACEMENT" })).finish();
+      const done = new Set((await db.lessonProgress.findMany({ where: { userId: user.id } })).map((r) => r.lessonId));
+      expect(done.has(lessonId)).toBe(false);
+      expect(done.has(lessonIdsOf(all[1])[1])).toBe(true);
+    });
+  });
+
+  it("a test-out across an empty unit unlocks only lessons that have content", async () => {
+    const all = await units();
+    const empty = all[1];
+    await withoutApproved({ lesson: { skill: { unitId: empty.id } } }, async () => {
+      const result = await (await playTest(user, { kind: "TESTOUT", unitId: all[3].id })).finish();
+      expect(result.passed).toBe(true);
+      const rows = await db.lessonProgress.findMany({ where: { userId: user.id } });
+      expect(rows.map((r) => r.lessonId).sort()).toEqual([...lessonIdsOf(all[0]), ...lessonIdsOf(all[2])].sort());
+    });
+  });
+
+  it("counts a unit that only has speaking exercises as content to unlock", async () => {
+    const all = await units();
+    const speakOnly = all[1];
+    await withoutApproved(
+      { lesson: { skill: { unitId: speakOnly.id } }, type: { notIn: ["speak", "match_pairs"] } },
+      async () => {
+        // Keep one approved speak exercise so the unit is playable on the path but has nothing testable.
+        const result = await (await playTest(user, { kind: "PLACEMENT" })).finish();
+        const done = new Set((await db.lessonProgress.findMany({ where: { userId: user.id } })).map((r) => r.lessonId));
+        const withContent = (
+          await db.lesson.findMany({
+            where: { skill: { unitId: speakOnly.id }, exercises: { some: { status: "APPROVED" } } },
+            select: { id: true },
+          })
+        ).map((l) => l.id);
+        expect(result.unit?.order).toBe(all.at(-1)!.order);
+        for (const id of withContent) expect(done.has(id)).toBe(true);
+      },
+    );
   });
 });
