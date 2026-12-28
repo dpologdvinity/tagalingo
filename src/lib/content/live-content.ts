@@ -11,24 +11,42 @@ import { checkShippedContent, exportFileSchema, readShippedExerciseFiles, type E
 
 /**
  * Delete the stub-queue DRAFT exercises that a shipped release has superseded, and report how many went.
- * Only lessons in `lessonIds` that now hold an APPROVED exercise are touched, and only drafts no human has
- * edited or reviewed (no reviewer, review time or note) that no learner has answered. APPROVED and REJECTED
- * rows are never deleted. A GenerationRun left with no exercises goes with its last draft. Idempotent.
+ * A draft is superseded when it predates its lesson's first approval (so a later Studio "Generate drafts"
+ * or `content:generate --grammar-only` queue survives every deploy), was not requested by a person, and no
+ * human has edited or reviewed it (no reviewer, review time or note) or learner answered it. Only lessons in
+ * `lessonIds` are touched. APPROVED and REJECTED rows are never deleted. A GenerationRun left with no
+ * exercises goes with its last draft. Idempotent.
  */
 export async function deleteSupersededDrafts(tx: Prisma.TransactionClient, lessonIds: string[]) {
-  const doomed = await tx.exercise.findMany({
-    where: {
-      lessonId: { in: lessonIds },
-      lesson: { exercises: { some: { status: "APPROVED" } } },
-      status: "DRAFT",
-      source: "STUB",
-      reviewedById: null,
-      reviewedAt: null,
-      reviewNote: null,
-      answers: { none: {} },
-    },
-    select: { id: true, generationRunId: true },
+  const firstApproved = await tx.exercise.groupBy({
+    by: ["lessonId"],
+    where: { lessonId: { in: lessonIds }, status: "APPROVED", reviewedAt: { not: null } },
+    _min: { reviewedAt: true },
   });
+  const doomed = (
+    await Promise.all(
+      firstApproved.flatMap(({ lessonId, _min }) =>
+        _min.reviewedAt
+          ? [
+              tx.exercise.findMany({
+                where: {
+                  lessonId,
+                  createdAt: { lt: _min.reviewedAt },
+                  status: "DRAFT",
+                  source: "STUB",
+                  reviewedById: null,
+                  reviewedAt: null,
+                  reviewNote: null,
+                  answers: { none: {} },
+                  OR: [{ generationRunId: null }, { generationRun: { requestedById: null } }],
+                },
+                select: { id: true, generationRunId: true },
+              }),
+            ]
+          : [],
+      ),
+    )
+  ).flat();
   if (!doomed.length) return 0;
   const { count } = await tx.exercise.deleteMany({ where: { id: { in: doomed.map(({ id }) => id) } } });
   const runIds = [...new Set(doomed.flatMap(({ generationRunId }) => (generationRunId ? [generationRunId] : [])))];
