@@ -80,9 +80,20 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-/** A same-origin path from a push payload, or /learn: a payload must never send the learner to another site. */
-const reminderPath = (value) =>
-  typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : "/learn";
+/**
+ * A same-origin path from a push payload, or /learn: a payload must never send the learner to another site. The
+ * value is resolved the way the browser will resolve it (which reads `/\host` as `//host`) and kept only if it
+ * stays on this origin.
+ */
+const reminderPath = (value) => {
+  if (typeof value !== "string" || !value.startsWith("/")) return "/learn";
+  try {
+    const url = new URL(value, self.location.origin);
+    return url.origin === self.location.origin ? url.pathname + url.search : "/learn";
+  } catch {
+    return "/learn";
+  }
+};
 
 self.addEventListener("push", (event) => {
   let data = {};

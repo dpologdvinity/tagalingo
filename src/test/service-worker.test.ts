@@ -69,7 +69,7 @@ describe("service worker push", () => {
 
   it("never keeps a link to another site", async () => {
     const sw = loadWorker();
-    for (const url of ["https://evil.example/", "//evil.example/x", "javascript:alert(1)", 42]) {
+    for (const url of ["https://evil.example/", "//evil.example/x", "/\\evil.example", "javascript:alert(1)", 42]) {
       await sw.dispatch("push", pushOf({ title: "t", body: "b", url }));
       expect(sw.showNotification).toHaveBeenLastCalledWith("t", expect.objectContaining({ data: { url: "/learn" } }));
     }
