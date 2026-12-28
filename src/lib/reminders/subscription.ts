@@ -57,3 +57,17 @@ export function parseSubscription(input: unknown): { ok: true; subscription: Sto
   const { endpoint, keys } = parsed.data;
   return { ok: true, subscription: { endpoint, p256dh: keys.p256dh, auth: keys.auth } };
 }
+
+/**
+ * The host of the endpoint in a refused subscription, or null. Only the host is ever logged: the path is a
+ * per-browser token. A browser using a push service missing from `PUSH_SERVICES` then shows up in the logs.
+ */
+export function endpointHost(input: unknown): string | null {
+  const endpoint = typeof input === "object" && input !== null ? (input as { endpoint?: unknown }).endpoint : null;
+  if (typeof endpoint !== "string") return null;
+  try {
+    return new URL(endpoint).host;
+  } catch {
+    return null;
+  }
+}

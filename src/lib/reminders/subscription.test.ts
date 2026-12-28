@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAllowedPushEndpoint, parseSubscription } from "./subscription";
+import { endpointHost, isAllowedPushEndpoint, parseSubscription } from "./subscription";
 
 // Real-shaped keys: a 65-byte P-256 point and a 16-byte auth secret, base64url without padding.
 const p256dh = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString("base64url");
@@ -81,5 +81,14 @@ describe("parseSubscription", () => {
     for (const value of [null, undefined, "https://fcm.googleapis.com/x", 42, []]) {
       expect(parseSubscription(value).ok).toBe(false);
     }
+  });
+});
+
+describe("endpointHost", () => {
+  it("gives only the host of a refused endpoint, for a log line that names the missing push service", () => {
+    expect(endpointHost({ endpoint: "https://jmt17.google.com/fcm/send/SECRET-TOKEN" })).toBe("jmt17.google.com");
+    expect(endpointHost({ endpoint: "not a url" })).toBeNull();
+    expect(endpointHost({ endpoint: 42 })).toBeNull();
+    expect(endpointHost(null)).toBeNull();
   });
 });
