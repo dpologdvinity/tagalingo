@@ -1244,6 +1244,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "sukat",
+      "affix": "i",
+      "en": "try on",
+      "forms": {
+        "infinitive": [
+          "isukat"
+        ],
+        "completed": [
+          "isinukat"
+        ],
+        "incompleted": [
+          "isinusukat"
+        ],
+        "contemplated": [
+          "isusukat"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "sulat",
       "affix": "i",
       "en": "write",
@@ -1289,6 +1310,31 @@
         "recent": [
           "kasusunod",
           "kakasunod"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "suot",
+      "affix": "mag",
+      "en": "wear",
+      "forms": {
+        "infinitive": [
+          "magsuot"
+        ],
+        "completed": [
+          "nagsuot"
+        ],
+        "incompleted": [
+          "nagsusuot"
+        ],
+        "contemplated": [
+          "magsusuot"
+        ],
+        "recent": [
+          "kasusuot",
+          "kakasuot"
         ]
       },
       "irregular": [],
