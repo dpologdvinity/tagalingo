@@ -28,6 +28,10 @@ export const RATE_LIMITS = {
   testOut: { limit: 1, windowSeconds: 60 * 60 },
   // A placement is free for a learner who hasn't played yet; any retake spends this one hourly try, like a test-out.
   placementRetake: { limit: 1, windowSeconds: 60 * 60 },
+  /** Deleting an account: a wrong confirmation counts too, so the box can't be used to guess an email. */
+  accountDelete: { limit: 5, windowSeconds: 60 * 60 },
+  /** Data export builds a full JSON of the learner's record, so it is metered like the other heavy reads. */
+  dataExport: { limit: 10, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, Rule>;
 
 /** Record one attempt against `bucket` (null when none exists) at `now`. */
@@ -84,6 +88,8 @@ export const usernameChangeKey = (userId: string) => `username:user:${userId}`;
 export const placementKey = (userId: string) => `placement:${userId}`;
 export const testOutKey = (userId: string, unitId: string) => `testout:${userId}:${unitId}`;
 export const profileReportKey = (userId: string) => `report:user:${userId}`;
+export const accountDeleteKey = (userId: string) => `account-delete:user:${userId}`;
+export const dataExportKey = (userId: string) => `export:user:${userId}`;
 
 /** "N minute(s)", rounded up with a one-minute floor. */
 export function retryInMinutes(retryAfterSeconds: number): string {

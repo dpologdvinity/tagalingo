@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { DEMO_ACCOUNT } from "@/lib/demo";
 import { featuredAchievements } from "@/lib/game/achievements";
 import { addDays, dayKey } from "@/lib/game/streak";
 import { BoltIcon, StarIcon, SunIcon, TrophyIcon } from "@/components/icons";
@@ -11,6 +12,7 @@ import { getLearnerStats } from "@/server/learner";
 import { requireUser } from "@/server/session";
 import { logoutAction } from "@/app/actions/auth";
 import { parseTheme } from "@/lib/theme";
+import { AccountSection } from "./account-section";
 import { SettingsForm } from "./settings-form";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -199,6 +201,8 @@ export default async function ProfilePage() {
           theme={parseTheme(user.theme)}
         />
       </Card>
+
+      <AccountSection email={user.email} isDemo={user.email === DEMO_ACCOUNT.email} />
 
       <form action={logoutAction}>
         <button type="submit" className="font-bold text-gumamela-fg hover:underline">

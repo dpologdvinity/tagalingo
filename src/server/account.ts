@@ -1,0 +1,33 @@
+/**
+ * Account deletion. Deleting the `User` row cascades through everything the learner owns (attempts and their
+ * answers, progress, XP and gem ledgers, streak freezes, achievements, boosts, speed rounds, league seats and
+ * results, follows both ways, reports about them, card flags). Three relations are `SET NULL` instead because the
+ * row belongs to someone else or to the course: a report the learner sent about another profile (kept for the
+ * owner, reporter erased), and the reviewer on exercises and verb tables they approved.
+ *
+ * Two things have no foreign key and are cleaned here: the rate-limit counters keyed by their email or id, and
+ * the open league cohort's seat count.
+ */
+import "server-only";
+import { db } from "@/lib/db";
+import { loginEmailKey } from "@/lib/rate-limit";
+
+/** Delete the learner and everything that names them, in one transaction. Idempotent. */
+export async function deleteAccount(user: { id: string; email: string }): Promise<void> {
+  await db.$transaction(async (tx) => {
+    // A cohort still open for its week counts seats in `size`; free this learner's. Settled cohorts keep
+    // their size, which other learners' stored results refer to.
+    const seats = await tx.leagueMembership.findMany({
+      where: { userId: user.id, cohort: { settledAt: null } },
+      select: { cohortId: true },
+    });
+    for (const { cohortId } of seats)
+      await tx.leagueCohort.updateMany({ where: { id: cohortId, size: { gt: 0 } }, data: { size: { decrement: 1 } } });
+
+    // Keys end in the learner's id (`generate:user:<id>`, `challenge:start:<id>`, ...); log-in counters use the email.
+    await tx.rateLimitBucket.deleteMany({
+      where: { OR: [{ key: loginEmailKey(user.email) }, { key: { endsWith: `:${user.id}` } }] },
+    });
+    await tx.user.deleteMany({ where: { id: user.id } });
+  });
+}

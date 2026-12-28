@@ -48,7 +48,7 @@ export default function TermsPage() {
         <p>
           Your name and the messages you type to Tala are yours. You let us process them only to run the service, as
           described in the{" "}
-          <Link href="/privacy" className="font-bold text-lagoon underline">
+          <Link href="/privacy" className="font-bold text-lagoon-fg underline">
             privacy policy
           </Link>
           . Your name is shown to other learners in the weekly league.
@@ -79,8 +79,8 @@ export default function TermsPage() {
 
       <Section title="Ending things">
         <p>
-          You can stop using Tagalingo at any time and ask us to delete your account (see the privacy policy). We can
-          suspend or close accounts that break these terms or if we shut the service down.
+          You can stop using Tagalingo at any time and delete your account yourself from your profile page (see the
+          privacy policy). We can suspend or close accounts that break these terms or if we shut the service down.
         </p>
       </Section>
 

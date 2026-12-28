@@ -1,0 +1,128 @@
+/**
+ * "Download my data": everything the app stores about one learner, as a plain JSON-able object.
+ *
+ * It takes the learner's id from the session (never from the request), reads only rows with that id, and leaves
+ * out the password hash. Other people appear only as a username and name, and only when their profile is
+ * public: a private profile is not shown in follower lists in the app, so it is counted here but not named.
+ * Chat with the tutor is not stored on the server, so it has no section.
+ */
+import "server-only";
+import { db } from "@/lib/db";
+
+/** Bumped when a section is renamed or removed, so a script reading the file can tell. */
+export const EXPORT_FORMAT_VERSION = 1;
+
+type Person = { username: string | null; name: string; since: Date };
+
+/** Name the public profiles in a follow list; count the rest. */
+function people(
+  rows: { createdAt: Date; user: { username: string | null; name: string; profilePrivate: boolean } }[],
+): {
+  people: Person[];
+  notListed: number;
+} {
+  const shown = rows.filter((r) => !r.user.profilePrivate);
+  return {
+    people: shown.map((r) => ({ username: r.user.username, name: r.user.name, since: r.createdAt })),
+    notListed: rows.length - shown.length,
+  };
+}
+
+export async function buildExport(userId: string) {
+  const byUser = { where: { userId } };
+  const person = { select: { username: true, name: true, profilePrivate: true } } as const;
+  const [
+    user,
+    lessonAttempts,
+    lessonProgress,
+    xpEvents,
+    dailyActivity,
+    gemTransactions,
+    streakFreezeUses,
+    achievements,
+    grammarProgress,
+    cardFlags,
+    xpBoosts,
+    speedRounds,
+    leagueMemberships,
+    leagueResults,
+    following,
+    followers,
+    reportsMade,
+  ] = await Promise.all([
+    db.user.findUniqueOrThrow({ where: { id: userId }, omit: { passwordHash: true } }),
+    db.lessonAttempt.findMany({
+      ...byUser,
+      orderBy: { startedAt: "asc" },
+      include: { answers: { orderBy: { createdAt: "asc" } } },
+    }),
+    db.lessonProgress.findMany(byUser),
+    db.xpEvent.findMany({ ...byUser, orderBy: { createdAt: "asc" } }),
+    db.dailyActivity.findMany({ ...byUser, orderBy: { day: "asc" } }),
+    db.gemTransaction.findMany({ ...byUser, orderBy: { createdAt: "asc" } }),
+    db.streakFreezeUse.findMany({ ...byUser, orderBy: { day: "asc" } }),
+    db.achievementUnlock.findMany({ ...byUser, orderBy: { unlockedAt: "asc" } }),
+    db.patternProgress.findMany(byUser),
+    db.cardFlag.findMany({ ...byUser, orderBy: { createdAt: "asc" } }),
+    db.xpBoostGrant.findMany({ ...byUser, orderBy: { createdAt: "asc" } }),
+    db.challengeRound.findMany({ ...byUser, orderBy: { startedAt: "asc" } }),
+    db.leagueMembership.findMany({ ...byUser, orderBy: { week: "asc" } }),
+    db.leagueResult.findMany({ ...byUser, orderBy: { week: "asc" } }),
+    db.follow.findMany({
+      where: { followerId: userId },
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true, followee: person },
+    }),
+    db.follow.findMany({
+      where: { followeeId: userId },
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true, follower: person },
+    }),
+    db.profileReport.findMany({
+      where: { reporterId: userId },
+      orderBy: { createdAt: "asc" },
+      select: { reason: true, createdAt: true, reported: { select: { username: true } } },
+    }),
+  ]);
+
+  const { id, email, name, username, createdAt, timezone, dailyGoalXp, soundEffects, theme, profilePrivate, ...rest } =
+    user;
+  const stats = {
+    totalXp: rest.totalXp,
+    hearts: rest.hearts,
+    currentStreak: rest.currentStreak,
+    longestStreak: rest.longestStreak,
+    lastStreakDay: rest.lastStreakDay,
+    gems: rest.gems,
+    streakFreezes: rest.streakFreezes,
+    leagueTier: rest.leagueTier,
+    xpBoostUntil: rest.xpBoostUntil,
+  };
+  return {
+    formatVersion: EXPORT_FORMAT_VERSION,
+    exportedAt: new Date(),
+    profile: { id, email, name, username, createdAt, isReviewer: rest.isReviewer },
+    settings: { dailyGoalXp, timezone, soundEffects, theme, profilePrivate },
+    stats,
+    lessonAttempts,
+    lessonProgress,
+    xpEvents,
+    dailyActivity,
+    gemTransactions,
+    streakFreezeUses,
+    achievements,
+    grammarProgress,
+    cardFlags,
+    xpBoosts,
+    speedRounds,
+    leagueMemberships,
+    leagueResults,
+    following: people(following.map((f) => ({ createdAt: f.createdAt, user: f.followee }))),
+    followers: people(followers.map((f) => ({ createdAt: f.createdAt, user: f.follower }))),
+    reportsMade: reportsMade.map((r) => ({
+      reportedUsername: r.reported.username,
+      reason: r.reason,
+      createdAt: r.createdAt,
+    })),
+  };
+}

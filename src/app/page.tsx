@@ -17,7 +17,7 @@ function ExercisePreview() {
           <span className="h-3 flex-1 rounded-full bg-line">
             <span className="block h-full w-3/5 rounded-full bg-lagoon-bright" />
           </span>
-          <span className="inline-flex items-center gap-1 font-bold text-gumamela">
+          <span className="inline-flex items-center gap-1 font-bold text-gumamela-fg">
             <HeartIcon size={18} />5
           </span>
         </div>
@@ -47,8 +47,8 @@ function ExercisePreview() {
           <span className="rounded-full bg-lagoon-bright p-1 text-white">
             <CheckIcon size={18} />
           </span>
-          <span className="font-display text-xl text-lagoon">Magaling!</span>
-          <span className="ml-auto text-sm font-bold text-lagoon">+10 XP</span>
+          <span className="font-display text-xl text-lagoon-fg">Magaling!</span>
+          <span className="ml-auto text-sm font-bold text-lagoon-fg">+10 XP</span>
         </div>
       </div>
       <Tala size={84} className="absolute -top-14 left-8 -rotate-6" />
@@ -71,25 +71,32 @@ const FEATURES = [
   },
   {
     icon: HeartIcon,
-    color: "text-gumamela",
+    color: "text-gumamela-fg",
     title: "Five hearts, no paywall",
     body: "Mistakes cost a heart. Hearts come back on their own, one every half hour.",
   },
   {
     icon: TrophyIcon,
-    color: "text-lagoon",
+    color: "text-lagoon-fg",
     title: "The weekly Barkada League",
     body: "Everyone starts at zero on Monday. Earn XP to climb the board before it resets.",
   },
 ];
 
-export default async function Home() {
+export default async function Home({ searchParams }: PageProps<"/">) {
   if (await getCurrentUser()) redirect("/learn");
+  // Set by the delete-account flow, which signs the learner out and sends them here.
+  const deleted = (await searchParams).deleted === "1";
   return (
     <div className="min-h-screen">
+      {deleted && (
+        <p role="status" className="bg-lagoon-soft px-5 py-3 text-center font-bold text-lagoon-fg">
+          Your account and everything in it have been deleted. Thank you for learning with us. Mabuhay!
+        </p>
+      )}
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
         <Logo />
-        <Link href="/login" className="font-bold text-lagoon hover:underline">
+        <Link href="/login" className="font-bold text-lagoon-fg hover:underline">
           Log in
         </Link>
       </header>
@@ -131,7 +138,7 @@ export default async function Home() {
 
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-8 text-ink-soft">
         <p>Tagalingo is an independent project for learning Tagalog (Filipino).</p>
-        <nav aria-label="Legal" className="flex gap-6 font-bold text-lagoon">
+        <nav aria-label="Legal" className="flex gap-6 font-bold text-lagoon-fg">
           <Link href="/privacy" className="hover:underline">
             Privacy
           </Link>
