@@ -10,6 +10,7 @@
 import { z } from "zod";
 import { CHALLENGE } from "./game/challenge";
 import { DEV_AUTH_SECRET, LOCAL_DATABASE_URL } from "./env-defaults";
+import { vapidFromEnv, type VapidConfig } from "./reminders/config";
 
 /** The usual spellings of "on" for a boolean flag; anything else is off. */
 export function isTruthyFlag(value: string | undefined): boolean {
@@ -42,6 +43,8 @@ export type Env = z.infer<typeof requiredSchema> & {
   VERCEL_GIT_COMMIT_SHA?: string;
   /** Set by Fly.io on every machine; switches client-IP detection to the trusted header. */
   FLY_APP_NAME?: string;
+  /** Web-push keys for daily reminders; null (reminders hidden, sender a no-op) unless all three are valid. */
+  VAPID: VapidConfig | null;
 };
 
 export type EnvResult =
@@ -118,6 +121,9 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
     warnings.push("DEMO_CAN_REVIEW: expected true or false; treating it as false");
   }
 
+  const vapid = vapidFromEnv(present);
+  warnings.push(...vapid.warnings);
+
   if (problems.length || !required.success) return { ok: false, problems, warnings };
   return {
     ok: true,
@@ -137,6 +143,7 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
       APP_VERSION: present.APP_VERSION,
       VERCEL_GIT_COMMIT_SHA: present.VERCEL_GIT_COMMIT_SHA,
       FLY_APP_NAME: present.FLY_APP_NAME,
+      VAPID: vapid.config,
     },
   };
 }

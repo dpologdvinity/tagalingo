@@ -179,3 +179,28 @@ describe("CHALLENGE_SECONDS", () => {
     expect(parseEnv({ ...prod, FLY_APP_NAME: "tagalingo", CHALLENGE_SECONDS: "60" }).warnings).toEqual([]);
   });
 });
+
+describe("VAPID keys", () => {
+  const keys = {
+    VAPID_PUBLIC_KEY: Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 1)]).toString("base64url"),
+    VAPID_PRIVATE_KEY: Buffer.alloc(32, 2).toString("base64url"),
+    VAPID_SUBJECT: "mailto:hello@example.org",
+  };
+
+  it("are optional: reminders are off without them", () => {
+    const result = parseEnv(prod);
+    expect(result.ok && result.env.VAPID).toBeNull();
+    expect(result.warnings).toEqual([]);
+  });
+
+  it("switch reminders on when all three are valid", () => {
+    const result = parseEnv({ ...prod, ...keys });
+    expect(result.ok && result.env.VAPID?.subject).toBe("mailto:hello@example.org");
+  });
+
+  it("never stop a production boot: a partial set warns and leaves reminders off", () => {
+    const result = parseEnv({ ...prod, VAPID_PUBLIC_KEY: keys.VAPID_PUBLIC_KEY });
+    expect(result.ok && result.env.VAPID).toBeNull();
+    expect(result.warnings).toEqual(["VAPID_PRIVATE_KEY, VAPID_SUBJECT: missing; reminders are off"]);
+  });
+});
