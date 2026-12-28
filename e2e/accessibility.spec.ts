@@ -13,7 +13,9 @@ import {
   dismissGrammarCard,
   finishFirstLesson,
   finishSkill,
+  finishUnit,
   logInAsDemo,
+  playTest,
   query,
   signUpFreshLearner,
 } from "./helpers";
@@ -136,6 +138,72 @@ test.describe("accessibility", () => {
     await answerCurrent(page, { wrong: true });
     await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
     await expectAccessible(page, testInfo, "lesson-feedback");
+  });
+
+  test("onboarding, the placement test and its results", async ({ page }, testInfo) => {
+    test.slow();
+    await signUpFreshLearner(page, { onboard: true });
+    await expect(page.getByRole("heading", { name: "Why are you learning Tagalog?" })).toBeVisible();
+    await expectAccessible(page, testInfo, "onboarding-reason");
+    await page.getByRole("radio", { name: "Work" }).click();
+    await expectAccessible(page, testInfo, "onboarding-reason-chosen");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expectAccessible(page, testInfo, "onboarding-goal");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("radio", { name: /Find my level/ }).click();
+    await expectAccessible(page, testInfo, "onboarding-level");
+    await page.getByRole("button", { name: "Let’s go" }).click();
+    await page.waitForURL("**/placement");
+    await expectAccessible(page, testInfo, "placement-intro");
+    await page.getByRole("button", { name: "Start the test" }).click();
+    await expect(page.locator("[data-exercise-id]")).toBeVisible();
+    await expectAccessible(page, testInfo, "placement-question");
+    await playTest(page);
+    await expect(page.getByRole("heading", { name: /You placed into Unit/ })).toBeVisible();
+    await expectAccessible(page, testInfo, "placement-results");
+  });
+
+  test("the path with a checkpoint to take, and the checkpoint and test-out screens", async ({ page }, testInfo) => {
+    test.slow();
+    const email = await signUpFreshLearner(page);
+    // Unit 1 not finished: a locked checkpoint and "Jump here?" on the locked units.
+    await expectAccessible(page, testInfo, "learn-checkpoint-locked");
+    await finishUnit(email, 1);
+    await page.goto("/learn");
+    await expect(page.getByRole("region", { name: "Unit 1 checkpoint" })).toBeVisible();
+    await expectAccessible(page, testInfo, "learn-checkpoint-ready");
+
+    await page.getByRole("link", { name: "Start the checkpoint" }).click();
+    await expectAccessible(page, testInfo, "checkpoint-intro");
+    await page.getByRole("button", { name: "Start the checkpoint" }).click();
+    await expect(page.locator("[data-exercise-id]")).toBeVisible();
+    await expectAccessible(page, testInfo, "checkpoint-question");
+    await playTest(page);
+    await expect(page.getByRole("heading", { name: "Unit crowned!" })).toBeVisible();
+    await expectAccessible(page, testInfo, "checkpoint-crowned");
+
+    await page.goto("/learn");
+    await expect(page.getByText("Unit crowned").first()).toBeVisible();
+    await expectAccessible(page, testInfo, "learn-crowned");
+  });
+
+  test("failing screens: checkpoint and test-out", async ({ page }, testInfo) => {
+    test.slow();
+    const email = await signUpFreshLearner(page);
+    await page.getByRole("link", { name: "Jump here?" }).first().click();
+    await expectAccessible(page, testInfo, "test-out-intro");
+    await page.getByRole("button", { name: "Start the test" }).click();
+    await playTest(page, { wrongFrom: 0 });
+    await expect(page.getByRole("heading", { name: "Not this time" })).toBeVisible();
+    await expectAccessible(page, testInfo, "test-out-failed");
+
+    await finishUnit(email, 1);
+    await page.goto("/learn");
+    await page.getByRole("link", { name: "Start the checkpoint" }).click();
+    await page.getByRole("button", { name: "Start the checkpoint" }).click();
+    await playTest(page, { wrongFrom: 0 });
+    await expect(page.getByRole("heading", { name: "Not quite yet" })).toBeVisible();
+    await expectAccessible(page, testInfo, "checkpoint-failed");
   });
 
   // Pagbati's first lesson teaches no pattern, so the card is scanned on the e2e grammar fixture's lesson.

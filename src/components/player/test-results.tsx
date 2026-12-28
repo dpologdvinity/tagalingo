@@ -3,7 +3,7 @@
  * changed on the path; it never shows which questions were wrong, so a test can't be used to read answers.
  */
 import type { Route } from "next";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Confetti } from "@/components/confetti";
 import { GemIcon, TrophyIcon } from "@/components/icons";
 import { Tala } from "@/components/tala";
@@ -13,6 +13,17 @@ import type { TestResult } from "@/server/assessment";
 
 /** The path, scrolled to a unit. */
 const pathAt = (unitId: string | undefined) => (unitId ? `/learn#unit-${unitId}` : "/learn") as Route;
+
+/** The results heading takes focus when the screen appears, so a screen reader announces the outcome. */
+function Heading({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => ref.current?.focus(), []);
+  return (
+    <h1 ref={ref} tabIndex={-1} className="font-display text-4xl outline-none">
+      {children}
+    </h1>
+  );
+}
 
 function Shell({ children, confetti = false }: { children: ReactNode; confetti?: boolean }) {
   return (
@@ -52,7 +63,7 @@ export function TestResults({ result }: { result: TestResult }) {
     return (
       <Shell>
         <Tala size={132} mood="cheer" className="animate-hop" />
-        <h1 className="font-display text-4xl">You placed into Unit {unit?.order ?? 1}</h1>
+        <Heading>You placed into Unit {unit?.order ?? 1}</Heading>
         {unit && <p className="text-xl font-bold">{unit.title}</p>}
         <p className="text-ink-soft">
           {result.unlockedLessons > 0
@@ -72,7 +83,7 @@ export function TestResults({ result }: { result: TestResult }) {
       return (
         <Shell>
           <Tala size={120} mood="sad" />
-          <h1 className="font-display text-4xl">Not quite yet</h1>
+          <Heading>Not quite yet</Heading>
           <p className="text-ink-soft">
             You got {score}. You need {Math.ceil(result.total * PASS_FRACTION)} to crown {unit?.title ?? "this unit"}.
             Practise the unit, then try again. There’s no limit.
@@ -97,7 +108,7 @@ export function TestResults({ result }: { result: TestResult }) {
         <span className="rounded-full bg-mango p-5 text-ink">
           <TrophyIcon size={72} />
         </span>
-        <h1 className="font-display text-4xl">{result.crowned ? "Unit crowned!" : "Checkpoint passed"}</h1>
+        <Heading>{result.crowned ? "Unit crowned!" : "Checkpoint passed"}</Heading>
         <p className="text-xl font-bold">{unit?.title}</p>
         <p className="text-ink-soft">
           {score} right.{" "}
@@ -118,7 +129,7 @@ export function TestResults({ result }: { result: TestResult }) {
     return (
       <Shell>
         <Tala size={120} mood="sad" />
-        <h1 className="font-display text-4xl">Not this time</h1>
+        <Heading>Not this time</Heading>
         <p className="text-ink-soft">
           You got {result.correct} of {result.total}, and {Math.ceil(result.total * PASS_FRACTION)} are needed to jump
           ahead. Keep going through the lessons. You can try again in an hour.
@@ -131,7 +142,7 @@ export function TestResults({ result }: { result: TestResult }) {
   return (
     <Shell confetti>
       <Tala size={132} mood="cheer" className="animate-hop" />
-      <h1 className="font-display text-4xl">You jumped to Unit {unit?.order}</h1>
+      <Heading>You jumped to Unit {unit?.order}</Heading>
       {unit && <p className="text-xl font-bold">{unit.title}</p>}
       <p className="text-ink-soft">
         We opened {result.unlockedLessons} {result.unlockedLessons === 1 ? "lesson" : "lessons"} before it. You can

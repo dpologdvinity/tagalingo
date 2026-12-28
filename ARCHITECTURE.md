@@ -231,7 +231,7 @@ skips a key it has seen, so racing completions pay each tier once. Stats are der
 `longestStreak`, quests from `QUEST` ledger rows, mastered patterns from decayed strength, words from
 words whose introducing lesson is finished, Night Owl and Early Bird from `completedAt` in the learner's
 timezone); an unlock is never revoked when a stat later falls. The first completion or claim back-fills every tier a
-learner's history already earned, paying it all at once (at most the catalogue's 1,480 gems, once).
+learner's history already earned, paying it all at once (at most the catalogue's 1,575 gems, once).
 `User.soundEffects` (default on) is the "Sound effects" setting; answers are never part of any
 achievement payload.
 
@@ -351,6 +351,31 @@ The length is `CHALLENGE_SECONDS` (server environment, so a client can't change 
 specs run with 10 and read the length from the screen. Personal best is the maximum `score` of finished
 rounds, not a stored column. No quest was added for rounds: the quest metrics are derived from attempts,
 XP rows and answers, and a rounds metric would be a new row type for little gain.
+
+## Onboarding, placement and checkpoints (v1.7)
+
+| Module                                                                        | Role                                                                                                                         |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/game/assessment.ts`                                                  | Pure: the placement staircase (`nextLevel`, `placedUnits`), pass mark, test size, spread-over-skills pick, lessons to unlock |
+| `src/server/assessment.ts`                                                    | `startTest`, `answerTest`, `finishTest` for the three test kinds; writes placement progress, crowns and the bonus            |
+| `src/server/test-pools.ts`                                                    | Testable exercises per unit (the path needs it; kept out of `assessment.ts` to avoid an import cycle)                        |
+| `src/app/actions/assessment.ts`, `src/app/actions/onboarding.ts`              | Authenticate, validate, call the server; never return a verdict                                                              |
+| `src/components/player/test-player.tsx`, `test-results.tsx`                   | One player for all three tests; `exercise-view.tsx` is the exercise switch shared with the lesson player                     |
+| `src/app/onboarding`, `placement`, `checkpoint/[unitId]`, `test-out/[unitId]` | The screens (intro, then the player)                                                                                         |
+
+- **Tests are attempts.** `AttemptKind` gains `PLACEMENT`, `CHECKPOINT` and `TESTOUT`; `submitAnswer` grades
+  them with the lesson machinery but skips hearts and pattern strength and takes one answer per question.
+  `completeAttempt` refuses them: `finishTest` ends them, flipping IN_PROGRESS to COMPLETED once under
+  `lockLearner`. Starting a test abandons an unfinished one of the same kind and unit.
+- **Placed is not played.** `LessonProgress.source` separates the two. Everything that means "the learner
+  learned this" (words, grammar unlocks, practice scopes, spaced review, profile and achievement counts, quests)
+  reads `PLAYED` only or filters attempts to `LESSON` and `PRACTICE`; the path reads both.
+- **Answers stay on the server.** A test sends one question at a time and `answerTest` returns only the next
+  question: no verdict, no correct answer. Placement appends to `exerciseIds` as it goes, under the learner lock,
+  and re-serves the pending question if asked twice.
+- **The bonus pays once** through the gem ledger (`checkpoint:<unitId>`) and `UnitCrown` (`createMany
+skipDuplicates`), in the transaction that flips the attempt, followed by an achievement sync.
+- **Onboarding** is gated in `/learn` (`onboardedAt` null redirects to `/onboarding`); sign-up lands there directly.
 
 ## Content pipeline
 

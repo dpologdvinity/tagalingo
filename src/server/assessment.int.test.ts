@@ -15,6 +15,9 @@ import type { User } from "@/generated/prisma/client";
 import { answerTest, finishTest, startTest, type TestSpec } from "./assessment";
 import { getPathForUser } from "./course";
 import { learnedWordRows } from "./learned-words";
+import { getDayActivity } from "./quests";
+import { getDueReviewIds } from "./review";
+import { wordStates } from "./words";
 import { completeAttempt, startAttempt, submitAnswer } from "./lessons";
 
 let user: User;
@@ -326,5 +329,44 @@ describe("test-out", () => {
       answerTest(other.id, started.attemptId, started.exercise.id, correctAnswer(parsed)),
     ).rejects.toMatchObject({ code: "not_in_progress" });
     await expect(finishTest(other.id, started.attemptId)).rejects.toMatchObject({ code: "not_in_progress" });
+  });
+});
+
+describe("tests are not learning activity", () => {
+  it("leave quests, spaced review and the Words page untouched", async () => {
+    const unit = await completeUnit(user.id, 0);
+    await (await playTest(user, { kind: "CHECKPOINT", unitId: unit.id })).finish();
+    await (await playTest(user, { kind: "PLACEMENT" })).finish();
+    const later = new Date(Date.now() + 30 * 86_400_000);
+
+    expect(await getDueReviewIds(user.id, later)).toEqual([]);
+    // The unit's lessons are "played" here, but no word has any answer evidence from tests.
+    const evidence = (await wordStates(user.id, later)).filter((w) => w.word.attempts > 0);
+    expect(evidence).toEqual([]);
+    const today = await getDayActivity(db, user, new Date());
+    expect(today).toMatchObject({ sessions: 0, lessons: 0, listeningCorrect: 0, grammarCorrect: 0, xp: 0 });
+  });
+});
+
+describe("the path", () => {
+  it("shows checkpoint states and where Jump here? is offered", async () => {
+    const all = await units();
+    const states = async () => (await getPathForUser(user.id))!.units.map((u) => [u.checkpoint, u.jump]);
+
+    // A fresh learner: Unit 1 is open (checkpoint locked, no jump), later units with content offer a jump.
+    expect((await states()).slice(0, all.length)).toEqual([
+      ["locked", false],
+      ["locked", true],
+      ...all.slice(2).map(() => ["locked", true]),
+    ]);
+
+    const unit = await completeUnit(user.id, 0);
+    expect((await states())[0]).toEqual(["ready", false]);
+    // Unit 2 is open now, so it offers no jump; Unit 3 still does.
+    expect((await states())[1]).toEqual(["locked", false]);
+    expect((await states())[2][1]).toBe(true);
+
+    await (await playTest(user, { kind: "CHECKPOINT", unitId: unit.id })).finish();
+    expect((await states())[0]).toEqual(["crowned", false]);
   });
 });

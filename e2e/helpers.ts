@@ -27,7 +27,11 @@ export async function clearIpBuckets() {
   await query(`DELETE FROM "RateLimitBucket" WHERE key LIKE 'login:ip:%' OR key LIKE 'signup:ip:%'`);
 }
 
-export async function signUpFreshLearner(page: Page) {
+/**
+ * Sign up a new learner. Sign-up lands on the onboarding questions; by default they are skipped, so the
+ * learner arrives on the path as every other spec expects. Pass `{ onboard: true }` to stay on onboarding.
+ */
+export async function signUpFreshLearner(page: Page, { onboard = false } = {}) {
   await clearIpBuckets();
   const email = `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`;
   await page.goto("/signup");
@@ -35,7 +39,11 @@ export async function signUpFreshLearner(page: Page) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("correct-horse-battery");
   await page.getByRole("button", { name: "Create account" }).click();
-  await page.waitForURL("**/learn");
+  await page.waitForURL("**/onboarding");
+  if (!onboard) {
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    await page.waitForURL("**/learn");
+  }
   return email;
 }
 
@@ -305,3 +313,35 @@ export async function setUsername(email: string, username: string) {
 
 /** A username no earlier run used: `prefix` plus a random suffix, 20 characters at most. */
 export const uniqueUsername = (prefix: string) => `${prefix}${randomUUID().replaceAll("-", "").slice(0, 8)}`;
+
+/** Marks every lesson of unit `order` finished (as played) for the learner. */
+export async function finishUnit(email: string, order: number) {
+  await query(
+    `insert into "LessonProgress" ("userId", "lessonId")
+     select u.id, l.id from "User" u, "Lesson" l join "Skill" s on s.id = l."skillId" join "Unit" n on n.id = s."unitId"
+     where u.email = $1 and n."order" = $2`,
+    [email, order],
+  );
+}
+
+const TEST_DONE = /You placed into|Unit crowned|Checkpoint passed|Not quite yet|You jumped to|Not this time/;
+
+/**
+ * Answer a placement, checkpoint or test-out from its first question to its results screen. `wrongFrom`
+ * answers every question from that index on with "I don’t know" (default: all right). Waits for each question to give
+ * way to the next one, and returns how many were asked.
+ */
+export async function playTest(page: Page, { wrongFrom = Infinity } = {}) {
+  const done = page.getByRole("heading", { name: TEST_DONE });
+  let asked = 0;
+  for (;;) {
+    await expect(page.locator("[data-exercise-id]").or(done)).toBeVisible();
+    if (await done.isVisible()) return asked;
+    const id = await page.locator("[data-exercise-id]").getAttribute("data-exercise-id");
+    // A wrong answer is "I don’t know": it grades wrong for every exercise type, with no guessing at tiles.
+    if (asked >= wrongFrom) await page.getByRole("button", { name: "I don’t know" }).click();
+    else await answerCurrent(page);
+    asked++;
+    await expect(page.locator(`[data-exercise-id="${id}"]`)).toBeHidden();
+  }
+}
