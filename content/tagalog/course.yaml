@@ -4627,6 +4627,304 @@ units:
           - { root: laba, en: do the laundry, affixes: [mag] }
           - { root: gupit, en: get a haircut, affixes: [magpa] }
 
+  - slug: pamilya-at-relasyon
+    title: Pamilya at Relasyon
+    subtitle: Meet the whole family, say who's who and pitch in with the chores at home.
+    color: "#9A3B7A"
+    skills:
+      - slug: mga-kamag-anak
+        title: Mga Kamag-anak
+        emoji: "👪"
+        description: Aunts, uncles, cousins and who's who
+        lessons:
+          - title: Aunts, uncles and cousins
+            words: [tito, tita, pinsan, pamangkin, panganay, bunso]
+            uses: [si-names]
+          - title: Husbands, wives and parents
+            words: [asawa, magulang, apo, mag-asawa, magkapatid, kamukha]
+            uses: [ba-questions]
+        words:
+          - {
+              tl: tito,
+              en: uncle,
+              pos: noun,
+              note: "Also what children call their parents' male friends: Tito Ben. Tiyo is the older form.",
+              ex: ["Si Tito Ben ang kapatid ni Nanay.", "Uncle Ben is Mom's brother."],
+              exAccept:
+                ["Uncle Ben is my mom's brother.", "Uncle Ben is Mum's brother.", "Uncle Ben is Mother's brother."],
+            }
+          - {
+              tl: tita,
+              en: aunt,
+              accept: [auntie, aunty],
+              pos: noun,
+              note: "Also what children call their parents' female friends: Tita Rosa. Tiya is the older form.",
+              ex: ["Nakatira sa Cebu si Tita Rosa.", "Aunt Rosa lives in Cebu."],
+              exAccept: ["Auntie Rosa lives in Cebu.", "Aunt Rosa is living in Cebu."],
+            }
+          - {
+              tl: pinsan,
+              en: cousin,
+              accept: [cousins],
+              pos: noun,
+              ex: ["Marami akong pinsan.", "I have a lot of cousins."],
+              exAccept: ["I have many cousins.", "I've got lots of cousins.", "I have lots of cousins."],
+            }
+          - {
+              tl: pamangkin,
+              en: nephew or niece,
+              accept: [niece or nephew, nephew, niece, nephews, nieces, nieces and nephews],
+              pos: noun,
+              note: "One word for your brother's or sister's child, boy or girl.",
+              ex: ["Tatlo ang pamangkin ko.", "I have three nieces and nephews."],
+              exAccept: ["I have three nephews.", "I have three nieces.", "I've got three nieces and nephews."],
+            }
+          - {
+              tl: panganay,
+              en: eldest child,
+              accept: [eldest, oldest child, the eldest, firstborn, oldest],
+              pos: noun,
+              ex: ["Ako ang panganay.", "I'm the eldest."],
+              exAccept: ["I am the eldest.", "I'm the oldest child.", "I'm the firstborn.", "I'm the eldest child."],
+            }
+          - {
+              tl: bunso,
+              en: youngest child,
+              accept: [youngest, the youngest, baby of the family],
+              pos: noun,
+              note: "Families often call their youngest Bunso, and the nickname can stick for life.",
+              ex: ["Si Mia ang bunso namin.", "Mia is our youngest."],
+              exAccept:
+                ["Mia is the youngest in our family.", "Mia is our youngest child.", "Mia is the baby of our family."],
+            }
+          - {
+              tl: asawa,
+              en: spouse,
+              accept: [husband, wife, partner],
+              pos: noun,
+              note: "One word for husband or wife. May asawa ka na ba? (Are you married?) is an everyday question.",
+              ex: ["May asawa ka na ba?", "Are you married?"],
+              exAccept:
+                ["Are you married yet?", "Do you have a husband?", "Do you have a wife?", "Do you have a spouse?"],
+            }
+          - {
+              tl: magulang,
+              en: parent,
+              accept: [parents],
+              pos: noun,
+              note: "With mga it means parents: mga magulang ko (my parents).",
+              ex: ["Nasa Batangas ang mga magulang ko.", "My parents are in Batangas."],
+              exAccept: ["My parents live in Batangas."],
+            }
+          - {
+              tl: apo,
+              en: grandchild,
+              accept: [grandchildren, grandson, granddaughter, grandkids, grandkid],
+              pos: noun,
+              ex: ["Lima ang apo ni Lola.", "Grandma has five grandchildren."],
+              exAccept: ["Grandmother has five grandchildren.", "Grandma has five grandkids."],
+            }
+          - {
+              tl: mag-asawa,
+              en: married couple,
+              accept: [couple, husband and wife, married],
+              pos: noun,
+              note: "Mag- before a relationship word makes a pair: mag-asawa (a married couple), magkapatid (siblings).",
+              ex: ["Mag-asawa sila.", "They're married."],
+              exAccept:
+                [
+                  "They are married.",
+                  "They're a married couple.",
+                  "They are husband and wife.",
+                  "They're husband and wife.",
+                ],
+            }
+          - {
+              tl: magkapatid,
+              en: siblings,
+              accept: [brother and sister, sisters, brothers, brothers and sisters],
+              pos: noun,
+              note: "Siblings to each other. Magkapatid kami ni Ana: Ana and I are siblings.",
+              ex: ["Magkapatid kami ni Ana.", "Ana and I are siblings."],
+              exAccept: ["Ana and I are sisters.", "Ana and I are brother and sister.", "Me and Ana are siblings."],
+            }
+          - {
+              tl: kamukha,
+              en: looks like,
+              accept: [look like, resembles, resemble, lookalike],
+              pos: adjective,
+              note: "Ka- here means sharing: ka + mukha (face). Kamukha mo si Tatay: you look like Dad.",
+              ex: ["Kamukha mo ang tatay mo.", "You look like your dad."],
+              exAccept: ["You resemble your dad.", "You look like your father.", "You resemble your father."],
+            }
+        tips:
+          - "Tito and tita (uncle and aunt) are also what children call their parents' friends, so a Filipino child may have dozens of titos and titas."
+          - "The eldest child is the panganay and the youngest is the bunso. The panganay is often expected to help raise the younger ones."
+          - "Mag- before a relationship word makes a pair or a group: mag-asawa (a married couple), magkapatid (siblings), magpinsan (cousins)."
+          - "May asawa ka na ba? (Are you married?) and Ilan kayong magkakapatid? (How many of you are there in your family?) are friendly questions, not nosy ones."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Kapatid ba ni Nanay si Tito Ben?", "Is Uncle Ben Mom's brother?"]
+              - [B, "Oo, siya ang bunso nila.", "Yes, he's their youngest."]
+            wrong: [Sarado na ang bangko., Mainit ang buhangin.]
+          - lesson: 2
+            lines:
+              - [A, "May asawa ka na ba?", "Are you married?"]
+              - [B, "Oo. Dalawa na ang anak namin.", "Yes. We have two kids now."]
+            wrong: [Kumuha ako ng pera sa ATM., Lowbat na ako.]
+
+      - slug: gawaing-bahay
+        title: Gawaing Bahay
+        emoji: "🧹"
+        description: Chores, helping out and respect at home
+        lessons:
+          - title: Helping at home
+            words: [tumulong, maghugas, pinggan, magwalis, sahig, magplantsa]
+            uses: [mag-aspect]
+          - title: Respect at home
+            words: [magalang, manong, manang, sumunod, pasaway, utusan]
+            uses: [po-opo]
+        words:
+          - {
+              tl: tumulong,
+              en: help,
+              accept: [helped, help out, helped out],
+              pos: verb,
+              note: "From tulong (help): Tumulong ka sa kusina (Help out in the kitchen).",
+              ex: ["Tumulong ako kay Nanay sa kusina.", "I helped Mom in the kitchen."],
+              exAccept:
+                ["I helped my mom in the kitchen.", "I helped Mum in the kitchen.", "I helped Mother in the kitchen."],
+            }
+          - {
+              tl: maghugas,
+              en: wash,
+              accept: [wash up, washed, do the dishes, did the dishes, do the washing-up],
+              pos: verb,
+              note: "Maghugas ng pinggan is doing the dishes. When you name the thing with ang, say hugasan: Hugasan mo ang baso.",
+              ex: ["Maghugas tayo ng pinggan.", "Let's do the dishes."],
+              exAccept: ["Let's wash the dishes.", "Let's wash up.", "Let's do the washing-up."],
+            }
+          - {
+              tl: pinggan,
+              en: dishes,
+              accept: [dish, plates, plate],
+              pos: noun,
+              note: "Pinggan is the dishes you eat from and wash; at the table people also say plato.",
+              ex: ["Ako ang naghugas ng pinggan.", "I did the dishes."],
+              exAccept:
+                ["I washed the dishes.", "I was the one who did the dishes.", "I'm the one who washed the dishes."],
+            }
+          - {
+              tl: magwalis,
+              en: sweep,
+              accept: [swept, sweep up, sweep the floor],
+              pos: verb,
+              note: "From walis (a broom). The classic Filipino broom is the soft walis tambo.",
+              ex: ["Magwalis ka ng sahig.", "Sweep the floor."],
+              exAccept: ["Sweep the floor, please.", "Go sweep the floor."],
+            }
+          - { tl: sahig, en: floor, pos: noun, ex: ["Marumi ang sahig.", "The floor is dirty."] }
+          - {
+              tl: magplantsa,
+              en: iron,
+              accept: [ironed, do the ironing, iron clothes],
+              pos: verb,
+              note: "From plantsa (an iron), from Spanish plancha.",
+              ex: ["Ayaw kong magplantsa.", "I don't like ironing."],
+              exAccept:
+                [
+                  "I hate ironing.",
+                  "I don't like to iron.",
+                  "I don't want to iron.",
+                  "I don't like doing the ironing.",
+                ],
+            }
+          - {
+              tl: magalang,
+              en: polite,
+              accept: [respectful, courteous, well-mannered],
+              pos: adjective,
+              note: "From galang (respect). A magalang child says po and opo and greets elders with mano po.",
+              ex: ["Magalang ang anak mo.", "Your child is polite."],
+              exAccept:
+                ["Your son is polite.", "Your daughter is polite.", "Your child is respectful.", "Your kid is polite."],
+            }
+          - {
+              tl: manong,
+              en: older man,
+              accept: [mister, sir],
+              pos: noun,
+              note: "From Ilocano for older brother. A friendly way to address an older man you don't know, such as a driver or a vendor.",
+              ex: ["Manong, para po!", "Stop here, please, sir!"],
+              exAccept: ["Sir, please stop here!", "Please stop here, sir!", "Stop here please, sir!"],
+            }
+          - {
+              tl: manang,
+              en: older woman,
+              accept: [ma'am, madam],
+              pos: noun,
+              note: "From Ilocano for older sister. A friendly way to address an older woman you don't know, such as a vendor.",
+              ex: ["Manang, magkano po ito?", "Ma'am, how much is this?"],
+              exAccept: ["How much is this, ma'am?", "Madam, how much is this?"],
+            }
+          - {
+              tl: sumunod,
+              en: obey,
+              accept: [obeyed, follow, followed, listen, do as told],
+              pos: verb,
+              note: "Sumunod ka kay Lola: do as Grandma says. It also means to follow or come along later: Susunod ako (I'll follow).",
+              ex: ["Sumunod ka kay Lola.", "Do as Grandma says."],
+              exAccept: ["Obey Grandma.", "Listen to Grandma.", "Do what Grandma says.", "Do what Grandma tells you."],
+            }
+          - {
+              tl: pasaway,
+              en: naughty,
+              accept: [stubborn, disobedient, unruly, hard-headed],
+              pos: adjective,
+              note: "For someone who won't do as they're told, from a child to a jaywalker. Often said with a smile.",
+              ex: ["Pasaway ang bunso namin.", "Our youngest is naughty."],
+              exAccept: ["Our youngest is stubborn.", "Our youngest child is naughty.", "Our youngest is disobedient."],
+            }
+          - {
+              tl: utusan,
+              en: send on an errand,
+              accept: [sent on an errand, ask, asked, tell, told],
+              pos: verb,
+              note: "From utos (an order or errand). Inutusan ako ni Nanay: Mom sent me on an errand.",
+              ex: ["Inutusan ako ni Nanay na bumili ng tinapay.", "Mom sent me to buy bread."],
+              exAccept:
+                [
+                  "Mom asked me to buy bread.",
+                  "Mom told me to buy bread.",
+                  "Mum sent me to buy bread.",
+                  "Mom sent me out to buy bread.",
+                ],
+            }
+        tips:
+          - "Chores are mostly mag- verbs: maghugas ng pinggan (do the dishes), magwalis (sweep), magplantsa (iron), maglaba (do the laundry)."
+          - "Children answer their parents with opo, even at home, and greet elders with mano po when they arrive."
+          - "Manong and manang (from Ilocano for older brother and sister) are friendly ways to address an older man or woman you don't know, such as a jeepney driver or a vendor."
+          - "You'll also hear ho instead of po, as in Salamat ho. It is polite too, and a little less formal."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Tutulong ka ba sa kusina?", "Will you help in the kitchen?"]
+              - [B, "Opo. Ako na ang maghuhugas ng pinggan.", "Yes. I'll do the dishes."]
+            wrong: [Malakas ang hangin sa isla., Isandaang piso ang tiket.]
+          - lesson: 2
+            lines:
+              - [A, "Anak, bumili ka nga ng tinapay.", "Could you buy some bread, dear?"]
+              - [B, "Opo, Nay.", "Yes, Mom."]
+            wrong: [Kamukha mo ang tatay mo., Malamig ang tubig sa ilog.]
+        verbs:
+          - { root: tulong, en: help, affixes: [um] }
+          - { root: hugas, en: wash, affixes: [mag] }
+          - { root: walis, en: sweep, affixes: [mag] }
+          - { root: plantsa, en: iron, affixes: [mag] }
+          - { root: sunod, en: obey, affixes: [um] }
+          - { root: utos, en: send on an errand, affixes: [an], stem: utus }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read

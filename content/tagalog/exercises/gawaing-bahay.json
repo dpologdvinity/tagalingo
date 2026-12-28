@@ -1,0 +1,507 @@
+{
+  "skill": "gawaing-bahay",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Helping at home",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "sahig",
+            "options": [
+              "dishes",
+              "table",
+              "kitchen",
+              "floor"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "magwalis",
+            "options": [
+              "wash",
+              "help",
+              "sweep",
+              "iron"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "help",
+                "tl": "tumulong"
+              },
+              {
+                "en": "dishes",
+                "tl": "pinggan"
+              },
+              {
+                "en": "floor",
+                "tl": "sahig"
+              },
+              {
+                "en": "iron",
+                "tl": "magplantsa"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "contemplated",
+            "root": "hugas",
+            "affix": "mag",
+            "answers": [
+              "maghuhugas"
+            ],
+            "mistakes": [
+              {
+                "why": "Naghugas is the past (washed), but mamaya is later today.",
+                "answer": "naghugas"
+              },
+              {
+                "why": "Naghuhugas is the present (is washing). For later, keep the m-: maghuhugas.",
+                "answer": "naghuhugas"
+              }
+            ],
+            "sentence": "___ ako ng pinggan mamaya.",
+            "translation": "I'll do the dishes later."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "sahig",
+              "pinggan",
+              "magwalis"
+            ],
+            "sentence": "Marumi ang ___.",
+            "answerIndex": 0,
+            "translation": "The floor is dirty."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "maghugas",
+              "tayo",
+              "ng",
+              "pinggan"
+            ],
+            "prompt": "Let's do the dishes.",
+            "promptLang": "en",
+            "distractors": [
+              "kami",
+              "ang",
+              "magwalis"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "magplantsa",
+            "answers": [
+              "iron",
+              "ironed",
+              "do the ironing",
+              "iron clothes",
+              "to iron",
+              "iron the clothes"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Will you help in the kitchen?",
+                "tl": "Tutulong ka ba sa kusina?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Malakas ang hangin sa isla.",
+              "Isandaang piso ang tiket.",
+              "Opo. Ako na ang maghuhugas ng pinggan."
+            ],
+            "replyEn": "Yes. I'll do the dishes.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I",
+              "did",
+              "the",
+              "dishes"
+            ],
+            "prompt": "Ako ang naghugas ng pinggan.",
+            "promptLang": "tl",
+            "distractors": [
+              "will",
+              "swept",
+              "floor"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Tumulong ako kay Nanay sa kusina.",
+            "translation": "I helped Mom in the kitchen."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Magwalis ka ng sahig.",
+            "options": [
+              "The floor is dirty.",
+              "Sweep the floor.",
+              "Wash the dishes."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "magplantsa",
+              "magwalis",
+              "tumulong"
+            ],
+            "sentence": "Ayaw kong ___.",
+            "answerIndex": 0,
+            "translation": "I don't like ironing."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sweep",
+            "answers": [
+              "magwalis"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Respect at home",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "pasaway",
+            "options": [
+              "tired",
+              "naughty",
+              "polite",
+              "dirty"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "magalang",
+            "options": [
+              "polite",
+              "naughty",
+              "obey",
+              "older woman"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "older man",
+                "tl": "manong"
+              },
+              {
+                "en": "older woman",
+                "tl": "manang"
+              },
+              {
+                "en": "obey",
+                "tl": "sumunod"
+              },
+              {
+                "en": "polite",
+                "tl": "magalang"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Oo is the casual yes. Children answer their parents with opo.",
+              "Po on its own doesn't mean yes, and it never starts a sentence."
+            ],
+            "options": [
+              "Opo",
+              "Oo",
+              "Po"
+            ],
+            "sentence": "___, Nay. Ako na ang maghuhugas.",
+            "answerIndex": 0,
+            "translation": "Yes, Mom. I'll do the dishes. (answering politely)"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Magalang",
+              "Sumunod",
+              "Pasaway"
+            ],
+            "sentence": "___ ang bunso namin.",
+            "answerIndex": 2,
+            "translation": "Our youngest is naughty."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "magalang",
+              "ang",
+              "anak",
+              "mo"
+            ],
+            "prompt": "Your child is polite.",
+            "promptLang": "en",
+            "distractors": [
+              "pasaway",
+              "si",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sumunod",
+            "answers": [
+              "obey",
+              "obeyed",
+              "follow",
+              "followed",
+              "listen",
+              "do as told",
+              "to obey"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Could you buy some bread, dear?",
+                "tl": "Anak, bumili ka nga ng tinapay.",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Malamig ang tubig sa ilog.",
+              "Opo, Nay.",
+              "Kamukha mo ang tatay mo."
+            ],
+            "replyEn": "Yes, Mom.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Mom",
+              "sent",
+              "me",
+              "to",
+              "buy",
+              "bread"
+            ],
+            "prompt": "Inutusan ako ni Nanay na bumili ng tinapay.",
+            "promptLang": "tl",
+            "distractors": [
+              "Dad",
+              "rice",
+              "will"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Manang, magkano po ito?",
+            "translation": "Ma'am, how much is this?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Sumunod ka kay Lola.",
+            "options": [
+              "Do as Grandma says.",
+              "Help Grandma in the kitchen.",
+              "Grandma is polite."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Manang",
+              "Lola",
+              "Manong"
+            ],
+            "sentence": "___, para po!",
+            "answerIndex": 2,
+            "translation": "Stop here, please, sir!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "naughty",
+            "answers": [
+              "pasaway"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

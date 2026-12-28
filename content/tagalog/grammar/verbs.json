@@ -401,6 +401,31 @@
     },
     {
       "root": "hugas",
+      "affix": "mag",
+      "en": "wash",
+      "forms": {
+        "infinitive": [
+          "maghugas"
+        ],
+        "completed": [
+          "naghugas"
+        ],
+        "incompleted": [
+          "naghuhugas"
+        ],
+        "contemplated": [
+          "maghuhugas"
+        ],
+        "recent": [
+          "kahuhugas",
+          "kakahugas"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "hugas",
       "affix": "an",
       "en": "wash",
       "forms": {
@@ -1023,6 +1048,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "plantsa",
+      "affix": "mag",
+      "en": "iron",
+      "forms": {
+        "infinitive": [
+          "magplantsa"
+        ],
+        "completed": [
+          "nagplantsa"
+        ],
+        "incompleted": [
+          "nagpaplantsa"
+        ],
+        "contemplated": [
+          "magpaplantsa"
+        ],
+        "recent": [
+          "kapaplantsa",
+          "kakaplantsa"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "punta",
       "affix": "um",
       "en": "go",
@@ -1217,6 +1267,31 @@
         "completed",
         "incompleted"
       ],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "sunod",
+      "affix": "um",
+      "en": "obey",
+      "forms": {
+        "infinitive": [
+          "sumunod"
+        ],
+        "completed": [
+          "sumunod"
+        ],
+        "incompleted": [
+          "sumusunod"
+        ],
+        "contemplated": [
+          "susunod"
+        ],
+        "recent": [
+          "kasusunod",
+          "kakasunod"
+        ]
+      },
+      "irregular": [],
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
@@ -1458,6 +1533,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "tulong",
+      "affix": "um",
+      "en": "help",
+      "forms": {
+        "infinitive": [
+          "tumulong"
+        ],
+        "completed": [
+          "tumulong"
+        ],
+        "incompleted": [
+          "tumutulong"
+        ],
+        "contemplated": [
+          "tutulong"
+        ],
+        "recent": [
+          "katutulong",
+          "kakatulong"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "ulan",
       "affix": "um",
       "en": "rain",
@@ -1523,6 +1623,52 @@
         "recent": [
           "kauupo",
           "kakaupo"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "utos",
+      "affix": "an",
+      "en": "send on an errand",
+      "forms": {
+        "infinitive": [
+          "utusan"
+        ],
+        "completed": [
+          "inutusan"
+        ],
+        "incompleted": [
+          "inuutusan"
+        ],
+        "contemplated": [
+          "uutusan"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "walis",
+      "affix": "mag",
+      "en": "sweep",
+      "forms": {
+        "infinitive": [
+          "magwalis"
+        ],
+        "completed": [
+          "nagwalis"
+        ],
+        "incompleted": [
+          "nagwawalis"
+        ],
+        "contemplated": [
+          "magwawalis"
+        ],
+        "recent": [
+          "kawawalis",
+          "kakawalis"
         ]
       },
       "irregular": [],
