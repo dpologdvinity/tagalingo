@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import type { Rule } from "@/lib/rate-limit";
-import { consume, purgeExpiredBuckets, resetBucket, resetPurgeThrottle } from "./rate-limit-db";
+import { consume, maybePurge, purgeExpiredBuckets, resetBucket, resetPurgeThrottle } from "./rate-limit-db";
 
 const rule: Rule = { limit: 3, windowSeconds: 600 };
 const t0 = new Date("2026-12-27T10:00:00Z");
@@ -55,15 +55,19 @@ describe("retention", () => {
 
 describe("purge throttle", () => {
   it("purges at most once a minute per process", async () => {
-    resetPurgeThrottle();
-    await consume(key(), rule, new Date()); // takes the purge slot
+    const wall = Date.now();
     const stale = key();
-    const old = new Date(Date.now() - 2 * 24 * 3600 * 1000);
-    await db.rateLimitBucket.create({ data: { key: stale, count: 1, windowStart: old, updatedAt: old } });
-    await consume(key(), rule, new Date());
-    await new Promise((r) => setTimeout(r, 200));
+    const old = new Date(wall - 2 * 24 * 3600 * 1000);
+    const makeStale = () =>
+      db.rateLimitBucket.create({ data: { key: stale, count: 1, windowStart: old, updatedAt: old } });
+    await makeStale();
+    resetPurgeThrottle();
+    expect(await maybePurge(wall, new Date(wall))).toBeGreaterThanOrEqual(1); // takes the purge slot
+    await makeStale();
+    expect(maybePurge(wall + 59_000, new Date(wall + 59_000))).toBeNull();
     expect(await db.rateLimitBucket.findUnique({ where: { key: stale } })).not.toBeNull();
-    await purgeExpiredBuckets();
+    expect(await maybePurge(wall + 60_000, new Date(wall + 60_000))).toBeGreaterThanOrEqual(1);
+    expect(await db.rateLimitBucket.findUnique({ where: { key: stale } })).toBeNull();
   });
 });
 

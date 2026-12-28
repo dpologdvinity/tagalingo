@@ -19,6 +19,17 @@ export function resetPurgeThrottle(): void {
   lastPurgeAt = 0;
 }
 
+/**
+ * Start a purge if this process has not purged within `PURGE_MIN_INTERVAL_MS` of `wall` (epoch ms), and
+ * return its promise; return null when the throttle says to skip. Taking the clock as an argument lets
+ * tests drive the throttle without sleeping.
+ */
+export function maybePurge(wall: number, now: Date): Promise<number> | null {
+  if (!shouldPurge(lastPurgeAt, wall, PURGE_MIN_INTERVAL_MS)) return null;
+  lastPurgeAt = wall;
+  return purgeExpiredBuckets(now);
+}
+
 type Row = { count: number; windowStart: Date };
 
 /**
@@ -45,11 +56,7 @@ export async function consume(key: string, rule: Rule, now: Date = new Date()): 
     : Math.max(1, Math.ceil((windowStart.getTime() + windowMs - now.getTime()) / 1000));
   // Every consume sweeps out stale buckets (one indexed DELETE, not awaited so a log-in never waits on it, at most once a minute per process),
   // so no cron job is needed and the privacy policy can state that counters are gone about a day after last use.
-  const wall = Date.now();
-  if (shouldPurge(lastPurgeAt, wall, PURGE_MIN_INTERVAL_MS)) {
-    lastPurgeAt = wall;
-    void purgeExpiredBuckets(now).catch((e) => console.error("rate-limit purge failed", e));
-  }
+  void maybePurge(Date.now(), now)?.catch((e) => console.error("rate-limit purge failed", e));
   return { allowed, retryAfterSeconds, next: { count, windowStart } };
 }
 
