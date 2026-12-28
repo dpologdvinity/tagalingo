@@ -550,6 +550,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "mano",
+      "affix": "mag",
+      "en": "ask an elder's blessing",
+      "forms": {
+        "infinitive": [
+          "magmano"
+        ],
+        "completed": [
+          "nagmano"
+        ],
+        "incompleted": [
+          "nagmamano"
+        ],
+        "contemplated": [
+          "magmamano"
+        ],
+        "recent": [
+          "kamamano",
+          "kakamano"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "nood",
       "affix": "mang",
       "en": "watch",
@@ -880,6 +905,31 @@
         "recent": [
           "katatala",
           "kakatala"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "talon",
+      "affix": "um",
+      "en": "jump",
+      "forms": {
+        "infinitive": [
+          "tumalon"
+        ],
+        "completed": [
+          "tumalon"
+        ],
+        "incompleted": [
+          "tumatalon"
+        ],
+        "contemplated": [
+          "tatalon"
+        ],
+        "recent": [
+          "katatalon",
+          "kakatalon"
         ]
       },
       "irregular": [],
