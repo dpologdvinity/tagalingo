@@ -95,8 +95,10 @@ export default function PrivacyPage() {
             providers, Anthropic and Google may process data in countries other than your own.
           </li>
           <li>
-            <strong>Anthropic (only if the Tala chat tutor is switched on):</strong> your chat messages and name are
-            sent to Anthropic’s Claude to write each reply. Don’t share anything private in chat.
+            <strong>Anthropic (only if the Tala chat tutor or Claude explanations are switched on):</strong> your chat
+            messages and name are sent to Anthropic’s Claude to write each reply. When you press Explain, the exercise
+            and your answer (never your name or email) are sent to write the explanation. Don’t share anything private
+            in chat.
           </li>
           <li>
             <strong>Google Cloud Text-to-Speech (only if server audio is switched on):</strong> the text to be spoken is
