@@ -55,8 +55,14 @@ model User {
   /// friends board and the feed.
   profilePrivate  Boolean   @default(false)
   createdAt       DateTime  @default(now())
+  /// When the learner finished (or skipped) the first-run onboarding; null sends them to /onboarding.
+  /// Existing learners were stamped by the migration that added it.
+  onboardedAt     DateTime?
+  /// Why they are learning (family, travel, partner, culture, work, other); copy and tips only.
+  learningReason  String?
 
   attempts           LessonAttempt[]
+  unitCrowns         UnitCrown[]
   progress           LessonProgress[]
   xpEvents           XpEvent[]
   dailyActivity      DailyActivity[]
@@ -101,6 +107,7 @@ model Unit {
   color    String
   skills   Skill[]
   attempts LessonAttempt[]
+  crowns   UnitCrown[]
 
   @@unique([courseId, order])
 }
@@ -247,6 +254,12 @@ model GenerationRun {
 enum AttemptKind {
   LESSON
   PRACTICE
+  /// The adaptive placement test: no hearts, XP or gems; finishing unlocks lessons as PLACEMENT progress.
+  PLACEMENT
+  /// A unit's end-of-unit review test (`unitId`); passing crowns the unit.
+  CHECKPOINT
+  /// The test to jump ahead to a locked unit (`unitId` is the target); passing unlocks everything before it.
+  TESTOUT
 }
 
 enum AttemptStatus {
@@ -282,6 +295,11 @@ model LessonAttempt {
   weakGrammar Boolean         @default(false)
   /// PRACTICE attempt built from the learner's weakest vocabulary words.
   weakWords   Boolean         @default(false)
+  /// PLACEMENT, CHECKPOINT and TESTOUT only, set when the test is finished: did the learner pass?
+  /// (A placement always "passes"; its result is `placedUnits`.)
+  passed      Boolean?
+  /// PLACEMENT only, set on finish: how many whole units the learner showed they know.
+  placedUnits Int?
   answers     AttemptAnswer[]
 
   @@index([userId, startedAt])
@@ -306,13 +324,33 @@ model AttemptAnswer {
 
 model LessonProgress {
   userId           String
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   lessonId         String
-  lesson           Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  firstCompletedAt DateTime @default(now())
-  timesCompleted   Int      @default(1)
+  lesson           Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  firstCompletedAt DateTime     @default(now())
+  timesCompleted   Int          @default(1)
+  /// PLAYED: the learner finished the lesson. PLACEMENT: a placement or test-out unlocked it without
+  /// playing it. Unlocks the path only: it does not count as learning (words, grammar, practice, stats).
+  source           LessonSource @default(PLAYED)
 
   @@id([userId, lessonId])
+}
+
+enum LessonSource {
+  PLAYED
+  PLACEMENT
+}
+
+/// A unit the learner has passed the checkpoint of. One row per learner and unit; the gem bonus is
+/// paid once through the ledger (`checkpoint:<unitId>`).
+model UnitCrown {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unitId    String
+  unit      Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  crownedAt DateTime @default(now())
+
+  @@id([userId, unitId])
 }
 
 model XpEvent {
@@ -439,6 +477,8 @@ enum GemReason {
   LEAGUE
   /// Purchase of a Double XP boost (negative amount).
   XP_BOOST
+  /// First pass of a unit checkpoint (positive amount).
+  CHECKPOINT
 }
 
 /// Append-only gem ledger. Rows are never updated or deleted (except by cascade with the user).
