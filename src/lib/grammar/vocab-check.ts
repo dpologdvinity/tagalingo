@@ -76,26 +76,28 @@ function endsSentence(raw: string): boolean {
  * edge punctuation. A capitalised token is a name unless it is sentence-initial: the first token,
  * one after a sentence end (not after an abbreviation like "Gng."), after an opening quote or after
  * a colon. A word may carry the -ng / -g linker (isdang, ulang) and contractions split on
- * apostrophes (ba't, sa'yo). The superlative pinaka- on a known word is known (pinakamatangkad).
+ * apostrophes (ba't, sa'yo). The superlative pinaka- on a course word is known (pinakamatangkad).
  * `taga-X` is checked as `taga` plus `X`; other hyphenated tokens (mag-aral, nag-aaral) are checked
  * whole.
  */
 export function unknownWords(sentence: string, known: ReadonlySet<string>, tables: readonly VerbTableData[]): string[] {
   const isBase = (word: string) => known.has(word) || FUNCTION_WORDS.has(word) || analyse(word, tables).length > 0;
   // The linker -ng follows a vowel and -g follows n (ulan -> ulang); the base word must be known.
-  const withLinker = (word: string) => {
-    if (isBase(word)) return true;
+  /** True when `word`, or `word` without a trailing linker, passes `base`. */
+  const withLinker = (word: string, base: (w: string) => boolean) => {
+    if (base(word)) return true;
     if (!word.endsWith("ng")) return false;
     // After a vowel the linker is -ng (isda -> isdang); after n it is -g (ulan -> ulang).
     const afterVowel = word.slice(0, -2);
-    return (/[aeiou]$/u.test(afterVowel) && isBase(afterVowel)) || isBase(word.slice(0, -1));
+    return (/[aeiou]$/u.test(afterVowel) && base(afterVowel)) || base(word.slice(0, -1));
   };
-  // pinaka- joins any description, so like taga- it is the prefix plus a known word (which may
-  // itself carry the linker: pinakamagandang).
+  // pinaka- joins a description, so like taga- it is the prefix plus a course word (which may carry
+  // the linker: pinakamagandang). Function words and verb forms don't count, so a typo like
+  // "pinakang" is still reported.
   const isKnown = (word: string) => {
-    if (withLinker(word)) return true;
+    if (withLinker(word, isBase)) return true;
     const rest = word.startsWith(SUPERLATIVE) ? word.slice(SUPERLATIVE.length).replace(/^-/u, "") : "";
-    return rest !== "" && withLinker(rest);
+    return rest !== "" && withLinker(rest, (w) => known.has(w));
   };
   const unknown: string[] = [];
   const report = (word: string) => {

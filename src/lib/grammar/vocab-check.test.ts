@@ -110,6 +110,10 @@ describe("unknownWords", () => {
     // The word after pinaka- must be known, and pinaka- alone is not a word.
     expect(unknownWords("pinakamaganda", words, tables)).toEqual(["pinakamaganda"]);
     expect(unknownWords("pinaka", words, tables)).toEqual(["pinaka"]);
+    // Only a course word can follow pinaka-: not a function word or a verb form.
+    expect(unknownWords("pinakang", words, tables)).toEqual(["pinakang"]);
+    expect(unknownWords("pinakaako", words, tables)).toEqual(["pinakaako"]);
+    expect(unknownWords("pinakakumain", words, tables)).toEqual(["pinakakumain"]);
   });
 
   it("splits contractions on apostrophes", () => {
