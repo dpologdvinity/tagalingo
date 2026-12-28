@@ -24,6 +24,7 @@ import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { loadApprovedVerbTables } from "@/lib/content/grammar-persist";
 import { safeParseExercise, type ExerciseType } from "@/lib/content/schema";
+import { knownWordCheck } from "@/lib/explain/known-words";
 import { gradeAnswer } from "@/lib/game/grading";
 import { assembleExplanation } from "@/lib/explain/assemble";
 import {
@@ -122,6 +123,7 @@ export async function explainAnswer(
   const grade = gradeAnswer(parsed, row.answer, {
     verbTables,
     patternMistakes: cards.flatMap(({ card }) => card.mistakes),
+    isWord: knownWordCheck(glossary, verbTables),
   });
   const facts = gatherFacts(parsed, row.answer, grade, { verbTables, patterns, glossary });
   const draft = assembleExplanation(facts);

@@ -1,3 +1,4 @@
+import { knownWordCheck } from "@/lib/explain/known-words";
 import { describe, expect, it } from "vitest";
 import { parseExercise } from "@/lib/content/schema";
 import { gradeAnswer, levenshtein, normalizeAnswer } from "./grading";
@@ -64,6 +65,24 @@ describe("gradeAnswer", () => {
 
   it("forgives a single typo on longer answers and flags it", () => {
     expect(gradeAnswer(typed, { text: "Maraming salamt" })).toMatchObject({ correct: true, typo: true });
+  });
+
+  it("does not forgive a different real word as a typo", () => {
+    const ex = parseExercise("type_translation", {
+      prompt: "They are eating.",
+      promptLang: "en",
+      answers: ["Kumakain sila."],
+    });
+    const isWord = knownWordCheck([{ tl: "siya" }, { tl: "sila" }, { tl: "buhay" }, { tl: "bahay" }], []);
+    expect(gradeAnswer(ex, { text: "Kumakain siya." }, { isWord })).toMatchObject({ correct: false });
+    // Without the course's words there is nothing to tell a swap from a slip.
+    expect(gradeAnswer(ex, { text: "Kumakain siya." })).toMatchObject({ correct: true, typo: true });
+    // A genuine typo, and a different real word elsewhere in the answer's accepted set, still behave.
+    expect(gradeAnswer(ex, { text: "Kumkain sila." }, { isWord })).toMatchObject({ correct: true, typo: true });
+    expect(gradeAnswer(ex, { text: "Kumakain sila" }, { isWord }).correct).toBe(true);
+    const home = parseExercise("type_translation", { prompt: "my life", promptLang: "en", answers: ["aking buhay"] });
+    expect(gradeAnswer(home, { text: "aking bahay" }, { isWord }).correct).toBe(false);
+    expect(gradeAnswer(home, { text: "aking buhai" }, { isWord })).toMatchObject({ correct: true, typo: true });
   });
 
   it("does not forgive typos on very short answers", () => {

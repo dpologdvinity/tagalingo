@@ -32,6 +32,8 @@ export type GradeContext = {
   verbTables?: readonly VerbTableData[];
   /** Course-wide common mistakes as [answer, why] pairs, used when the exercise lists none. */
   patternMistakes?: readonly [string, string][];
+  /** Known course words (see `knownWordCheck`): a typed word that is one is never forgiven as a typo. */
+  isWord?: (word: string) => boolean;
 };
 
 /** Classic edit distance (insert/delete/substitute), O(n·m) with a single row. */
@@ -231,7 +233,7 @@ function explain(ex: ParsedExercise, answer: unknown, ctx: GradeContext): string
 
 /** Grades `answer` and, when wrong, attaches an explanation. Never throws on malformed answers. */
 export function gradeAnswer(ex: ParsedExercise, answer: unknown, ctx: GradeContext = {}): GradeResult {
-  const result = gradeCore(ex, answer);
+  const result = gradeCore(ex, answer, ctx);
   // A one-character change can produce a different verb form or a known aspect spelling slip.
   if (
     result.typo &&
@@ -248,7 +250,18 @@ export function gradeAnswer(ex: ParsedExercise, answer: unknown, ctx: GradeConte
   return explanation === undefined ? result : { ...result, explanation };
 }
 
-function gradeCore(ex: ParsedExercise, answer: unknown): GradeResult {
+/**
+ * Whether `given` differs from `accepted` by a different real word (siya for sila, bahay for buhay),
+ * which is a meaning error, not a typo. Only same-length token lists are compared token by token.
+ */
+function swapsRealWord(given: string, accepted: string, isWord?: (word: string) => boolean): boolean {
+  if (!isWord) return false;
+  const g = given.split(" ");
+  const a = accepted.split(" ");
+  return g.length === a.length && g.some((token, i) => token !== a[i] && isWord(token));
+}
+
+function gradeCore(ex: ParsedExercise, answer: unknown, ctx: GradeContext = {}): GradeResult {
   switch (ex.type) {
     case "select_translation": {
       const correctAnswer = ex.payload.options[ex.payload.answerIndex];
@@ -309,7 +322,9 @@ function gradeCore(ex: ParsedExercise, answer: unknown): GradeResult {
       if (!given) return { correct: false, correctAnswer };
       const accepted = ex.payload.answers.map(normalizeAnswer);
       if (accepted.includes(given)) return { correct: true, correctAnswer };
-      const nearMiss = accepted.find((a) => a.length >= TYPO_MIN_LENGTH && levenshtein(a, given) === 1);
+      const nearMiss = accepted.find(
+        (a) => a.length >= TYPO_MIN_LENGTH && levenshtein(a, given) === 1 && !swapsRealWord(given, a, ctx.isWord),
+      );
       if (nearMiss !== undefined) {
         return { correct: true, typo: true, correctAnswer: ex.payload.answers[accepted.indexOf(nearMiss)] };
       }
