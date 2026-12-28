@@ -1,0 +1,502 @@
+{
+  "skill": "kantahan",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Videoke night",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "boses",
+            "options": [
+              "singer",
+              "favourite",
+              "voice",
+              "song"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "videoke",
+            "options": [
+              "know how",
+              "karaoke",
+              "song",
+              "voice"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "song",
+                "tl": "kanta"
+              },
+              {
+                "en": "singer",
+                "tl": "mang-aawit"
+              },
+              {
+                "en": "favourite",
+                "tl": "paborito"
+              },
+              {
+                "en": "know how",
+                "tl": "marunong"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ay can't go here. A yes/no question needs ba, with the linker before kumanta: bang.",
+              null,
+              "Ang can't go here. A yes/no question needs ba, with the linker before kumanta: bang."
+            ],
+            "options": [
+              "ay",
+              "bang",
+              "ang"
+            ],
+            "sentence": "Marunong ka ___ kumanta?",
+            "answerIndex": 1,
+            "translation": "Can you sing?"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "boses",
+              "videoke",
+              "marunong"
+            ],
+            "sentence": "Maganda ang ___ mo!",
+            "answerIndex": 0,
+            "translation": "You have a beautiful voice!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "paborito",
+              "ko",
+              "ang",
+              "kantang",
+              "ito"
+            ],
+            "prompt": "This is my favourite song.",
+            "promptLang": "en",
+            "distractors": [
+              "mo",
+              "kanta",
+              "boses"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "mang-aawit",
+            "answers": [
+              "singer",
+              "a singer",
+              "vocalist",
+              "singers"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Are you going to sing on the karaoke?",
+                "tl": "Kakanta ka ba sa videoke?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Naniniwala si Lola sa multo.",
+              "Tumulong siya nang walang kapalit.",
+              "Oo, pero hindi maganda ang boses ko!"
+            ],
+            "replyEn": "Yes, but my voice isn't great!",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "there's",
+              "karaoke",
+              "at",
+              "the",
+              "party",
+              "later"
+            ],
+            "prompt": "May videoke sa handaan mamaya.",
+            "promptLang": "tl",
+            "distractors": [
+              "school",
+              "tomorrow",
+              "no"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Ano ang paborito mong kanta?",
+            "translation": "What's your favourite song?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Marunong kumanta si Lola.",
+            "options": [
+              "Grandma is a famous singer.",
+              "Grandma knows how to sing.",
+              "Grandma doesn't like singing."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "mang-aawit",
+              "videoke",
+              "boses"
+            ],
+            "sentence": "Sikat na ___ si Regine.",
+            "answerIndex": 0,
+            "translation": "Regine is a famous singer."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "song",
+            "answers": [
+              "kanta",
+              "awit"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "OPM",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "himig",
+            "options": [
+              "lyrics",
+              "band",
+              "concert",
+              "melody"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "konsiyerto",
+            "options": [
+              "melody",
+              "lyrics",
+              "concert",
+              "band"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "Filipino pop music",
+                "tl": "OPM"
+              },
+              {
+                "en": "band",
+                "tl": "banda"
+              },
+              {
+                "en": "melody",
+                "tl": "himig"
+              },
+              {
+                "en": "lyrics",
+                "tl": "liriko"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Sikat ends in a consonant, so the linker is the separate word na.",
+              "Ang can't link a description to its noun. After sikat the linker is na."
+            ],
+            "options": [
+              "na",
+              "ng",
+              "ang"
+            ],
+            "sentence": "Sikat ___ banda ang Eraserheads.",
+            "answerIndex": 0,
+            "translation": "The Eraserheads are a famous band."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "konsiyerto",
+              "banda",
+              "liriko"
+            ],
+            "sentence": "Malungkot ang ___ ng kanta.",
+            "answerIndex": 2,
+            "translation": "The song's lyrics are sad."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "pupunta",
+              "kami",
+              "sa",
+              "konsiyerto",
+              "sa",
+              "Sabado"
+            ],
+            "prompt": "We're going to a concert on Saturday.",
+            "alternates": [
+              [
+                "sa",
+                "Sabado",
+                "pupunta",
+                "kami",
+                "sa",
+                "konsiyerto"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "pumunta",
+              "sila",
+              "ang"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "liriko",
+            "answers": [
+              "lyrics",
+              "the lyrics",
+              "words of a song"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What's your favourite band?",
+                "tl": "Ano ang paborito mong banda?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Mahaba ang misa ngayon.",
+              "Mahilig ako sa OPM, kaya Eraserheads!",
+              "Magpasalamat ka kay Tita."
+            ],
+            "replyEn": "I love OPM, so the Eraserheads!",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "this",
+              "song",
+              "has",
+              "a",
+              "beautiful",
+              "melody"
+            ],
+            "prompt": "Maganda ang himig ng kantang ito.",
+            "promptLang": "tl",
+            "distractors": [
+              "sad",
+              "band",
+              "no"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Mahilig ako sa OPM.",
+            "translation": "I love OPM."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Sikat ang banda nila.",
+            "options": [
+              "Their band is famous.",
+              "Their band is new.",
+              "Their concert is tomorrow."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "himig",
+              "liriko",
+              "konsiyerto"
+            ],
+            "sentence": "Pupunta kami sa ___ ng banda.",
+            "answerIndex": 2,
+            "translation": "We're going to the band's concert."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "band",
+            "answers": [
+              "banda"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

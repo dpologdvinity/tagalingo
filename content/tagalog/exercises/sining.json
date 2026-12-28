@@ -1,0 +1,493 @@
+{
+  "skill": "sining",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Folk dance",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "entablado",
+            "options": [
+              "stage",
+              "bamboo",
+              "native",
+              "clap"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "kawayan",
+            "options": [
+              "stage",
+              "a dance",
+              "clap",
+              "bamboo"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "a dance",
+                "tl": "sayaw"
+              },
+              {
+                "en": "tinikling",
+                "tl": "tinikling"
+              },
+              {
+                "en": "native",
+                "tl": "katutubo"
+              },
+              {
+                "en": "clap",
+                "tl": "pumalakpak"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "completed",
+            "root": "palakpak",
+            "affix": "um",
+            "answers": [
+              "pumalakpak"
+            ],
+            "mistakes": [
+              {
+                "why": "Pumapalakpak is the present (are clapping). After the dance it's done: pumalakpak.",
+                "answer": "pumapalakpak"
+              },
+              {
+                "why": "Papalakpak is the future (will clap), but the dance is over.",
+                "answer": "papalakpak"
+              }
+            ],
+            "sentence": "___ ang lahat pagkatapos ng sayaw.",
+            "translation": "Everyone clapped after the dance."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "kawayan",
+              "katutubo",
+              "entablado"
+            ],
+            "sentence": "Sumayaw sila sa ___.",
+            "answerIndex": 2,
+            "translation": "They danced on stage."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "katutubong",
+              "sayaw",
+              "ang",
+              "tinikling"
+            ],
+            "prompt": "The tinikling is a folk dance.",
+            "promptLang": "en",
+            "distractors": [
+              "katutubo",
+              "kanta",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "kawayan",
+            "answers": [
+              "bamboo"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Can you dance the tinikling?",
+                "tl": "Marunong ka bang sumayaw ng tinikling?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Malas daw magwalis sa gabi.",
+              "Medyo. Takot ako sa kawayan!",
+              "Maganda ang boses mo!"
+            ],
+            "replyEn": "A bit. I'm scared of the bamboo!",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "she",
+              "went",
+              "up",
+              "on",
+              "stage"
+            ],
+            "prompt": "Umakyat siya sa entablado.",
+            "promptLang": "tl",
+            "distractors": [
+              "down",
+              "they",
+              "school"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Sumayaw kami ng tinikling.",
+            "translation": "We danced the tinikling."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Mahirap ang sayaw na ito.",
+            "options": [
+              "This dance is difficult.",
+              "This dance is easy.",
+              "This song is difficult."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "entablado",
+              "sayaw",
+              "kawayan"
+            ],
+            "sentence": "Mahaba ang ___ sa tinikling.",
+            "answerIndex": 2,
+            "translation": "The bamboo in the tinikling is long."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "stage",
+            "answers": [
+              "entablado"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Movies and art",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "pintor",
+            "options": [
+              "scene",
+              "art",
+              "painter",
+              "actor"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "eksena",
+            "options": [
+              "art",
+              "scene",
+              "painting",
+              "skilled"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "art",
+                "tl": "sining"
+              },
+              {
+                "en": "actor",
+                "tl": "artista"
+              },
+              {
+                "en": "painting",
+                "tl": "larawan"
+              },
+              {
+                "en": "skilled",
+                "tl": "magaling"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Kaya goes before a result. A great actor is the reason, so it takes kasi.",
+              "Pero means but, and a great actor doesn't go against liking the movie.",
+              null
+            ],
+            "options": [
+              "kaya",
+              "pero",
+              "kasi"
+            ],
+            "sentence": "Gusto ko ang pelikula ___ magaling ang artista.",
+            "answerIndex": 2,
+            "translation": "I like the movie because the actor is great."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "artista",
+              "larawan",
+              "eksena"
+            ],
+            "sentence": "Maganda ang ___ ng pintor.",
+            "answerIndex": 1,
+            "translation": "The painter's painting is beautiful."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "hindi",
+              "ko",
+              "gusto",
+              "ang",
+              "pelikula",
+              "kasi",
+              "mahaba"
+            ],
+            "prompt": "I don't like the movie because it's long.",
+            "promptLang": "en",
+            "distractors": [
+              "kaya",
+              "ako",
+              "maikli"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "artista",
+            "answers": [
+              "actor",
+              "actress",
+              "celebrity",
+              "movie star",
+              "star"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Why do you like the movie?",
+                "tl": "Bakit gusto mo ang pelikula?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Kasi magaling ang artista.",
+              "Sumunod kami sa gabay.",
+              "Pupunta kami sa konsiyerto sa Sabado."
+            ],
+            "replyEn": "Because the actor is great.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "she",
+              "sings",
+              "well"
+            ],
+            "prompt": "Magaling siyang kumanta.",
+            "promptLang": "tl",
+            "distractors": [
+              "badly",
+              "dances",
+              "they"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Mahilig siya sa sining.",
+            "translation": "She loves art."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Nakakatawa ang eksenang iyon.",
+            "options": [
+              "That scene is sad.",
+              "That painting is funny.",
+              "That scene is funny."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "magaling",
+              "sining",
+              "eksena"
+            ],
+            "sentence": "Pintor ang tatay niya, kaya mahilig siya sa ___.",
+            "answerIndex": 1,
+            "translation": "Her dad is a painter, so she loves art."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "painter",
+            "answers": [
+              "pintor"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

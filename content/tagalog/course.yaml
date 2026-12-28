@@ -7589,6 +7589,254 @@ units:
           - { root: salamat, en: thank, affixes: [magpa] }
           - { root: bawi, en: make up for, affixes: [um] }
 
+  - slug: sining-at-musika
+    title: Sining at Musika
+    subtitle: Sing at a videoke night, watch a folk dance and say what you like and why.
+    color: "#1F6F8B"
+    skills:
+      - slug: kantahan
+        title: Kantahan
+        emoji: "🎤"
+        description: Videoke nights and Filipino music
+        lessons:
+          - title: Videoke night
+            words: [kanta, videoke, boses, mang-aawit, paborito, marunong]
+            uses: [ba-questions]
+          - title: OPM
+            words: [OPM, banda, konsiyerto, himig, liriko]
+            uses: [linkers]
+        words:
+          - {
+              tl: kanta,
+              en: song,
+              accept: [songs],
+              pos: noun,
+              note: "Kumanta (Unit 11) is to sing; kanta is the song itself. Awit is a more formal word.",
+              ex: ["Ano ang paborito mong kanta?", "What's your favourite song?"],
+              exAccept: ["What's your favorite song?", "What is your favourite song?"],
+            }
+          - {
+              tl: videoke,
+              en: karaoke,
+              accept: [karaoke machine],
+              pos: noun,
+              note: "The home karaoke machine at almost every party; it gives a score after each song.",
+              ex: ["May videoke sa handaan mamaya.", "There's karaoke at the party later."],
+              pic: "🎤",
+            }
+          - {
+              tl: boses,
+              en: voice,
+              accept: [voices],
+              pos: noun,
+              ex: ["Maganda ang boses mo!", "You have a beautiful voice!"],
+              exAccept: ["Your voice is beautiful!"],
+            }
+          - {
+              tl: mang-aawit,
+              en: singer,
+              accept: [singers, vocalist],
+              pos: noun,
+              note: "From awit (song). People often just say singer.",
+              ex: ["Sikat na mang-aawit si Regine.", "Regine is a famous singer."],
+            }
+          - {
+              tl: paborito,
+              en: favourite,
+              accept: [favorite],
+              pos: adjective,
+              ex: ["Paborito ko ang kantang ito.", "This is my favourite song."],
+              exAccept: ["This is my favorite song.", "This song is my favourite."],
+            }
+          - {
+              tl: marunong,
+              en: know how,
+              accept: [knows how, can, is able to],
+              pos: adjective,
+              note: "The verb after it takes the linker: Marunong akong lumangoy (I know how to swim).",
+              ex: ["Marunong ka bang kumanta?", "Can you sing?"],
+              exAccept: ["Do you know how to sing?"],
+            }
+          - {
+              tl: OPM,
+              en: Filipino pop music,
+              accept: [OPM, Original Pilipino Music, Filipino music],
+              pos: noun,
+              note: "Original Pilipino Music: Filipino pop, from the 1970s Manila Sound to today's bands.",
+              ex: ["Mahilig ako sa OPM.", "I love OPM."],
+              exAccept: ["I love Filipino pop music.", "I'm into OPM."],
+            }
+          - { tl: banda, en: band, accept: [bands], pos: noun, ex: ["Sikat ang banda nila.", "Their band is famous."] }
+          - {
+              tl: konsiyerto,
+              en: concert,
+              accept: [concerts],
+              pos: noun,
+              note: "Also spelled konsyerto; many people just say concert.",
+              ex: ["Pupunta kami sa konsiyerto sa Sabado.", "We're going to a concert on Saturday."],
+              exAccept: ["We'll go to a concert on Saturday."],
+            }
+          - {
+              tl: himig,
+              en: melody,
+              accept: [tune],
+              pos: noun,
+              ex: ["Maganda ang himig ng kantang ito.", "This song has a beautiful melody."],
+              exAccept: ["The melody of this song is beautiful."],
+            }
+          - {
+              tl: liriko,
+              en: lyrics,
+              accept: [words of a song],
+              pos: noun,
+              note: "Many people say lyrics. The older Tagalog word is titik.",
+              ex: ["Malungkot ang liriko ng kanta.", "The song's lyrics are sad."],
+              exAccept: ["The lyrics of the song are sad."],
+            }
+        tips:
+          - "Videoke (home karaoke) is at nearly every party, and the machine scores each song. Singing loudly, well or badly, is part of the fun."
+          - "OPM (Original Pilipino Music) covers Filipino pop from the 1970s Manila Sound to today's bands. The old love songs, kundiman, are still sung at family gatherings."
+          - "Marunong ka bang…? asks if someone knows how: Marunong ka bang kumanta? The verb after it takes the linker."
+          - "Paborito ko ang… (My favourite is…) and Gusto ko ang … kasi … (I like … because …) give your tastes and your reasons."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Kakanta ka ba sa videoke?", "Are you going to sing on the karaoke?"]
+              - [B, "Oo, pero hindi maganda ang boses ko!", "Yes, but my voice isn't great!"]
+            wrong: [Naniniwala si Lola sa multo., Tumulong siya nang walang kapalit.]
+          - lesson: 2
+            lines:
+              - [A, "Ano ang paborito mong banda?", "What's your favourite band?"]
+              - [B, "Mahilig ako sa OPM, kaya Eraserheads!", "I love OPM, so the Eraserheads!"]
+            wrong: [Magpasalamat ka kay Tita., Mahaba ang misa ngayon.]
+
+      - slug: sining
+        title: Sining
+        emoji: "🎨"
+        description: Folk dance, movies and art, with likes and reasons
+        lessons:
+          - title: Folk dance
+            words: [sayaw, tinikling, kawayan, katutubo, entablado, pumalakpak]
+            uses: [um-aspect]
+          - title: Movies and art
+            words: [sining, artista, pintor, larawan, magaling, eksena]
+            uses: [kasi-kaya]
+        words:
+          - {
+              tl: sayaw,
+              en: a dance,
+              accept: [dance, dancing],
+              pos: noun,
+              note: "Sumayaw (Unit 11) is to dance; sayaw is the dance itself.",
+              ex: ["Mahirap ang sayaw na ito.", "This dance is difficult."],
+              exAccept: ["This dance is hard."],
+            }
+          - {
+              tl: tinikling,
+              en: tinikling,
+              accept: [bamboo dance, tinikling dance],
+              pos: noun,
+              note: "Dancers hop between two bamboo poles that are clapped together, copying the tikling bird stepping through rice fields.",
+              ex: ["Sumayaw kami ng tinikling sa paaralan.", "We danced the tinikling at school."],
+            }
+          - {
+              tl: kawayan,
+              en: bamboo,
+              pos: noun,
+              ex: ["Mahaba ang kawayan.", "The bamboo is long."],
+              exAccept: ["The bamboo pole is long."],
+              pic: "🎋",
+            }
+          - {
+              tl: katutubo,
+              en: native,
+              accept: [indigenous, traditional, folk],
+              pos: adjective,
+              note: "Katutubong sayaw is a folk dance; katutubo also means the indigenous peoples.",
+              ex: ["Katutubong sayaw ang tinikling.", "The tinikling is a folk dance."],
+            }
+          - {
+              tl: entablado,
+              en: stage,
+              pos: noun,
+              ex: ["Umakyat siya sa entablado.", "She went up on stage."],
+              exAccept: ["He went up on stage.", "She climbed onto the stage."],
+            }
+          - {
+              tl: pumalakpak,
+              en: clap,
+              accept: [clapped, applaud, applauded],
+              pos: verb,
+              ex: ["Pumalakpak kami nang malakas.", "We clapped loudly."],
+            }
+          - {
+              tl: sining,
+              en: art,
+              accept: [the arts, arts],
+              pos: noun,
+              ex: ["Mahilig siya sa sining.", "She loves art."],
+              exAccept: ["He loves art.", "She's into art."],
+            }
+          - {
+              tl: artista,
+              en: actor,
+              accept: [actress, celebrity, star, movie star],
+              pos: noun,
+              note: "Any screen star. An artist who paints is a pintor.",
+              ex: ["Sikat na artista ang pinsan niya.", "His cousin is a famous actor."],
+              exAccept: ["Her cousin is a famous actress.", "Her cousin is a famous actor."],
+            }
+          - {
+              tl: pintor,
+              en: painter,
+              accept: [artist],
+              pos: noun,
+              ex: ["Pintor ang tatay niya.", "Her dad is a painter."],
+              exAccept: ["His dad is a painter.", "His father is a painter."],
+            }
+          - {
+              tl: larawan,
+              en: painting,
+              accept: [picture, drawing, image, portrait],
+              pos: noun,
+              note: "A painting or a picture; a photo is usually litrato (Unit 14).",
+              ex: ["Maganda ang larawan sa museo.", "The painting in the museum is beautiful."],
+            }
+          - {
+              tl: magaling,
+              en: skilled,
+              accept: [good at, talented, great, excellent],
+              pos: adjective,
+              note: "Magaling ka! is warm praise: you're good! Magaling sa is good at: magaling sa sayaw.",
+              ex: ["Magaling siyang kumanta.", "She sings well."],
+              exAccept: ["He sings well.", "She's a good singer."],
+            }
+          - {
+              tl: eksena,
+              en: scene,
+              accept: [scenes],
+              pos: noun,
+              ex: ["Nakakatawa ang eksenang iyon.", "That scene is funny."],
+            }
+        tips:
+          - "Tinikling is a folk dance in which dancers hop between bamboo poles clapped together, copying the tikling bird."
+          - "Artista means a screen actor or celebrity. A painter is pintor."
+          - "Give a reason with kasi or dahil: Gusto ko ang pelikula kasi magaling ang artista. Hindi ko gusto ang pelikula kasi mahaba."
+          - "Magaling ka! (You're good!) is warm praise for a singer, a dancer or a painter."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Marunong ka bang sumayaw ng tinikling?", "Can you dance the tinikling?"]
+              - [B, "Medyo. Takot ako sa kawayan!", "A bit. I'm scared of the bamboo!"]
+            wrong: [Maganda ang boses mo!, Malas daw magwalis sa gabi.]
+          - lesson: 2
+            lines:
+              - [A, "Bakit gusto mo ang pelikula?", "Why do you like the movie?"]
+              - [B, "Kasi magaling ang artista.", "Because the actor is great."]
+            wrong: [Sumunod kami sa gabay., Pupunta kami sa konsiyerto sa Sabado.]
+        verbs:
+          - { root: palakpak, en: clap, affixes: [um] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read
