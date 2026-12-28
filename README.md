@@ -85,8 +85,8 @@ have a short card, and 18 verb tables list each verb's forms by aspect.
   nothing, and practice pays only through quests and milestones.
 - **Daily quests:** three a day (easy, medium, hard) such as "Earn 30 XP" or "Get 3 grammar drills
   right", worth 5, 10 and 15 gems when you claim them. Unclaimed quests expire at local midnight.
-- **Shop** (`/shop`): a **streak freeze** (75 gems, hold at most 2) covers a missed day, and a
-  **heart refill** (30 gems) fills your hearts. A freeze is only used when it can save the whole
+- **Shop** (`/shop`): a **streak freeze** (75 gems, hold at most 2) covers a missed day, a
+  **heart refill** (30 gems) fills your hearts, and **Double XP** (100 gems, 15 minutes, see below). A freeze is only used when it can save the whole
   streak, so it never burns for nothing, and the Learn page says what happened.
 - **Fair by construction:** every gem is a row in an append-only ledger and the balance is
   checked against it, so gems can't be duplicated by double clicks or two tabs. The numbers are
@@ -118,6 +118,17 @@ buttons and a "Report profile" link. **Friends** is a third tab on the league pa
 people you follow by this week's XP. Profiles are visible to signed-in learners; **Private profile** in
 your settings shows only your name and username and leaves you out of search, lists, friends leagues
 and feeds. Names and usernames pass a small abuse list (`src/lib/social/blocklist-data.ts`).
+### Double XP and speed rounds
+
+- **Double XP:** buy it in the shop, or claim all three daily quests in a day for a free 15 minutes.
+  While it runs, the XP of lessons, practice and speed rounds counts twice (the bonus is its own
+  `boost` row in the XP ledger, and counts toward the daily goal, the league and XP quests). A
+  "2× XP" chip with a countdown shows in the header. One boost at a time: buying again while it runs
+  is refused; the free one extends a running boost.
+- **Speed round** (`/practice/challenge`, a card on Learn): match as many words you have learned as
+  you can in 60 seconds. The server keeps the clock and caps the score at what a human can tap, so
+  XP (1 per 2 pairs, at most 10 a round, for the first 5 rounds a day) and your personal best can't
+  be forged. Speedster and Overdrive are the matching achievements.
 
 ### Spaced review
 
@@ -189,6 +200,7 @@ override, create `.env` (it's git-ignored) with any of:
 | `GOOGLE_TTS_API_KEY`   | no                     | unset (browser voices)                                      | Server-side Tagalog audio via Google Cloud TTS                                           |
 | `CHAT_TUTOR`           | no                     | `claude` if a key is set, else `stub`                       | Force the Chat with Tala tutor                                                           |
 | `HEART_REFILL_MINUTES` | no                     | `30`                                                        | Minutes per heart                                                                        |
+| `CHALLENGE_SECONDS`    | no                     | `60`                                                        | Length of a speed round, 5 to 300 (CI uses 10 so the end-to-end specs stay quick)        |
 | `APP_VERSION`          | no                     | package version                                             | Build id returned by `/api/health` (falls back to `VERCEL_GIT_COMMIT_SHA`)               |
 | `DEMO_CAN_REVIEW`      | no                     | demo is a reviewer outside production                       | Set `true` to let the public demo account use the Studio in production (not recommended) |
 

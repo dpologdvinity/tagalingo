@@ -428,3 +428,20 @@ usernames. The demo follows four league rivals and has one follower.
 
 **Data model changes:** `User.username`, `User.profilePrivate`, `Follow`, `ProfileReport` (migration
 `20261229100000_friends`, including the username backfill and two CHECK constraints).
+## Double XP and speed rounds (done)
+
+**Request:** a Double XP boost and a 60-second timed word-match challenge. The owner delegated the
+design.
+
+**Decisions:** the boost costs 100 gems for 15 minutes (`BOOST` in `src/lib/game/boost.ts`); claiming
+all three daily quests gives a free 15 minutes once a day. The doubled part is a separate `XpEvent`
+(reason `boost`), counted by the daily goal, the weekly league and XP quests, as Duolingo does. Buying
+while a boost runs is refused ("Your boost is already running"); the free grant extends it. A speed
+round is 60 seconds (`CHALLENGE_SECONDS`), pays 1 XP per 2 pairs, at most 10 XP a round and for the
+first 5 rounds each local day, and the score is capped at one pair per 400 ms. Overdrive counts boosts
+started (1, 5, 20) and Speedster the best round (10, 20, 30 pairs). Schema: `User.xpBoostUntil`,
+`XpBoostGrant`, `ChallengeRound`, `GemReason.XP_BOOST` (migration `20261229120000_xp_boost_challenge`).
+
+**Left out:** a "finish a speed round" daily quest (quest metrics are derived from existing rows),
+number-key shortcuts on the board (the tiles are buttons: Tab, Enter and Space work), and a stackable
+or purchasable-in-bulk boost.
