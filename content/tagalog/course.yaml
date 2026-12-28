@@ -3692,8 +3692,8 @@ units:
               accept: [homecoming gift, souvenir, treat from a trip, present from a trip, gift],
               pos: noun,
               note: "A treat or gift you bring home from a trip, or bring when you visit.",
-              ex: ["May pasalubong ako sa iyo.", "I brought you a gift."],
-              exAccept: ["I have a gift for you.", "I brought something for you.", "I've brought you something."],
+              ex: ["May pasalubong ako sa iyo.", "I have a gift for you."],
+              exAccept: ["I have a present for you.", "I've got a gift for you.", "I have something for you."],
             }
         tips:
           - "Pagmamano: take an elder's right hand, bow and touch the back of it to your forehead, saying Mano po. The elder answers God bless or Kaawaan ka ng Diyos (God bless you)."
