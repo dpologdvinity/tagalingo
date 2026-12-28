@@ -1,0 +1,538 @@
+{
+  "skill": "cellphone",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Texts and calls",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "numero",
+            "options": [
+              "text",
+              "answered",
+              "number",
+              "may I borrow"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "mag-text",
+            "options": [
+              "mobile phone",
+              "charge",
+              "text",
+              "outlet"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "mobile phone",
+                "tl": "cellphone"
+              },
+              {
+                "en": "number",
+                "tl": "numero"
+              },
+              {
+                "en": "text",
+                "tl": "mag-text"
+              },
+              {
+                "en": "answered",
+                "tl": "sumagot"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Tumawag is the past (called), but mamaya means later today.",
+              "Tumatawag is the present (is calling). Later needs the future: tatawag."
+            ],
+            "options": [
+              "Tatawag",
+              "Tumawag",
+              "Tumatawag"
+            ],
+            "sentence": "___ ako sa iyo mamaya.",
+            "answerIndex": 0,
+            "translation": "I'll call you later."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Mag-text",
+              "Cellphone",
+              "Numero"
+            ],
+            "sentence": "___ ka mamaya.",
+            "answerIndex": 0,
+            "translation": "Text me later."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "tumawag",
+              "si",
+              "Nanay",
+              "kahapon"
+            ],
+            "prompt": "Mom called yesterday.",
+            "alternates": [
+              [
+                "kahapon",
+                "tumawag",
+                "si",
+                "Nanay"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "nasaan",
+              "ka",
+              "cellphone"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sumagot",
+            "answers": [
+              "answered",
+              "answer",
+              "replied",
+              "reply",
+              "picked up",
+              "pick up"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "I called you yesterday. Why didn't you answer?",
+                "tl": "Tumawag ako sa iyo kahapon. Bakit hindi ka sumagot?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Maligayang Pasko po!",
+              "Pasensya na, nasa pulong ako.",
+              "Masarap ang lechon."
+            ],
+            "replyEn": "Sorry, I was in a meeting.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "where's",
+              "my",
+              "phone"
+            ],
+            "prompt": "Nasaan ang cellphone ko?",
+            "alternates": [
+              [
+                "where",
+                "is",
+                "my",
+                "phone"
+              ],
+              [
+                "where's",
+                "my",
+                "cellphone"
+              ],
+              [
+                "where's",
+                "my",
+                "mobile"
+              ],
+              [
+                "where",
+                "is",
+                "my",
+                "cellphone"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "what's",
+              "your",
+              "number"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Ano ang numero mo?",
+            "translation": "What's your number?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Hindi siya sumagot.",
+            "options": [
+              "Charge your phone.",
+              "He didn't answer.",
+              "My battery is low."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "load",
+              "mag-text",
+              "tumawag"
+            ],
+            "sentence": "Wala na akong ___.",
+            "answerIndex": 0,
+            "translation": "I'm out of credit."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "text",
+            "answers": [
+              "mag-text",
+              "magtext"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "A flat battery",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "baterya",
+            "options": [
+              "text",
+              "mobile phone",
+              "battery",
+              "prepaid credit"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "saksakan",
+            "options": [
+              "outlet",
+              "charger",
+              "battery",
+              "number"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "low on battery",
+                "tl": "lowbat"
+              },
+              {
+                "en": "battery",
+                "tl": "baterya"
+              },
+              {
+                "en": "may I borrow",
+                "tl": "pahiram"
+              },
+              {
+                "en": "charge",
+                "tl": "i-charge"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ka goes with -um- and mag- commands, like Mag-text ka. An i- verb like i-charge takes mo.",
+              null,
+              "Ako means “I”, but a command speaks to “you”."
+            ],
+            "options": [
+              "ka",
+              "mo",
+              "ako"
+            ],
+            "sentence": "I-charge ___ ang baterya.",
+            "answerIndex": 1,
+            "translation": "Charge the battery."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "charger",
+              "lowbat",
+              "tumawag"
+            ],
+            "sentence": "May ___ ka ba?",
+            "answerIndex": 0,
+            "translation": "Do you have a charger?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "i-charge",
+              "mo",
+              "ang",
+              "cellphone",
+              "mo"
+            ],
+            "prompt": "Charge your phone.",
+            "promptLang": "en",
+            "distractors": [
+              "saan",
+              "may",
+              "saksakan"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "pahiram",
+            "answers": [
+              "may I borrow",
+              "can I borrow",
+              "let me borrow",
+              "lend me"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "My battery is low. Do you have a charger?",
+                "tl": "Lowbat na ako. May charger ka ba?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Nasa pila pa kami.",
+              "Oo, ito. May saksakan doon.",
+              "Tumalon ka sa hatinggabi!"
+            ],
+            "replyEn": "Yes, here. There's an outlet over there.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "my",
+              "battery",
+              "is",
+              "low"
+            ],
+            "prompt": "Lowbat na ako.",
+            "alternates": [
+              [
+                "my",
+                "phone",
+                "is",
+                "low",
+                "on",
+                "battery"
+              ],
+              [
+                "I'm",
+                "low",
+                "on",
+                "battery"
+              ],
+              [
+                "my",
+                "phone",
+                "is",
+                "almost",
+                "dead"
+              ],
+              [
+                "I'm",
+                "almost",
+                "out",
+                "of",
+                "battery"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "text",
+              "me",
+              "later"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Sira ang baterya ng cellphone ko.",
+            "translation": "My phone's battery is broken."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Pahiram ng charger mo.",
+            "options": [
+              "Can I borrow your charger?",
+              "What's your number?",
+              "Where's an outlet around here?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "battery",
+            "answers": [
+              "baterya"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

@@ -189,6 +189,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "bura",
+      "affix": "in",
+      "en": "delete",
+      "forms": {
+        "infinitive": [
+          "burahin"
+        ],
+        "completed": [
+          "binura"
+        ],
+        "incompleted": [
+          "binubura"
+        ],
+        "contemplated": [
+          "buburahin"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "dala",
       "affix": "mag",
       "en": "bring",
@@ -235,6 +256,31 @@
         "recent": [
           "kararating",
           "kakarating"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "gana",
+      "affix": "um",
+      "en": "work",
+      "forms": {
+        "infinitive": [
+          "gumana"
+        ],
+        "completed": [
+          "gumana"
+        ],
+        "incompleted": [
+          "gumagana"
+        ],
+        "contemplated": [
+          "gagana"
+        ],
+        "recent": [
+          "kagagana",
+          "kakagana"
         ]
       },
       "irregular": [],
@@ -444,6 +490,27 @@
         "recent": [
           "kakikita",
           "kakakita"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "kuha",
+      "affix": "an",
+      "en": "take a photo of",
+      "forms": {
+        "infinitive": [
+          "kuhanan"
+        ],
+        "completed": [
+          "kinuhanan"
+        ],
+        "incompleted": [
+          "kinukuhanan"
+        ],
+        "contemplated": [
+          "kukuhanan"
         ]
       },
       "irregular": [],
@@ -739,6 +806,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "sagot",
+      "affix": "um",
+      "en": "answer",
+      "forms": {
+        "infinitive": [
+          "sumagot"
+        ],
+        "completed": [
+          "sumagot"
+        ],
+        "incompleted": [
+          "sumasagot"
+        ],
+        "contemplated": [
+          "sasagot"
+        ],
+        "recent": [
+          "kasasagot",
+          "kakasagot"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "sakay",
       "affix": "um",
       "en": "ride",
@@ -961,6 +1053,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "tawag",
+      "affix": "um",
+      "en": "call",
+      "forms": {
+        "infinitive": [
+          "tumawag"
+        ],
+        "completed": [
+          "tumawag"
+        ],
+        "incompleted": [
+          "tumatawag"
+        ],
+        "contemplated": [
+          "tatawag"
+        ],
+        "recent": [
+          "katatawag",
+          "kakatawag"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "tingin",
       "affix": "magpa",
       "en": "see a doctor",
@@ -976,6 +1093,27 @@
         ],
         "contemplated": [
           "magpapatingin"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "tingin",
+      "affix": "an",
+      "en": "look at",
+      "forms": {
+        "infinitive": [
+          "tingnan"
+        ],
+        "completed": [
+          "tiningnan"
+        ],
+        "incompleted": [
+          "tinitingnan"
+        ],
+        "contemplated": [
+          "titingnan"
         ]
       },
       "irregular": [],

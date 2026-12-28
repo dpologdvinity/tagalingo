@@ -3714,6 +3714,313 @@ units:
         verbs:
           - { root: mano, en: ask an elder's blessing, affixes: [mag] }
 
+  - slug: teknolohiya
+    title: Teknolohiya
+    subtitle: Text, call, get online and keep your phone charged.
+    color: "#4A4FB0"
+    skills:
+      - slug: cellphone
+        title: Ang Cellphone
+        emoji: "💬"
+        description: Texts, calls and a flat battery
+        lessons:
+          - title: Texts and calls
+            words: [cellphone, numero, mag-text, tumawag, sumagot, load]
+            uses: [um-aspect]
+          - title: A flat battery
+            words: [lowbat, baterya, charger, i-charge, pahiram, saksakan]
+            uses: [commands-mo-paki]
+        words:
+          - {
+              tl: cellphone,
+              en: mobile phone,
+              accept: [cellphone, cell phone, phone, mobile, cellular phone],
+              pos: noun,
+              note: "Also cp or just phone. Telepono is any telephone.",
+              ex: ["Nasaan ang cellphone ko?", "Where's my phone?"],
+              exAccept: ["Where is my phone?", "Where's my cellphone?", "Where's my mobile?", "Where is my cellphone?"],
+              pic: 📱,
+            }
+          - {
+              tl: numero,
+              en: number,
+              accept: [phone number],
+              pos: noun,
+              ex: ["Ano ang numero mo?", "What's your number?"],
+              exAccept: ["What is your number?", "What's your phone number?", "What is your phone number?"],
+            }
+          - {
+              tl: mag-text,
+              en: text,
+              accept: [send a text, texted, text message],
+              pos: verb,
+              note: "An English verb with the Tagalog mag- prefix: nag-text (texted), magte-text (will text).",
+              ex: ["Mag-text ka mamaya.", "Text me later."],
+              exAccept: ["Send me a text later.", "Text me later on."],
+            }
+          - {
+              tl: tumawag,
+              en: call,
+              accept: [called, phone, phoned, rang, make a call],
+              pos: verb,
+              ex: ["Tumawag si Nanay kahapon.", "Mom called yesterday."],
+              exAccept: ["Mom phoned yesterday.", "Mum called yesterday.", "Mom rang yesterday."],
+            }
+          - {
+              tl: sumagot,
+              en: answered,
+              accept: [answer, replied, reply, picked up, pick up],
+              pos: verb,
+              note: "Hindi siya sumasagot: he or she isn't answering.",
+              ex: ["Hindi siya sumagot.", "He didn't answer."],
+              exAccept: ["She didn't answer.", "He didn't pick up.", "She didn't pick up.", "They didn't answer."],
+            }
+          - {
+              tl: load,
+              en: prepaid credit,
+              accept: [load, phone credit, credit, prepaid load, top-up],
+              pos: noun,
+              note: "Credit for calls, texts and data, sold in small amounts at any corner store: Pa-load po (A top-up, please).",
+              ex: ["Wala na akong load.", "I'm out of credit."],
+              exAccept: ["I have no more load.", "I've run out of load.", "I have no credit left.", "I'm out of load."],
+            }
+          - {
+              tl: lowbat,
+              en: low on battery,
+              accept: [low battery, low batt, almost dead, nearly dead],
+              pos: adjective,
+              note: "From low battery. Lowbat na ako means my phone is about to die.",
+              ex: ["Lowbat na ako.", "My battery is low."],
+              exAccept:
+                [
+                  "My phone is low on battery.",
+                  "I'm low on battery.",
+                  "My phone is almost dead.",
+                  "I'm almost out of battery.",
+                ],
+            }
+          - {
+              tl: baterya,
+              en: battery,
+              pos: noun,
+              ex: ["Sira ang baterya ng cellphone ko.", "My phone's battery is broken."],
+              exAccept:
+                [
+                  "The battery of my phone is broken.",
+                  "My cellphone's battery is broken.",
+                  "My phone battery is broken.",
+                ],
+              pic: 🔋,
+            }
+          - {
+              tl: charger,
+              en: charger,
+              accept: [phone charger],
+              pos: noun,
+              ex: ["May charger ka ba?", "Do you have a charger?"],
+              exAccept: ["Have you got a charger?", "Do you have a phone charger?"],
+              pic: 🔌,
+            }
+          - {
+              tl: i-charge,
+              en: charge,
+              accept: [charge it, recharge],
+              pos: verb,
+              note: "An English verb with the Tagalog i- prefix and a hyphen. Like isara, it takes mo in a command.",
+              ex: ["I-charge mo ang cellphone mo.", "Charge your phone."],
+              exAccept: ["Charge your cellphone.", "Go charge your phone."],
+            }
+          - {
+              tl: pahiram,
+              en: may I borrow,
+              accept: [can I borrow, let me borrow, lend me],
+              pos: phrase,
+              note: "Like pahingi (may I have), pahiram asks to borrow: Pahiram ng charger.",
+              ex: ["Pahiram ng charger mo.", "Can I borrow your charger?"],
+              exAccept:
+                [
+                  "May I borrow your charger?",
+                  "Lend me your charger.",
+                  "Could I borrow your charger?",
+                  "Let me borrow your charger.",
+                ],
+            }
+          - {
+              tl: saksakan,
+              en: outlet,
+              accept: [socket, power outlet, plug, power point, wall socket],
+              pos: noun,
+              note: "From saksak (plug in).",
+              ex: ["Saan may saksakan dito?", "Where's an outlet around here?"],
+              exAccept:
+                [
+                  "Is there an outlet around here?",
+                  "Where is there an outlet here?",
+                  "Where's a socket around here?",
+                  "Is there a socket here?",
+                ],
+            }
+        tips:
+          - "Taglish verbs put a Tagalog affix on an English word, with a hyphen: mag-text (text), nag-text (texted), magte-text (will text), i-charge (charge it)."
+          - "Most phones run on prepaid load, sold in small amounts at any sari-sari store: Pa-load po (A top-up, please)."
+          - "Lowbat (from low battery) is the everyday word for a dying phone: Lowbat na ako."
+          - "Pahiram (may I borrow) works like pahingi (may I have): Pahiram ng charger mo."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [
+                  A,
+                  "Tumawag ako sa iyo kahapon. Bakit hindi ka sumagot?",
+                  "I called you yesterday. Why didn't you answer?",
+                ]
+              - [B, "Pasensya na, nasa pulong ako.", "Sorry, I was in a meeting."]
+            wrong: [Maligayang Pasko po!, Masarap ang lechon.]
+          - lesson: 2
+            lines:
+              - [A, "Lowbat na ako. May charger ka ba?", "My battery is low. Do you have a charger?"]
+              - [B, "Oo, ito. May saksakan doon.", "Yes, here. There's an outlet over there."]
+            wrong: [Tumalon ka sa hatinggabi!, Nasa pila pa kami.]
+        verbs:
+          - { root: tawag, en: call, affixes: [um] }
+          - { root: sagot, en: answer, affixes: [um] }
+
+      - slug: sa-internet
+        title: Sa Internet
+        emoji: "🌐"
+        description: Wi-Fi, photos and posting online
+        lessons:
+          - title: Is the Wi-Fi working?
+            words: [internet, Wi-Fi, password, mabagal, mabilis, gumagana]
+            uses: [predicate-first]
+          - title: Photos and posts
+            words: [litrato, kuhanan, tingnan, pangit, mag-post, burahin]
+            uses: [commands-mo-paki]
+        words:
+          - {
+              tl: internet,
+              en: internet,
+              accept: [the internet, net],
+              pos: noun,
+              ex: ["Walang internet sa bahay ni Lola.", "There's no internet at Grandma's house."],
+              exAccept: ["Grandma's house has no internet.", "There is no internet at Grandma's house."],
+            }
+          - {
+              tl: Wi-Fi,
+              en: Wi-Fi,
+              accept: [wifi, wi-fi, WiFi],
+              pos: noun,
+              ex: ["May Wi-Fi ba dito?", "Is there Wi-Fi here?"],
+              exAccept: ["Do you have Wi-Fi here?", "Is there wifi here?", "Do you have wifi here?"],
+            }
+          - {
+              tl: password,
+              en: password,
+              pos: noun,
+              ex: ["Ano ang password ng Wi-Fi?", "What's the Wi-Fi password?"],
+              exAccept: ["What is the Wi-Fi password?", "What's the password for the Wi-Fi?"],
+            }
+          - {
+              tl: mabagal,
+              en: slow,
+              pos: adjective,
+              ex: ["Mabagal ang internet dito.", "The internet is slow here."],
+              exAccept: ["The internet here is slow."],
+            }
+          - {
+              tl: mabilis,
+              en: fast,
+              accept: [quick, quickly],
+              pos: adjective,
+              ex: ["Mabilis ang Wi-Fi sa opisina.", "The Wi-Fi at the office is fast."],
+              exAccept: ["The Wi-Fi in the office is fast.", "The office Wi-Fi is fast."],
+            }
+          - {
+              tl: gumagana,
+              en: working,
+              accept: [works, is working, functioning],
+              pos: verb,
+              note: "From gana (work, function): Hindi gumagana (It's not working).",
+              ex: ["Hindi gumagana ang Wi-Fi.", "The Wi-Fi isn't working."],
+              exAccept: ["The Wi-Fi is not working.", "The Wi-Fi doesn't work."],
+            }
+          - {
+              tl: litrato,
+              en: photo,
+              accept: [picture, photograph, photos, pictures],
+              pos: noun,
+              note: "Larawan means the same; many people just say picture.",
+              ex: ["Maganda ang litrato mo.", "Your photo is beautiful."],
+              exAccept:
+                ["Your picture is beautiful.", "Your photo is lovely.", "Your picture is nice.", "Your photo is nice."],
+              pic: 📷,
+            }
+          - {
+              tl: kuhanan,
+              en: take a photo of,
+              accept: [take a picture of, photograph, take a photo, take a picture],
+              pos: verb,
+              note: "Also kunan. From kuha (take): Kuhanan mo kami ng litrato.",
+              ex: ["Kuhanan mo kami ng litrato.", "Take a picture of us."],
+              exAccept: ["Take our picture.", "Take a photo of us.", "Take our photo."],
+            }
+          - {
+              tl: tingnan,
+              en: look at,
+              accept: [look, see, check, have a look at],
+              pos: verb,
+              note: "From tingin (look). Tingnan mo! means Look!",
+              ex: ["Tingnan mo ang litrato.", "Look at the photo."],
+              exAccept: ["Look at the picture.", "Check out the photo.", "Have a look at the photo."],
+            }
+          - {
+              tl: pangit,
+              en: ugly,
+              accept: [bad-looking, not nice, unattractive],
+              pos: adjective,
+              note: "The opposite of maganda.",
+              ex: ["Pangit ako sa litratong ito.", "I look ugly in this photo."],
+              exAccept: ["I look bad in this photo.", "I look ugly in this picture.", "I look bad in this picture."],
+            }
+          - {
+              tl: mag-post,
+              en: post,
+              accept: [post online, posted, share online],
+              pos: verb,
+              note: "Like mag-text: nag-post (posted), magpo-post (will post).",
+              ex: ["Huwag kang mag-post ng litrato ko!", "Don't post my photo!"],
+              exAccept: ["Don't post my picture!", "Don't post a photo of me!", "Don't post a picture of me!"],
+            }
+          - {
+              tl: burahin,
+              en: delete,
+              accept: [erase, remove, delete it],
+              pos: verb,
+              note: "From bura (erase): binura (deleted).",
+              ex: ["Burahin mo iyan.", "Delete that."],
+              exAccept: ["Delete that one.", "Erase that."],
+            }
+        tips:
+          - "Most tech words stay English (internet, Wi-Fi, password), but the grammar around them is Tagalog: Mabagal ang internet (The internet is slow)."
+          - "Hindi gumagana means it isn't working. Use it for Wi-Fi, a phone or a lift."
+          - "Kuhanan mo kami ng litrato means Take our picture. Among friends you'll also hear Picture tayo! (Let's take a picture!)"
+          - "Ask before you post someone's photo: Puwede ko bang i-post? (Can I post it?)"
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Ano ang password ng Wi-Fi?", "What's the Wi-Fi password?"]
+              - [B, "Pasensya na, sira ang Wi-Fi namin.", "Sorry, our Wi-Fi is broken."]
+            wrong: [Maligayang Pasko po!, Nasa kanto ang jeep.]
+          - lesson: 2
+            lines:
+              - [A, "Puwede mo ba kaming kuhanan ng litrato?", "Could you take our picture?"]
+              - [B, "Sige. Isa, dalawa, tatlo!", "Sure. One, two, three!"]
+            wrong: [Takot ako sa paputok., Wala na akong load.]
+        verbs:
+          - { root: gana, en: work, affixes: [um] }
+          - { root: kuha, en: take a photo of, affixes: [an], stem: kuhan }
+          - { root: tingin, en: look at, affixes: [an], stem: tingn }
+          - { root: bura, en: delete, affixes: [in] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read
