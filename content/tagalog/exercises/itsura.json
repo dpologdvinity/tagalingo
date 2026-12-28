@@ -95,9 +95,9 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "Kulot",
+              "Mahaba",
               "Matangkad",
-              "Mahaba"
+              "Buhok"
             ],
             "sentence": "___ si Tito Ben.",
             "answerIndex": 1,
@@ -239,7 +239,7 @@
             "options": [
               "mahaba",
               "buhok",
-              "salamin"
+              "matangkad"
             ],
             "sentence": "Itim ang ___ niya.",
             "answerIndex": 1,

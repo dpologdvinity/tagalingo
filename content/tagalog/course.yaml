@@ -4871,11 +4871,11 @@ units:
           - {
               tl: sumunod,
               en: obey,
-              accept: [obeyed, follow, followed, listen, do as told],
+              accept: [obeyed, follow, followed, do as told],
               pos: verb,
               note: "Sumunod ka kay Lola: do as Grandma says. It also means to follow or come along later: Susunod ako (I'll follow).",
               ex: ["Sumunod ka kay Lola.", "Do as Grandma says."],
-              exAccept: ["Obey Grandma.", "Listen to Grandma.", "Do what Grandma says.", "Do what Grandma tells you."],
+              exAccept: ["Obey Grandma.", "Do what Grandma says.", "Do what Grandma tells you."],
             }
           - {
               tl: pasaway,
@@ -4945,12 +4945,11 @@ units:
           - {
               tl: damit,
               en: clothes,
-              accept: [clothing, dress, shirt, outfit],
+              accept: [clothing, dress],
               pos: noun,
               note: "Damit is clothing in general, and also a dress.",
               ex: ["Puti ang damit niya.", "Her dress is white."],
-              exAccept:
-                ["Her clothes are white.", "His clothes are white.", "His shirt is white.", "She's wearing white."],
+              exAccept: ["Her clothes are white.", "His clothes are white.", "She's wearing white."],
               pic: 👕,
             }
           - {
@@ -4998,14 +4997,7 @@ units:
               pos: verb,
               note: "From suot (what you have on): Maganda ang suot mo (You look nice in that).",
               ex: ["Magsuot ka ng puting damit.", "Wear white clothes."],
-              exAccept:
-                [
-                  "Wear white.",
-                  "Wear something white.",
-                  "Put on white clothes.",
-                  "Wear a white dress.",
-                  "Wear a white shirt.",
-                ],
+              exAccept: ["Wear white.", "Wear something white.", "Put on white clothes.", "Wear a white dress."],
             }
           - {
               tl: sukat,
@@ -5013,8 +5005,8 @@ units:
               accept: [measurement, measurements, fit],
               pos: noun,
               note: "In shops people often just say size: small, medium, large.",
-              ex: ["May malaking sukat po ba kayo?", "Do you have a large size?"],
-              exAccept: ["Do you have it in a large size?", "Do you have this in a large?", "Do you have a big size?"],
+              ex: ["Hindi ito ang sukat ko.", "This isn't my size."],
+              exAccept: ["This is not my size.", "It's not my size.", "That's not my size."],
             }
           - {
               tl: isukat,
@@ -5059,7 +5051,7 @@ units:
               pos: adjective,
               note: "Also roomy or not crowded: Maluwag ang bus.",
               ex: ["Maluwag sa akin ang damit.", "The dress is loose on me."],
-              exAccept: ["The clothes are loose on me.", "The dress is too loose for me.", "The shirt is loose on me."],
+              exAccept: ["The clothes are loose on me.", "The dress is too loose for me."],
             }
         tips:
           - "Sizes are usually said in English: May large po ba kayo? (Do you have a large?)"
@@ -5562,9 +5554,9 @@ units:
           - {
               tl: noong,
               en: when,
-              accept: [back when, in, during, last],
+              accept: [back when, in, during],
               pos: particle,
-              note: "Noong points to a time in the past: noong bata ako (when I was little), noong Lunes (last Monday).",
+              note: "Noong points to a time in the past: noong bata ako (when I was little), noong Lunes (on Monday, earlier this week).",
               ex: ["Noong bata ako, nakatira kami sa Batangas.", "When I was little, we lived in Batangas."],
               exAccept:
                 [
@@ -5689,7 +5681,7 @@ units:
                 ],
             }
         tips:
-          - "Noong points to a time in the past: noong bata ako (when I was little), noong Sabado (last Saturday)."
+          - "Noong points to a time in the past: noong bata ako (when I was little), noong Sabado (on Saturday, earlier this week)."
           - "Stories use the completed form for single events (lumaki, nahulog, umiyak) and the incompleted form for habits: Palagi kaming naglalaro sa labas (We always played outside)."
           - "Kasi (because) comes before the reason and kaya (so) before the result. Kasi often answers bakit on its own: Bakit ka umiyak? Kasi nahulog ako."
           - "Many Manila families have roots in the province, and going home for Christmas or Holy Week is a big trip."

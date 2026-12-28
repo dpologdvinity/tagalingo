@@ -93,7 +93,7 @@
             "options": [
               "Noong",
               "Dati",
-              "Palagi"
+              "Probinsiya"
             ],
             "sentence": "___, mahaba ang buhok ko.",
             "answerIndex": 1,
@@ -419,9 +419,9 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "Umiyak",
+              "Kasi",
               "Nahulog",
-              "Natuwa"
+              "Pero"
             ],
             "sentence": "___ ako sa puno.",
             "answerIndex": 1,

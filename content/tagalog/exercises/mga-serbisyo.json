@@ -97,7 +97,7 @@
           "payload": {
             "options": [
               "selyo",
-              "tirahan",
+              "pumila",
               "koreo"
             ],
             "sentence": "Magkano ang ___?",
@@ -370,8 +370,8 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "Pumila",
               "Pirmahan",
+              "Pormularyo",
               "Maghintay"
             ],
             "sentence": "___ po kayo sandali.",
@@ -521,7 +521,7 @@
           "payload": {
             "options": [
               "pormularyo",
-              "koreo",
+              "pirmahan",
               "munisipyo"
             ],
             "sentence": "Nasa ___ si Tatay.",

@@ -97,8 +97,8 @@
           "payload": {
             "options": [
               "sahig",
-              "pinggan",
-              "magwalis"
+              "magwalis",
+              "tumulong"
             ],
             "sentence": "Marumi ang ___.",
             "answerIndex": 0,
@@ -227,8 +227,8 @@
           "payload": {
             "options": [
               "magplantsa",
-              "magwalis",
-              "tumulong"
+              "nagplantsa",
+              "sahig"
             ],
             "sentence": "Ayaw kong ___.",
             "answerIndex": 0,
@@ -343,8 +343,8 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "Magalang",
-              "Sumunod",
+              "Manong",
+              "Manang",
               "Pasaway"
             ],
             "sentence": "___ ang bunso namin.",
@@ -385,7 +385,6 @@
               "obeyed",
               "follow",
               "followed",
-              "listen",
               "do as told",
               "to obey"
             ],
@@ -474,8 +473,8 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "Manang",
-              "Lola",
+              "Pasaway",
+              "Magalang",
               "Manong"
             ],
             "sentence": "___, para po!",

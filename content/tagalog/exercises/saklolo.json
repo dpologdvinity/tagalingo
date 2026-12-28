@@ -69,12 +69,12 @@
           "payload": {
             "why": [
               "Mo goes with commands about a thing marked by ang. Tumawag is an -um- verb, so it takes ka.",
-              "Ako means I, but a command speaks to you.",
+              "Ang marks a noun. After tumawag you need ka (you).",
               null
             ],
             "options": [
               "mo",
-              "ako",
+              "ang",
               "ka"
             ],
             "sentence": "Tumawag ___ ng pulis!",
@@ -91,13 +91,13 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "bumbero",
+              "pulis",
               "sunog",
-              "pulis"
+              "saklolo"
             ],
-            "sentence": "May ___ sa kanto!",
+            "sentence": "May ___ sa kanto! Tumawag ka ng bumbero!",
             "answerIndex": 1,
-            "translation": "There's a fire at the corner!"
+            "translation": "There's a fire at the corner! Call the fire department!"
           },
           "source": "STUB",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
@@ -223,13 +223,13 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "sunog",
+              "aksidente",
               "ambulansiya",
-              "aksidente"
+              "sunog"
             ],
-            "sentence": "Nasa kanto ang ___.",
+            "sentence": "Sumakay si Lolo sa ___ papunta sa ospital.",
             "answerIndex": 1,
-            "translation": "The ambulance is at the corner."
+            "translation": "Grandpa rode in the ambulance to the hospital."
           },
           "source": "STUB",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
@@ -341,8 +341,8 @@
           "payload": {
             "options": [
               "Ninakaw",
-              "Naiwan",
-              "Magnanakaw"
+              "Magnanakaw",
+              "Presinto"
             ],
             "sentence": "___ ang cellphone ko!",
             "answerIndex": 0,
@@ -495,7 +495,7 @@
             "options": [
               "magnanakaw",
               "ninakaw",
-              "presinto"
+              "hanapin"
             ],
             "sentence": "Ingat sa ___!",
             "answerIndex": 0,
