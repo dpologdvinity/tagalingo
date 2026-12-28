@@ -258,7 +258,8 @@ override, create `.env` (it's git-ignored) with any of:
 | `DEMO_CAN_REVIEW`          | no                     | demo is a reviewer outside production                       | Set `true` to let the public demo account use the Studio in production (not recommended)                  |
 | `VAPID_PUBLIC_KEY`         | no                     | unset (reminders hidden)                                    | Web-push public key for daily reminders. `npx web-push generate-vapid-keys`                               |
 | `VAPID_PRIVATE_KEY`        | no                     | unset                                                       | Its private key; signs each push. A secret: never commit or print it                                      |
-| `VAPID_SUBJECT`            | no                     | unset                                                       | A `mailto:` (or `https:`) contact the push services can reach. All three or reminders stay off            |
+| `VAPID_SUBJECT`            | no                     | unset                                                       | A contact URL for the push services: `https://tagalingo.fly.dev` (or a `mailto:`). All three or none      |
+| `CRON_SECRET`              | no                     | unset (route answers 404)                                   | Bearer token for `POST /api/cron/reminders`, at least 32 characters; the same value as the GitHub secret  |
 
 ### Security and operations
 
@@ -267,7 +268,7 @@ override, create `.env` (it's git-ignored) with any of:
   the offending variable names, never their values.
 - **Rate limits** (Postgres-backed, shared across instances): log-in 10 attempts per 15 minutes per
   email and 30 per 15 minutes per IP, sign-up 5 per hour per IP, "Generate drafts" 20 per hour per
-  reviewer, reminder changes (on, off, time) 30 per hour per learner. The client address is `Fly-Client-IP` on Fly.io (detected by `FLY_APP_NAME`); elsewhere it is the first `x-forwarded-for` entry, which only a host that overwrites that header makes trustworthy. Optional variables with a bad value log a warning and use their default; only `DATABASE_URL` and `AUTH_SECRET` can stop startup.
+  reviewer, reminder changes (on, off, time) 30 per hour per learner, authorised reminder runs 12 per hour. The client address is `Fly-Client-IP` on Fly.io (detected by `FLY_APP_NAME`); elsewhere it is the first `x-forwarded-for` entry, which only a host that overwrites that header makes trustworthy. Optional variables with a bad value log a warning and use their default; only `DATABASE_URL` and `AUTH_SECRET` can stop startup.
 - **Push endpoints:** the reminder sender only ever POSTs to the browsers' push services (FCM, Mozilla, Apple,
   Windows), over https on the default port; any other subscription endpoint is refused when it is saved and again
   before each send, so a learner can't point the server at an internal address.
@@ -371,7 +372,7 @@ drills only. [CONTRIBUTING.md](CONTRIBUTING.md) has the full workflow.
 | `npm run content:check`      | Validate the shipped content and print a report             |
 | `npm run grammar:draft`      | Draft verb tables from the course's `verbs:` for review     |
 | `npm run user:make-reviewer` | Give an account Studio access (`-- --email …`)              |
-| `npm run reminders:send`     | Send the daily reminders that are due                       |
+| `npm run reminders:send`     | Send the daily reminders that are due (by hand; see below)  |
 
 ## Deploying
 
@@ -437,36 +438,28 @@ later content updates use `npm run content:load` instead.
 
 ### Daily reminders
 
-`npm run reminders:send` sends the reminders that are due. It is safe at any interval and when two runs overlap (each learner's reminder is claimed under their row
-lock, once per local day), so any scheduler works; elsewhere, cron every 15 minutes is ideal.
-
-On Fly it runs on a **scheduled machine, hourly**. The app machine stops when idle (`min_machines_running = 0`),
-so a timer inside the app would only tick while someone has the site open, which is exactly when nobody needs a
-reminder; a scheduled machine starts by itself, runs the script for a few seconds and stops. Fly schedules are
-hourly at the finest, so a reminder arrives within the hour after the learner's chosen time (the settings say
-"at or soon after"). Set the keys first, because a machine copies the app's secrets when it is created:
+Reminders are sent by `POST /api/cron/reminders`, called every 15 minutes (at :07, :22, :37 and :52) by the
+`reminders cron` GitHub Actions workflow. The route ships with the app, so every deploy updates it, and the request
+wakes the stopped Fly machine. It needs `Authorization: Bearer $CRON_SECRET` and answers 404 while `CRON_SECRET`
+is unset. Sending is safe at any interval and when two runs overlap: each learner's reminder is claimed under their
+row lock, once per local day. A late or dropped run only makes a reminder late. Reminder times stop at 23:00, and a
+push expires at the learner's midnight, so a reminder never arrives on the wrong day. `npm run reminders:send`
+runs the same sender by hand (or from cron on another host).
 
 ```bash
 npx web-push generate-vapid-keys --json > vapid.json      # keep the pair: new keys orphan every subscription
-fly secrets set --app tagalingo --stage VAPID_SUBJECT="mailto:<contact>" \
-  VAPID_PUBLIC_KEY="$(jq -r .publicKey vapid.json)" VAPID_PRIVATE_KEY="$(jq -r .privateKey vapid.json)"
-fly deploy --build-arg APP_VERSION=$(git rev-parse --short HEAD)   # applies the staged secrets
-IMAGE=$(fly machine list --app tagalingo --json \
-  | jq -r '[.[] | select(.config.metadata.fly_process_group == "app")][0].config.image')
-fly machine run --app tagalingo --name reminders --region sin --schedule hourly \
-  --vm-size shared-cpu-1x --vm-memory 512 --restart on-fail "$IMAGE" npm run reminders:send
+openssl rand -base64 32 > cron-secret.txt
+fly secrets set --app tagalingo VAPID_SUBJECT="https://tagalingo.fly.dev" \
+  VAPID_PUBLIC_KEY="$(jq -r .publicKey vapid.json)" VAPID_PRIVATE_KEY="$(jq -r .privateKey vapid.json)" \
+  CRON_SECRET="$(cat cron-secret.txt)"
+gh secret set CRON_SECRET < cron-secret.txt               # the same value, for the workflow
 ```
 
-Store `vapid.json` in a password manager and delete the file. `fly deploy` and `fly secrets set` only update the
-machines Fly Launch manages, not ones made with `fly machine run`, so **after every deploy** (and after changing a
-secret) point the reminders machine at the new image, or it keeps running old code against a newer schema:
-
-```bash
-fly machine update <reminders-machine-id> --app tagalingo --image "$IMAGE" --yes
-```
-
-Its log (`fly logs --app tagalingo --machine <id>`) shows counts only: learners reminded, pushes delivered,
-failed and subscriptions removed.
+Store both files in a password manager and delete them. `VAPID_SUBJECT` is the site's own URL, so no personal
+address goes to the push services. The workflow posts to `https://tagalingo.fly.dev/api/cron/reminders`; set the
+`REMINDERS_CRON_URL` repository variable to point it elsewhere. Until `CRON_SECRET` is set the workflow ends with a
+notice. GitHub disables scheduled workflows after 60 days without repository activity: re-enable it in the Actions
+tab. Each run's log shows counts only: learners reminded, pushes delivered, failed and subscriptions removed.
 
 ## Continuous integration
 
