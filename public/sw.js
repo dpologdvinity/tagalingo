@@ -1,27 +1,43 @@
 /*
  * Tagalingo service worker: an offline fallback, nothing more.
  *
- *  - Install: keep a copy of the /offline page and the mascot icon.
+ *  - Versioned per build: the page registers /sw.js?v=<build id>, so every deploy is a new worker URL. The new worker
+ *    installs, takes over at once, and deletes every cache that isn't its own, so nothing piles up across deploys.
+ *  - Install: keep the /offline page, the scripts and styles it links, and the fonts those styles use, so the
+ *    fallback renders fully styled even on the very first offline visit.
  *  - Navigations (opening or reloading a page): always go to the network. Only when that fails (no connection)
  *    is the cached /offline page shown. A page is never served from the cache while online, so a learner
- *    always sees their live progress.
- *  - Build files under /_next/static/ are fingerprinted and never change, so they are cached after first use
- *    and the app shell loads faster on a slow connection.
+ *    always sees their live progress. /api/* navigations (the data download) are left alone.
+ *  - Build files under /_next/static/ are fingerprinted and never change, so they are cached after first use.
  *  - Everything else (API routes, sign-in, server actions, lesson answers, text-to-speech) is not touched:
- *    the worker only handles GET requests, and only for the two cases above.
- *
- * Bump CACHE when this file's behaviour changes; old caches are deleted on activate.
+ *    the worker only handles same-origin GET requests, and only for the two cases above.
  */
-const CACHE = "tagalingo-v1";
+const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
+const CACHE = `tagalingo-${VERSION}`;
 const OFFLINE_URL = "/offline";
+
+/** `/_next/static/...` URLs found in `text` that match `pattern` (a regex with one capture group for the URL). */
+const staticUrls = (text, pattern) => [...text.matchAll(pattern)].map((m) => m[1]);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
       // Without cookies, so the cached page is the signed-out render (follows the device's theme).
-      await cache.add(new Request(OFFLINE_URL, { credentials: "omit" }));
-      await cache.add("/icon.svg");
+      const page = await fetch(new Request(OFFLINE_URL, { credentials: "omit" }));
+      if (!page.ok) throw new Error(`offline page answered ${page.status}`);
+      await cache.put(OFFLINE_URL, page.clone());
+      const html = await page.text();
+      const assets = new Set(staticUrls(html, /(?:href|src)="(\/_next\/static\/[^"]+\.(?:css|js))"/g));
+      // Fonts are named inside the stylesheets.
+      for (const css of [...assets].filter((u) => u.endsWith(".css"))) {
+        const res = await fetch(css);
+        if (!res.ok) continue;
+        await cache.put(css, res.clone());
+        for (const font of staticUrls(await res.text(), /url\((\/_next\/static\/[^)]+)\)/g)) assets.add(font);
+      }
+      // Best effort: a missing script must not stop the worker installing.
+      await Promise.allSettled([...assets, "/icon.svg"].map((u) => cache.add(u)));
       await self.skipWaiting();
     })(),
   );
@@ -40,7 +56,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).catch(async () => (await caches.match(OFFLINE_URL)) ?? Response.error()));

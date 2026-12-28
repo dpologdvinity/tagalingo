@@ -15,7 +15,6 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/learn",
     scope: "/",
     display: "standalone",
-    orientation: "portrait",
     background_color: THEME_COLORS.light,
     theme_color: "#0b6e75",
     icons: [
