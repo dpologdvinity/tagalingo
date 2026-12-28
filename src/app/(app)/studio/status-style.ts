@@ -1,7 +1,7 @@
 /** Badge colours for a Studio review status, shared by the exercise and verb-table review pages. */
-import type { ExerciseStatus } from "@/generated/prisma/enums";
+import type { ReviewStatus } from "@/server/studio";
 
-export const STATUS_STYLE: Record<ExerciseStatus, string> = {
+export const STATUS_STYLE: Record<ReviewStatus, string> = {
   DRAFT: "bg-mango-soft text-mango-fg",
   APPROVED: "bg-lagoon-soft text-lagoon-fg",
   REJECTED: "bg-gumamela-soft text-gumamela-fg",

@@ -54,8 +54,14 @@ export type StudioSkillRow = {
   title: string;
   emoji: string;
   unitTitle: string;
-  counts: Record<ExerciseStatus, number>;
+  counts: Record<ReviewStatus, number>;
 };
+
+/** The statuses a reviewer sees. RETIRED exercises (a release replaced them) are history, never reviewed. */
+export type ReviewStatus = Exclude<ExerciseStatus, "RETIRED">;
+
+/** Why a Studio write to a RETIRED exercise is refused: changing it would bring back a replaced version. */
+export const RETIRED_EXERCISE = "A release retired this exercise, so it can't be changed. Edit the current one.";
 
 export async function getStudioOverview(): Promise<StudioSkillRow[]> {
   const [skills, grouped] = await Promise.all([
@@ -67,8 +73,8 @@ export async function getStudioOverview(): Promise<StudioSkillRow[]> {
   ]);
   return skills.map((s) => {
     const lessonIds = new Set(s.lessons.map((l) => l.id));
-    const counts: Record<ExerciseStatus, number> = { DRAFT: 0, APPROVED: 0, REJECTED: 0 };
-    for (const g of grouped) if (lessonIds.has(g.lessonId)) counts[g.status] += g._count._all;
+    const counts: Record<ReviewStatus, number> = { DRAFT: 0, APPROVED: 0, REJECTED: 0 };
+    for (const g of grouped) if (g.status !== "RETIRED" && lessonIds.has(g.lessonId)) counts[g.status] += g._count._all;
     return { id: s.id, title: s.title, emoji: s.emoji, unitTitle: s.unit.title, counts };
   });
 }
@@ -85,7 +91,7 @@ export async function getStudioGrammarCounts(): Promise<{ draftTables: number; o
 export type ReviewExercise = {
   id: string;
   order: number;
-  status: ExerciseStatus;
+  status: ReviewStatus;
   source: ExerciseSource;
   parsed: ParsedExercise | null;
   rawPayload: unknown;
@@ -180,9 +186,11 @@ export async function getSkillForReview(skillId: string) {
         slug,
         title,
       })),
-      exercises: l.exercises.map((e): ReviewExercise => {
+      // Retired rows stay in the database for learner history but are not part of the review queue.
+      exercises: l.exercises.flatMap((e): ReviewExercise[] => {
+        if (e.status === "RETIRED") return [];
         const parsed = safeParseExercise(e.type as ExerciseType, e.payload);
-        return {
+        const exercise: ReviewExercise = {
           id: e.id,
           order: e.order,
           status: e.status,
@@ -199,6 +207,7 @@ export async function getSkillForReview(skillId: string) {
           generatedBy: e.generationRun ? `${e.generationRun.provider} (${e.generationRun.model})` : null,
           patterns: e.patterns.map((t) => t.pattern),
         };
+        return [exercise];
       }),
     })),
   };
@@ -213,14 +222,14 @@ export type ReviewVerbTable = {
   forms: FormTable | null;
   formsError?: string;
   irregular: string[];
-  status: ExerciseStatus;
+  status: ReviewStatus;
   reviewNote: string | null;
   reviewedBy: string | null;
   reviewedAt: Date | null;
 };
 
 /** The course's verb tables ordered by root then affix, optionally only those with `status`. */
-export async function getVerbTablesForReview(status?: ExerciseStatus): Promise<ReviewVerbTable[]> {
+export async function getVerbTablesForReview(status?: ReviewStatus): Promise<ReviewVerbTable[]> {
   const rows = await db.verbTable.findMany({
     where: { status },
     include: { reviewedBy: { select: { name: true } } },
@@ -228,9 +237,11 @@ export async function getVerbTablesForReview(status?: ExerciseStatus): Promise<R
   // Sorted here rather than in SQL so the affixes follow course order, as in verbs.json.
   return rows
     .sort((a, b) => (a.root < b.root ? -1 : a.root > b.root ? 1 : AFFIXES.indexOf(a.affix) - AFFIXES.indexOf(b.affix)))
-    .map((r): ReviewVerbTable => {
+    .flatMap((r): ReviewVerbTable[] => {
+      // content:load updates verb tables in place and never retires one; this only narrows the type.
+      if (r.status === "RETIRED") return [];
       const parsed = formsSchema.safeParse(r.forms);
-      return {
+      const table: ReviewVerbTable = {
         id: r.id,
         root: r.root,
         affix: r.affix,
@@ -243,6 +254,7 @@ export async function getVerbTablesForReview(status?: ExerciseStatus): Promise<R
         reviewedBy: r.reviewedBy?.name ?? null,
         reviewedAt: r.reviewedAt,
       };
+      return [table];
     });
 }
 
@@ -395,6 +407,7 @@ export async function setExercisePatterns(exerciseId: string, slugs: string[]): 
   const exercise = await db.exercise.findUnique({
     where: { id: exerciseId },
     select: {
+      status: true,
       lesson: {
         select: {
           id: true,
@@ -405,6 +418,7 @@ export async function setExercisePatterns(exerciseId: string, slugs: string[]): 
     },
   });
   if (!exercise) return fail("That exercise no longer exists.");
+  if (exercise.status === "RETIRED") return fail(RETIRED_EXERCISE);
   const wanted = [...new Set(slugs)];
   const { lesson } = exercise;
   const { unit, slug: skillSlug } = lesson.skill;

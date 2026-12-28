@@ -17,6 +17,7 @@ import { getCurrentUser } from "@/server/session";
 import { RATE_LIMITS, generateDraftsKey, retryInMinutes } from "@/lib/rate-limit";
 import { consume } from "@/server/rate-limit-db";
 import {
+  RETIRED_EXERCISE,
   flagCard,
   resolveFlag,
   reviewVerbTable,
@@ -85,6 +86,7 @@ export async function reviewExerciseAction(exerciseId: string, status: string, n
     const user = await reviewer();
     const next = statusSchema.parse(status);
     const row = await db.exercise.findUniqueOrThrow({ where: { id: exerciseId } });
+    if (row.status === "RETIRED") return { ok: false, message: RETIRED_EXERCISE };
     if (next === "APPROVED") parseExercise(row.type as ExerciseType, row.payload); // never approve invalid content
     await db.exercise.update({
       where: { id: exerciseId },
@@ -118,6 +120,7 @@ export async function saveExerciseAction(exerciseId: string, payloadJson: string
       return { ok: false, message: "That isn’t valid JSON. Check for a missing comma or quote." };
     }
     const row = await db.exercise.findUniqueOrThrow({ where: { id: exerciseId } });
+    if (row.status === "RETIRED") return { ok: false, message: RETIRED_EXERCISE };
     const parsed = parseExercise(row.type as ExerciseType, payload);
     await db.exercise.update({
       where: { id: exerciseId },

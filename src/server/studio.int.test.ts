@@ -361,6 +361,32 @@ describe("setExercisePatterns", () => {
   });
 });
 
+describe("retired exercises", () => {
+  it("are left out of the review page and can't be reviewed, edited or re-tagged", async () => {
+    const lesson = await db.lesson.findFirstOrThrow({ orderBy: [{ skillId: "asc" }, { order: "asc" }] });
+    const p = await pattern("retired");
+    const payload = { prompt: "Retired", promptLang: "en", answers: ["Luma"] };
+    const ex = await db.exercise.create({
+      data: { id: P + "retired", lessonId: lesson.id, order: 9000, type: "type_translation", payload, source: "HUMAN" },
+    });
+    await db.exercise.update({ where: { id: ex.id }, data: { status: "RETIRED" } });
+    const page = await getSkillForReview(lesson.skillId);
+    expect(page!.lessons.flatMap((l) => l.exercises).map((e) => e.id)).not.toContain(ex.id);
+
+    const a = await import("@/app/actions/studio");
+    const refused = { ok: false, message: expect.stringContaining("retired") };
+    expect(await a.reviewExerciseAction(ex.id, "APPROVED")).toEqual(refused);
+    expect(await a.saveExerciseAction(ex.id, JSON.stringify({ ...payload, answers: ["Bago"] }))).toEqual(refused);
+    expect(await setExercisePatterns(ex.id, [p.slug])).toEqual(refused);
+    expect(await db.exercise.findUniqueOrThrow({ where: { id: ex.id }, include: { patterns: true } })).toMatchObject({
+      status: "RETIRED",
+      payload,
+      reviewedById: null,
+      patterns: [],
+    });
+  });
+});
+
 describe("actions", () => {
   const denied = { ok: false, message: "Only reviewers can change course content." };
 
