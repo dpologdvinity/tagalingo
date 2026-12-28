@@ -45,6 +45,8 @@ export type Env = z.infer<typeof requiredSchema> & {
   FLY_APP_NAME?: string;
   /** Web-push keys for daily reminders; null (reminders hidden, sender a no-op) unless all three are valid. */
   VAPID: VapidConfig | null;
+  /** Bearer token for `POST /api/cron/reminders`; unset (route answers 404) unless at least 32 characters. */
+  CRON_SECRET?: string;
 };
 
 export type EnvResult =
@@ -52,6 +54,9 @@ export type EnvResult =
 
 /** Default app-wide daily ceiling on fresh Claude explanations (`EXPLAIN_CLAUDE_DAILY_MAX`). */
 export const DEFAULT_EXPLAIN_CLAUDE_DAILY_MAX = 500;
+
+/** Smallest CRON_SECRET accepted (`openssl rand -base64 32` makes 44). */
+export const MIN_CRON_SECRET_LENGTH = 32;
 
 /** Smallest AUTH_SECRET accepted in production (`npx auth secret` makes 44). */
 export const MIN_PRODUCTION_SECRET_LENGTH = 32;
@@ -123,6 +128,10 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
 
   const vapid = vapidFromEnv(present);
   warnings.push(...vapid.warnings);
+  const cronSecretOk = present.CRON_SECRET !== undefined && present.CRON_SECRET.length >= MIN_CRON_SECRET_LENGTH;
+  if (present.CRON_SECRET !== undefined && !cronSecretOk) {
+    warnings.push(`CRON_SECRET: must be at least ${MIN_CRON_SECRET_LENGTH} characters; the cron route stays closed`);
+  }
 
   if (problems.length || !required.success) return { ok: false, problems, warnings };
   return {
@@ -144,6 +153,7 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
       VERCEL_GIT_COMMIT_SHA: present.VERCEL_GIT_COMMIT_SHA,
       FLY_APP_NAME: present.FLY_APP_NAME,
       VAPID: vapid.config,
+      CRON_SECRET: cronSecretOk ? present.CRON_SECRET : undefined,
     },
   };
 }
