@@ -97,9 +97,9 @@ export default function PrivacyPage() {
           <li>
             <strong>Anthropic (only if the Tala chat tutor or Claude explanations are switched on):</strong> your chat
             messages and name are sent to Anthropic’s Claude to write each reply. When you press Explain, the exercise
-            and your answer (never your name or email) are sent to write the explanation. The explanation is stored with
-            the exercise, not with you, so anyone who gives the same answer can be shown it again. Don’t share anything
-            private in chat.
+            and your answer (never your name or email) are sent to write the explanation. The explanation is saved, so
+            the same answer isn’t sent again; it may quote your answer, and anyone who gives that same answer can be
+            shown it. Don’t share anything private in chat.
           </li>
           <li>
             <strong>Google Cloud Text-to-Speech (only if server audio is switched on):</strong> the text to be spoken is
@@ -123,7 +123,8 @@ export default function PrivacyPage() {
       <Section title="How long we keep it">
         <p>
           We keep your account and learning record until you delete the account. Rate-limit counters are deleted about a
-          day after last use, or sooner when you delete your account.
+          day after last use, or sooner when you delete your account. Saved Claude explanations of your answers are
+          deleted 90 days after they were written, or sooner when you delete your account.
         </p>
       </Section>
 
@@ -132,17 +133,18 @@ export default function PrivacyPage() {
           <strong>Delete it yourself:</strong> on your profile page, open “Delete account” under “Your data”, type
           DELETE (or your email) and confirm. We then permanently delete your account and everything linked to it: your
           name, email, password hash, settings, learning record, answers, XP, gems, achievements, streaks, league
-          places, who you follow and who follows you, and the rate-limit counters kept for your email address. It cannot
-          be undone and you are signed out straight away. Two things stay, without your name: a report you sent about
-          another profile (we keep the report so we can act on it, but it no longer says who sent it), and the course
-          content you reviewed or generated. Counters kept per IP address expire by themselves about a day after last
-          use, and our hosting provider’s own server logs follow its retention.
+          places, who you follow and who follows you, saved explanations of your answers, and the rate-limit counters
+          kept for your email address. It cannot be undone and you are signed out straight away. Two things stay,
+          without your name: a report you sent about another profile (we keep the report so we can act on it, but it no
+          longer says who sent it), and the course content you reviewed or generated. Counters kept per IP address
+          expire by themselves about a day after last use, and our hosting provider’s own server logs follow its
+          retention.
         </p>
         <p>
           <strong>Get a copy:</strong> on the same page, “Download my data” gives you one JSON file with your profile,
-          settings, learning record, answers, XP and gem history, achievements, league history, the reports you sent and
-          the public profiles you follow and who follow you. Followers and people you follow who have private profiles
-          are counted but not named.
+          settings, learning record, answers, saved explanations of your answers, XP and gem history, achievements,
+          league history, the reports you sent and the public profiles you follow and who follow you. Followers and
+          people you follow who have private profiles are counted but not named.
         </p>
         <p>
           You can also edit your name, username, goal, timezone and theme yourself on your profile page. To ask for a

@@ -186,8 +186,9 @@ extra or swapped marker such as ang, ng or sa, a linker, the word order, or a mi
 course meanings of the words involved. It names the grammar pattern the exercise drills, links to its
 card on the Grammar page (in a new tab, so the lesson keeps its place) and shows one more example.
 It works without any API key, built from the course itself. With `ANTHROPIC_API_KEY` set, Claude
-rewrites it as one short paragraph grounded in the same facts; repeats of the same answer are cached,
-and a timeout or error falls back to the built-in explanation. An explanation is only given for an
+rewrites it as one short paragraph grounded in the same facts; repeats of the same answer are cached
+(for 90 days), a daily ceiling (`EXPLAIN_CLAUDE_DAILY_MAX`) caps the spend, and a timeout or error falls
+back to the built-in explanation. An explanation is only given for an
 answer the server has already graded.
 
 ### Market role-play
@@ -232,21 +233,22 @@ leaderboard, and reviewer access to the Studio.
 Everything has a working local default, so no `.env` file is required for development. To
 override, create `.env` (it's git-ignored) with any of:
 
-| Variable               | Required in production | Default (dev only)                                          | Purpose                                                                                            |
-| ---------------------- | ---------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`         | yes                    | `postgresql://tagalingo:tagalingo@localhost:5433/tagalingo` | Postgres connection string                                                                         |
-| `AUTH_SECRET`          | yes                    | a fixed dev secret (refused in production)                  | Signs session cookies. `npx auth secret`                                                           |
-| `AUTH_TRUST_HOST`      | behind a proxy         | `true` is set in code                                       | Auth.js host trust                                                                                 |
-| `ANTHROPIC_API_KEY`    | no                     | unset                                                       | Enables Claude for draft generation                                                                |
-| `CONTENT_GENERATOR`    | no                     | `claude` if a key is set, else `stub`                       | Force `stub` or `claude`                                                                           |
-| `ANTHROPIC_MODEL`      | no                     | `claude-sonnet-5-5`                                         | Model used for drafts                                                                              |
-| `GOOGLE_TTS_API_KEY`   | no                     | unset (browser voices)                                      | Server-side Tagalog audio via Google Cloud TTS                                                     |
-| `CHAT_TUTOR`           | no                     | `claude` if a key is set, else `stub`                       | Force the Chat with Tala tutor                                                                     |
-| `EXPLAINER`            | no                     | `claude` if a key is set, else `stub`                       | Force "Explain my answer": `stub` is the built-in explainer; `claude` uses `claude-haiku-5-5`      |
-| `HEART_REFILL_MINUTES` | no                     | `30`                                                        | Minutes per heart                                                                                  |
-| `CHALLENGE_SECONDS`    | no                     | `60`                                                        | Length of a speed round, 10 to 300; ignored on Fly (CI uses 10 so the end-to-end specs stay quick) |
-| `APP_VERSION`          | no                     | package version                                             | Build id returned by `/api/health` (falls back to `VERCEL_GIT_COMMIT_SHA`)                         |
-| `DEMO_CAN_REVIEW`      | no                     | demo is a reviewer outside production                       | Set `true` to let the public demo account use the Studio in production (not recommended)           |
+| Variable                   | Required in production | Default (dev only)                                          | Purpose                                                                                                   |
+| -------------------------- | ---------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`             | yes                    | `postgresql://tagalingo:tagalingo@localhost:5433/tagalingo` | Postgres connection string                                                                                |
+| `AUTH_SECRET`              | yes                    | a fixed dev secret (refused in production)                  | Signs session cookies. `npx auth secret`                                                                  |
+| `AUTH_TRUST_HOST`          | behind a proxy         | `true` is set in code                                       | Auth.js host trust                                                                                        |
+| `ANTHROPIC_API_KEY`        | no                     | unset                                                       | Enables Claude for draft generation                                                                       |
+| `CONTENT_GENERATOR`        | no                     | `claude` if a key is set, else `stub`                       | Force `stub` or `claude`                                                                                  |
+| `ANTHROPIC_MODEL`          | no                     | `claude-sonnet-5-5`                                         | Model used for drafts                                                                                     |
+| `GOOGLE_TTS_API_KEY`       | no                     | unset (browser voices)                                      | Server-side Tagalog audio via Google Cloud TTS                                                            |
+| `CHAT_TUTOR`               | no                     | `claude` if a key is set, else `stub`                       | Force the Chat with Tala tutor                                                                            |
+| `EXPLAIN_CLAUDE_DAILY_MAX` | no                     | `500`                                                       | Fresh Claude explanations per day across all learners; past it (or at `0`) the built-in explainer answers |
+| `EXPLAINER`                | no                     | `claude` if a key is set, else `stub`                       | Force "Explain my answer": `stub` is the built-in explainer; `claude` uses `claude-haiku-5-5`             |
+| `HEART_REFILL_MINUTES`     | no                     | `30`                                                        | Minutes per heart                                                                                         |
+| `CHALLENGE_SECONDS`        | no                     | `60`                                                        | Length of a speed round, 10 to 300; ignored on Fly (CI uses 10 so the end-to-end specs stay quick)        |
+| `APP_VERSION`              | no                     | package version                                             | Build id returned by `/api/health` (falls back to `VERCEL_GIT_COMMIT_SHA`)                                |
+| `DEMO_CAN_REVIEW`          | no                     | demo is a reviewer outside production                       | Set `true` to let the public demo account use the Studio in production (not recommended)                  |
 
 ### Security and operations
 

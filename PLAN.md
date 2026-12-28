@@ -501,9 +501,9 @@ speaking skip or match pairs, which have nothing to explain). Two explainers beh
 rule-based one (word diff, verb tables, function-word glosses, pattern cards, course meanings) is the
 default, and with `ANTHROPIC_API_KEY` Claude (`claude-haiku-5-5`, at most 80 words, 8 s timeout) rewrites
 it from the same facts, cached per exercise and normalised answer (`AnswerExplanation`, migration
-`20270102000000_answer_explanation`). The request names the graded Check by its request id, so the server
+`20270102000000_answer_explanation`, owner and purge index in `20270103000000_answer_explanation_owner`). The request names the graded Check by its request id, so the server
 only explains answers it has graded, never in tests. Limits: 60 explanations per 10 minutes and 30 fresh
-Claude texts per hour per learner, and 2,000 fresh Claude texts a day app-wide (past those, the rules answer). Pattern links open `/grammar#<slug>` in a
+Claude texts per hour per learner, and `EXPLAIN_CLAUDE_DAILY_MAX` (default 500) fresh Claude texts a day app-wide (past those, the rules answer). Pattern links open `/grammar#<slug>` in a
 new tab so the lesson keeps its place.
 
 **Left out:** explanations on the placement, checkpoint and test-out screens (they never say right or

@@ -291,11 +291,13 @@ never leaves the server before grading. It re-grades the stored answer, not anyt
 Every request spends the learner's `explain` bucket (`rate-limit-db.ts`). With a writer, the text is
 cached in `AnswerExplanation` per exercise and SHA-256 of the answer key, alongside a hash of the
 prompt, so an edited exercise or card is written afresh. Only a cache miss spends the `explainClaude`
-bucket and the app-wide daily `explainClaudeAll` one (a ceiling on spend however many accounts exist); a
-spent bucket, a timeout or an error returns the rule-based explanation. The route only takes
+bucket and the app-wide daily one (`explain-claude:all`, `EXPLAIN_CLAUDE_DAILY_MAX`, default 500: a ceiling
+on spend however many accounts exist); a spent bucket, a timeout or an error returns the rule-based explanation. The route only takes
 `application/json` (415 otherwise) and a body of at most 1 KB. When a content edit makes the stored
-verdict and a re-grade disagree, the panel says the exercise changed instead of contradicting the sheet. Pattern links point
-at `/grammar#<slug>`, where every entry carries its slug as an anchor.
+verdict and a re-grade disagree, the panel says the exercise changed instead of contradicting the sheet. A cached text can quote
+the answer, so it belongs to the learner it was written for (`userId`, cascade): it is in their data export,
+goes with their account, and rows older than 90 days (`explanation-cache.ts`) are deleted by the rate-limit
+purge sweep. Pattern links point at `/grammar#<slug>`, where every entry carries its slug as an anchor.
 
 ## Words page
 
