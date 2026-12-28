@@ -38,9 +38,12 @@ test.describe("explain my answer", () => {
     await expect(card).toHaveAttribute("href", `/grammar#${FIXTURE.patternSlug}`);
     await expect(card).toHaveAttribute("target", "_blank");
     await expect(host).toBeVisible();
-    await expect(page.getByRole("button", { name: "Hide explanation" })).toHaveAttribute("aria-expanded", "true");
+    await expect(explain).toHaveAttribute("aria-expanded", "true");
+    // The disclosure sits beside the verdict's live region, so opening it doesn't re-announce the sheet.
+    await expect(page.getByRole("status").getByRole("button", { name: "Explain" })).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Hide explanation" }).click();
+    await explain.click();
+    await expect(explain).toHaveAttribute("aria-expanded", "false");
     await expect(panel).toBeHidden();
     await proceed.click();
     await expect(page.getByRole("button", { name: "Explain" })).toHaveCount(0);

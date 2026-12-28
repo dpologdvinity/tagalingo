@@ -441,45 +441,51 @@ function Footer({
     const good = feedback.correct;
     return (
       <div
-        role="status"
-        aria-live="polite"
         className={`fixed inset-x-0 bottom-0 animate-sheet-up border-t-2 pb-[env(safe-area-inset-bottom)] ${good ? "border-lagoon-bright/40 bg-lagoon-soft" : "border-gumamela/40 bg-gumamela-soft"}`}
       >
         <div className="mx-auto flex max-w-3xl flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-start gap-3">
-            <span className={`mt-0.5 rounded-full p-1.5 text-white ${good ? "bg-lagoon-bright" : "bg-gumamela"}`}>
-              {good ? <CheckIcon size={22} /> : <CloseIcon size={22} />}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className={`font-display text-2xl ${good ? "text-lagoon-fg" : "text-gumamela-fg"}`}>
-                {feedback.skipped
-                  ? "No problem, we’ll practise speaking later."
-                  : good
-                    ? feedback.typo
-                      ? "Almost perfect!"
-                      : "Magaling!"
-                    : isMatch
-                      ? "Not quite"
-                      : "Correct answer:"}
-              </p>
-              {good && feedback.typo && <p className="text-lagoon-fg">Watch the spelling: {feedback.correctAnswer}</p>}
-              {!good && !isMatch && (
-                <p lang="tl" className="text-lg font-bold text-gumamela-fg">
-                  {feedback.correctAnswer}
+          {/* Only the verdict is the live region: the Explain disclosure beside it announces its own text,
+              so opening it doesn't make a screen reader re-read the whole sheet. */}
+          <div className="min-w-0 flex-1">
+            <div role="status" aria-live="polite" className="flex items-start gap-3">
+              <span className={`mt-0.5 rounded-full p-1.5 text-white ${good ? "bg-lagoon-bright" : "bg-gumamela"}`}>
+                {good ? <CheckIcon size={22} /> : <CloseIcon size={22} />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className={`font-display text-2xl ${good ? "text-lagoon-fg" : "text-gumamela-fg"}`}>
+                  {feedback.skipped
+                    ? "No problem, we’ll practise speaking later."
+                    : good
+                      ? feedback.typo
+                        ? "Almost perfect!"
+                        : "Magaling!"
+                      : isMatch
+                        ? "Not quite"
+                        : "Correct answer:"}
                 </p>
-              )}
-              {!good && feedback.explanation && <p className="mt-1 text-ink">{feedback.explanation}</p>}
-              {!good && feedback.outOfHearts && (
-                <p className="mt-1 font-bold text-gumamela-fg">That was your last heart.</p>
-              )}
-              {explain && (
+                {good && feedback.typo && (
+                  <p className="text-lagoon-fg">Watch the spelling: {feedback.correctAnswer}</p>
+                )}
+                {!good && !isMatch && (
+                  <p lang="tl" className="text-lg font-bold text-gumamela-fg">
+                    {feedback.correctAnswer}
+                  </p>
+                )}
+                {!good && feedback.explanation && <p className="mt-1 text-ink">{feedback.explanation}</p>}
+                {!good && feedback.outOfHearts && (
+                  <p className="mt-1 font-bold text-gumamela-fg">That was your last heart.</p>
+                )}
+              </div>
+            </div>
+            {explain && (
+              <div className="pl-12">
                 <ExplainAnswer
                   key={explain.requestId}
                   target={explain}
                   shownNote={good ? null : feedback.explanation}
                 />
-              )}
-            </div>
+              </div>
+            )}
           </div>
           <Button variant={good ? "primary" : "danger"} onClick={onContinue} className="sm:min-w-40" autoFocus>
             Continue
