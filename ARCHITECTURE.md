@@ -354,14 +354,14 @@ XP rows and answers, and a rounds metric would be a new row type for little gain
 
 ## Onboarding, placement and checkpoints (v1.7)
 
-| Module                                                                        | Role                                                                                                                         |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib/game/assessment.ts`                                                  | Pure: the placement staircase (`nextLevel`, `placedUnits`), pass mark, test size, spread-over-skills pick, lessons to unlock |
-| `src/server/assessment.ts`                                                    | `startTest`, `answerTest`, `finishTest` for the three test kinds; writes placement progress, crowns and the bonus            |
-| `src/server/test-pools.ts`                                                    | Testable exercises per unit (the path needs it; kept out of `assessment.ts` to avoid an import cycle)                        |
-| `src/app/actions/assessment.ts`, `src/app/actions/onboarding.ts`              | Authenticate, validate, call the server; never return a verdict                                                              |
-| `src/components/player/test-player.tsx`, `test-results.tsx`                   | One player for all three tests; `exercise-view.tsx` is the exercise switch shared with the lesson player                     |
-| `src/app/onboarding`, `placement`, `checkpoint/[unitId]`, `test-out/[unitId]` | The screens (intro, then the player)                                                                                         |
+| Module                                                                        | Role                                                                                                                                                                 |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/game/assessment.ts`                                                  | Pure: the placement staircase (`nextLevel`, `placedUnits`, `placementLength`, `placementFinished`), pass mark, test size, spread-over-skills pick, lessons to unlock |
+| `src/server/assessment.ts`                                                    | `startTest`, `answerTest`, `finishTest` for the three test kinds; writes placement progress, crowns and the bonus                                                    |
+| `src/server/test-pools.ts`                                                    | Testable exercises per unit (the path needs it; kept out of `assessment.ts` to avoid an import cycle)                                                                |
+| `src/app/actions/assessment.ts`, `src/app/actions/onboarding.ts`              | Authenticate, validate, call the server; never return a verdict                                                                                                      |
+| `src/components/player/test-player.tsx`, `test-results.tsx`                   | One player for all three tests; `exercise-view.tsx` is the exercise switch shared with the lesson player                                                             |
+| `src/app/onboarding`, `placement`, `checkpoint/[unitId]`, `test-out/[unitId]` | The screens (intro, then the player)                                                                                                                                 |
 
 - **Tests are attempts.** `AttemptKind` gains `PLACEMENT`, `CHECKPOINT` and `TESTOUT`; `gradeInTx` grades
   them with the lesson machinery but skips hearts and pattern strength and takes one answer per question.

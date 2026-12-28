@@ -216,7 +216,7 @@ own, see how well they know each one, and look up any verb form. The full design
   `verbs:` and per-lesson `teaches:` / `uses:`. Units 1-4 are retrofitted with them.
 - **Verb morphology engine:** drafts the aspect forms (and the recent form) of a root for 15
   affixes. Drafts are reviewed in `/studio/verbs` and the approved tables live in
-  `content/tagalog/grammar/verbs.json` (18 tables). Nothing is served or drilled from an
+  `content/tagalog/grammar/verbs.json` (44 tables). Nothing is served or drilled from an
   unreviewed table.
 - **Four exercise types:** `conjugate`, `find_root`, `transform` and `paradigm`, graded strictly
   (no typo tolerance) with explained feedback: the form a wrong word actually is, a known mistake,
@@ -406,7 +406,7 @@ Speed-round XP counts toward the daily goal and the league but never extends a s
 **Request:** a first-run flow, a placement test, unit checkpoints and a way to jump ahead.
 
 **What shipped:** `/onboarding` (reason, daily goal, new or find-my-level, skippable), `/placement`
-(adaptive, 23 questions since Units 9–12; 15 before), `/checkpoint/<unit>` (15 questions, 80% crowns the unit, 20 gems once),
+(adaptive; its length follows the number of units and it stops early once the learner fails a unit), `/checkpoint/<unit>` (15 questions, 80% crowns the unit, 20 gems once),
 `/test-out/<unit>` behind "Jump here?" on locked units, trophies on the path, the **Unit Champion**
 achievement (1, 2 and 3 crowned units; 10/20/40 gems; tiers are added as units ship) and a demo with Unit 1 crowned.
 
@@ -422,7 +422,7 @@ achievement (1, 2 and 3 crowned units; 10/20/40 gems; tiers are added as units s
   back, only the next question. Placement picks each question from the answers so far, so its
   `exerciseIds` grows as it goes; a checkpoint snapshots 15 spread over the unit's skills.
 - **The staircase** starts in Unit 1, stays in a unit until it has two right answers, then steps up; a wrong answer steps
-  down. It ends after 23 questions (a perfect run over all twelve units needs 22; it was 15 for eight units). A unit is known with at
+  down. It ends when the learner reaches the last unit, fails the first unit they do not know yet (two wrong answers with no more right than wrong), or uses `placementLength(units)` = 2 per unit but the last plus 3 spare, capped at 60. A unit is known with at
   least two right answers and more right than wrong, so one lucky guess never counts, and the known units must
   be unbroken from Unit 1 (a lucky guess in Unit 6 cannot skip Units 3 to 5). It is capped so the learner always
   starts in a real unit. Units without approved exercises are not levels yet.
