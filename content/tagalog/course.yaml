@@ -4761,7 +4761,7 @@ units:
           - "Tito and tita (uncle and aunt) are also what children call their parents' friends, so a Filipino child may have dozens of titos and titas."
           - "The eldest child is the panganay and the youngest is the bunso. The panganay is often expected to help raise the younger ones."
           - "Mag- before a relationship word makes a pair or a group: mag-asawa (a married couple), magkapatid (siblings), magpinsan (cousins)."
-          - "May asawa ka na ba? (Are you married?) and Ilan kayong magkakapatid? (How many of you are there in your family?) are friendly questions, not nosy ones."
+          - "May asawa ka na ba? (Are you married?) and Ilan kayong magkakapatid? (How many brothers and sisters are you?) are friendly questions, not nosy ones. Magkakapatid, with the extra ka, is for three or more siblings."
         dialogues:
           - lesson: 1
             lines:
@@ -5229,7 +5229,7 @@ units:
               en: help!,
               accept: [help, save me, somebody help],
               pos: phrase,
-              note: "A cry for help in danger. Tulong! (help) works too.",
+              note: "A cry for help in danger. It sounds dramatic, a little old-fashioned; in a real emergency most people shout Tulong!",
               ex: ["Saklolo! May sunog!", "Help! There's a fire!"],
             }
           - {
@@ -5366,7 +5366,7 @@ units:
               - [B, "Pumunta po kayo sa presinto.", "Please go to the police station."]
             wrong: [Mahaba ang buhok ni Ate., Bata pa siya.]
         verbs:
-          - { root: wala, en: get lost, affixes: [ma] }
+          - { root: wala, en: go missing, affixes: [ma] }
           - { root: iwan, en: leave behind, affixes: [ma_obj] }
           - { root: nakaw, en: steal, affixes: [in] }
           - { root: hanap, en: look for, affixes: [in] }
@@ -5613,7 +5613,7 @@ units:
               en: neighbour,
               accept: [neighbor, neighbours, neighbors],
               pos: noun,
-              note: "Kapit (next to) + bahay (house).",
+              note: "Kapit (attached, clinging) + bahay (house): the house right next to yours.",
               ex: ["Kapitbahay namin sila.", "They're our neighbours."],
               exAccept: ["They are our neighbours.", "They're our neighbors.", "They are our neighbors."],
             }
@@ -5862,7 +5862,7 @@ units:
             wrong: [Pumila po kayo doon., Kamukha mo ang tatay mo.]
         verbs:
           - { root: bakasyon, en: go on vacation, affixes: [mag] }
-          - { root: ligaw, en: get lost, affixes: [ma] }
+          - { root: ligaw, en: lose one's way, affixes: [ma] }
           - { root: kita, en: see, affixes: [maka] }
           - { root: balik, en: come back, affixes: [um] }
 
@@ -6601,13 +6601,13 @@ grammar:
             Matangkad si Kuya.,
             Kuya is tall.,
             "Compare him with Ate: “Kuya is taller than Ate.”",
-            [Mas matangkad si Kuya kaysa kay Ate.],
+            [Mas matangkad si Kuya kaysa kay Ate., Mas matangkad si Kuya kay Ate.],
           ]
         - [
             Mahaba ang buhok ko.,
             My hair is long.,
             "Compare it with yours: “My hair is longer than yours.”",
-            [Mas mahaba ang buhok ko kaysa sa iyo.],
+            [Mas mahaba ang buhok ko kaysa sa iyo., Mas mahaba ang buhok ko sa iyo.],
           ]
       choices:
         - - Mas matangkad si Kuya ___ kay Ate.
@@ -6617,7 +6617,7 @@ grammar:
           - [
               null,
               "Mas is already there, before matangkad. Than is kaysa.",
-              "Sa on its own doesn't compare. Than is kaysa: kaysa kay Ate.",
+              "Sa and kay don't go together. Than is kaysa: kaysa kay Ate.",
             ]
         - - Mas bata ako kaysa ___ Ate.
           - "I'm younger than Ate."
