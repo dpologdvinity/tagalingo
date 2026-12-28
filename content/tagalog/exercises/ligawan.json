@@ -1,0 +1,498 @@
+{
+  "skill": "ligawan",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Courting",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "harana",
+            "options": [
+              "court",
+              "boyfriend",
+              "said yes",
+              "serenade"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "nobya",
+            "options": [
+              "serenade",
+              "I love you",
+              "girlfriend",
+              "boyfriend"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "court",
+                "tl": "manligaw"
+              },
+              {
+                "en": "I love you",
+                "tl": "mahal kita"
+              },
+              {
+                "en": "said yes",
+                "tl": "sinagot"
+              },
+              {
+                "en": "boyfriend",
+                "tl": "nobyo"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ang is for ordinary nouns, and the doer of sinagot takes ni before a name.",
+              null,
+              "Si already marks Ben, the one the sentence is about. The one who said yes is the doer of sinagot: ni Ana."
+            ],
+            "options": [
+              "ang",
+              "ni",
+              "si"
+            ],
+            "sentence": "Sinagot ___ Ana si Ben.",
+            "answerIndex": 1,
+            "translation": "Ana said yes to Ben."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "harana",
+              "nobya",
+              "sinagot"
+            ],
+            "sentence": "Kumanta si Ben ng ___ sa bintana.",
+            "answerIndex": 0,
+            "translation": "Ben sang a serenade at the window."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "gusto",
+              "niyang",
+              "manligaw",
+              "kay",
+              "Ana"
+            ],
+            "prompt": "He wants to court Ana.",
+            "promptLang": "en",
+            "distractors": [
+              "si",
+              "nanligaw",
+              "ako"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sinagot",
+            "answers": [
+              "said yes",
+              "accepted",
+              "said yes to",
+              "answered"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Is anyone courting you?",
+                "tl": "May nanliligaw ba sa iyo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Pumalakpak ang lahat.",
+              "Bumili si Lolo ng diyaryo.",
+              "Oo, at kumanta pa siya ng harana!"
+            ],
+            "replyEn": "Yes, and he even sang me a serenade!",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Kuya",
+              "has",
+              "a",
+              "girlfriend",
+              "now"
+            ],
+            "prompt": "May nobya na si Kuya.",
+            "promptLang": "tl",
+            "distractors": [
+              "boyfriend",
+              "Ate",
+              "no"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Mahal kita, Ana.",
+            "translation": "I love you, Ana."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Sinagot na niya ako!",
+            "options": [
+              "She sang me a serenade!",
+              "She said yes to me!",
+              "She said no to me!"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "nobyo",
+              "harana",
+              "sinagot"
+            ],
+            "sentence": "Guwapo ang ___ mo!",
+            "answerIndex": 0,
+            "translation": "Your boyfriend is handsome!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "girlfriend",
+            "answers": [
+              "nobya",
+              "kasintahan"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Meeting the family",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "seryoso",
+            "options": [
+              "serious",
+              "introduce",
+              "affectionate",
+              "holding hands"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "ipakilala",
+            "options": [
+              "serious",
+              "go on a date",
+              "holding hands",
+              "introduce"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "go on a date",
+                "tl": "mag-date"
+              },
+              {
+                "en": "serious",
+                "tl": "seryoso"
+              },
+              {
+                "en": "affectionate",
+                "tl": "sweet"
+              },
+              {
+                "en": "holding hands",
+                "tl": "magkahawak-kamay"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Seryoso ka sa kanya.",
+            "answers": [
+              [
+                "seryoso",
+                "ka",
+                "ba",
+                "sa",
+                "kanya"
+              ]
+            ],
+            "sourceEn": "You're serious about her.",
+            "distractors": [
+              "ang",
+              "ay"
+            ],
+            "instruction": "Make it a yes/no question"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Ipakilala",
+              "Seryoso",
+              "Sweet"
+            ],
+            "sentence": "___ mo siya kay Nanay.",
+            "answerIndex": 0,
+            "translation": "Introduce her to Mom."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "gusto",
+              "mo",
+              "bang",
+              "mag-date",
+              "sa",
+              "Sabado"
+            ],
+            "prompt": "Do you want to go on a date on Saturday?",
+            "promptLang": "en",
+            "distractors": [
+              "ko",
+              "ka",
+              "Linggo"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "ipakilala",
+            "answers": [
+              "introduce",
+              "introduce to",
+              "to introduce",
+              "present"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What are your plans?",
+                "tl": "Ano ang plano ninyo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sikat ang banda nila.",
+              "Mahaba ang kawayan.",
+              "Gusto kong ipakilala siya sa pamilya ko."
+            ],
+            "replyEn": "I want to introduce her to my family.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "they",
+              "walked",
+              "holding",
+              "hands"
+            ],
+            "prompt": "Naglakad sila nang magkahawak-kamay.",
+            "promptLang": "tl",
+            "distractors": [
+              "ran",
+              "we",
+              "without"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Ang sweet ng nobyo mo.",
+            "translation": "Your boyfriend is so sweet."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Seryoso ba siya sa iyo?",
+            "options": [
+              "Did he introduce you?",
+              "Is he serious about you?",
+              "Is he sweet to you?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "magkahawak-kamay",
+              "seryoso",
+              "ipakilala"
+            ],
+            "sentence": "Naglakad kami nang ___ sa mall.",
+            "answerIndex": 0,
+            "translation": "We walked hand in hand in the mall."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "serious",
+            "answers": [
+              "seryoso"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
