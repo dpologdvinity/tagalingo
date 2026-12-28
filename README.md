@@ -94,10 +94,10 @@ have a short card, and 18 verb tables list each verb's forms by aspect.
 
 ### Added in 1.4: achievements and celebrations
 
-- **Achievements** (`/achievements`, and a card on your profile): twelve tiered badges such as
+- **Achievements** (`/achievements`, and a card on your profile): thirteen tiered badges such as
   **Wildfire** (streak days), **Sage** (total XP), **Scholar** (lessons), **Sharpshooter** (perfect
   lessons), **Quest Master**, **Grammarian** (patterns mastered), **Wordsmith**, **Night Owl**,
-  **Early Bird**, **Regular**, **Barkada Champion** (league wins) and **Climber** (league tier). Each tier pays gems once. Progress is computed from what you have
+  **Early Bird**, **Regular**, **Barkada Champion** (league wins), **Climber** (league tier) and **Friendly** (people you follow). Each tier pays gems once. Progress is computed from what you have
   already done, so existing learners get their badges (and gems) with their next lesson or quest claim.
 - **Celebrations:** finishing a lesson plays a short fanfare, a perfect lesson, a longer streak, a
   reached daily goal, a claimed quest or a new badge adds confetti, and new badges are listed on the
@@ -105,6 +105,19 @@ have a short card, and 18 verb tables list each verb's forms by aspect.
   browser (no audio files), start only after you have interacted with the page, and can be turned
   off under **Sound effects** in your profile settings. Confetti and other motion follow your
   device's "reduce motion" setting.
+
+### Friends and public profiles
+
+Every learner has a **username** (3 to 20 letters, numbers or underscores, stored in lowercase; sign-up
+makes one from your name, and you can change it in your profile settings). **Find friends** at
+`/friends`: search by username or name, follow people, copy your profile link and read what the people
+you follow have done lately (streak milestones, new achievements, league promotions from the last 14
+days). A learner's public profile at `/u/<username>` shows their name, username, join month, streak,
+total XP, league tier, top achievements and follower and following counts, with Follow and Unfollow
+buttons and a "Report profile" link. **Friends** is a third tab on the league page, ranking you and the
+people you follow by this week's XP. Profiles are visible to signed-in learners; **Private profile** in
+your settings shows only your name and username and leaves you out of search, lists, friends leagues
+and feeds. Names and usernames pass a small abuse list (`src/lib/social/blocklist-data.ts`).
 
 ### Spaced review
 

@@ -17,6 +17,7 @@ Browser ──► proxy.ts (session cookie check) ──► Server Components (p
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `src/lib/game/*`                | Pure game rules: grading, hearts, streaks and freezes, gems, shop, quests, league week, unlock path, XP, goals. No I/O.             | `lib/grammar` (pure, for grading)                                  |
 | `src/lib/content/*`             | Exercise schemas + lint, course loader, generators (Claude/stub), client-safe view, file⇄DB persistence                             | `lib/game`, `lib/grammar`, `lib/color`, `lib/random`, Prisma types |
+| `src/lib/social/*`              | Pure social rules: usernames, the abuse blocklist, the activity feed. No I/O.                                                       | nothing app-specific (feed reads the achievement catalogue)        |
 | `src/lib/grammar/*`             | Pure grammar engine: verb morphology, word analysis, vocabulary and drill checks, the `verbs.json` file format, chat tokeniser      | `lib/content` (course types, helpers)                              |
 | `src/lib/color.ts`, `random.ts` | Pure helpers: WCAG contrast and accessible avatar colours; seeded shuffles. No I/O.                                                 | nothing app-specific                                               |
 | `src/lib/db.ts`, `env.ts`       | Lazy Prisma client, validated env with dev defaults                                                                                 | —                                                                  |
@@ -230,7 +231,7 @@ skips a key it has seen, so racing completions pay each tier once. Stats are der
 `longestStreak`, quests from `QUEST` ledger rows, mastered patterns from decayed strength, words from
 words whose introducing lesson is finished, Night Owl and Early Bird from `completedAt` in the learner's
 timezone); an unlock is never revoked when a stat later falls. The first completion or claim back-fills every tier a
-learner's history already earned, paying it all at once (at most the catalogue's 1,445 gems, once).
+learner's history already earned, paying it all at once (at most the catalogue's 1,480 gems, once).
 `User.soundEffects` (default on) is the "Sound effects" setting; answers are never part of any
 achievement payload.
 
@@ -290,6 +291,41 @@ orders. `listWords` feeds the page and leaves exercise ids on the server; `weake
 (skills sent once, rows carry an index), showing 50 rows at a time; its props are not covered by the
 JavaScript budget, so revisit server-side search if the course passes about 1,500 words. Verbs get their
 infinitive from the approved verb tables so the existing verb sheet can look them up.
+
+## Friends and public profiles (v1.6)
+
+A follow graph, public profiles and a few boards built on it.
+
+| Module                                      | Role                                                                                                                                                                    |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/social/username.ts`                | Pure: normalise (trim, drop "@", lowercase), validate (3 to 20 of `a-z0-9_`, reserved words, abuse check) and `suggestUsername`                                         |
+| `src/lib/social/blocklist.ts`, `-data.ts`   | `containsBlocked`: folds look-alike digits, then checks whole words against both lists and the separator-free text against the strong list only (no "Scunthorpe")       |
+| `src/lib/social/feed.ts`                    | Pure: `buildFeed` (14-day window, newest first, at most 3 per learner and 30 in all, stable order) and `describeEvent`                                                  |
+| `src/server/social.ts`                      | Follow and unfollow, search, `getProfile`, followers and following, `getFriendsBoard`, `getFeed`, username checks, reports. The only place that decides what others see |
+| `src/app/actions/social.ts`                 | `setFollowAction`, `reportProfileAction`: authenticate, call the server, revalidate                                                                                     |
+| `src/app/(app)/u/[username]/…`, `…/friends` | Profile, followers and following lists, the Friends page (profile link, search, feed); `?board=friends` on `/leaderboard`                                               |
+
+Tables: `User.username` (unique, nullable only for rows made outside the app, with a CHECK on its
+format), `User.profilePrivate`, `Follow (followerId, followeeId, createdAt)` keyed by the pair, with a
+CHECK against self-follow, and `ProfileReport (reporterId, reportedId, reason)`, one per pair. The
+migration backfills a handle for every existing learner (name letters plus six hex digits of the id).
+
+- **Privacy is one rule, applied in one file.** A private profile shows only name and username; search,
+  both lists, follower counts, the friends board and the feed all filter `profilePrivate = false`, and the
+  owner's own views are unaffected. Only `id`, `name`, `username` and `avatarHue` are ever selected for
+  another learner. Following a private profile is refused, but unfollowing always works.
+- **The friends board reuses the league week and `rankMembers`**, so it resets with the leagues and ties
+  break the same way. XP comes from `XpEvent` through the same `weeklyXp` query; nothing is stored.
+- **The feed has no event table.** It reads `AchievementUnlock` (a Wildfire unlock is the streak
+  milestone) and `LeagueResult` rows that promoted the learner, for people the viewer follows.
+- **Writes are rate-limited** per learner with the shared Postgres limiter (`follow` 60 an hour, counting
+  unfollows too; `userSearch` 60 per ten minutes; `usernameChange` 5 a day, spent only when the handle
+  really changes; `profileReport` 10 a day) and idempotent: `createMany({ skipDuplicates })` for follows.
+- **Search escapes `%` and `_`** with raw SQL, since Prisma's `startsWith` does not and `_` is a legal
+  username character. A unique-index error on the username is recognised by the index name in `meta`
+  (`isUsernameTaken`), because the pg driver adapter does not fill `meta.target`.
+- **Friendly** counts `Follow` rows by the learner. Following syncs achievements straight away under
+  `lockLearner`; a failure there is logged and the follow stands.
 
 ## Content pipeline
 

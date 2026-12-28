@@ -38,6 +38,15 @@ export default function PrivacyPage() {
             learners in the weekly league. Your email is never shown to them.
           </li>
           <li>
+            <strong>Username and public profile:</strong> every account has a username (made from your name when you
+            sign up; you can change it). Any signed-in learner can open your profile and see your name, username, the
+            month you joined, your streak, total XP, league tier, a few achievements, and who follows you and whom you
+            follow. Your email, timezone and settings are never shown. Turn on <strong>Private profile</strong> in your
+            settings to show only your name and username, and to be left out of search, follower lists, friends leagues
+            and activity feeds. We keep who follows whom, and any report a learner sends about a profile (who sent it,
+            which profile and the reason they chose), so we can look into abuse.
+          </li>
+          <li>
             <strong>Chat with Tala:</strong> the conversation stays in your browser. We do not save it. Each message is
             processed to produce a reply (see “Who else handles it”).
           </li>
@@ -65,8 +74,9 @@ export default function PrivacyPage() {
 
       <Section title="Why we use it">
         <p>
-          To run the app: sign you in, save your progress, keep your streak, rank the weekly league, protect the service
-          from abuse and fix problems. We do not use your data for anything else.
+          To run the app: sign you in, save your progress, keep your streak, rank the weekly league, let learners find
+          and follow each other, protect the service from abuse and fix problems. We do not use your data for anything
+          else.
         </p>
       </Section>
 
