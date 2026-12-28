@@ -118,6 +118,7 @@ buttons and a "Report profile" link. **Friends** is a third tab on the league pa
 people you follow by this week's XP. Profiles are visible to signed-in learners; **Private profile** in
 your settings shows only your name and username and leaves you out of search, lists, friends leagues
 and feeds. Names and usernames pass a small abuse list (`src/lib/social/blocklist-data.ts`).
+
 ### Double XP and speed rounds
 
 - **Double XP:** buy it in the shop, or claim all three daily quests in a day for a free 15 minutes.

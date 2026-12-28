@@ -326,6 +326,7 @@ migration backfills a handle for every existing learner (name letters plus six h
   (`isUsernameTaken`), because the pg driver adapter does not fill `meta.target`.
 - **Friendly** counts `Follow` rows by the learner. Following syncs achievements straight away under
   `lockLearner`; a failure there is logged and the follow stands.
+
 ## Double XP and speed rounds
 
 **Boost.** `User.xpBoostUntil` is the live window; `XpBoostGrant` (unique per learner and `sourceKey`:

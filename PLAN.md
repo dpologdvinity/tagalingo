@@ -430,6 +430,7 @@ usernames. The demo follows four league rivals and has one follower.
 
 **Data model changes:** `User.username`, `User.profilePrivate`, `Follow`, `ProfileReport` (migration
 `20261229100000_friends`, including the username backfill and two CHECK constraints).
+
 ## Double XP and speed rounds (done)
 
 **Request:** a Double XP boost and a 60-second timed word-match challenge. The owner delegated the

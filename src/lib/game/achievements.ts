@@ -58,7 +58,7 @@ export type AchievementKey =
   | "regular"
   | "league_champion"
   | "league_climber"
-  | "friendly";
+  | "friendly"
   | "speedster"
   | "overdrive";
 
