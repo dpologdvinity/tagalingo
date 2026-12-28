@@ -18,7 +18,7 @@ const WORDS: ReadonlySet<string> = new Set([...STRONG, ...WHOLE_WORD]);
 
 /**
  * Lowercase, drop accents, and read look-alike symbols as letters: "@" a, "$" s, "!" i and "+" t between
- * letters ("b!tch", "sh!t", "a$$hole", "tarantado"-style "+"), plus a "$" that starts a word ("$hit").
+ * letters ("b!tch", "sh!t", "a$$hole", "pu+a"), plus a "$" that starts a word ("$hit").
  * Symbols at the edges ("Maria!", "@gago") stay separators, so ordinary punctuation never changes a name.
  */
 function normalize(text: string): string {

@@ -305,7 +305,6 @@ describe("claimQuest", () => {
     const keys = [...done.achievements, ...claimed.achievements].map((a) => `${a.key}:${a.tier}`);
     expect(keys.filter((k) => k === "quest_master:1")).toHaveLength(1);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(await unlockKeys(id)).toEqual(expect.arrayContaining(["quest_master:1"]));
     expect((await unlockKeys(id)).filter((k) => k === "quest_master:1")).toHaveLength(1);
     await expectLedgerConsistent(id);
   });
