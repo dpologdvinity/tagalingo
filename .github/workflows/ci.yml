@@ -95,8 +95,6 @@ jobs:
       CONTENT_GENERATOR: stub
       # The e2e suite drives the Studio as the demo account; opt in for this throwaway deployment only.
       DEMO_CAN_REVIEW: "true"
-      # Speed rounds last 10 s instead of 60 so the e2e specs that play one stay quick.
-      CHALLENGE_SECONDS: "10"
       # e2e/screenshots.spec.ts only runs when this is set.
       SCREENSHOTS_DIR: ${{ github.workspace }}/pr-screenshots
     steps:
@@ -122,6 +120,10 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+        env:
+          # Speed rounds last 10 s instead of 60 so the e2e specs that play one stay quick. Only this step
+          # sets it: the integration tests above run with the default length.
+          CHALLENGE_SECONDS: "10"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
