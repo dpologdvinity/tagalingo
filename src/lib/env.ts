@@ -30,6 +30,8 @@ export type Env = z.infer<typeof requiredSchema> & {
   ANTHROPIC_MODEL?: string;
   CONTENT_GENERATOR?: "claude" | "stub";
   CHAT_TUTOR?: "claude" | "stub";
+  /** "Explain my answer": Claude (with a key) or `stub`, the rule-based explainer. */
+  EXPLAINER?: "claude" | "stub";
   GOOGLE_TTS_API_KEY?: string;
   /** Lets the public demo account use the Studio in production. */
   DEMO_CAN_REVIEW: boolean;
@@ -74,7 +76,7 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
     }
   }
 
-  const choice = (name: "CONTENT_GENERATOR" | "CHAT_TUTOR") => {
+  const choice = (name: "CONTENT_GENERATOR" | "CHAT_TUTOR" | "EXPLAINER") => {
     const v = present[name]?.toLowerCase();
     if (v === undefined) return undefined;
     if (v === "claude" || v === "stub") return v;
@@ -116,6 +118,7 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
       ANTHROPIC_MODEL: present.ANTHROPIC_MODEL,
       CONTENT_GENERATOR: choice("CONTENT_GENERATOR"),
       CHAT_TUTOR: choice("CHAT_TUTOR"),
+      EXPLAINER: choice("EXPLAINER"),
       GOOGLE_TTS_API_KEY: present.GOOGLE_TTS_API_KEY,
       DEMO_CAN_REVIEW: isTruthyFlag(demoRaw),
       APP_VERSION: present.APP_VERSION,
