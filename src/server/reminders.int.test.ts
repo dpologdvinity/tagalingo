@@ -3,7 +3,7 @@
  * an endpoint follows whoever turned reminders on last, a learner keeps at most a few devices, and every change is
  * rate limited.
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { RATE_LIMITS } from "@/lib/rate-limit";
 import {
@@ -42,6 +42,7 @@ describe("subscribeToReminders", () => {
   });
 
   it("refuses an endpoint outside the push services, or a malformed time, and stores nothing", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     expect(await subscribeToReminders(userId, browserSub("https://169.254.169.254/latest"), "19:00")).toEqual({
       ok: false,
       error: "This browser’s push subscription isn’t one we can use.",
@@ -51,6 +52,15 @@ describe("subscribeToReminders", () => {
       error: "Pick a time from 00:00 to 23:00.",
     });
     expect(await db.pushSubscription.count({ where: { userId } })).toBe(0);
+    vi.restoreAllMocks();
+  });
+
+  it("logs only the host of a refused endpoint, so an unlisted push service shows up", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await subscribeToReminders(userId, browserSub("https://jmt17.google.com/fcm/send/SECRET-TOKEN"), "19:00");
+    expect(warn).toHaveBeenCalledWith("reminders: refused a push endpoint on jmt17.google.com");
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("SECRET-TOKEN");
+    warn.mockRestore();
   });
 
   it("moves a browser's subscription to whoever turned reminders on last", async () => {

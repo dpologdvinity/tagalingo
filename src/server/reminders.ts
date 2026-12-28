@@ -12,7 +12,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { RATE_LIMITS, remindersKey, retryInMinutes } from "@/lib/rate-limit";
 import { parseReminderTime } from "@/lib/reminders/schedule";
-import { parseSubscription } from "@/lib/reminders/subscription";
+import { endpointHost, parseSubscription } from "@/lib/reminders/subscription";
 import { lockLearner } from "./lock";
 import { consume } from "./rate-limit-db";
 
@@ -49,7 +49,11 @@ export async function subscribeToReminders(
   const minutes = parseReminderTime(time);
   if (minutes === null) return BAD_TIME;
   const parsed = parseSubscription(subscription);
-  if (!parsed.ok) return { ok: false, error: "This browser’s push subscription isn’t one we can use." };
+  if (!parsed.ok) {
+    const host = endpointHost(subscription);
+    if (host) console.warn(`reminders: refused a push endpoint on ${host}`);
+    return { ok: false, error: "This browser’s push subscription isn’t one we can use." };
+  }
   const refused = await spend(userId);
   if (refused) return refused;
   const { endpoint, p256dh, auth } = parsed.subscription;
