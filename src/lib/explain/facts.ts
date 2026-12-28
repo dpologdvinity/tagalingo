@@ -15,7 +15,7 @@ import { VERB_FORMS } from "@/lib/grammar/types";
 import { normalizeAnswer } from "@/lib/normalize";
 import { closestAnswer, diffTokens, words, type TokenDiff } from "./diff";
 import type { ExplainFacts, GlossaryEntry, PatternFact, Verdict } from "./types";
-import { glossOf } from "./function-words";
+import { knownWordCheck } from "./known-words";
 import { contrastVerbs, readingsOf, type VerbContrast, type VerbReading } from "./verbs";
 
 export type FactsContext = {
@@ -210,7 +210,7 @@ export function gatherFacts(
   const expected = given !== null && shape.accepted.length ? closestAnswer(given, shape.accepted) : shape.expected;
   const related = (g: string, e: string) => contrastVerbs(g, e, tables) !== null;
   const byWord = meaningsByWord(ctx.glossary ?? []);
-  const isWord = (w: string) => byWord.has(w) || glossOf(w) !== null || readingsOf(w, tables).length > 0;
+  const isWord = knownWordCheck(ctx.glossary ?? [], tables);
 
   let diff: TokenDiff | null = null;
   const verbs: VerbContrast[] = [];

@@ -25,6 +25,7 @@ import { heartRefillMs } from "@/lib/env";
 import { toClientExercise, type ClientExercise } from "@/lib/content/client-view";
 import { loadApprovedVerbTables } from "@/lib/content/grammar-persist";
 import { safeParseExercise, type ExerciseType, type ParsedExercise } from "@/lib/content/schema";
+import { knownWordCheck } from "@/lib/explain/known-words";
 import { gradeAnswer, type GradeContext } from "@/lib/game/grading";
 import { liveHearts, loseHeart, MAX_HEARTS } from "@/lib/game/hearts";
 import {
@@ -306,7 +307,19 @@ async function gradeContext(
     select: { skill: { select: { unit: { select: { courseId: true } } } } },
   });
   const verbTables = await loadApprovedVerbTables(tx, lesson.skill.unit.courseId, root, { skipInvalid: true });
-  return { patternMistakes, verbTables };
+  // A typed Tagalog answer must not pass a different real word off as a typo.
+  let isWord: GradeContext["isWord"];
+  if (tagalogSentence) {
+    const words = await tx.word.findMany({
+      where: { skill: { unit: { courseId: lesson.skill.unit.courseId } } },
+      select: { tagalog: true },
+    });
+    isWord = knownWordCheck(
+      words.map((w) => ({ tl: w.tagalog })),
+      verbTables,
+    );
+  }
+  return { patternMistakes, verbTables, isWord };
 }
 
 /**

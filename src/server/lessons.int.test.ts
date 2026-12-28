@@ -570,6 +570,27 @@ describe("grammar patterns", () => {
     }
   });
 
+  it("grades a different real course word as wrong, not as a typo", async () => {
+    const [first] = await firstLessons();
+    const payload = { prompt: "They will eat.", promptLang: "en", answers: ["Kakain sila."] };
+    const exercise = await db.exercise.create({
+      data: { lessonId: first.id, type: "type_translation", payload, order: 900, status: "APPROVED", source: "HUMAN" },
+    });
+    try {
+      const { attemptId } = await startAttempt(user, first.id);
+      await expect(submitAnswer(user.id, attemptId, exercise.id, { text: "Kakain siya." })).resolves.toMatchObject({
+        correct: false,
+        typo: false,
+      });
+      await expect(submitAnswer(user.id, attemptId, exercise.id, { text: "Kakain silaa." })).resolves.toMatchObject({
+        correct: true,
+        typo: true,
+      });
+    } finally {
+      await db.exercise.delete({ where: { id: exercise.id } });
+    }
+  });
+
   it("grades a Tagalog sentence when another approved verb table is malformed", async () => {
     const [first] = await firstLessons();
     const table = await db.verbTable.create({
