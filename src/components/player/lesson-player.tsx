@@ -15,6 +15,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { abandonUnlessLeaving } from "./stall";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CONNECTION_LOST, callResilient } from "@/lib/resilient-call";
 import { answerAction, completeLessonAction, startLessonAction, startPracticeAction } from "@/app/actions/lesson";
@@ -81,6 +82,7 @@ export function LessonPlayer({
 }) {
   const play = useSound(soundEffects);
   const router = useRouter();
+  const leaving = useRef(false); // set once Quit starts a navigation, which a stall abandon must not cancel
   const [phase, setPhase] = useState<Phase>("starting");
   const [error, setError] = useState<string | null>(null);
   const [attemptId, setAttemptId] = useState<string | null>(null);
@@ -137,8 +139,10 @@ export function LessonPlayer({
    * it is discarded and the queue moves on. The server dedupes the abandoned call by request id.
    */
   const abandonStalled = useCallback(() => {
-    // The current URL is a valid route by construction, but typed routes can't know that from a string.
-    router.replace(`${window.location.pathname}${window.location.search}` as Route, { scroll: false });
+    abandonUnlessLeaving(leaving, () => {
+      // The current URL is a valid route by construction, but typed routes can't know that from a string.
+      router.replace(`${window.location.pathname}${window.location.search}` as Route, { scroll: false });
+    });
   }, [router]);
 
   /** Send the pending answer or completion; on a transient failure park it behind the Retry button. */
@@ -172,7 +176,11 @@ export function LessonPlayer({
         return;
       }
       setPhase("finishing");
-      const r = await callResilient(() => completeLessonAction(attemptId), { onTimeout: abandonStalled });
+      // Completion settles achievements, quests and leagues in one locked transaction, so it gets longer than grading.
+      const r = await callResilient(() => completeLessonAction(attemptId), {
+        timeoutMs: 15_000,
+        onTimeout: abandonStalled,
+      });
       if (r === CONNECTION_LOST) {
         parked.current = true;
         setPhase("connection_lost");
@@ -371,7 +379,13 @@ export function LessonPlayer({
         </p>
         <div className="mt-6 grid gap-3">
           <Button onClick={() => quitRef.current?.close()}>Keep learning</Button>
-          <Button variant="secondary" onClick={() => router.push("/learn")}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              leaving.current = true;
+              router.push("/learn");
+            }}
+          >
             {practice ? "Stop practising" : "Quit lesson"}
           </Button>
         </div>
