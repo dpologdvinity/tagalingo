@@ -721,6 +721,24 @@ example `Mas matanda ako kaysa kay Tom.` ([#11567880](https://tatoeba.org/en/sen
 - mga-kamag-anak / kamukha: `Kamukha mo ang tatay mo.` = You look like your dad. — **attested** ([#11574683](https://tatoeba.org/en/sentences/show/11574683))
 - saklolo / pulis: `Tumawag ka ng pulis!` = Call the police! — **attested** ([#8749036](https://tatoeba.org/en/sentences/show/8749036))
 
+## Units 21–24 (added 2026-12-28)
+
+Every example sentence and dialogue line of Units 21–24 was searched on Tatoeba (the API, exact phrase).
+Seven match a Tatoeba sentence verbatim. The rest are original, built on patterns Tatoeba attests, for
+example `Hiwain mo ang mga patatas.` ([#13882847](https://tatoeba.org/en/sentences/show/13882847)), `Sira ang kalan.` ([#11586166](https://tatoeba.org/en/sentences/show/11586166)),
+`Ayon sa balita, babagyo bukas.` ([#11597560](https://tatoeba.org/en/sentences/show/11597560)), `Tumaas ang presyo ng pagkain.` ([#11804546](https://tatoeba.org/en/sentences/show/11804546)),
+`Ano ang nangyari sa kanya?` ([#11574684](https://tatoeba.org/en/sentences/show/11574684)), `Sang-ayon ako.` ([#8634869](https://tatoeba.org/en/sentences/show/8634869)),
+`Pangarap kong maging guro.` ([#11421191](https://tatoeba.org/en/sentences/show/11421191)), `Kung may pera ako, bibilhin ko.` ([#1350660](https://tatoeba.org/en/sentences/show/1350660)),
+`Sana umulan.` ([#11561618](https://tatoeba.org/en/sentences/show/11561618)) and `Bahala na!` ([#8635212](https://tatoeba.org/en/sentences/show/8635212)).
+
+- mga-sangkap / gulay: `Kumain ka ng gulay.` = Eat your vegetables. — **attested** ([#1810582](https://tatoeba.org/en/sentences/show/1810582))
+- sa-barangay / Huwebes: `Huwebes ngayon.` = Today is Thursday. — **attested** ([#11610514](https://tatoeba.org/en/sentences/show/11610514))
+- opinyon / tama: `Tama ang sagot mo.` = Your answer is right. — **attested** ([#2844349](https://tatoeba.org/en/sentences/show/2844349))
+- opinyon / sigurado: `Sigurado ka ba?` = Are you sure? — **attested** ([#5213853](https://tatoeba.org/en/sentences/show/5213853))
+- mga-pangarap / sikat: `Gusto niyang maging sikat.` = She wants to be famous. — **attested** ([#11429173](https://tatoeba.org/en/sentences/show/11429173))
+- mga-pangarap / sana: `Sana manalo tayo.` = I hope we win. — **attested** ([#11786645](https://tatoeba.org/en/sentences/show/11786645))
+- kinabukasan / pangako: `Babalik ako. Pangako!` = I'll come back. I promise! — **attested** ([#11755881](https://tatoeba.org/en/sentences/show/11755881))
+
 ## Excluded sentences
 
 - #11731457: kape: mistranslated as cola
