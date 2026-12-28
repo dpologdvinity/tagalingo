@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { GoalRing } from "@/components/stats";
 import { ButtonLink } from "@/components/ui";
 import { getChallengeCard } from "@/server/challenge";
@@ -15,6 +16,8 @@ export const metadata: Metadata = { title: "Learn" };
 
 export default async function LearnPage() {
   const user = await requireUser();
+  // First run after sign-up (or a closed tab): the onboarding questions come before the path.
+  if (!user.onboardedAt) redirect("/onboarding");
   const [path, stats, due, quests, challenge] = await Promise.all([
     getPathForUser(user.id),
     getLearnerStats(user),
