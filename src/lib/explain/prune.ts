@@ -1,16 +1,18 @@
 /**
  * Retention for the "Explain my answer" cache: an `AnswerExplanation` last written more than
- * `EXPLANATION_RETENTION_DAYS` ago is deleted, so the table can't grow without bound and old texts get rewritten
- * from today's facts the next time someone asks. `updatedAt` is when the text was written (a cache hit doesn't
- * touch it). Takes a Prisma client so the plain-Node `reminders:send` run can call it; it runs on every run.
+ * `EXPLANATION_TTL_DAYS` ago is deleted. A cached text can quote a learner's answer, so it isn't kept forever, and a
+ * purged text is simply written again the next time someone gives that answer. `updatedAt` is when the text was
+ * written (a cache hit doesn't touch it). Takes a Prisma client so both callers share it: the app's throttled
+ * rate-limit sweep (`server/explanation-cache.ts`) and the plain-Node `reminders:send` run.
  */
 import type { PrismaClient } from "@/generated/prisma/client";
 
-export const EXPLANATION_RETENTION_DAYS = 90;
+/** A cached explanation is deleted this many days after it was last written. */
+export const EXPLANATION_TTL_DAYS = 90;
 
-/** Delete explanations older than the retention window at `now`; returns how many went. */
+/** Delete explanations last written over `EXPLANATION_TTL_DAYS` before `now`, via the `updatedAt` index. */
 export async function pruneOldExplanations(prisma: PrismaClient, now: Date = new Date()): Promise<number> {
-  const cutoff = new Date(now.getTime() - EXPLANATION_RETENTION_DAYS * 86_400_000);
+  const cutoff = new Date(now.getTime() - EXPLANATION_TTL_DAYS * 86_400_000);
   const { count } = await prisma.answerExplanation.deleteMany({ where: { updatedAt: { lt: cutoff } } });
   return count;
 }
