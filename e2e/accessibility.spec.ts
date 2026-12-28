@@ -68,6 +68,7 @@ test.describe("accessibility", () => {
       "/chat?scene=bus-stop-listening",
       "/guide",
       "/grammar",
+      "/words",
       "/studio",
       "/studio/grammar",
       "/studio/verbs",
