@@ -1,0 +1,571 @@
+{
+  "skill": "panahon",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Hot or cold?",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "weather",
+            "options": [
+              "bagyo",
+              "mainit",
+              "malamig",
+              "panahon"
+            ],
+            "promptLang": "en",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "maganda",
+            "options": [
+              "typhoon",
+              "beautiful",
+              "hot",
+              "weather"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "mainit",
+            "options": [
+              "it's raining",
+              "hot",
+              "cold",
+              "beautiful"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "weather",
+                "tl": "panahon"
+              },
+              {
+                "en": "beautiful",
+                "tl": "maganda"
+              },
+              {
+                "en": "hot",
+                "tl": "mainit"
+              },
+              {
+                "en": "cold",
+                "tl": "malamig"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "With the description first, no ay is needed: Mainit ang panahon.",
+              "Ng marks an object or an owner. The thing being described takes ang."
+            ],
+            "options": [
+              "ang",
+              "ay",
+              "ng"
+            ],
+            "sentence": "Mainit ___ panahon ngayon.",
+            "answerIndex": 0,
+            "translation": "The weather is hot today."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Payong",
+              "Mainit",
+              "Hangin"
+            ],
+            "sentence": "___ sa Maynila ngayon.",
+            "answerIndex": 1,
+            "translation": "It's hot in Manila today."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "malamig",
+              "sa",
+              "Baguio"
+            ],
+            "prompt": "It's cold in Baguio.",
+            "promptLang": "en",
+            "distractors": [
+              "magdala",
+              "ka",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "ulan",
+            "answers": [
+              "rain"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "How's the weather there?",
+                "tl": "Kumusta ang panahon diyan?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Masakit ang ulo ko.",
+              "Nasa kusina si Nanay.",
+              "Umuulan dito ngayon."
+            ],
+            "replyEn": "It's raining here now.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "the",
+              "weather",
+              "is",
+              "nice",
+              "today"
+            ],
+            "prompt": "Maganda ang panahon ngayon.",
+            "alternates": [
+              [
+                "the",
+                "weather's",
+                "nice",
+                "today"
+              ],
+              [
+                "the",
+                "weather",
+                "is",
+                "good",
+                "today"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "wind",
+              "strong",
+              "outside"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Maganda ang bahay ninyo.",
+            "translation": "Your house is beautiful."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Walang ulan ngayon.",
+            "options": [
+              "It's rainy season in the Philippines now.",
+              "The wind is strong outside.",
+              "There's no rain today."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Payong",
+              "Umuulan",
+              "Tag-init"
+            ],
+            "sentence": "___ sa labas.",
+            "answerIndex": 1,
+            "translation": "It's raining outside."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "hot",
+            "answers": [
+              "mainit"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Rainy season",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "rainy season",
+            "options": [
+              "malakas",
+              "tag-ulan",
+              "payong",
+              "ulan"
+            ],
+            "promptLang": "en",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "tag-init",
+            "options": [
+              "wind",
+              "typhoon",
+              "summer",
+              "strong"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "bagyo",
+            "options": [
+              "typhoon",
+              "summer",
+              "cold",
+              "rain"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "rainy season",
+                "tl": "tag-ulan"
+              },
+              {
+                "en": "summer",
+                "tl": "tag-init"
+              },
+              {
+                "en": "typhoon",
+                "tl": "bagyo"
+              },
+              {
+                "en": "wind",
+                "tl": "hangin"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ako means “I”, but a command speaks to “you”.",
+              "Ka goes with -um-, mag- and ma- verbs like umupo. Isara, with ang bintana, takes mo.",
+              null
+            ],
+            "options": [
+              "ako",
+              "ka",
+              "mo"
+            ],
+            "sentence": "Isara ___ ang bintana.",
+            "answerIndex": 2,
+            "translation": "Close the window."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "infinitive",
+            "root": "dala",
+            "affix": "mag",
+            "answers": [
+              "magdala"
+            ],
+            "mistakes": [
+              {
+                "why": "Nagdala is the past (brought). A command uses the mag- form: magdala.",
+                "answer": "nagdala"
+              },
+              {
+                "why": "Magdadala is the future (will bring). A command uses the plain mag- form.",
+                "answer": "magdadala"
+              }
+            ],
+            "sentence": "___ ka ng payong bukas.",
+            "translation": "Bring an umbrella tomorrow."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "hangin",
+              "maganda",
+              "mainit"
+            ],
+            "sentence": "Malakas ang ___ sa labas.",
+            "answerIndex": 0,
+            "translation": "The wind is strong outside."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "malakas",
+              "ang",
+              "ulan",
+              "kahapon"
+            ],
+            "prompt": "The rain was heavy yesterday.",
+            "promptLang": "en",
+            "distractors": [
+              "walang",
+              "ngayon",
+              "umuulan"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "malakas",
+            "answers": [
+              "strong",
+              "heavy",
+              "loud",
+              "hard"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "They say there's a typhoon tomorrow.",
+                "tl": "May bagyo raw bukas.",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Nars ang ate ko.",
+              "Sa bahay lang tayo bukas.",
+              "Masarap ang mangga."
+            ],
+            "replyEn": "Let's just stay home tomorrow.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "it's",
+              "rainy",
+              "season",
+              "in",
+              "the",
+              "Philippines",
+              "now"
+            ],
+            "prompt": "Tag-ulan na sa Pilipinas.",
+            "alternates": [
+              [
+                "it's",
+                "the",
+                "rainy",
+                "season",
+                "in",
+                "the",
+                "Philippines"
+              ],
+              [
+                "it's",
+                "now",
+                "the",
+                "rainy",
+                "season",
+                "in",
+                "the",
+                "Philippines"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "we're",
+              "going",
+              "to"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Pupunta kami sa dagat ngayong tag-init.",
+            "translation": "We're going to the beach this summer."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Magdala ka ng payong.",
+            "options": [
+              "Bring an umbrella.",
+              "It's cold in Baguio.",
+              "The weather is nice today."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "typhoon",
+            "answers": [
+              "bagyo"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

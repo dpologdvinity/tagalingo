@@ -1,0 +1,535 @@
+{
+  "skill": "damdamin",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "How do you feel?",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "happy",
+            "options": [
+              "gusto",
+              "ayaw",
+              "masaya",
+              "nakakapagod"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "malungkot",
+            "options": [
+              "sad",
+              "sleepy",
+              "funny",
+              "scared"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "pagod",
+            "options": [
+              "I think",
+              "tiring",
+              "tired",
+              "don't like"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "happy",
+                "tl": "masaya"
+              },
+              {
+                "en": "sad",
+                "tl": "malungkot"
+              },
+              {
+                "en": "tired",
+                "tl": "pagod"
+              },
+              {
+                "en": "angry",
+                "tl": "galit"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Ang goes before a noun, so it can't end the sentence.",
+              "Ay only joins a person who comes first: Siya ay babae."
+            ],
+            "options": [
+              "siya",
+              "ang",
+              "ay"
+            ],
+            "sentence": "Babae ___.",
+            "answerIndex": 0,
+            "translation": "She's a woman."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Pagod",
+              "Ayaw",
+              "Bakit"
+            ],
+            "sentence": "___ na ako.",
+            "answerIndex": 0,
+            "translation": "I'm tired."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "galit",
+              "si",
+              "Nanay",
+              "sa",
+              "akin"
+            ],
+            "prompt": "Mom is angry with me.",
+            "promptLang": "en",
+            "distractors": [
+              "gusto",
+              "ko",
+              "ang"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "takot",
+            "answers": [
+              "scared",
+              "afraid",
+              "frightened"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Why are you sad?",
+                "tl": "Bakit ka malungkot?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sa Lunes ng umaga.",
+              "Masarap ang tinapay.",
+              "Pagod lang ako."
+            ],
+            "replyEn": "I'm just tired.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I'm",
+              "happy",
+              "today"
+            ],
+            "prompt": "Masaya ako ngayon.",
+            "alternates": [
+              [
+                "I",
+                "am",
+                "happy",
+                "today"
+              ],
+              [
+                "I'm",
+                "happy",
+                "now"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "tired",
+              "my",
+              "child"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Malungkot ang anak ko.",
+            "translation": "My child is sad."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Takot si Ana sa bagyo.",
+            "options": [
+              "My older brother is funny.",
+              "Ana is scared of typhoons.",
+              "My work is tiring."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "tired",
+            "answers": [
+              "pagod"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "I think, I like",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "I think",
+            "options": [
+              "takot",
+              "pagod",
+              "sa tingin ko",
+              "masaya"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "gusto",
+            "options": [
+              "tiring",
+              "funny",
+              "angry",
+              "like"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "ayaw",
+            "options": [
+              "tiring",
+              "don't like",
+              "tired",
+              "sleepy"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "I think",
+                "tl": "sa tingin ko"
+              },
+              {
+                "en": "like",
+                "tl": "gusto"
+              },
+              {
+                "en": "don't like",
+                "tl": "ayaw"
+              },
+              {
+                "en": "funny",
+                "tl": "nakakatawa"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Guro siya.",
+            "answers": [
+              [
+                "guro",
+                "ba",
+                "siya"
+              ]
+            ],
+            "sourceEn": "He's a teacher.",
+            "distractors": [],
+            "instruction": "Make it a yes/no question"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Ayaw",
+              "Masaya",
+              "Nakakapagod"
+            ],
+            "sentence": "___ ko ng maanghang.",
+            "answerIndex": 0,
+            "translation": "I don't like spicy food."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "nakakatawa",
+              "si",
+              "Kuya"
+            ],
+            "prompt": "My older brother is funny.",
+            "promptLang": "en",
+            "distractors": [
+              "malungkot",
+              "ang",
+              "anak"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "nakakapagod",
+            "answers": [
+              "tiring",
+              "exhausting"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Would you like some coffee?",
+                "tl": "Gusto mo ba ng kape?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Oo, salamat. Inaantok pa ako.",
+              "Malakas ang hangin sa labas.",
+              "Masakit ang paa ko."
+            ],
+            "replyEn": "Yes, thanks. I'm still sleepy.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I",
+              "think",
+              "it",
+              "will",
+              "rain",
+              "later"
+            ],
+            "prompt": "Sa tingin ko, uulan mamaya.",
+            "alternates": [
+              [
+                "I",
+                "think",
+                "it'll",
+                "rain",
+                "later"
+              ],
+              [
+                "in",
+                "my",
+                "opinion",
+                "it",
+                "will",
+                "rain",
+                "later"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "why",
+              "are",
+              "you"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Gusto ko ang malamig na panahon.",
+            "translation": "I like cold weather."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Nakakapagod ang trabaho ko.",
+            "options": [
+              "Why are you sad?",
+              "My child is sad.",
+              "My work is tiring."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Ayaw",
+              "Inaantok",
+              "Bakit"
+            ],
+            "sentence": "___ na ako.",
+            "answerIndex": 1,
+            "translation": "I'm getting sleepy."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "don't like",
+            "answers": [
+              "ayaw"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
