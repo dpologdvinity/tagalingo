@@ -121,7 +121,7 @@ export function MarketRoom() {
                 type="button"
                 aria-expanded={showHint}
                 onClick={() => setShowHint(!showHint)}
-                className="ml-auto font-bold text-lagoon underline"
+                className="ml-auto font-bold text-lagoon-fg underline"
               >
                 {showHint ? "Hide hint" : "Show hint"}
               </button>

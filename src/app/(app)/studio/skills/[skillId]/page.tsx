@@ -73,7 +73,7 @@ export default async function SkillReviewPage({ params, searchParams }: PageProp
 
   return (
     <div className="space-y-6">
-      <Link href="/studio" className="font-bold text-lagoon hover:underline">
+      <Link href="/studio" className="font-bold text-lagoon-fg hover:underline">
         Back to studio
       </Link>
       <header>
@@ -113,7 +113,7 @@ export default async function SkillReviewPage({ params, searchParams }: PageProp
             key={f}
             href={`/studio/skills/${skill.id}?status=${f.toLowerCase()}`}
             aria-current={f === filter ? "page" : undefined}
-            className={`rounded-full border-2 px-4 py-1.5 font-bold ${f === filter ? "border-lagoon-bright bg-lagoon-soft text-lagoon" : "border-line bg-surface text-ink-soft"}`}
+            className={`rounded-full border-2 px-4 py-1.5 font-bold ${f === filter ? "border-lagoon-bright bg-lagoon-soft text-lagoon-fg" : "border-line bg-surface text-ink-soft"}`}
           >
             {FILTER_LABEL[f]} ({count(f)})
           </Link>

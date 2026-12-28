@@ -24,7 +24,7 @@ function Submit({ children, variant = "primary" }: { children: React.ReactNode; 
 function ErrorBanner({ state }: { state: AuthFormState }) {
   if (!state?.error) return null;
   return (
-    <p role="alert" className="rounded-2xl bg-gumamela-soft px-4 py-3 font-bold text-gumamela">
+    <p role="alert" className="rounded-2xl bg-gumamela-soft px-4 py-3 font-bold text-gumamela-fg">
       {state.error}
     </p>
   );
@@ -35,7 +35,7 @@ export function DemoButton() {
   return (
     <form action={action} className="space-y-3">
       {state?.error && (
-        <p role="alert" className="rounded-2xl bg-gumamela-soft px-4 py-3 font-bold text-gumamela">
+        <p role="alert" className="rounded-2xl bg-gumamela-soft px-4 py-3 font-bold text-gumamela-fg">
           The demo account isn’t available on this site. Create an account instead.
         </p>
       )}
@@ -109,11 +109,11 @@ export function SignupForm() {
       <Submit>Create account</Submit>
       <p className="text-center text-sm text-ink-soft">
         By signing up you agree to the{" "}
-        <Link href="/terms" className="font-bold text-lagoon underline">
+        <Link href="/terms" className="font-bold text-lagoon-fg underline">
           Terms
         </Link>{" "}
         and{" "}
-        <Link href="/privacy" className="font-bold text-lagoon underline">
+        <Link href="/privacy" className="font-bold text-lagoon-fg underline">
           Privacy Policy
         </Link>
         .

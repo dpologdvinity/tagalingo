@@ -80,7 +80,7 @@ export function VerbCard({ table }: { table: ReviewVerbTable }) {
                   />
                   {first && <SpeakButton text={first} size="sm" />}
                 </div>
-                {irregular && <p className="mt-1 text-xs font-bold text-mango-deep">differs from rule</p>}
+                {irregular && <p className="mt-1 text-xs font-bold text-mango-fg">differs from rule</p>}
               </li>
             );
           })}

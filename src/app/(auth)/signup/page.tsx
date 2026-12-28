@@ -14,7 +14,7 @@ export default function SignupPage() {
       <SignupForm />
       <p className="text-center text-ink-soft">
         Already learning?{" "}
-        <Link href="/login" className="font-bold text-lagoon underline-offset-4 hover:underline">
+        <Link href="/login" className="font-bold text-lagoon-fg underline-offset-4 hover:underline">
           Log in
         </Link>
       </p>

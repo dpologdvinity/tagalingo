@@ -26,7 +26,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
         <h1 className="font-display text-4xl text-ink sm:text-5xl">{title}</h1>
         <p className="mt-2 text-ink-soft">Last updated {LAST_UPDATED}</p>
         <div className="mt-8 space-y-8 text-lg leading-relaxed">{children}</div>
-        <nav aria-label="Legal pages" className="mt-12 flex gap-6 border-t-2 border-line pt-6 font-bold text-lagoon">
+        <nav aria-label="Legal pages" className="mt-12 flex gap-6 border-t-2 border-line pt-6 font-bold text-lagoon-fg">
           <Link href="/privacy" className="hover:underline">
             Privacy policy
           </Link>

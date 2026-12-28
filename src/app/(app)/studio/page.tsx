@@ -31,13 +31,13 @@ export default async function StudioPage() {
       <nav aria-label="Grammar review" className="flex flex-wrap gap-3">
         <Link
           href="/studio/verbs"
-          className="rounded-2xl border-2 border-line bg-surface px-4 py-2 font-bold text-lagoon hover:bg-seaglass"
+          className="rounded-2xl border-2 border-line bg-surface px-4 py-2 font-bold text-lagoon-fg hover:bg-seaglass"
         >
           Verb tables <span className="font-normal text-ink-soft">({grammar.draftTables} draft)</span>
         </Link>
         <Link
           href="/studio/grammar"
-          className="rounded-2xl border-2 border-line bg-surface px-4 py-2 font-bold text-lagoon hover:bg-seaglass"
+          className="rounded-2xl border-2 border-line bg-surface px-4 py-2 font-bold text-lagoon-fg hover:bg-seaglass"
         >
           Grammar cards{" "}
           <span className="font-normal text-ink-soft">
@@ -71,7 +71,7 @@ export default async function StudioPage() {
             {rows.map((r) => (
               <tr key={r.id} className="border-b border-line last:border-0">
                 <td className="px-4 py-3">
-                  <Link href={`/studio/skills/${r.id}`} className="font-bold text-lagoon hover:underline">
+                  <Link href={`/studio/skills/${r.id}`} className="font-bold text-lagoon-fg hover:underline">
                     <span aria-hidden>{r.emoji} </span>
                     {r.title}
                   </Link>
@@ -79,7 +79,7 @@ export default async function StudioPage() {
                 </td>
                 <td className="px-2 py-3 text-right">
                   {r.counts.DRAFT > 0 ? (
-                    <span className="rounded-full bg-mango-soft px-2.5 py-0.5 font-bold text-mango-deep">
+                    <span className="rounded-full bg-mango-soft px-2.5 py-0.5 font-bold text-mango-fg">
                       {r.counts.DRAFT}
                     </span>
                   ) : (

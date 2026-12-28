@@ -69,7 +69,7 @@ export default async function GuidePage() {
   await requireUser();
   return (
     <div className="space-y-6">
-      <Link href="/learn" className="font-bold text-lagoon hover:underline">
+      <Link href="/learn" className="font-bold text-lagoon-fg hover:underline">
         Back to the path
       </Link>
       <header>

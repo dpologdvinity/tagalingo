@@ -46,7 +46,7 @@ export async function SidePanel({ userId, stats }: { userId: string; stats: Lear
             ) : (
               <span>
                 No streak freeze.{" "}
-                <Link href="/shop" className="font-bold text-lagoon hover:underline">
+                <Link href="/shop" className="font-bold text-lagoon-fg hover:underline">
                   Get one in the shop
                 </Link>
               </span>
@@ -61,7 +61,7 @@ export async function SidePanel({ userId, stats }: { userId: string; stats: Lear
             <TierBadge tier={league.tier} size={28} />
             {league.tierName} League
           </h2>
-          <Link href="/leaderboard" className="font-bold text-lagoon hover:underline">
+          <Link href="/leaderboard" className="font-bold text-lagoon-fg hover:underline">
             View all
           </Link>
         </div>

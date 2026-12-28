@@ -215,7 +215,7 @@ export function LessonPlayer({
           />
         </div>
         <span
-          className="inline-flex items-center gap-1 text-lg font-bold text-gumamela"
+          className="inline-flex items-center gap-1 text-lg font-bold text-gumamela-fg"
           aria-label={`${hearts} hearts`}
         >
           <HeartIcon size={24} />
@@ -229,8 +229,8 @@ export function LessonPlayer({
         )}
         {phase === "error" && (
           <div role="alert" className="space-y-4 rounded-3xl bg-gumamela-soft p-6">
-            <p className="font-bold text-gumamela">{error}</p>
-            <Link href="/learn" className="font-bold text-lagoon underline">
+            <p className="font-bold text-gumamela-fg">{error}</p>
+            <Link href="/learn" className="font-bold text-lagoon-fg underline">
               Back to the path
             </Link>
           </div>
@@ -317,7 +317,7 @@ function Footer({
               {good ? <CheckIcon size={22} /> : <CloseIcon size={22} />}
             </span>
             <div>
-              <p className={`font-display text-2xl ${good ? "text-lagoon" : "text-gumamela"}`}>
+              <p className={`font-display text-2xl ${good ? "text-lagoon-fg" : "text-gumamela-fg"}`}>
                 {feedback.skipped
                   ? "No problem, we’ll practise speaking later."
                   : good
@@ -328,15 +328,15 @@ function Footer({
                       ? "Not quite"
                       : "Correct answer:"}
               </p>
-              {good && feedback.typo && <p className="text-lagoon">Watch the spelling: {feedback.correctAnswer}</p>}
+              {good && feedback.typo && <p className="text-lagoon-fg">Watch the spelling: {feedback.correctAnswer}</p>}
               {!good && !isMatch && (
-                <p lang="tl" className="text-lg font-bold text-gumamela">
+                <p lang="tl" className="text-lg font-bold text-gumamela-fg">
                   {feedback.correctAnswer}
                 </p>
               )}
               {!good && feedback.explanation && <p className="mt-1 text-ink">{feedback.explanation}</p>}
               {!good && feedback.outOfHearts && (
-                <p className="mt-1 font-bold text-gumamela">That was your last heart.</p>
+                <p className="mt-1 font-bold text-gumamela-fg">That was your last heart.</p>
               )}
             </div>
           </div>

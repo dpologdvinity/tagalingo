@@ -25,7 +25,7 @@ export async function ConnectionsPage({
     return (
       <p
         role="alert"
-        className="rounded-3xl border-2 border-dashed border-line p-8 text-center font-bold text-gumamela"
+        className="rounded-3xl border-2 border-dashed border-line p-8 text-center font-bold text-gumamela-fg"
       >
         {result.limited}
       </p>
@@ -37,7 +37,7 @@ export async function ConnectionsPage({
   return (
     <div className="space-y-6">
       <header>
-        <Link href={`/u/${owner.username}`} className="font-bold text-lagoon hover:underline">
+        <Link href={`/u/${owner.username}`} className="font-bold text-lagoon-fg hover:underline">
           ← {owner.name} (@{owner.username})
         </Link>
         <h1 className="mt-2 font-display text-4xl">{title}</h1>
@@ -54,7 +54,7 @@ export async function ConnectionsPage({
         <PersonList label={title} people={rows.rows} />
       )}
       {(page > 0 || rows.hasMore) && (
-        <nav aria-label="Pages" className="flex justify-between font-bold text-lagoon">
+        <nav aria-label="Pages" className="flex justify-between font-bold text-lagoon-fg">
           {page > 0 ? (
             <Link href={`${base}?page=${page - 1}`} className="hover:underline">
               Previous

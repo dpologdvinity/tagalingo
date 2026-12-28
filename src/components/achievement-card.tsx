@@ -19,7 +19,7 @@ export function AchievementCard({ a, timeZone }: { a: AchievementView; timeZone:
         unlocked ? "border-mango bg-mango-soft" : "border-dashed border-line bg-surface"
       }`}
     >
-      <StarIcon size={36} className={`shrink-0 ${unlocked ? "text-mango-deep" : "text-ink-soft"}`} />
+      <StarIcon size={36} className={`shrink-0 ${unlocked ? "text-mango-fg" : "text-ink-soft"}`} />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-display text-xl">{a.title}</span>

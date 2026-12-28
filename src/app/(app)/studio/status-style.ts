@@ -2,9 +2,9 @@
 import type { ExerciseStatus } from "@/generated/prisma/enums";
 
 export const STATUS_STYLE: Record<ExerciseStatus, string> = {
-  DRAFT: "bg-mango-soft text-mango-deep",
-  APPROVED: "bg-lagoon-soft text-lagoon",
-  REJECTED: "bg-gumamela-soft text-gumamela",
+  DRAFT: "bg-mango-soft text-mango-fg",
+  APPROVED: "bg-lagoon-soft text-lagoon-fg",
+  REJECTED: "bg-gumamela-soft text-gumamela-fg",
 };
 
 /** The status filter pills the review pages share; `ALL` shows every status. */

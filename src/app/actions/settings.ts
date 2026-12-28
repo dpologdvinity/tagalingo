@@ -1,9 +1,10 @@
 "use server";
-/** Profile settings: display name, username, profile privacy, daily XP goal, timezone, sound effects. */
+/** Profile settings: display name, username, profile privacy, daily XP goal, timezone, sound effects, colour theme. */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { DAILY_GOALS } from "@/lib/game/goals";
+import { THEMES } from "@/lib/theme";
 import { containsBlocked } from "@/lib/social/blocklist";
 import { checkUsernameChange, isUsernameTaken, USERNAME_TAKEN } from "@/server/social";
 import { getCurrentUser } from "@/server/session";
@@ -28,6 +29,7 @@ const schema = z.object({
       return false;
     }
   }, "Pick a valid timezone."),
+  theme: z.enum(THEMES, "Pick a theme."),
   // A checkbox: "on" when ticked, absent from the form data when not.
   soundEffects: z
     .string()

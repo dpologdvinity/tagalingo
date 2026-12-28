@@ -60,7 +60,7 @@ function GemRows({ result }: { result: LessonResult }) {
         {gems.lines.map((line) => (
           <li key={line.label} className="flex justify-between rounded-xl px-3 py-1.5 odd:bg-seaglass">
             <span>{line.label}</span>
-            <span className="inline-flex items-center gap-1 font-bold text-lagoon">
+            <span className="inline-flex items-center gap-1 font-bold text-lagoon-fg">
               <GemIcon size={16} className="text-lagoon-bright" />+{line.amount} gems
             </span>
           </li>
@@ -69,7 +69,7 @@ function GemRows({ result }: { result: LessonResult }) {
       {note && <p className="px-3 text-ink-soft">{note}</p>}
       {questsReady > 0 && (
         <p className="px-3 font-bold">
-          <Link href="/learn#quests" className="text-lagoon hover:underline">
+          <Link href="/learn#quests" className="text-lagoon-fg hover:underline">
             {questsReady} {questsReady === 1 ? "quest" : "quests"} ready to claim
           </Link>
         </p>
@@ -96,18 +96,18 @@ export function AchievementUnlocks({ unlocked }: { unlocked: LessonResult["achie
             key={`${a.key}:${a.tier}`}
             className="flex items-center gap-3 rounded-2xl border-2 border-mango bg-mango-soft p-3"
           >
-            <StarIcon size={32} className="shrink-0 text-mango-deep" />
+            <StarIcon size={32} className="shrink-0 text-mango-fg" />
             <span className="min-w-0 flex-1">
               <span className="block font-bold">{a.title}</span>
               <span className="text-sm text-ink-soft">Tier {a.tier}</span>
             </span>
-            <span className="inline-flex items-center gap-1 font-bold text-lagoon">
+            <span className="inline-flex items-center gap-1 font-bold text-lagoon-fg">
               <GemIcon size={16} className="text-lagoon-bright" />+{a.gems} gems
             </span>
           </li>
         ))}
       </ul>
-      <Link href="/achievements" className="inline-block font-bold text-lagoon hover:underline">
+      <Link href="/achievements" className="inline-block font-bold text-lagoon-fg hover:underline">
         See all achievements
       </Link>
     </section>
@@ -147,7 +147,7 @@ export function LessonResults({
       {celebration.confetti && <Confetti />}
       <Tala size={132} mood="cheer" className="animate-hop" />
       <div>
-        <h1 ref={heading} tabIndex={-1} className="font-display text-4xl text-lagoon outline-none">
+        <h1 ref={heading} tabIndex={-1} className="font-display text-4xl text-lagoon-fg outline-none">
           {result.kind === "PRACTICE" ? "Practice complete!" : "Lesson complete!"}
         </h1>
         <p className="mt-1 text-lg text-ink-soft">
@@ -157,14 +157,14 @@ export function LessonResults({
 
       <dl className="grid w-full grid-cols-3 gap-3">
         <div className="rounded-2xl border-2 border-mango bg-mango-soft p-3">
-          <dt className="text-sm font-bold text-mango-deep">XP earned</dt>
+          <dt className="text-sm font-bold text-mango-fg">XP earned</dt>
           <dd className="mt-1 inline-flex items-center gap-1 font-display text-3xl">
             <BoltIcon size={22} className="text-mango" />
             {xp}
           </dd>
         </div>
         <div className="rounded-2xl border-2 border-lagoon-bright bg-lagoon-soft p-3">
-          <dt className="text-sm font-bold text-lagoon">Accuracy</dt>
+          <dt className="text-sm font-bold text-lagoon-fg">Accuracy</dt>
           <dd className="mt-1 font-display text-3xl">{accuracy}%</dd>
         </div>
         <div className="rounded-2xl border-2 border-line bg-surface p-3">
@@ -185,7 +185,7 @@ export function LessonResults({
         ))}
         {result.boostBonus > 0 && (
           <li className="flex justify-between rounded-xl px-3 py-1.5 odd:bg-seaglass">
-            <span className="inline-flex items-center gap-1.5 text-mango-deep">
+            <span className="inline-flex items-center gap-1.5 text-mango-fg">
               <BoltIcon size={16} className="text-mango" />
               2× XP boost
             </span>
@@ -195,7 +195,7 @@ export function LessonResults({
         {result.heartsRestored > 0 && (
           <li className="flex justify-between rounded-xl px-3 py-1.5 odd:bg-seaglass">
             <span>Heart won back</span>
-            <span className="inline-flex items-center gap-1 font-bold text-gumamela">
+            <span className="inline-flex items-center gap-1 font-bold text-gumamela-fg">
               +{result.heartsRestored} <HeartIcon size={16} />
             </span>
           </li>
@@ -250,12 +250,12 @@ export function OutOfHearts({ nextHeartAt, practiceHref }: { nextHeartAt: string
           {countdown && (
             <>
               {" "}
-              Your next one arrives in <strong className="text-gumamela">{countdown}</strong>.
+              Your next one arrives in <strong className="text-gumamela-fg">{countdown}</strong>.
             </>
           )}
         </p>
       </div>
-      <p className="inline-flex items-center gap-1 text-gumamela" aria-hidden>
+      <p className="inline-flex items-center gap-1 text-gumamela-fg" aria-hidden>
         {Array.from({ length: 5 }, (_, i) => (
           <HeartIcon key={i} size={28} className={i === 0 && countdown === null ? "" : "opacity-25"} />
         ))}

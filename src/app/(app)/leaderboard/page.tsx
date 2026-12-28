@@ -23,8 +23,8 @@ function timeUntil(iso: string, now = new Date()) {
 }
 
 const ZONE_STYLE = {
-  promote: "bg-lagoon-soft text-lagoon",
-  demote: "bg-gumamela-soft text-gumamela",
+  promote: "bg-lagoon-soft text-lagoon-fg",
+  demote: "bg-gumamela-soft text-gumamela-fg",
   stay: "text-ink-soft",
 } as const;
 
@@ -85,7 +85,7 @@ function CohortList({ league }: { league: LeagueView }) {
 
 function Tabs({ board }: { board: "league" | "friends" | "all" }) {
   const link = (active: boolean) =>
-    `rounded-2xl px-4 py-2 font-bold ${active ? "bg-lagoon-soft text-lagoon" : "text-ink-soft hover:bg-seaglass"}`;
+    `rounded-2xl px-4 py-2 font-bold ${active ? "bg-lagoon-soft text-lagoon-fg" : "text-ink-soft hover:bg-seaglass"}`;
   return (
     <div className="space-y-2">
       <nav aria-label="League boards" className="flex flex-wrap items-center gap-2">
@@ -112,7 +112,7 @@ function Tabs({ board }: { board: "league" | "friends" | "all" }) {
         </Link>
       </nav>
       <p className="px-1">
-        <Link href="/friends" className="font-bold text-lagoon hover:underline">
+        <Link href="/friends" className="font-bold text-lagoon-fg hover:underline">
           Find friends
         </Link>
       </p>
@@ -142,7 +142,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
         {friends.following === 0 && (
           <p className="rounded-3xl border-2 border-dashed border-line p-8 text-center text-ink-soft">
             You aren’t following anyone yet.{" "}
-            <Link href="/friends" className="font-bold text-lagoon hover:underline">
+            <Link href="/friends" className="font-bold text-lagoon-fg hover:underline">
               Find friends
             </Link>{" "}
             to race them here.

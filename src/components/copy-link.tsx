@@ -24,7 +24,7 @@ export function CopyLink({ path }: { path: string }) {
       <Button type="button" variant="secondary" onClick={copy}>
         Copy link
       </Button>
-      <p role="status" className="break-all text-sm font-bold text-lagoon">
+      <p role="status" className="break-all text-sm font-bold text-lagoon-fg">
         {status?.copied && "Link copied."}
         {status && !status.copied && `Copy this link: ${status.url}`}
       </p>

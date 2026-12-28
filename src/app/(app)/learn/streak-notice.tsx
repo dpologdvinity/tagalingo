@@ -20,7 +20,7 @@ export function StreakNotice({ notice, streak }: { notice: Notice; streak: numbe
         {notice.kind === "ended" && notice.freezesKept === 0 && (
           <>
             {" "}
-            <Link href="/shop" className="font-bold text-lagoon hover:underline">
+            <Link href="/shop" className="font-bold text-lagoon-fg hover:underline">
               Open the shop
             </Link>
           </>

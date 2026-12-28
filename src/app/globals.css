@@ -6,6 +6,15 @@
  * Every colour that carries text meets WCAG AA (4.5:1): white on lagoon-bright and gumamela,
  * gumamela on gumamela-soft and seaglass, mango-deep on white and mango-soft. The axe check in
  * e2e/accessibility.spec.ts fails if a change drops below that.
+ *
+ * Dark theme: the same tokens, redefined further down. The page is dark when <html data-theme="dark"> (the
+ * learner's choice, rendered by the server) or when no theme is set and the device prefers dark. Two rules
+ * keep both themes accessible:
+ *  - Text in a brand colour uses the `-fg` token (`text-lagoon-fg`), which is dark in light mode and light in
+ *    dark mode. The plain token (`bg-lagoon`, `border-lagoon`) is a fill and keeps its hue in both themes,
+ *    so white text on it stays above 4.5:1.
+ *  - Text on a bright fill (mango, podium) uses `text-ink-on-fill`, which is always dark, because `text-ink`
+ *    turns light in dark mode.
  */
 @import "tailwindcss";
 
@@ -23,6 +32,11 @@
   --color-gumamela-soft: #fde4e4;
   --color-ink: #17233b;
   --color-ink-soft: #52607a;
+  --color-ink-on-fill: #17233b;
+  /* Brand colours as text. Light mode: 6.4:1 lagoon, 5.5:1 gumamela, 5.4:1 mango on white. */
+  --color-lagoon-fg: #0b6e75;
+  --color-gumamela-fg: #ce1d23;
+  --color-mango-fg: #915f00;
   --color-tarsier: #8b6b4a;
   /* League podium fills (ink text: 9:1 on silver, 6.6:1 on bronze). */
   --color-podium-silver: #c9d3df;
@@ -40,6 +54,44 @@
   --animate-hop: hop 700ms cubic-bezier(0.3, 1.6, 0.5, 1) 2;
   --animate-shake: shake 320ms ease-in-out;
   --animate-confetti: confetti-fall 2600ms ease-in forwards;
+}
+
+/*
+ * Dark theme values. The two blocks below must stay identical (src/lib/theme-css.test.ts checks); one applies
+ * when the learner picked Dark, the other when they follow the device and it is dark.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-seaglass: #0e1726;
+  --color-surface: #172234;
+  --color-line: #2c3a52;
+  --color-lagoon-soft: #12363a;
+  --color-mango-soft: #3b2d10;
+  --color-gumamela-soft: #3f1c20;
+  --color-ink: #e8eef7;
+  --color-ink-soft: #a9b6cb;
+  --color-lagoon-fg: #5cc8cf;
+  --color-gumamela-fg: #ff9094;
+  --color-mango-fg: #f2b84b;
+  --shadow-press: 0 4px 0 0 rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-seaglass: #0e1726;
+    --color-surface: #172234;
+    --color-line: #2c3a52;
+    --color-lagoon-soft: #12363a;
+    --color-mango-soft: #3b2d10;
+    --color-gumamela-soft: #3f1c20;
+    --color-ink: #e8eef7;
+    --color-ink-soft: #a9b6cb;
+    --color-lagoon-fg: #5cc8cf;
+    --color-gumamela-fg: #ff9094;
+    --color-mango-fg: #f2b84b;
+    --shadow-press: 0 4px 0 0 rgb(0 0 0 / 0.4);
+  }
 }
 
 @keyframes sheet-up {
@@ -90,6 +142,12 @@
 
 html {
   color-scheme: light;
+}
+
+/* Native dialogs paint their own Canvas colours; give them the page's. */
+dialog {
+  background: var(--color-surface);
+  color: var(--color-ink);
 }
 
 body {

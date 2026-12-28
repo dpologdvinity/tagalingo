@@ -15,8 +15,8 @@ const variants: Record<Variant, string> = {
   primary: "bg-lagoon-bright text-white shadow-press-lagoon active:shadow-none hover:bg-lagoon",
   secondary: "bg-surface text-ink border-2 border-line shadow-press active:shadow-none hover:bg-seaglass",
   danger: "bg-gumamela text-white shadow-press-gumamela active:shadow-none",
-  mango: "bg-mango text-ink shadow-press-mango active:shadow-none",
-  ghost: "text-lagoon hover:bg-lagoon-soft",
+  mango: "bg-mango text-ink-on-fill shadow-press-mango active:shadow-none",
+  ghost: "text-lagoon-fg hover:bg-lagoon-soft",
 };
 
 export function buttonClass(variant: Variant = "primary", extra = "") {
@@ -77,5 +77,5 @@ export function Avatar({ name, hue, size = 40 }: { name: string; hue: number; si
 
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="mt-1 text-sm font-bold text-gumamela">{message}</p>;
+  return <p className="mt-1 text-sm font-bold text-gumamela-fg">{message}</p>;
 }

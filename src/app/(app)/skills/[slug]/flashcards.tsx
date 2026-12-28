@@ -56,7 +56,7 @@ export function Flashcards({ words }: { words: Word[] }) {
           </>
         ) : (
           <>
-            <span className="font-display text-3xl text-lagoon">{word.en}</span>
+            <span className="font-display text-3xl text-lagoon-fg">{word.en}</span>
             <span className="text-sm text-ink-soft">{word.pos}</span>
             {word.exampleTl && (
               <span className="mt-2 block">

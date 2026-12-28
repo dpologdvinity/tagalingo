@@ -38,9 +38,9 @@ const clock = (): number => performance.now();
 const tile = (active: boolean, shaking: boolean) =>
   `w-full rounded-2xl border-2 px-3 py-3.5 text-lg font-bold transition-colors ${
     shaking
-      ? "animate-shake border-gumamela bg-gumamela-soft text-gumamela"
+      ? "animate-shake border-gumamela bg-gumamela-soft text-gumamela-fg"
       : active
-        ? "border-lagoon-bright bg-lagoon-soft text-lagoon"
+        ? "border-lagoon-bright bg-lagoon-soft text-lagoon-fg"
         : "border-line bg-surface shadow-press"
   }`;
 
@@ -173,7 +173,7 @@ function RoundScreen({ best, canPlay, seconds, soundEffects, say }: Props & { sa
       <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-6 px-5 py-10 text-center">
         <Tala size={110} mood="cheer" />
         <div>
-          <h1 className="font-display text-4xl text-lagoon">Speed round</h1>
+          <h1 className="font-display text-4xl text-lagoon-fg">Speed round</h1>
           <p className="mt-2 text-lg text-ink-soft">
             Match as many words with their meanings as you can in {seconds} seconds. Every two pairs earn 1 XP (up to{" "}
             {CHALLENGE.maxXp} a round, for the first {CHALLENGE.xpRoundsPerDay} rounds each day).
@@ -186,7 +186,7 @@ function RoundScreen({ best, canPlay, seconds, soundEffects, say }: Props & { sa
           </p>
         )}
         {phase.name === "intro" && phase.error && (
-          <p role="alert" className="font-bold text-gumamela">
+          <p role="alert" className="font-bold text-gumamela-fg">
             {phase.error}
           </p>
         )}
@@ -226,7 +226,7 @@ function RoundScreen({ best, canPlay, seconds, soundEffects, say }: Props & { sa
         {r.newBest && <Confetti />}
         <Tala size={120} mood="cheer" className="animate-hop" />
         <div>
-          <h1 ref={heading} tabIndex={-1} className="font-display text-4xl text-lagoon outline-none">
+          <h1 ref={heading} tabIndex={-1} className="font-display text-4xl text-lagoon-fg outline-none">
             {r.newBest ? "New best!" : "Time’s up!"}
           </h1>
           <p className="mt-1 text-lg text-ink-soft">
@@ -241,11 +241,11 @@ function RoundScreen({ best, canPlay, seconds, soundEffects, say }: Props & { sa
         </div>
         <dl className="grid w-full grid-cols-2 gap-3">
           <div className="rounded-2xl border-2 border-lagoon-bright bg-lagoon-soft p-3">
-            <dt className="text-sm font-bold text-lagoon">Pairs matched</dt>
+            <dt className="text-sm font-bold text-lagoon-fg">Pairs matched</dt>
             <dd className="mt-1 font-display text-3xl">{r.score}</dd>
           </div>
           <div className="rounded-2xl border-2 border-mango bg-mango-soft p-3">
-            <dt className="text-sm font-bold text-mango-deep">XP earned</dt>
+            <dt className="text-sm font-bold text-mango-fg">XP earned</dt>
             <dd className="mt-1 inline-flex items-center gap-1 font-display text-3xl">
               <BoltIcon size={22} className="text-mango" />
               {r.xp + r.boostBonus}
@@ -253,7 +253,7 @@ function RoundScreen({ best, canPlay, seconds, soundEffects, say }: Props & { sa
           </div>
         </dl>
         {r.boostBonus > 0 && (
-          <p className="inline-flex items-center gap-1.5 font-bold text-mango-deep">
+          <p className="inline-flex items-center gap-1.5 font-bold text-mango-fg">
             <BoltIcon size={16} className="text-mango" />
             2× XP boost: +{r.boostBonus} XP
           </p>
@@ -285,12 +285,12 @@ function RoundScreen({ best, canPlay, seconds, soundEffects, say }: Props & { sa
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-5 py-6">
       <header className="flex items-center justify-between gap-3">
-        <Link href="/learn" className="font-bold text-lagoon hover:underline">
+        <Link href="/learn" className="font-bold text-lagoon-fg hover:underline">
           Quit
         </Link>
         <h1 className="font-display text-2xl">Speed round</h1>
         {/* Sighted learners watch the clock; assistive tech gets the status line below instead. */}
-        <span aria-hidden className="font-display text-3xl tabular-nums text-lagoon">
+        <span aria-hidden className="font-display text-3xl tabular-nums text-lagoon-fg">
           {shown}
         </span>
       </header>

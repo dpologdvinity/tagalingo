@@ -117,7 +117,7 @@ function VerbSheet({ word, onClose }: { word: string; onClose: () => void }) {
               </span>{" "}
               · {table.affix.replaceAll("_", " ")} · {table.en}
             </p>
-            <p className="font-bold text-lagoon">
+            <p className="font-bold text-lagoon-fg">
               {analyses.map((a) => formName(a.form)).join(" and ")} of <span lang="tl">{table.root}</span>
             </p>
             <VerbTableView table={table} highlight={analyses.map((a) => a.form)} />
@@ -208,7 +208,7 @@ export function TagalogText({ text, knownWords }: { text: string; knownWords?: K
             aria-label={`Look up ${token.text}`}
             aria-haspopup="dialog"
             onClick={() => setOpen(token.text)}
-            className="underline decoration-dotted decoration-2 underline-offset-4 hover:text-lagoon"
+            className="underline decoration-dotted decoration-2 underline-offset-4 hover:text-lagoon-fg"
           >
             {token.text}
           </button>

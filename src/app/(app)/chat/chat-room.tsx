@@ -98,7 +98,7 @@ export function ChatRoom() {
       </ol>
       <div ref={endRef} />
       {error && (
-        <p role="alert" className="mx-4 mb-2 rounded-2xl bg-gumamela-soft px-4 py-2 font-bold text-gumamela">
+        <p role="alert" className="mx-4 mb-2 rounded-2xl bg-gumamela-soft px-4 py-2 font-bold text-gumamela-fg">
           {error}
         </p>
       )}
@@ -114,7 +114,7 @@ export function ChatRoom() {
             type="button"
             disabled={dictation.listening}
             onClick={() => (lastHint.includes("…") ? setDraft(lastHint.replace("…", "")) : send(lastHint))}
-            className="rounded-full border-2 border-line px-3 py-1 text-sm font-bold text-lagoon"
+            className="rounded-full border-2 border-line px-3 py-1 text-sm font-bold text-lagoon-fg"
           >
             Try: <span lang="tl">{lastHint}</span>
           </button>

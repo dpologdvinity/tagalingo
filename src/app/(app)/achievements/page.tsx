@@ -38,7 +38,7 @@ export default async function AchievementsPage() {
         ))}
       </ul>
 
-      <Link href="/profile" className="inline-block font-bold text-lagoon hover:underline">
+      <Link href="/profile" className="inline-block font-bold text-lagoon-fg hover:underline">
         Back to your profile
       </Link>
     </div>

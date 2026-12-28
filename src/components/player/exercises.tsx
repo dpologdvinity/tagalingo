@@ -77,7 +77,7 @@ export function Options({
             lang={lang}
             className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left text-lg font-bold transition-[transform,box-shadow] active:translate-y-[2px] ${
               active
-                ? "border-lagoon-bright bg-lagoon-soft text-lagoon shadow-press-lagoon"
+                ? "border-lagoon-bright bg-lagoon-soft text-lagoon-fg shadow-press-lagoon"
                 : "border-line bg-surface shadow-press"
             }`}
           >
@@ -132,7 +132,7 @@ export function FillBlank({ exercise, disabled, onChange }: Props<"fill_blank">)
         <p lang="tl" className="text-2xl font-bold leading-relaxed">
           {before}
           <span
-            className={`mx-1 inline-block min-w-24 border-b-4 px-2 text-center ${selected !== null ? "border-lagoon-bright text-lagoon" : "border-line text-transparent"}`}
+            className={`mx-1 inline-block min-w-24 border-b-4 px-2 text-center ${selected !== null ? "border-lagoon-bright text-lagoon-fg" : "border-line text-transparent"}`}
           >
             {selected !== null ? exercise.options[selected] : "____"}
           </span>
@@ -288,9 +288,9 @@ export function MatchPairs({
       done
         ? "border-line bg-seaglass text-line"
         : shaking
-          ? "animate-shake border-gumamela bg-gumamela-soft text-gumamela"
+          ? "animate-shake border-gumamela bg-gumamela-soft text-gumamela-fg"
           : active
-            ? "border-lagoon-bright bg-lagoon-soft text-lagoon"
+            ? "border-lagoon-bright bg-lagoon-soft text-lagoon-fg"
             : "border-line bg-surface shadow-press"
     }`;
 
@@ -351,7 +351,11 @@ export function ListenSelect({ exercise, disabled, onChange }: Props<"listen_sel
             {exercise.audio}
           </p>
         ) : (
-          <button type="button" onClick={() => setRevealed(true)} className="text-sm font-bold text-lagoon underline">
+          <button
+            type="button"
+            onClick={() => setRevealed(true)}
+            className="text-sm font-bold text-lagoon-fg underline"
+          >
             Can’t listen now? Show the text
           </button>
         )}
@@ -447,7 +451,7 @@ export function Speak({
           type="button"
           disabled={disabled}
           onClick={skip}
-          className="font-bold text-lagoon underline-offset-4 hover:underline"
+          className="font-bold text-lagoon-fg underline-offset-4 hover:underline"
         >
           {supported ? "Can’t speak now" : "Continue"}
         </button>
