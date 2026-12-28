@@ -18,6 +18,7 @@ import {
   signUpFreshLearner,
   userIdOf,
 } from "./helpers";
+import { stubPushApi } from "./push-stub";
 
 const DIR = process.env.SCREENSHOTS_DIR;
 
@@ -135,6 +136,17 @@ test.describe("screenshots", () => {
     await page.getByRole("link", { name: "Back to the path" }).click();
     await page.getByRole("link", { name: "Jump here?" }).first().click();
     await shoot(page, project, "18-test-out-intro");
+  });
+
+  test("daily reminder settings", async ({ page }, testInfo) => {
+    // The push API is stubbed (headless Chromium has none), so the card shows the switch on, as a learner sees it.
+    await stubPushApi(page, { permission: "granted" });
+    await signUpFreshLearner(page);
+    await page.goto("/profile");
+    await page.getByRole("switch", { name: "Daily reminder" }).click();
+    await expect(page.getByText("Reminders are on.")).toBeVisible();
+    await page.getByRole("heading", { name: "Reminders" }).scrollIntoViewIfNeeded();
+    await shoot(page, testInfo.project.name, "19-reminders");
   });
 
   test("league result card", async ({ page }, testInfo) => {
