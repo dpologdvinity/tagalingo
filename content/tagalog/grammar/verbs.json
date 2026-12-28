@@ -193,6 +193,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "basa",
+      "affix": "ma_obj",
+      "en": "be able to read",
+      "forms": {
+        "infinitive": [
+          "mabasa"
+        ],
+        "completed": [
+          "nabasa"
+        ],
+        "incompleted": [
+          "nababasa"
+        ],
+        "contemplated": [
+          "mababasa"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "bayad",
       "affix": "mag",
       "en": "pay",
@@ -398,6 +419,52 @@
         "recent": [
           "kararating",
           "kakarating"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "dating",
+      "affix": "maka",
+      "en": "make it (arrive)",
+      "forms": {
+        "infinitive": [
+          "makarating"
+        ],
+        "completed": [
+          "nakarating"
+        ],
+        "incompleted": [
+          "nakararating",
+          "nakakarating"
+        ],
+        "contemplated": [
+          "makararating",
+          "makakarating"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "diwang",
+      "affix": "ipag",
+      "en": "celebrate",
+      "forms": {
+        "infinitive": [
+          "ipagdiwang"
+        ],
+        "completed": [
+          "ipinagdiwang"
+        ],
+        "incompleted": [
+          "ipinagdiriwang",
+          "ipinagdidiwang"
+        ],
+        "contemplated": [
+          "ipagdiriwang",
+          "ipagdidiwang"
         ]
       },
       "irregular": [],
@@ -838,6 +905,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "kain",
+      "affix": "maka",
+      "en": "be able to eat",
+      "forms": {
+        "infinitive": [
+          "makakain"
+        ],
+        "completed": [
+          "nakakain"
+        ],
+        "incompleted": [
+          "nakakakain"
+        ],
+        "contemplated": [
+          "makakakain"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "kaliwa",
       "affix": "um",
       "en": "turn left",
@@ -994,6 +1082,27 @@
         "contemplated": [
           "makakikita",
           "makakakita"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "kita",
+      "affix": "ma_obj",
+      "en": "get to see",
+      "forms": {
+        "infinitive": [
+          "makita"
+        ],
+        "completed": [
+          "nakita"
+        ],
+        "incompleted": [
+          "nakikita"
+        ],
+        "contemplated": [
+          "makikita"
         ]
       },
       "irregular": [],
@@ -1506,6 +1615,29 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "pasok",
+      "affix": "maka",
+      "en": "get in",
+      "forms": {
+        "infinitive": [
+          "makapasok"
+        ],
+        "completed": [
+          "nakapasok"
+        ],
+        "incompleted": [
+          "nakapapasok",
+          "nakakapasok"
+        ],
+        "contemplated": [
+          "makapapasok",
+          "makakapasok"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "pasyal",
       "affix": "mang",
       "en": "go out",
@@ -1521,6 +1653,27 @@
         ],
         "contemplated": [
           "mamamasyal"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "patay",
+      "affix": "mang",
+      "en": "die",
+      "forms": {
+        "infinitive": [
+          "mamatay"
+        ],
+        "completed": [
+          "namatay"
+        ],
+        "incompleted": [
+          "namamatay"
+        ],
+        "contemplated": [
+          "mamamatay"
         ]
       },
       "irregular": [],
@@ -1683,6 +1836,29 @@
         "recent": [
           "kapupunta",
           "kakapunta"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "punta",
+      "affix": "maka",
+      "en": "get to go",
+      "forms": {
+        "infinitive": [
+          "makapunta"
+        ],
+        "completed": [
+          "nakapunta"
+        ],
+        "incompleted": [
+          "nakapupunta",
+          "nakakapunta"
+        ],
+        "contemplated": [
+          "makapupunta",
+          "makakapunta"
         ]
       },
       "irregular": [],

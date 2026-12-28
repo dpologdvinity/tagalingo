@@ -1,0 +1,563 @@
+{
+  "skill": "sa-museo",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Have you been?",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "luma",
+            "options": [
+              "museum",
+              "monument",
+              "made it",
+              "old (not new)"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "monumento",
+            "options": [
+              "got to go",
+              "get in",
+              "monument",
+              "museum"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "museum",
+                "tl": "museo"
+              },
+              {
+                "en": "got to go",
+                "tl": "nakapunta"
+              },
+              {
+                "en": "made it",
+                "tl": "nakarating"
+              },
+              {
+                "en": "get in",
+                "tl": "makapasok"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Makakarating is the future (will make it), but this was yesterday.",
+              "Nakakarating is the present (usually makes it). Yesterday needs the completed form: nakarating."
+            ],
+            "options": [
+              "nakarating",
+              "makakarating",
+              "nakakarating"
+            ],
+            "sentence": "Hindi ako ___ sa handaan kahapon.",
+            "answerIndex": 0,
+            "translation": "I couldn't make it to the party yesterday."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Makakapunta is the future (will get to go). Have you ever been asks about the past: nakapunta.",
+              "Nakakapunta is the present (gets to go, as a habit). Have you ever been asks about the past: nakapunta.",
+              null
+            ],
+            "options": [
+              "Makakapunta",
+              "Nakakapunta",
+              "Nakapunta"
+            ],
+            "sentence": "___ ka na ba sa Intramuros?",
+            "answerIndex": 2,
+            "translation": "Have you ever been to Intramuros?"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Pumunta ako sa museo.",
+            "answers": [
+              [
+                "nakapunta",
+                "ako",
+                "sa",
+                "museo"
+              ]
+            ],
+            "sourceEn": "I went to the museum.",
+            "distractors": [
+              "makakapunta",
+              "nakakapunta",
+              "ko"
+            ],
+            "instruction": "Say you managed to go: “I got to go to the museum.”"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ka means you, but the sentence says I.",
+              null,
+              "Maka- verbs take ako, like -um- verbs: Nakapunta ako."
+            ],
+            "options": [
+              "ka",
+              "ako",
+              "ko"
+            ],
+            "sentence": "Nakapunta ___ sa Luneta noong Sabado.",
+            "answerIndex": 1,
+            "translation": "I got to go to Luneta on Saturday."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "monumento",
+              "nakapunta",
+              "makapasok"
+            ],
+            "sentence": "Luma na ang ___ ni Rizal.",
+            "answerIndex": 0,
+            "translation": "Rizal's monument is old now."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "hindi",
+              "kami",
+              "makapasok",
+              "sarado",
+              "ang",
+              "museo"
+            ],
+            "prompt": "We can't get in. The museum is closed.",
+            "promptLang": "en",
+            "distractors": [
+              "nakapunta",
+              "ko",
+              "bukas"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "museo",
+            "answers": [
+              "museum",
+              "the museum",
+              "museums"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Have you ever been to Luneta?",
+                "tl": "Nakarating ka na ba sa Luneta?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "May reklamo ang kapitbahay namin.",
+              "Hiwain mo ang kamatis.",
+              "Oo, pero hindi ako nakapasok sa museo."
+            ],
+            "replyEn": "Yes, but I didn't get into the museum.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "we",
+              "made",
+              "it",
+              "to",
+              "the",
+              "monument"
+            ],
+            "prompt": "Nakarating kami sa monumento.",
+            "promptLang": "tl",
+            "distractors": [
+              "museum",
+              "will",
+              "can't"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Nakapunta na ako sa museo.",
+            "translation": "I've been to the museum."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Luma na ang simbahan sa Intramuros.",
+            "options": [
+              "The museum in Intramuros is closed.",
+              "The church in Intramuros is old.",
+              "The church in Intramuros is new."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "old (not new)",
+            "answers": [
+              "luma"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "I couldn't read it",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "gabay",
+            "options": [
+              "handwriting",
+              "difficult",
+              "get to see",
+              "guide"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "mahirap",
+            "options": [
+              "be able to read",
+              "be able to eat",
+              "difficult",
+              "guide"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "get to see",
+                "tl": "makita"
+              },
+              {
+                "en": "be able to read",
+                "tl": "mabasa"
+              },
+              {
+                "en": "be able to eat",
+                "tl": "makakain"
+              },
+              {
+                "en": "handwriting",
+                "tl": "sulat-kamay"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Basahin is the plain -in form; it doesn't say can't. With ko, the ability form is ma-: mabasa.",
+              null,
+              "Binasa is the past of basahin: Hindi ko binasa says you didn't read it, not that you couldn't. Can't is mabasa."
+            ],
+            "options": [
+              "basahin",
+              "mabasa",
+              "binasa"
+            ],
+            "sentence": "Hindi ko ___ ang sulat-kamay ni Rizal.",
+            "answerIndex": 1,
+            "translation": "I can't read Rizal's handwriting."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "gabay",
+              "sulat-kamay",
+              "mahirap"
+            ],
+            "sentence": "Sumunod kami sa ___ sa museo.",
+            "answerIndex": 0,
+            "translation": "We followed the guide in the museum."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "gusto",
+              "kong",
+              "makita",
+              "ang",
+              "monumento",
+              "ni",
+              "Rizal"
+            ],
+            "prompt": "I want to see Rizal's monument.",
+            "promptLang": "en",
+            "distractors": [
+              "nakita",
+              "ako",
+              "si"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sulat-kamay",
+            "answers": [
+              "handwriting",
+              "the handwriting"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Did you get to read Rizal's letter?",
+                "tl": "Nabasa mo ba ang sulat ni Rizal?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sa palagay ko, tama ka.",
+              "Lumipat kami noong isang taon.",
+              "Hindi. Mahirap basahin ang sulat-kamay niya."
+            ],
+            "replyEn": "No. His handwriting is hard to read.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "we",
+              "saw",
+              "the",
+              "flag",
+              "in",
+              "the",
+              "museum"
+            ],
+            "prompt": "Nakita namin ang watawat sa museo.",
+            "promptLang": "tl",
+            "distractors": [
+              "monument",
+              "will",
+              "they"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Hindi ako makakain ng maanghang.",
+            "translation": "I can't eat spicy food."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "abilitative-maka"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Mahirap ang tanong ng gabay.",
+            "options": [
+              "The guide can't read.",
+              "The guide's question is difficult.",
+              "The guide's question is easy."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Mahirap",
+              "Gabay",
+              "Makita"
+            ],
+            "sentence": "___ ang tanong, pero sumagot ako.",
+            "answerIndex": 0,
+            "translation": "The question was difficult, but I answered."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "guide",
+            "answers": [
+              "gabay"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
