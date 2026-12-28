@@ -12,6 +12,9 @@
  *  - completion is idempotent (the attempt flips IN_PROGRESS → COMPLETED exactly once);
  *  - the first answer to an exercise in an attempt (speak skips aside) updates the learner's
  *    strength in each grammar pattern it drills; completing a lesson unlocks the patterns it teaches;
+ *  - placement, checkpoint and test-out attempts are graded here too (`submitAnswer`) but never completed
+ *    here: they have no hearts, never touch pattern strength, take one answer per question and are
+ *    finished by `assessment.ts`;
  *  - completion settles streak freezes first, then pays gems (lesson, perfect and streak-milestone
  *    credits through the ledger in `gems.ts`) under the same per-learner lock, so a replay never pays twice;
  *    it then records any achievement tiers the learner just reached (`achievements.ts`).
@@ -54,7 +57,14 @@ import { recordXpEvents } from "./boost";
 export class LessonError extends Error {
   constructor(
     readonly code:
-      "not_found" | "locked" | "no_hearts" | "review_caught_up" | "not_in_progress" | "incomplete" | "invalid",
+      | "not_found"
+      | "locked"
+      | "no_hearts"
+      | "review_caught_up"
+      | "not_in_progress"
+      | "incomplete"
+      | "invalid"
+      | "rate_limited",
     message: string,
   ) {
     super(message);
@@ -68,10 +78,13 @@ const FREE_MISTAKES: ReadonlySet<ExerciseType> = new Set(["match_pairs", "speak"
 /** Max exercises in one practice session. */
 export const PRACTICE_SIZE = 10;
 
+/** Attempt kinds that are tests (see `assessment.ts`): graded like lessons but with no hearts, XP or gems. */
+export const TEST_KINDS: ReadonlySet<string> = new Set(["PLACEMENT", "CHECKPOINT", "TESTOUT"]);
+
 type ExerciseRow = { id: string; type: string; payload: unknown };
 
 /** Parse rows, silently dropping any that no longer validate (never serve corrupt content). */
-function playable<T extends ExerciseRow>(rows: T[]): { row: T; parsed: ParsedExercise }[] {
+export function playable<T extends ExerciseRow>(rows: T[]): { row: T; parsed: ParsedExercise }[] {
   return rows.flatMap((row) => {
     const parsed = safeParseExercise(row.type as ExerciseType, row.payload);
     return parsed ? [{ row, parsed }] : [];
@@ -136,7 +149,9 @@ async function lessonPractice(
   random: () => number,
 ): Promise<Picked> {
   const inScope = "skillId" in scope ? { skillId: scope.skillId } : { skill: { unitId: scope.unitId } };
-  const finished = await db.lessonProgress.findMany({ where: { userId, lesson: inScope }, select: { lessonId: true } });
+  const finished = await db.lessonProgress.findMany({
+    where: { userId, source: "PLAYED", lesson: inScope },
+    select: { lessonId: true } });
   if (finished.length === 0) throw new LessonError("locked", "Finish a lesson here first, then practise it.");
   const rows = await db.exercise.findMany({
     where: { lessonId: { in: finished.map((f) => f.lessonId) }, status: "APPROVED" },
@@ -155,7 +170,7 @@ async function taggedExercises(userId: string, patternIds: string[], random: () 
     where: {
       status: "APPROVED",
       patterns: { some: { patternId: { in: patternIds } } },
-      lesson: { progress: { some: { userId } } },
+      lesson: { progress: { some: { userId, source: "PLAYED" } } },
     },
     select: { id: true, type: true, payload: true, patterns: { select: { patternId: true } } },
     orderBy: { id: "asc" },
@@ -369,9 +384,12 @@ export async function submitAnswer(
     // otherwise turn every miss into a hit. A speak skip says nothing about the learner, so neither
     // it nor earlier skips count. Skips are stored as ordinary answers; re-grading tells them apart.
     const earlier = await tx.attemptAnswer.findMany({ where: { attemptId, exerciseId }, select: { answer: true } });
+    // A test question is answered once: no second tries, and no re-queue to learn the answer from.
+    const isTest = TEST_KINDS.has(attempt.kind);
+    if (isTest && earlier.length > 0) throw new LessonError("invalid", "That question was already answered");
     const first = earlier.every((a) => gradeAnswer(parsed, a.answer).skipped === true);
     await tx.attemptAnswer.create({ data: { attemptId, exerciseId, correct: result.correct, answer: answer ?? {} } });
-    if (first && !result.skipped) {
+    if (first && !result.skipped && !isTest) {
       await recordPatternAnswer(
         tx,
         userId,
@@ -448,6 +466,7 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
     const attempt = await tx.lessonAttempt.findFirst({ where: { id: attemptId, userId }, include: { user: true } });
     if (!attempt || attempt.status !== "IN_PROGRESS")
       throw new LessonError("not_in_progress", "This lesson attempt is over");
+    if (TEST_KINDS.has(attempt.kind)) throw new LessonError("invalid", "Tests are finished from the test screen");
 
     // Every exercise served in this attempt must have been answered correctly at least once.
     const required = attempt.exerciseIds.length
@@ -481,8 +500,9 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
     const prior = isLesson
       ? await tx.lessonProgress.findUnique({ where: { userId_lessonId: { userId, lessonId: attempt.lessonId! } } })
       : null;
+    // A lesson a placement or test-out only unlocked has not been played, so playing it is a first completion.
     const xp = isLesson
-      ? xpForLesson({ mistakes: attempt.mistakes, firstCompletion: !prior })
+      ? xpForLesson({ mistakes: attempt.mistakes, firstCompletion: !prior || prior.source === "PLACEMENT" })
       : xpForPractice({ mistakes: attempt.mistakes });
     const today = dayKey(now, user.timezone);
     const streak = applyLessonToStreak(user, today);
@@ -521,11 +541,19 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
       update: { xp: { increment: earned }, lessons: { increment: 1 } },
     });
     if (isLesson) {
-      await tx.lessonProgress.upsert({
-        where: { userId_lessonId: { userId, lessonId: attempt.lessonId! } },
-        create: { userId, lessonId: attempt.lessonId!, firstCompletedAt: now },
-        update: { timesCompleted: { increment: 1 } },
-      });
+      const where = { userId_lessonId: { userId, lessonId: attempt.lessonId! } };
+      if (prior?.source === "PLACEMENT") {
+        await tx.lessonProgress.update({
+          where,
+          data: { source: "PLAYED", firstCompletedAt: now, timesCompleted: 1 },
+        });
+      } else {
+        await tx.lessonProgress.upsert({
+          where,
+          create: { userId, lessonId: attempt.lessonId!, firstCompletedAt: now },
+          update: { timesCompleted: { increment: 1 } },
+        });
+      }
       // The learner has now seen this lesson's grammar cards; quitting part-way leaves them unseen.
       const taught = await tx.grammarPattern.findMany({ where: { lessonId: attempt.lessonId! }, select: { id: true } });
       const patternIds = taught.map((p) => p.id);

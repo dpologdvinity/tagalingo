@@ -123,11 +123,11 @@ export async function canPlayLesson(userId: string, lessonId: string): Promise<b
 export async function practiceHrefFor(userId: string, lessonId: string): Promise<Route | null> {
   const lesson = await db.lesson.findUnique({ where: { id: lessonId }, include: { skill: true } });
   if (!lesson) return null;
-  const done = (where: object) => db.lessonProgress.count({ where: { userId, lesson: where } });
+  const done = (where: object) => db.lessonProgress.count({ where: { userId, source: "PLAYED", lesson: where } });
   if (await done({ skillId: lesson.skillId })) return `/practice?skill=${lesson.skillId}` as Route;
   if (await done({ skill: { unitId: lesson.skill.unitId } })) return `/practice?unit=${lesson.skill.unitId}` as Route;
   const latest = await db.lessonProgress.findFirst({
-    where: { userId },
+    where: { userId, source: "PLAYED" },
     orderBy: { firstCompletedAt: "desc" },
     include: { lesson: { include: { skill: true } } },
   });
@@ -194,7 +194,7 @@ export async function getSkillPage(userId: string, slug: string): Promise<SkillP
       include: {
         unit: { select: { id: true, title: true, courseId: true } },
         words: { orderBy: { id: "asc" } },
-        lessons: { where: { progress: { some: { userId } } }, select: { order: true } },
+        lessons: { where: { progress: { some: { userId, source: "PLAYED" } } }, select: { id: true, order: true } },
       },
     }),
     getPathForUser(userId),
@@ -202,12 +202,14 @@ export async function getSkillPage(userId: string, slug: string): Promise<SkillP
   if (!skill || !path) return null;
   const view = path.units.flatMap((u) => u.skills).find((s) => s.id === skill.id);
   if (!view) return null;
+  // Only lessons the learner played reveal dialogues and verb tables; a placement-unlocked lesson hasn't been drilled.
   const finishedLessonOrders = new Set(skill.lessons.map((lesson) => lesson.order));
+  const playedIds = new Set(skill.lessons.map((lesson) => lesson.id));
   const [overview, verbTables] = await Promise.all([
     getGrammarOverview(userId, new Date()),
     verbTablesDrilledIn(
       skill.unit.courseId,
-      view.lessons.filter((l) => l.state === "complete").map((l) => l.id),
+      view.lessons.filter((l) => l.state === "complete" && playedIds.has(l.id)).map((l) => l.id),
     ),
   ]);
   return {

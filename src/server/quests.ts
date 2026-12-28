@@ -56,7 +56,7 @@ export async function getDayActivity(
   // Answers are bounded by the learner's attempts that touched the window (completed in it, or started
   // in it), so the answers query is an attemptId lookup instead of a join scan over every attempt.
   const windowAttempts = await client.lessonAttempt.findMany({
-    where: { userId: user.id, OR: [{ completedAt: window }, { startedAt: window }] },
+    where: { userId: user.id, kind: { in: ["LESSON", "PRACTICE"] }, OR: [{ completedAt: window }, { startedAt: window }] },
     select: { id: true },
   });
   const [xpEvents, attempts, answers] = await Promise.all([
@@ -65,7 +65,7 @@ export async function getDayActivity(
       select: { amount: true, createdAt: true },
     }),
     client.lessonAttempt.findMany({
-      where: { userId: user.id, status: "COMPLETED", completedAt: window },
+      where: { userId: user.id, kind: { in: ["LESSON", "PRACTICE"] }, status: "COMPLETED", completedAt: window },
       select: { kind: true, mistakes: true, completedAt: true },
     }),
     client.attemptAnswer.findMany({
@@ -87,7 +87,12 @@ export async function getDayActivity(
     {
       xpEvents,
       // completedAt is non-null for COMPLETED rows; the filter above guarantees it.
-      attempts: attempts.flatMap((a) => (a.completedAt ? [{ ...a, completedAt: a.completedAt }] : [])),
+      // Only lessons and practice are learning activity; the filter above leaves nothing else, which narrows the type.
+      attempts: attempts.flatMap((a) =>
+        a.completedAt && (a.kind === "LESSON" || a.kind === "PRACTICE")
+          ? [{ ...a, kind: a.kind, completedAt: a.completedAt }]
+          : [],
+      ),
       answers: answers.map((a) => ({
         attemptId: a.attemptId,
         exerciseId: a.exerciseId,

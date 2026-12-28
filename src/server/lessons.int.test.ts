@@ -1,7 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { parseExercise, type ExerciseType, type ParsedExercise } from "@/lib/content/schema";
-import { gradeAnswer, normalizeAnswer } from "@/lib/game/grading";
+import { gradeAnswer } from "@/lib/game/grading";
+import { correctAnswer, wrongAnswer } from "@/test/answers";
 import type { User } from "@/generated/prisma/client";
 import { completeAttempt, getLessonInfo, startAttempt, startPractice, submitAnswer } from "./lessons";
 import { getPathForUser } from "./course";
@@ -11,69 +12,6 @@ import { dayKey, dayKeyDaysAgo } from "@/lib/game/streak";
 import { unlockAllAchievementsSilently } from "@/test/achievements";
 import { expectLedgerConsistent } from "@/test/ledger";
 import { settleStreakFreezes } from "./streak";
-
-/**
- * A correct answer for any exercise, derived from its payload. Every exercise type needs a case:
- * the shipped lessons mix vocabulary and grammar drills, and a lesson is only played through if
- * each of its exercises can be answered.
- */
-function correctAnswer(ex: ParsedExercise): unknown {
-  switch (ex.type) {
-    case "select_translation":
-    case "fill_blank":
-    case "listen_select":
-    case "dialogue":
-      return { choice: ex.payload.answerIndex };
-    case "speak":
-      return { transcript: ex.payload.text };
-    case "word_bank":
-      return { tokens: ex.payload.answer };
-    case "match_pairs":
-      return { completed: true };
-    case "type_translation":
-    case "conjugate":
-      return { text: ex.payload.answers[0] };
-    case "find_root":
-      return ex.payload.mode === "choice"
-        ? { choice: ex.payload.options!.findIndex((o) => normalizeAnswer(o) === normalizeAnswer(ex.payload.root)) }
-        : { text: ex.payload.root };
-    case "transform":
-      return ex.payload.mode === "build"
-        ? { tokens: ex.payload.answers[0] }
-        : { text: ex.payload.answers[0].join(" ") };
-    case "paradigm":
-      return { cells: Object.fromEntries(ex.payload.cells.filter((c) => c.hidden).map((c) => [c.form, c.value])) };
-    default:
-      return ex satisfies never;
-  }
-}
-
-/** An answer that grades wrong for any exercise type (and is not a skip). */
-function wrongAnswer(ex: ParsedExercise): unknown {
-  switch (ex.type) {
-    case "select_translation":
-    case "fill_blank":
-    case "listen_select":
-    case "dialogue":
-    case "find_root":
-      return { choice: -1, text: "zzz" }; // out of range for the choice types, never the root for typed ones
-    case "speak":
-      return { transcript: "zzz" };
-    case "word_bank":
-      return { tokens: ["zzz"] };
-    case "match_pairs":
-      return {};
-    case "type_translation":
-    case "conjugate":
-      return { text: "zzz" };
-    case "transform":
-      return ex.payload.mode === "build" ? { tokens: ["zzz"] } : { text: "zzz" };
-    case "paradigm":
-      return { cells: {} };
-    default:
-      return ex satisfies never;
-  }
-}
 
 async function lessonExercises(lessonId: string) {
   const rows = await db.exercise.findMany({ where: { lessonId, status: "APPROVED" }, orderBy: { order: "asc" } });
