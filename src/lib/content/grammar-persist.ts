@@ -23,6 +23,7 @@ import {
   type VerbFileEntry,
 } from "@/lib/grammar/verbs-file";
 import type { CourseDefinition } from "./course";
+import { markVerbTablesReleased } from "./released";
 
 /**
  * Upsert the course's grammar patterns (by course + slug) and delete the ones no longer in
@@ -261,7 +262,7 @@ export async function importVerbTables(
 
   const course = await prisma.course.findUniqueOrThrow({ where: { slug: def.course.slug } });
   const reviewedAt = new Date();
-  await prisma.$transaction(
+  const tables = await prisma.$transaction(
     rows.map((row) => {
       const data = {
         en: row.en,
@@ -278,6 +279,11 @@ export async function importVerbTables(
         update: data,
       });
     }),
+  );
+  // The release owns what it shipped, so a later content:load may update these in place.
+  await markVerbTablesReleased(
+    prisma,
+    tables.map(({ id }) => id),
   );
   return rows.length;
 }

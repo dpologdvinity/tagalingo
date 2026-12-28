@@ -1,11 +1,21 @@
-/** Install the shipped course in a populated database without replacing learner-facing records. */
-import { Prisma, type Exercise, type PrismaClient, type VerbTable } from "@/generated/prisma/client";
+/**
+ * Install the shipped course in a populated database (`content:load`, the Fly release command) without
+ * losing learner history: shipped exercises that a release edits or drops are retired, never deleted.
+ */
+import {
+  Prisma,
+  type Exercise,
+  type ExerciseStatus,
+  type PrismaClient,
+  type VerbTable,
+} from "@/generated/prisma/client";
 import type { VerbTableData } from "@/lib/grammar/analyse";
 import { verbDrillIssues } from "@/lib/grammar/drill-check";
 import { readVerbFile, type VerbFileEntry } from "@/lib/grammar/verbs-file";
 import type { CourseDefinition } from "./course";
 import { loadApprovedVerbTables, unmarkedIrregulars } from "./grammar-persist";
 import { canonicalJson, syncCourseStructure } from "./persist";
+import { markExercisesReleased, markVerbTablesReleased, releasedExerciseIds, releasedVerbTableIds } from "./released";
 import { parseExercise, safeParseExercise, type ExerciseType } from "./schema";
 import { checkShippedContent, exportFileSchema, readShippedExerciseFiles, type ExportFile } from "./shipped";
 
@@ -54,18 +64,32 @@ export async function deleteSupersededDrafts(tx: Prisma.TransactionClient, lesso
   return count;
 }
 
-const newCounts = () => ({ added: 0, approvedDrafts: 0, kept: 0, conflicts: [] as string[] });
+const newCounts = () => ({ added: 0, approvedDrafts: 0, kept: 0, conflicts: [] as string[], warnings: [] as string[] });
 const verbKey = ({ root, affix }: Pick<VerbFileEntry, "root" | "affix">) => `${root}/${affix}`;
 const exerciseKey = (type: ExerciseType, payload: unknown) => `${type}:${canonicalJson(payload)}`;
-const reviewPriority = { DRAFT: 0, REJECTED: 1, APPROVED: 2 };
+/** Which row stands for a payload stored more than once: a live one, then a human decision, then history. */
+const reviewPriority: Record<ExerciseStatus, number> = { DRAFT: 0, RETIRED: 1, REJECTED: 2, APPROVED: 3 };
 
-type ExistingVerb = Pick<VerbTable, "id" | "root" | "affix" | "en" | "forms" | "status" | "reviewNote">;
-type ExistingExercise = Pick<Exercise, "id" | "type" | "payload" | "status" | "reviewNote" | "createdAt">;
+/** `released`: the release owns the row, because its content is what content:load last loaded (released.ts). */
+type ExistingVerb = Pick<VerbTable, "id" | "root" | "affix" | "en" | "forms" | "status" | "reviewNote"> & {
+  released: boolean;
+};
+type ExistingExercise = Pick<Exercise, "id" | "type" | "payload" | "status" | "reviewNote" | "createdAt" | "order"> & {
+  released: boolean;
+};
 
+/**
+ * Plan merging verbs.json into the course's verb tables. A table is keyed by root and affix (unique in the
+ * database), so an edited table can't be retired and re-added: when the release owns the approved row it is
+ * updated in place. A table that a person edited, rejected or still has as a different draft is a conflict
+ * and stays as it is. `released` lists the rows to fingerprint as shipped.
+ */
 export function planVerbTableLoad(entries: VerbFileEntry[], rows: ExistingVerb[]) {
-  const counts = newCounts();
+  const counts = { ...newCounts(), updated: 0 };
   const additions: VerbFileEntry[] = [];
   const approvals: { id: string; irregular: string[]; reviewNote: string | null }[] = [];
+  const updates: (Pick<VerbFileEntry, "en" | "forms" | "irregular"> & { id: string; reviewNote: string | null })[] = [];
+  const released: string[] = [];
   const existing = new Map(rows.map((row) => [verbKey(row), row]));
   for (const entry of entries) {
     const key = verbKey(entry);
@@ -73,12 +97,18 @@ export function planVerbTableLoad(entries: VerbFileEntry[], rows: ExistingVerb[]
     if (!row) {
       additions.push(entry);
       counts.added++;
-    } else if (
-      row.status === "REJECTED" ||
-      row.en !== entry.en ||
-      canonicalJson(row.forms) !== canonicalJson(entry.forms)
-    ) {
+      continue;
+    }
+    const same = row.en === entry.en && canonicalJson(row.forms) === canonicalJson(entry.forms);
+    if (row.status === "REJECTED" || (!same && !(row.status === "APPROVED" && row.released))) {
       counts.conflicts.push(`${key} (${row.status.toLowerCase()} table in the database)`);
+      continue;
+    }
+    released.push(row.id);
+    if (!same) {
+      const { en, forms, irregular } = entry;
+      updates.push({ id: row.id, en, forms, irregular, reviewNote: entry.reviewNote || row.reviewNote || null });
+      counts.updated++;
     } else if (row.status === "APPROVED") {
       counts.kept++;
     } else {
@@ -90,9 +120,28 @@ export function planVerbTableLoad(entries: VerbFileEntry[], rows: ExistingVerb[]
       counts.approvedDrafts++;
     }
   }
-  return { additions, approvals, counts };
+  const listed = new Set(entries.map(verbKey));
+  for (const row of rows) {
+    if (row.status === "APPROVED" && !listed.has(verbKey(row)))
+      counts.warnings.push(`${verbKey(row)} is approved in the database but not in verbs.json (kept)`);
+  }
+  return { additions, approvals, updates, released, counts };
 }
 
+/**
+ * Plan making one lesson's APPROVED exercises match its exported list: the same set, in the file's order
+ * (`order` 1, 2, …). `rows` are all the lesson's exercises in their current order.
+ *
+ * - A listed exercise already approved is kept (and moved to its position). A matching draft is approved
+ *   and a matching retired row is restored (so reverting an edit brings back the original row and its
+ *   history); a rejected one is a conflict. Anything else is added.
+ * - An approved row the file no longer lists (an edited or removed exercise) is retired when the release
+ *   owns it. It is never deleted: answers, review history and in-progress attempts still point at it.
+ * - An approved row the release doesn't own (approved or edited in Studio and not exported yet) is kept
+ *   after the release's exercises and reported as a warning.
+ *
+ * `released` lists the existing rows to fingerprint as shipped; the additions are fingerprinted too.
+ */
 export function planLessonLoad(
   skillSlug: string,
   exported: ExportFile["lessons"][number],
@@ -100,11 +149,15 @@ export function planLessonLoad(
   tables: readonly VerbTableData[],
   legacyStartedAt?: Date,
 ) {
-  const counts = newCounts();
+  const counts = { ...newCounts(), restored: 0, retired: 0, reordered: 0 };
   const additions: (Pick<Prisma.ExerciseCreateManyInput, "type" | "payload" | "source" | "reviewNote"> & {
     patterns: string[];
+    order: number;
   })[] = [];
-  const approvals: { id: string; reviewNote: string | null; patterns: string[] }[] = [];
+  const approvals: { id: string; reviewNote: string | null; patterns: string[]; order: number }[] = [];
+  const reorders: { id: string; order: number }[] = [];
+  const retirements: string[] = [];
+  const released: string[] = [];
   const existing = new Map<string, ExistingExercise>();
   for (const row of rows) {
     const key = exerciseKey(row.type, safeParseExercise(row.type, row.payload)?.payload ?? row.payload);
@@ -113,11 +166,12 @@ export function planLessonLoad(
   }
 
   const seen = new Set<string>();
+  let order = 0;
   for (const [index, entry] of exported.exercises.entries()) {
     const ex = parseExercise(entry.type, entry.payload);
     const key = exerciseKey(ex.type, ex.payload);
     const row = existing.get(key);
-    if (seen.has(key) || row?.status === "APPROVED") {
+    if (seen.has(key)) {
       counts.kept++;
       continue;
     }
@@ -127,6 +181,13 @@ export function planLessonLoad(
       counts.conflicts.push(`${location} (rejected in the database)`);
       continue;
     }
+    order++;
+    if (row?.status === "APPROVED") {
+      counts.kept++;
+      released.push(row.id);
+      if (row.order !== order) reorders.push({ id: row.id, order });
+      continue;
+    }
     const [issue] = verbDrillIssues(ex, tables);
     if (issue) throw new Error(`${location}: ${issue}`);
 
@@ -134,14 +195,32 @@ export function planLessonLoad(
     // Legacy attempts infer the exercise set from creation times. A new row keeps an old draft
     // out of that set while publishing the release immediately for future attempts.
     if (row && (!legacyStartedAt || row.createdAt > legacyStartedAt)) {
-      approvals.push({ id: row.id, reviewNote, patterns: entry.patterns });
-      counts.approvedDrafts++;
+      approvals.push({ id: row.id, reviewNote, patterns: entry.patterns, order });
+      released.push(row.id);
+      if (row.status === "RETIRED") counts.restored++;
+      else counts.approvedDrafts++;
     } else {
-      additions.push({ ...ex, source: entry.source, reviewNote, patterns: entry.patterns });
+      additions.push({ ...ex, source: entry.source, reviewNote, patterns: entry.patterns, order });
       counts.added++;
     }
   }
-  return { additions, approvals, counts };
+
+  const listed = new Set(released);
+  for (const row of rows) {
+    if (row.status !== "APPROVED" || listed.has(row.id)) continue;
+    if (row.released) {
+      retirements.push(row.id);
+      counts.retired++;
+      continue;
+    }
+    order++;
+    if (row.order !== order) reorders.push({ id: row.id, order });
+    counts.warnings.push(
+      `${skillSlug} lesson ${exported.order}: approved exercise ${row.id} is not in the release (kept)`,
+    );
+  }
+  counts.reordered = reorders.length;
+  return { additions, approvals, reorders, retirements, released, counts };
 }
 
 async function mergeVerbTables(
@@ -150,22 +229,28 @@ async function mergeVerbTables(
   entries: VerbFileEntry[],
   reviewedAt: Date,
 ) {
+  const owned = await releasedVerbTableIds(tx, courseId);
   const rows = await tx.verbTable.findMany({ where: { courseId } });
-  const plan = planVerbTableLoad(entries, rows);
+  const plan = planVerbTableLoad(
+    entries,
+    rows.map((row) => ({ ...row, released: owned.has(row.id) })),
+  );
   const review = { status: "APPROVED" as const, reviewedAt };
-  if (plan.additions.length) {
-    await tx.verbTable.createMany({
-      data: plan.additions.map((entry) => ({ ...entry, courseId, ...review, reviewNote: entry.reviewNote || null })),
-    });
-  }
-  for (const { id, ...data } of plan.approvals) {
+  const created = plan.additions.length
+    ? await tx.verbTable.createManyAndReturn({
+        data: plan.additions.map((entry) => ({ ...entry, courseId, ...review, reviewNote: entry.reviewNote || null })),
+        select: { id: true },
+      })
+    : [];
+  for (const { id, ...data } of [...plan.approvals, ...plan.updates]) {
     await tx.verbTable.update({ where: { id }, data: { ...data, ...review } });
   }
+  await markVerbTablesReleased(tx, [...plan.released, ...created.map(({ id }) => id)]);
   return plan.counts;
 }
 
 async function mergeExercises(tx: Prisma.TransactionClient, courseId: string, files: ExportFile[], reviewedAt: Date) {
-  const counts = { ...newCounts(), supersededDrafts: 0 };
+  const counts = { ...newCounts(), restored: 0, retired: 0, reordered: 0, supersededDrafts: 0 };
   const review = { status: "APPROVED" as const, reviewedAt };
   const tables = await loadApprovedVerbTables(tx, courseId, undefined, { skipInvalid: true });
   const patterns = await tx.grammarPattern.findMany({ where: { courseId }, select: { id: true, slug: true } });
@@ -186,38 +271,54 @@ async function mergeExercises(tx: Prisma.TransactionClient, courseId: string, fi
     },
   });
   const byPosition = new Map(lessons.map((lesson) => [`${lesson.skill.slug}:${lesson.order}`, lesson]));
+  const owned = await releasedExerciseIds(
+    tx,
+    lessons.map(({ id }) => id),
+  );
 
   for (const file of files) {
     for (const exported of file.lessons) {
       const lesson = byPosition.get(`${file.skill}:${exported.order}`)!;
-      const plan = planLessonLoad(file.skill, exported, lesson.exercises, tables, lesson.attempts[0]?.startedAt);
+      const rows = lesson.exercises.map((row) => ({ ...row, released: owned.has(row.id) }));
+      const plan = planLessonLoad(file.skill, exported, rows, tables, lesson.attempts[0]?.startedAt);
       const tags: Prisma.ExercisePatternCreateManyInput[] = [];
-      const after = lesson.exercises.at(-1)?.order ?? 0;
 
-      for (const { id, reviewNote, patterns } of plan.approvals) {
-        await tx.exercise.update({ where: { id }, data: { ...review, reviewNote } });
+      // Retired rows keep their answers, tags and attempt snapshots; only their status changes.
+      if (plan.retirements.length) {
+        await tx.exercise.updateMany({ where: { id: { in: plan.retirements } }, data: { status: "RETIRED" } });
+      }
+      for (const { id, reviewNote, patterns, order } of plan.approvals) {
+        await tx.exercise.update({ where: { id }, data: { ...review, reviewNote, order } });
         tags.push(...tagLinks(id, patterns));
       }
-      if (plan.additions.length) {
-        const created = await tx.exercise.createManyAndReturn({
-          data: plan.additions.map(({ type, payload, source, reviewNote }, index) => ({
-            type,
-            payload,
-            source,
-            reviewNote,
-            ...review,
-            lessonId: lesson.id,
-            order: after + index + 1,
-          })),
-          select: { id: true, order: true },
-        });
-        tags.push(...created.flatMap(({ id, order }) => tagLinks(id, plan.additions[order - after - 1].patterns)));
-      }
+      for (const { id, order } of plan.reorders) await tx.exercise.update({ where: { id }, data: { order } });
+      const created = plan.additions.length
+        ? await tx.exercise.createManyAndReturn({
+            data: plan.additions.map(({ type, payload, source, reviewNote, order }) => ({
+              type,
+              payload,
+              source,
+              reviewNote,
+              ...review,
+              lessonId: lesson.id,
+              order,
+            })),
+            select: { id: true, order: true },
+          })
+        : [];
+      // Each addition has its own position, so `order` maps a created row back to its plan entry.
+      const additionAt = new Map(plan.additions.map((addition) => [addition.order, addition]));
+      tags.push(...created.flatMap(({ id, order }) => tagLinks(id, additionAt.get(order)!.patterns)));
       if (tags.length) await tx.exercisePattern.createMany({ data: tags, skipDuplicates: true });
+      await markExercisesReleased(tx, [...plan.released, ...created.map(({ id }) => id)]);
       counts.added += plan.counts.added;
       counts.approvedDrafts += plan.counts.approvedDrafts;
+      counts.restored += plan.counts.restored;
+      counts.retired += plan.counts.retired;
+      counts.reordered += plan.counts.reordered;
       counts.kept += plan.counts.kept;
       counts.conflicts.push(...plan.counts.conflicts);
+      counts.warnings.push(...plan.counts.warnings);
     }
   }
   counts.supersededDrafts = await deleteSupersededDrafts(
@@ -251,7 +352,16 @@ export function readLiveRelease(def: CourseDefinition, contentDir: string) {
   return { verbs, exercises };
 }
 
-/** Validate a release and merge it in one transaction. Existing exercise payloads are immutable. */
+/**
+ * Validate a release and merge it in one Serializable transaction, so each lesson's APPROVED exercises
+ * match the shipped files (same set, file order) and an unchanged release changes nothing.
+ *
+ * Exercise payloads are never edited in place: an edited or removed shipped exercise is RETIRED (its
+ * answers and in-progress attempts keep working) and the new version added. Verb tables are keyed by root
+ * and affix, so an edited one is updated in place. Either only happens to rows the release owns, i.e. rows
+ * whose content is still what a release loaded (released.ts). Rows approved or edited in Studio and not
+ * exported yet are kept and reported as warnings.
+ */
 export async function loadLiveContent(prisma: PrismaClient, def: CourseDefinition, contentDir: string) {
   const { exercises, verbs } = readLiveRelease(def, contentDir);
   // Concurrent loads must either see the previous release or restart with its committed rows.

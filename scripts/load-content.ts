@@ -1,4 +1,10 @@
-/** Load the reviewed course into an existing or newly migrated Postgres database. */
+/**
+ * Load the reviewed course into an existing or newly migrated Postgres database (the Fly release command).
+ * Afterwards every shipped lesson's approved exercises match content/ exactly: edited or removed shipped
+ * exercises are retired (kept for learner history, never served), edited verb tables are updated in place.
+ * Rows approved or edited in Studio and not exported yet are kept and listed as warnings; export them
+ * (`content:export`) or retire them by hand. A second run with the same files changes nothing.
+ */
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
@@ -14,15 +20,17 @@ async function main() {
   try {
     const course = loadCourseFile(COURSE_FILE);
     const { exercises, verbTables } = await loadLiveContent(client, course, CONTENT_DIR);
-    for (const [name, counts] of [
-      ["Exercises", exercises],
-      ["Verb tables", verbTables],
-    ] as const) {
-      console.log(
-        `${name} added ${counts.added}, approved drafts ${counts.approvedDrafts}, kept ${counts.kept}, conflicts ${counts.conflicts.length}.`,
-      );
-      for (const conflict of counts.conflicts) console.log(`  ${conflict}`);
-    }
+    console.log(
+      `Exercises added ${exercises.added}, approved drafts ${exercises.approvedDrafts}, restored ${exercises.restored}, ` +
+        `retired ${exercises.retired}, reordered ${exercises.reordered}, kept ${exercises.kept}, ` +
+        `conflicts ${exercises.conflicts.length}, warnings ${exercises.warnings.length}.`,
+    );
+    console.log(
+      `Verb tables added ${verbTables.added}, approved drafts ${verbTables.approvedDrafts}, updated ${verbTables.updated}, ` +
+        `kept ${verbTables.kept}, conflicts ${verbTables.conflicts.length}, warnings ${verbTables.warnings.length}.`,
+    );
+    for (const line of [...exercises.conflicts, ...verbTables.conflicts]) console.log(`  conflict: ${line}`);
+    for (const line of [...exercises.warnings, ...verbTables.warnings]) console.log(`  warning: ${line}`);
     console.log(`Superseded drafts deleted ${exercises.supersededDrafts}.`);
   } finally {
     await client.$disconnect();
