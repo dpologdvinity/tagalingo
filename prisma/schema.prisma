@@ -237,8 +237,27 @@ model Exercise {
   updatedAt       DateTime          @updatedAt
   answers         AttemptAnswer[]
   patterns        ExercisePattern[]
+  explanations    AnswerExplanation[]
 
   @@index([lessonId, status])
+}
+
+/// A Claude-written "Explain my answer" text for one (normalised) answer to one exercise, so the same answer
+/// explained again doesn't spend the API quota twice. Not tied to any learner. `factsHash` fingerprints the
+/// facts the text was written from: when the exercise or its pattern cards change, it no longer matches and
+/// the text is written afresh.
+model AnswerExplanation {
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the answer's `answerKey` (lib/explain/facts.ts), so stored keys have a fixed length.
+  answerHash String
+  factsHash  String
+  text       String
+  model      String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@id([exerciseId, answerHash])
 }
 
 model GenerationRun {
