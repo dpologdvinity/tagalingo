@@ -18,7 +18,7 @@ export function TalaBubble({ reply }: { reply: ChatReply }) {
         {shown ? (
           <p className="text-ink-soft">{reply.translation}</p>
         ) : (
-          <button type="button" onClick={() => setShown(true)} className="text-sm font-bold text-lagoon underline">
+          <button type="button" onClick={() => setShown(true)} className="text-sm font-bold text-lagoon-fg underline">
             Show translation
           </button>
         )}

@@ -122,7 +122,7 @@ function Road({ count }: { count: number }) {
 function nodeStyle(state: Skill["state"]) {
   switch (state) {
     case "complete":
-      return "bg-mango text-ink shadow-press-mango";
+      return "bg-mango text-ink-on-fill shadow-press-mango";
     case "active":
       return "bg-lagoon-bright text-white shadow-press-lagoon ring-8 ring-lagoon-bright/20";
     case "coming_soon":
@@ -154,7 +154,7 @@ function Stop({ skill, index, open, onToggle }: { skill: Skill; index: number; o
         {skill.state === "active" && !open && (
           // Sits beside the node, on the side facing the centre of the road, so it never covers a label.
           <span
-            className={`absolute whitespace-nowrap rounded-xl border-2 border-line bg-surface px-3 py-1 font-display text-lagoon ${
+            className={`absolute whitespace-nowrap rounded-xl border-2 border-line bg-surface px-3 py-1 font-display text-lagoon-fg ${
               offset > 0 ? "right-full mr-3" : "left-full ml-3"
             }`}
             style={{ top: NODE / 2 - 18 }}
@@ -174,7 +174,7 @@ function Stop({ skill, index, open, onToggle }: { skill: Skill; index: number; o
             {skill.emoji}
           </span>
           {skill.state === "complete" && (
-            <span className="absolute -bottom-1 -right-1 rounded-full bg-surface p-0.5 text-mango-deep">
+            <span className="absolute -bottom-1 -right-1 rounded-full bg-surface p-0.5 text-mango-fg">
               <StarIcon size={22} />
             </span>
           )}
@@ -200,7 +200,7 @@ function Stop({ skill, index, open, onToggle }: { skill: Skill; index: number; o
                 {skill.patterns.map((title) => (
                   <li
                     key={title}
-                    className="rounded-full border-2 border-mango bg-mango-soft px-2.5 py-0.5 text-sm font-bold text-mango-deep"
+                    className="rounded-full border-2 border-mango bg-mango-soft px-2.5 py-0.5 text-sm font-bold text-mango-fg"
                   >
                     {title}
                   </li>
@@ -214,7 +214,7 @@ function Stop({ skill, index, open, onToggle }: { skill: Skill; index: number; o
                 <span
                   className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
                     l.state === "complete"
-                      ? "bg-mango text-ink"
+                      ? "bg-mango text-ink-on-fill"
                       : l.state === "active"
                         ? "bg-lagoon-bright text-white"
                         : "bg-line text-ink-soft"

@@ -106,7 +106,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/u/[usern
                     key={a.key}
                     className="flex items-center gap-3 rounded-2xl border-2 border-mango bg-mango-soft p-3"
                   >
-                    <StarIcon size={30} className="shrink-0 text-mango-deep" />
+                    <StarIcon size={30} className="shrink-0 text-mango-fg" />
                     <span className="font-bold">{a.title}</span>
                     <span className="text-sm text-ink-soft">
                       Tier {a.tier} of {a.tiers}
@@ -120,7 +120,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/u/[usern
       )}
 
       {isMe ? (
-        <p className="flex gap-6 font-bold text-lagoon">
+        <p className="flex gap-6 font-bold text-lagoon-fg">
           <Link href="/friends" className="hover:underline">
             Find friends
           </Link>

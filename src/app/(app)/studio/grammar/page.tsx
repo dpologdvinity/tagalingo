@@ -34,7 +34,7 @@ export default async function GrammarReviewPage() {
 
   return (
     <div className="space-y-8">
-      <Link href="/studio" className="font-bold text-lagoon hover:underline">
+      <Link href="/studio" className="font-bold text-lagoon-fg hover:underline">
         Back to studio
       </Link>
       <header>

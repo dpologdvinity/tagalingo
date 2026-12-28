@@ -22,7 +22,7 @@ export default async function GrammarPage() {
     <div className="space-y-6">
       <div className="flex items-baseline justify-between gap-3">
         <h1 className="font-display text-4xl">Grammar</h1>
-        <Link href="/words" className="font-bold text-lagoon hover:underline">
+        <Link href="/words" className="font-bold text-lagoon-fg hover:underline">
           Your words
         </Link>
       </div>

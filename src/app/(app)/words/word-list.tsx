@@ -33,9 +33,9 @@ const LABEL_TEXT: Record<WordLabel, string> = { new: "New", weak: "Weak", good: 
 /** Chip colours: every pair is a design-token fill with its matching text colour (4.5:1 or better). */
 const LABEL_CLASS: Record<WordLabel, string> = {
   new: "bg-seaglass text-ink-soft",
-  weak: "bg-gumamela-soft text-gumamela",
-  good: "bg-mango-soft text-mango-deep",
-  strong: "bg-lagoon-soft text-lagoon",
+  weak: "bg-gumamela-soft text-gumamela-fg",
+  good: "bg-mango-soft text-mango-fg",
+  strong: "bg-lagoon-soft text-lagoon-fg",
 };
 
 const SORTS: { value: WordSort; label: string }[] = [
@@ -121,7 +121,7 @@ export function WordList({ words, skills }: { words: ListWord[]; skills: ListSki
             }}
             className={`rounded-2xl border-2 px-3 py-2 font-bold ${
               sort === s.value
-                ? "border-lagoon-bright bg-lagoon-soft text-lagoon"
+                ? "border-lagoon-bright bg-lagoon-soft text-lagoon-fg"
                 : "border-line bg-surface text-ink-soft hover:bg-seaglass"
             }`}
           >

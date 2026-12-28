@@ -11,7 +11,7 @@ export function ReportForm({ username }: { username: string }) {
     <details className="rounded-2xl border-2 border-line px-4 py-3">
       <summary className="cursor-pointer font-bold text-ink-soft">Report profile</summary>
       {state?.ok ? (
-        <p role="status" className="mt-3 font-bold text-lagoon">
+        <p role="status" className="mt-3 font-bold text-lagoon-fg">
           Thanks. We’ll take a look.
         </p>
       ) : (
@@ -29,7 +29,7 @@ export function ReportForm({ username }: { username: string }) {
           <Button type="submit" variant="secondary" disabled={pending}>
             {pending ? "Sending…" : "Send report"}
           </Button>
-          <p role="alert" className="font-bold text-gumamela">
+          <p role="alert" className="font-bold text-gumamela-fg">
             {state && !state.ok ? state.error : ""}
           </p>
         </form>

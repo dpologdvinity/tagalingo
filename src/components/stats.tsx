@@ -67,7 +67,7 @@ export function BoostChip({ until, link = true }: { until: string; link?: boolea
   if (remaining !== null && remaining <= 0) return null;
   const label = `Double XP boost${remaining === null ? "" : `, ${minutesLeft(remaining)}`}`;
   const className =
-    "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-mango-soft px-2 py-0.5 text-sm text-mango-deep sm:px-2.5 sm:text-base";
+    "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-mango-soft px-2 py-0.5 text-sm text-mango-fg sm:px-2.5 sm:text-base";
   const inner = (
     <>
       <BoltIcon size={18} className="hidden text-mango sm:block" />
@@ -92,21 +92,21 @@ export function StatStrip({ stats }: { stats: LearnerStats }) {
   return (
     <div className="flex items-center gap-2.5 text-base font-bold sm:gap-4 sm:text-lg">
       {stats.xpBoostUntil && <BoostChip until={stats.xpBoostUntil} />}
-      <span className="inline-flex items-center gap-1.5 text-mango-deep" title={streakLabel}>
+      <span className="inline-flex items-center gap-1.5 text-mango-fg" title={streakLabel}>
         <SunIcon size={24} className={stats.streakSafeToday ? "text-mango" : "text-line"} />
         <span className={stats.streakSafeToday ? "" : "text-ink-soft"}>{stats.streak}</span>
         <span className="sr-only">
           day streak{stats.streakFreezes > 0 ? `, ${freezeCount(stats.streakFreezes)}` : ""}
         </span>
         {stats.streakFreezes > 0 && (
-          <span className="inline-flex items-center gap-0.5 text-sm text-lagoon" aria-hidden>
+          <span className="inline-flex items-center gap-0.5 text-sm text-lagoon-fg" aria-hidden>
             <FreezeIcon size={16} className="text-lagoon-bright" />
             {stats.streakFreezes}
           </span>
         )}
       </span>
       <span
-        className="inline-flex items-center gap-1.5 text-gumamela"
+        className="inline-flex items-center gap-1.5 text-gumamela-fg"
         title={countdown ? `Next heart in ${countdown}` : "Hearts full"}
       >
         <HeartIcon size={22} />
@@ -114,7 +114,7 @@ export function StatStrip({ stats }: { stats: LearnerStats }) {
         <span className="sr-only">hearts{countdown ? `, next in ${countdown}` : ""}</span>
         {countdown && <span className="hidden text-sm font-normal text-ink-soft sm:inline">+1 in {countdown}</span>}
       </span>
-      <span className="inline-flex items-center gap-1 text-lagoon" title="Total XP">
+      <span className="inline-flex items-center gap-1 text-lagoon-fg" title="Total XP">
         <BoltIcon size={22} className="text-mango" />
         {stats.totalXp.toLocaleString()}
         <span className="sr-only">XP</span>
@@ -123,7 +123,7 @@ export function StatStrip({ stats }: { stats: LearnerStats }) {
         href="/shop"
         aria-label={`${stats.gems.toLocaleString()} gems, open the shop`}
         title="Gems: open the shop"
-        className="inline-flex items-center gap-1 rounded-lg text-lagoon hover:underline"
+        className="inline-flex items-center gap-1 rounded-lg text-lagoon-fg hover:underline"
       >
         <GemIcon size={22} className="text-lagoon-bright" />
         {stats.gems.toLocaleString()}

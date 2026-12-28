@@ -50,7 +50,7 @@ export function PatternTags({
         <span className="text-ink-soft">Patterns:</span>
         {tagged.length === 0 && <span className="text-ink-soft">none</span>}
         {tagged.map((t) => (
-          <span key={t.slug} className="rounded-full bg-lagoon-soft px-2.5 py-0.5 font-bold text-lagoon">
+          <span key={t.slug} className="rounded-full bg-lagoon-soft px-2.5 py-0.5 font-bold text-lagoon-fg">
             {t.title}
           </span>
         ))}

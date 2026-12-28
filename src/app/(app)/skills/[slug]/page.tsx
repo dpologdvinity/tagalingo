@@ -23,7 +23,7 @@ export default async function SkillPage({ params }: PageProps<"/skills/[slug]">)
 
   return (
     <div className="space-y-6">
-      <Link href="/learn" className="font-bold text-lagoon hover:underline">
+      <Link href="/learn" className="font-bold text-lagoon-fg hover:underline">
         Back to the path
       </Link>
       <header className="flex items-center gap-4">
@@ -95,7 +95,7 @@ export default async function SkillPage({ params }: PageProps<"/skills/[slug]">)
         <h2 className="mb-3 font-display text-2xl">Words ({skill.words.length})</h2>
         <Flashcards words={skill.words} />
         <details className="mt-4">
-          <summary className="cursor-pointer font-bold text-lagoon">Show all words</summary>
+          <summary className="cursor-pointer font-bold text-lagoon-fg">Show all words</summary>
           <ul className="mt-3 divide-y divide-line">
             {skill.words.map((w) => (
               <li key={w.tl} className="flex items-center gap-3 py-2">

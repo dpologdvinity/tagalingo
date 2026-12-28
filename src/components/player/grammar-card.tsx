@@ -52,7 +52,7 @@ export function GrammarCardView({
       >
         {title}
       </Heading>
-      <p className="rounded-3xl border-2 border-lagoon-bright/40 bg-lagoon-soft px-5 py-4 text-lg font-bold text-lagoon sm:text-xl">
+      <p className="rounded-3xl border-2 border-lagoon-bright/40 bg-lagoon-soft px-5 py-4 text-lg font-bold text-lagoon-fg sm:text-xl">
         {card.rule}
       </p>
 
@@ -143,7 +143,7 @@ export function PatternChip({ card }: { card: LessonCard }) {
           setOpen(true);
           ref.current?.showModal();
         }}
-        className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-mango bg-mango-soft text-sm font-bold text-mango-deep shadow-press-mango active:translate-y-[2px] active:shadow-none"
+        className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-mango bg-mango-soft text-sm font-bold text-mango-fg shadow-press-mango active:translate-y-[2px] active:shadow-none"
       >
         ?
       </button>

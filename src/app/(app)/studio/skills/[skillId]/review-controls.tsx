@@ -15,7 +15,7 @@ import { Button } from "@/components/ui";
 export function Message({ result }: { result: StudioResult | null }) {
   if (!result) return null;
   return (
-    <p role="status" className={`text-sm font-bold ${result.ok ? "text-lagoon" : "text-gumamela"}`}>
+    <p role="status" className={`text-sm font-bold ${result.ok ? "text-lagoon-fg" : "text-gumamela-fg"}`}>
       {result.message}
     </p>
   );

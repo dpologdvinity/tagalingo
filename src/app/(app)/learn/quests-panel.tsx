@@ -41,7 +41,7 @@ export function QuestsPanel({ quests, soundEffects }: { quests: QuestView[]; sou
                   {q.progress} / {q.target}
                 </span>
               </div>
-              <p className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-lagoon">
+              <p className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-lagoon-fg">
                 <GemIcon size={14} className="text-lagoon-bright" />
                 {q.gems} gems
               </p>

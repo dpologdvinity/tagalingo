@@ -44,7 +44,7 @@ export function SideNav({ isReviewer }: { isReviewer: boolean }) {
               aria-current={active ? "page" : undefined}
               className={`flex items-center gap-3 rounded-2xl border-2 px-3 py-2.5 font-bold ${
                 active
-                  ? "border-lagoon-bright bg-lagoon-soft text-lagoon"
+                  ? "border-lagoon-bright bg-lagoon-soft text-lagoon-fg"
                   : "border-transparent text-ink-soft hover:bg-seaglass"
               }`}
             >
@@ -77,7 +77,7 @@ export function BottomNav({ isReviewer }: { isReviewer: boolean }) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-bold ${active ? "text-lagoon" : "text-ink-soft"}`}
+            className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-bold ${active ? "text-lagoon-fg" : "text-ink-soft"}`}
           >
             <Icon size={26} />
             {label}

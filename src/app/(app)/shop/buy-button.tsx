@@ -39,7 +39,7 @@ export function BuyButton({
           {disabledReason}
         </p>
       )}
-      <p role="status" className={`text-sm ${state?.ok === false ? "font-bold text-gumamela" : "text-ink-soft"}`}>
+      <p role="status" className={`text-sm ${state?.ok === false ? "font-bold text-gumamela-fg" : "text-ink-soft"}`}>
         {state?.message}
       </p>
     </form>

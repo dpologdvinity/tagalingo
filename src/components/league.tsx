@@ -30,7 +30,7 @@ export function TierBadge({ tier, size = 48 }: { tier: number; size?: number }) 
   );
 }
 
-const PODIUM = ["bg-mango text-ink", "bg-podium-silver text-ink", "bg-podium-bronze text-ink"];
+const PODIUM = ["bg-mango text-ink-on-fill", "bg-podium-silver text-ink-on-fill", "bg-podium-bronze text-ink-on-fill"];
 
 /** One learner in the cohort table. The learner's own row carries `aria-current`. */
 export function LeagueRowItem({ row }: { row: LeagueRow }) {

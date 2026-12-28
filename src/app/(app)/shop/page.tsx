@@ -45,7 +45,7 @@ export default async function ShopPage() {
     <div className="space-y-6">
       <header>
         <h1 className="font-display text-4xl">Shop</h1>
-        <p className="mt-1 inline-flex items-center gap-1.5 text-lg font-bold text-lagoon">
+        <p className="mt-1 inline-flex items-center gap-1.5 text-lg font-bold text-lagoon-fg">
           <GemIcon size={22} className="text-lagoon-bright" />
           You have {view.gems.toLocaleString()} gems
         </p>
@@ -59,7 +59,7 @@ export default async function ShopPage() {
             ) : item.id === "xp_boost" ? (
               <BoltIcon size={36} className="shrink-0 text-mango" />
             ) : (
-              <HeartIcon size={36} className="shrink-0 text-gumamela" />
+              <HeartIcon size={36} className="shrink-0 text-gumamela-fg" />
             )}
             <div>
               <h2 className="font-display text-2xl">{item.name}</h2>
@@ -119,7 +119,7 @@ export default async function ShopPage() {
                 <span>
                   {GEM_REASON_LABEL[row.reason]} <span className="text-sm text-ink-soft">{row.day}</span>
                 </span>
-                <span className="font-bold text-lagoon">
+                <span className="font-bold text-lagoon-fg">
                   {row.amount > 0 ? "+" : "−"}
                   {Math.abs(row.amount)}
                 </span>

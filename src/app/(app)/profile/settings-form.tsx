@@ -1,10 +1,11 @@
 "use client";
-/** Settings form: name, username, profile privacy, daily goal (radio cards), timezone and sound effects. */
+/** Settings form: name, username, profile privacy, daily goal (radio cards), timezone, theme and sound effects. */
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { updateSettingsAction } from "@/app/actions/settings";
 import { DAILY_GOALS } from "@/lib/game/goals";
 import { Button } from "@/components/ui";
+import { THEMES, THEME_LABELS, type Theme } from "@/lib/theme";
 
 function Save() {
   const { pending } = useFormStatus();
@@ -23,6 +24,7 @@ export function SettingsForm(props: {
   timezone: string;
   timezones: string[];
   soundEffects: boolean;
+  theme: Theme;
 }) {
   const [state, action] = useActionState(updateSettingsAction, undefined);
   const field = "w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 outline-none focus:border-lagoon-bright";
@@ -107,6 +109,24 @@ export function SettingsForm(props: {
         </select>
       </label>
 
+      <fieldset>
+        <legend className="mb-1 font-bold">Theme</legend>
+        <p className="mb-2 text-sm text-ink-soft">
+          Applies on every device you sign in on. “Match my device” follows its light or dark setting.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {THEMES.map((t) => (
+            <label
+              key={t}
+              className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-line px-4 py-3 has-[:checked]:border-lagoon-bright has-[:checked]:bg-lagoon-soft"
+            >
+              <input type="radio" name="theme" value={t} defaultChecked={t === props.theme} className="accent-lagoon" />
+              <span className="font-bold">{THEME_LABELS[t]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-line px-4 py-3 has-[:checked]:border-lagoon-bright has-[:checked]:bg-lagoon-soft">
         <input
           type="checkbox"
@@ -125,7 +145,7 @@ export function SettingsForm(props: {
 
       <div className="flex items-center gap-4">
         <Save />
-        <p role="status" className={state?.error ? "font-bold text-gumamela" : "font-bold text-lagoon"}>
+        <p role="status" className={state?.error ? "font-bold text-gumamela-fg" : "font-bold text-lagoon-fg"}>
           {state?.error ?? (state?.ok ? "Saved." : "")}
         </p>
       </div>

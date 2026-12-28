@@ -67,7 +67,7 @@ export function Retelling({ scene }: { scene: ListeningScene }) {
         </section>
       )}
       {result && !result.ok && (
-        <p role="alert" className="font-bold text-gumamela">
+        <p role="alert" className="font-bold text-gumamela-fg">
           {result.message}
         </p>
       )}

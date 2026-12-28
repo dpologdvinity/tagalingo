@@ -17,7 +17,7 @@ export default function LoginPage() {
       <DemoButton />
       <p className="text-center text-ink-soft">
         New here?{" "}
-        <Link href="/signup" className="font-bold text-lagoon underline-offset-4 hover:underline">
+        <Link href="/signup" className="font-bold text-lagoon-fg underline-offset-4 hover:underline">
           Create an account
         </Link>
       </p>

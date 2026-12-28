@@ -50,7 +50,7 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
         ) : (
           <p>
             Pick a username in your{" "}
-            <Link href="/profile" className="font-bold text-lagoon hover:underline">
+            <Link href="/profile" className="font-bold text-lagoon-fg hover:underline">
               profile settings
             </Link>{" "}
             to get a link to share.
@@ -76,12 +76,12 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
           <Button type="submit">Search</Button>
         </form>
         {q.trim() !== "" && !searching && (
-          <p role="status" className="mt-3 font-bold text-gumamela">
+          <p role="status" className="mt-3 font-bold text-gumamela-fg">
             Type at least {MIN_SEARCH_CHARS} characters.
           </p>
         )}
         {search && !search.ok && (
-          <p role="alert" className="mt-3 font-bold text-gumamela">
+          <p role="alert" className="mt-3 font-bold text-gumamela-fg">
             {search.error}
           </p>
         )}
@@ -97,7 +97,7 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
               <PersonList label="Search results" people={search.page.rows} />
             )}
             {(page > 0 || search.page.hasMore) && (
-              <nav aria-label="Search pages" className="flex justify-between font-bold text-lagoon">
+              <nav aria-label="Search pages" className="flex justify-between font-bold text-lagoon-fg">
                 {page > 0 ? (
                   <Link href={`/friends?${query}&page=${page - 1}`} className="hover:underline">
                     Previous
@@ -120,7 +120,7 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="font-display text-2xl">Following</h2>
           {user.username && (
-            <Link href={`/u/${user.username}/following`} className="font-bold text-lagoon hover:underline">
+            <Link href={`/u/${user.username}/following`} className="font-bold text-lagoon-fg hover:underline">
               See all {following}
             </Link>
           )}
@@ -130,7 +130,7 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
             ? "You aren’t following anyone yet. Search above to find friends."
             : `You follow ${following} ${following === 1 ? "learner" : "learners"}.`}{" "}
           {following > 0 && (
-            <Link href="/leaderboard?board=friends" className="font-bold text-lagoon hover:underline">
+            <Link href="/leaderboard?board=friends" className="font-bold text-lagoon-fg hover:underline">
               See the Friends league
             </Link>
           )}

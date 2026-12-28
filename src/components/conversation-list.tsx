@@ -92,7 +92,7 @@ export function ConversationList({
               </p>
             )}
             <details>
-              <summary className="cursor-pointer font-bold text-lagoon">Transcript and translation</summary>
+              <summary className="cursor-pointer font-bold text-lagoon-fg">Transcript and translation</summary>
               <ol className="mt-3 space-y-2">
                 {dialogue.lines.map(([speaker, tl, en], line) => (
                   <li key={line} className={`flex items-end gap-2 ${speaker === "B" ? "flex-row-reverse" : ""}`}>

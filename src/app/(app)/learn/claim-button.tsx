@@ -42,7 +42,7 @@ export function ClaimButton({
       {celebrate && <Confetti key={state?.message} />}
       <input type="hidden" name="questKey" value={questKey} />
       {claimed ? (
-        <span className="inline-flex items-center gap-1 font-bold text-lagoon">
+        <span className="inline-flex items-center gap-1 font-bold text-lagoon-fg">
           <span aria-hidden>✓</span>
           <span>Claimed</span>
         </span>
@@ -55,7 +55,7 @@ export function ClaimButton({
         ref={status}
         tabIndex={-1}
         role="status"
-        className={`text-sm outline-none ${state?.ok === false ? "font-bold text-gumamela" : "text-ink-soft"}`}
+        className={`text-sm outline-none ${state?.ok === false ? "font-bold text-gumamela-fg" : "text-ink-soft"}`}
       >
         {state?.message}
       </p>

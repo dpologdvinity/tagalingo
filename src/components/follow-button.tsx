@@ -35,7 +35,7 @@ export function FollowButton({ username, name, following }: { username: string; 
         {shown ? "Unfollow" : "Follow"}
       </Button>
       {error && (
-        <span role="alert" className="max-w-56 text-right text-sm font-bold text-gumamela">
+        <span role="alert" className="max-w-56 text-right text-sm font-bold text-gumamela-fg">
           {error}
         </span>
       )}

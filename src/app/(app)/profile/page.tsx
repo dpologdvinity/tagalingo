@@ -10,6 +10,7 @@ import { getAchievements } from "@/server/achievements";
 import { getLearnerStats } from "@/server/learner";
 import { requireUser } from "@/server/session";
 import { logoutAction } from "@/app/actions/auth";
+import { parseTheme } from "@/lib/theme";
 import { SettingsForm } from "./settings-form";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -107,9 +108,9 @@ export default async function ProfilePage() {
 
   const tiles = [
     { icon: SunIcon, color: "text-mango", value: stats.streak, label: "Day streak" },
-    { icon: StarIcon, color: "text-mango-deep", value: user.longestStreak, label: "Longest streak" },
+    { icon: StarIcon, color: "text-mango-fg", value: user.longestStreak, label: "Longest streak" },
     { icon: BoltIcon, color: "text-mango", value: stats.totalXp.toLocaleString(), label: "Total XP" },
-    { icon: TrophyIcon, color: "text-lagoon", value: lessonsDone, label: "Lessons finished" },
+    { icon: TrophyIcon, color: "text-lagoon-fg", value: lessonsDone, label: "Lessons finished" },
   ];
 
   return (
@@ -126,7 +127,7 @@ export default async function ProfilePage() {
       </header>
 
       {user.username && (
-        <p className="flex gap-6 font-bold text-lagoon">
+        <p className="flex gap-6 font-bold text-lagoon-fg">
           <Link href={`/u/${user.username}`} className="hover:underline">
             View public profile
           </Link>
@@ -165,7 +166,7 @@ export default async function ProfilePage() {
       <Card>
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="font-display text-2xl">Words</h2>
-          <Link href="/words" className="font-bold text-lagoon hover:underline">
+          <Link href="/words" className="font-bold text-lagoon-fg hover:underline">
             See your words
           </Link>
         </div>
@@ -174,7 +175,7 @@ export default async function ProfilePage() {
       <Card>
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <h2 className="font-display text-2xl">Achievements</h2>
-          <Link href="/achievements" className="font-bold text-lagoon hover:underline">
+          <Link href="/achievements" className="font-bold text-lagoon-fg hover:underline">
             See all
           </Link>
         </div>
@@ -195,16 +196,17 @@ export default async function ProfilePage() {
           timezone={user.timezone}
           timezones={timezones}
           soundEffects={user.soundEffects}
+          theme={parseTheme(user.theme)}
         />
       </Card>
 
       <form action={logoutAction}>
-        <button type="submit" className="font-bold text-gumamela hover:underline">
+        <button type="submit" className="font-bold text-gumamela-fg hover:underline">
           Log out
         </button>
       </form>
 
-      <p className="flex gap-6 text-sm font-bold text-lagoon">
+      <p className="flex gap-6 text-sm font-bold text-lagoon-fg">
         <Link href="/privacy" className="hover:underline">
           Privacy policy
         </Link>

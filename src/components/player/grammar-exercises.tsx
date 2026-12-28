@@ -238,10 +238,10 @@ export function Paradigm({
                     onClick={() => clear(form)}
                     className={`block min-h-[3.25rem] w-full rounded-2xl border-2 px-4 py-3 text-left text-xl font-bold ${
                       wrong
-                        ? "border-gumamela bg-gumamela-soft text-gumamela"
+                        ? "border-gumamela bg-gumamela-soft text-gumamela-fg"
                         : tile === undefined
                           ? "border-dashed border-line text-transparent"
-                          : "border-lagoon-bright bg-lagoon-soft text-lagoon"
+                          : "border-lagoon-bright bg-lagoon-soft text-lagoon-fg"
                     }`}
                   >
                     {tile === undefined ? "____" : exercise.tiles[tile]}

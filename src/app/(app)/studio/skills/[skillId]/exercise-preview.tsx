@@ -27,7 +27,7 @@ export function typeLabel(t: ParsedExercise["type"]) {
 function Choice({ text, correct, why }: { text: string; correct: boolean; why?: string | null }) {
   return (
     <li
-      className={`rounded-xl border-2 px-3 py-1.5 ${correct ? "border-lagoon-bright bg-lagoon-soft font-bold text-lagoon" : "border-line"}`}
+      className={`rounded-xl border-2 px-3 py-1.5 ${correct ? "border-lagoon-bright bg-lagoon-soft font-bold text-lagoon-fg" : "border-line"}`}
     >
       {correct && <span className="sr-only">Correct: </span>}
       {text}
@@ -94,7 +94,7 @@ export function ExercisePreview({ ex }: { ex: ParsedExercise }) {
           </p>
           <p>
             <span className="text-ink-soft">Answer: </span>
-            <strong className="text-lagoon">{ex.payload.answer.join(" ")}</strong>
+            <strong className="text-lagoon-fg">{ex.payload.answer.join(" ")}</strong>
           </p>
           {ex.payload.alternates?.length ? (
             <p>
@@ -126,7 +126,7 @@ export function ExercisePreview({ ex }: { ex: ParsedExercise }) {
           </p>
           <p>
             <span className="text-ink-soft">Accepted answers: </span>
-            <strong className="text-lagoon">{ex.payload.answers.join(" / ")}</strong>
+            <strong className="text-lagoon-fg">{ex.payload.answers.join(" / ")}</strong>
           </p>
         </div>
       );
@@ -183,7 +183,7 @@ export function ExercisePreview({ ex }: { ex: ParsedExercise }) {
           </p>
           <p>
             <span className="text-ink-soft">Accepted answers: </span>
-            <strong className="text-lagoon">{ex.payload.answers.join(" / ")}</strong>
+            <strong className="text-lagoon-fg">{ex.payload.answers.join(" / ")}</strong>
           </p>
           <Mistakes items={ex.payload.mistakes} />
         </div>
@@ -205,7 +205,7 @@ export function ExercisePreview({ ex }: { ex: ParsedExercise }) {
           ) : (
             <p>
               <span className="text-ink-soft">Root: </span>
-              <strong className="text-lagoon">{ex.payload.root}</strong>
+              <strong className="text-lagoon-fg">{ex.payload.root}</strong>
             </p>
           )}
           <Hint text={ex.payload.hint} />
@@ -226,7 +226,7 @@ export function ExercisePreview({ ex }: { ex: ParsedExercise }) {
           </p>
           <p>
             <span className="text-ink-soft">Accepted answers: </span>
-            <strong className="text-lagoon">{ex.payload.answers.map((a) => a.join(" ")).join(" / ")}</strong>
+            <strong className="text-lagoon-fg">{ex.payload.answers.map((a) => a.join(" ")).join(" / ")}</strong>
           </p>
           <p>
             <span className="text-ink-soft">Distractor tiles: </span>
@@ -249,7 +249,7 @@ export function ExercisePreview({ ex }: { ex: ParsedExercise }) {
               >
                 <span className="block text-xs text-ink-soft">{FORM_LABEL[c.form].en}</span>
                 <strong lang="tl">{c.value}</strong>
-                {c.hidden && <span className="ml-2 text-xs font-bold text-mango-deep">hidden from the learner</span>}
+                {c.hidden && <span className="ml-2 text-xs font-bold text-mango-fg">hidden from the learner</span>}
               </li>
             ))}
           </ul>
