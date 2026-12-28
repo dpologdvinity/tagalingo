@@ -8,7 +8,17 @@
 /** Returned when every attempt failed transiently; the caller shows "Connection lost" with a Retry. */
 export const CONNECTION_LOST = Symbol("connection-lost");
 
-export type ResilientOptions = { timeoutMs?: number; retries?: number; backoffMs?: number };
+export type ResilientOptions = {
+  timeoutMs?: number;
+  retries?: number;
+  backoffMs?: number;
+  /**
+   * Called when an attempt timed out, before the next one starts. Next.js runs server actions one at a
+   * time, so an action that never answers would queue the retry behind it; the caller uses this hook to
+   * abandon the stalled one (the lesson player dispatches a navigation, which preempts it).
+   */
+  onTimeout?: () => void;
+};
 
 type ActionLike = { ok: true } | { ok: false; code: string };
 
@@ -17,26 +27,29 @@ const isTransientResult = (r: ActionLike) => !r.ok && r.code === "server_error";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Rejects with `Error("timeout")` if `p` has not settled within `ms`. */
+const TIMED_OUT = new Error("timeout");
+
+/** Rejects with `TIMED_OUT` if `p` has not settled within `ms`. */
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error("timeout")), ms);
+    timer = setTimeout(() => reject(TIMED_OUT), ms);
   });
   return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
 }
 
 export async function callResilient<T extends ActionLike>(
   call: () => Promise<T>,
-  { timeoutMs = 15_000, retries = 1, backoffMs = 800 }: ResilientOptions = {},
+  { timeoutMs = 10_000, retries = 1, backoffMs = 800, onTimeout }: ResilientOptions = {},
 ): Promise<T | typeof CONNECTION_LOST> {
   for (let attempt = 0; attempt <= retries; attempt++) {
     if (attempt > 0) await sleep(backoffMs);
     try {
       const result = await withTimeout(call(), timeoutMs);
       if (!isTransientResult(result)) return result;
-    } catch {
+    } catch (error) {
       // A network error, abort or timeout: fall through to the next attempt.
+      if (error === TIMED_OUT) onTimeout?.();
     }
   }
   return CONNECTION_LOST;

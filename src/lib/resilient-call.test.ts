@@ -40,6 +40,17 @@ describe("callResilient", () => {
     expect(fn).toHaveBeenCalledTimes(2);
   });
 
+  it("tells the caller to abandon each call that timed out, but not one that failed fast", async () => {
+    const onTimeout = vi.fn();
+    const hung = vi.fn(() => new Promise<never>(() => {}));
+    expect(await callResilient(hung, { ...fast, onTimeout })).toBe(CONNECTION_LOST);
+    expect(onTimeout).toHaveBeenCalledTimes(2);
+    onTimeout.mockClear();
+    const refused = vi.fn().mockRejectedValue(new TypeError("offline"));
+    await callResilient(refused, { ...fast, onTimeout });
+    expect(onTimeout).not.toHaveBeenCalled();
+  });
+
   it("gives up after the retries are used", async () => {
     const fn = vi.fn().mockRejectedValue(new TypeError("offline"));
     expect(await callResilient(fn, fast)).toBe(CONNECTION_LOST);

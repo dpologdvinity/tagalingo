@@ -21,6 +21,28 @@ async function dropServerActionResponses(page: Page) {
   return state;
 }
 
+/** Server actions are POSTs carrying a `next-action` header. While `state.hang` is set they never get a
+ * response; `release()` lets every held request through to the server (and answers it late). */
+async function hangServerActions(page: Page) {
+  const held: (() => Promise<void>)[] = [];
+  const state = {
+    hang: false,
+    get held() {
+      return held.length;
+    },
+    release: async () => {
+      state.hang = false;
+      await Promise.all(held.splice(0).map((go) => go()));
+    },
+  };
+  await page.route("**/lesson/**", async (route) => {
+    const req = route.request();
+    if (!state.hang || req.method() !== "POST" || !req.headers()["next-action"]) return route.continue();
+    held.push(() => route.continue().catch(() => {}));
+  });
+  return state;
+}
+
 async function startFirstLesson(page: Page) {
   const email = await signUpFreshLearner(page);
   await page.getByRole("button", { name: /Pagbati/ }).click();
@@ -61,6 +83,30 @@ test.describe("network drop in the lesson player", () => {
     await expect(page.getByText("Correct answer:")).toBeVisible();
 
     // The server saw the answer several times but graded it once.
+    const [row] = await query<{ hearts: number; answers: string }>(
+      `select u.hearts, (select count(*) from "AttemptAnswer" a join "LessonAttempt" t on t.id = a."attemptId" where t."userId" = u.id and a.correct = false) as answers from "User" u where u.email = $1`,
+      [email],
+    );
+    expect(row).toMatchObject({ hearts: 4, answers: "1" });
+  });
+
+  test("a hung answer request shows Connection lost, and Retry after it is released grades once", async ({ page }) => {
+    test.setTimeout(90_000);
+    const email = await startFirstLesson(page);
+    const net = await hangServerActions(page);
+    await advanceToPenalisedExercise(page);
+
+    net.hang = true;
+    await answerCurrent(page, { wrong: true });
+    // Two 10 s timeouts (the call and its automatic retry); the retry only gets out because the stalled
+    // action was abandoned, since Next runs server actions one at a time.
+    await expect(connectionLost(page)).toBeVisible({ timeout: 45_000 });
+    expect(net.held).toBeGreaterThanOrEqual(2);
+
+    await net.release();
+    await page.getByRole("button", { name: "Retry" }).click();
+    await expect(page.getByText("Correct answer:")).toBeVisible();
+
     const [row] = await query<{ hearts: number; answers: string }>(
       `select u.hearts, (select count(*) from "AttemptAnswer" a join "LessonAttempt" t on t.id = a."attemptId" where t."userId" = u.id and a.correct = false) as answers from "User" u where u.email = $1`,
       [email],

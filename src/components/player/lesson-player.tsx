@@ -131,6 +131,16 @@ export function LessonPlayer({
     });
   }, [session]);
 
+  /**
+   * Next.js runs server actions one at a time, so an answer that never gets a response would keep every
+   * later call (the retry included) waiting behind it. A same-page navigation preempts the stalled action:
+   * it is discarded and the queue moves on. The server dedupes the abandoned call by request id.
+   */
+  const abandonStalled = useCallback(() => {
+    // The current URL is a valid route by construction, but typed routes can't know that from a string.
+    router.replace(`${window.location.pathname}${window.location.search}` as Route, { scroll: false });
+  }, [router]);
+
   /** Send the pending answer or completion; on a transient failure park it behind the Retry button. */
   const send = useCallback(
     async (p: Pending) => {
@@ -139,7 +149,9 @@ export function LessonPlayer({
       parked.current = false;
       if (p.kind === "answer") {
         setPhase("checking");
-        const r = await callResilient(() => answerAction(attemptId, p.exerciseId, p.value, p.requestId));
+        const r = await callResilient(() => answerAction(attemptId, p.exerciseId, p.value, p.requestId), {
+          onTimeout: abandonStalled,
+        });
         if (r === CONNECTION_LOST) {
           parked.current = true;
           setPhase("connection_lost");
@@ -160,7 +172,7 @@ export function LessonPlayer({
         return;
       }
       setPhase("finishing");
-      const r = await callResilient(() => completeLessonAction(attemptId));
+      const r = await callResilient(() => completeLessonAction(attemptId), { onTimeout: abandonStalled });
       if (r === CONNECTION_LOST) {
         parked.current = true;
         setPhase("connection_lost");
@@ -176,7 +188,7 @@ export function LessonPlayer({
         setPhase("error");
       }
     },
-    [attemptId, play, router],
+    [abandonStalled, attemptId, play, router],
   );
 
   const submit = useCallback(
