@@ -1,0 +1,553 @@
+{
+  "skill": "pagkikita",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Where shall we meet?",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "entrance",
+            "options": [
+              "pasukan",
+              "sa labas",
+              "sa tapat",
+              "hintayan"
+            ],
+            "promptLang": "en",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "hintayan",
+            "options": [
+              "opposite",
+              "entrance",
+              "waiting area",
+              "outside"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "meet up",
+                "tl": "magkita"
+              },
+              {
+                "en": "entrance",
+                "tl": "pasukan"
+              },
+              {
+                "en": "opposite",
+                "tl": "sa tapat"
+              },
+              {
+                "en": "outside",
+                "tl": "sa labas"
+              },
+              {
+                "en": "waiting area",
+                "tl": "hintayan"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "pasukan",
+              "labas",
+              "tapat"
+            ],
+            "sentence": "Nasa ___ ng paaralan ang tindahan.",
+            "answerIndex": 2,
+            "translation": "The store is across from the school."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Nasa says where something is (“is at”). To ask, use nasaan.",
+              "Sa alone doesn't ask a question.",
+              null
+            ],
+            "options": [
+              "Nasa",
+              "Sa",
+              "Nasaan"
+            ],
+            "sentence": "___ ang pasukan?",
+            "answerIndex": 2,
+            "translation": "Where is the entrance?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nasa-nasaan-saan"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Kami leaves out the person you're talking to, but you're meeting them.",
+              null,
+              "Sila means “they”, not “we”."
+            ],
+            "options": [
+              "kami",
+              "tayo",
+              "sila"
+            ],
+            "sentence": "Magkita ___ sa labas.",
+            "answerIndex": 1,
+            "translation": "Let's meet outside."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kami-tayo"
+          ]
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "completed",
+            "root": "kita",
+            "affix": "mag",
+            "answers": [
+              "nagkita"
+            ],
+            "sentence": "___ kami sa palengke kahapon.",
+            "translation": "We met up at the market yesterday."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "sa",
+              "labas",
+              "na",
+              "lang",
+              "tayo",
+              "magkita"
+            ],
+            "prompt": "Let's just meet outside.",
+            "alternates": [
+              [
+                "magkita",
+                "na",
+                "lang",
+                "tayo",
+                "sa",
+                "labas"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "kami",
+              "nasa",
+              "pasukan"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "pasukan",
+            "answers": [
+              "entrance",
+              "entryway",
+              "the entrance"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Where are we meeting later?",
+                "tl": "Saan tayo magkikita mamaya?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sa pasukan ng paaralan.",
+              "Sa susunod na linggo.",
+              "Isang sabaw po."
+            ],
+            "replyEn": "At the school entrance.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Ana",
+              "is",
+              "at",
+              "the",
+              "bus",
+              "waiting",
+              "area"
+            ],
+            "prompt": "Nasa hintayan ng bus si Ana.",
+            "alternates": [
+              [
+                "Ana",
+                "is",
+                "at",
+                "the",
+                "bus",
+                "stop"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "stop",
+              "in",
+              "entrance"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Magkita tayo sa pasukan.",
+            "translation": "Let's meet at the entrance."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Nasa tapat ng simbahan ang palengke.",
+            "options": [
+              "The market is outside the church.",
+              "The church is across from the market.",
+              "The market is across from the church."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "outside",
+            "answers": [
+              "sa labas",
+              "labas"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Running late",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "a moment",
+            "options": [
+              "mamaya",
+              "minuto",
+              "sandali",
+              "papunta"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "mahuhuli",
+            "options": [
+              "on the way",
+              "will be late",
+              "a moment",
+              "sorry"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "on the way",
+                "tl": "papunta"
+              },
+              {
+                "en": "will be late",
+                "tl": "mahuhuli"
+              },
+              {
+                "en": "minute",
+                "tl": "minuto"
+              },
+              {
+                "en": "a moment",
+                "tl": "sandali"
+              },
+              {
+                "en": "sorry",
+                "tl": "pasensya na"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Sandali",
+              "Mahuhuli",
+              "Papunta"
+            ],
+            "sentence": "___ na ako sa palengke.",
+            "answerIndex": 2,
+            "translation": "I'm on my way to the market."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "With the description first, the noun after it takes ang, not ay.",
+              "Ng marks the thing someone acts on, not who the sentence is about."
+            ],
+            "options": [
+              "ang",
+              "ay",
+              "ng"
+            ],
+            "sentence": "Mahuhuli ___ bus.",
+            "answerIndex": 0,
+            "translation": "The bus will be late."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "sandali",
+              "lang",
+              "nasa",
+              "tindahan",
+              "pa",
+              "ako"
+            ],
+            "prompt": "Just a moment, I'm still at the store.",
+            "promptLang": "en",
+            "distractors": [
+              "minuto",
+              "papunta",
+              "sa"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "minuto",
+            "answers": [
+              "minute",
+              "minutes"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "I'll be a little late. I'm on my way.",
+                "tl": "Mahuhuli ako nang kaunti. Papunta na ako.",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sige. Hihintayin kita sa labas.",
+              "Asul ang kotse ko.",
+              "Nasa plato ang isda."
+            ],
+            "replyEn": "Okay. I'll wait for you outside.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I'm",
+              "on",
+              "my",
+              "way",
+              "to",
+              "the",
+              "market"
+            ],
+            "prompt": "Papunta na ako sa palengke.",
+            "alternates": [
+              [
+                "I'm",
+                "heading",
+                "to",
+                "the",
+                "market"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "heading",
+              "late",
+              "at"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Pasensya na, mahuhuli ako.",
+            "translation": "Sorry, I'll be late."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Nasa bus pa ako.",
+            "options": [
+              "I'm still on the bus.",
+              "I'm on my way.",
+              "I'm at the bus stop."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sorry about that",
+            "answers": [
+              "pasensya na",
+              "pasensiya na"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "Papunta na ako.",
+            "options": [
+              "I'm on my way.",
+              "I'll be late.",
+              "Just a moment."
+            ],
+            "answerIndex": 0
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

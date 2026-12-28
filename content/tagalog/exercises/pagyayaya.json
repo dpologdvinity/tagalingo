@@ -1,0 +1,558 @@
+{
+  "skill": "pagyayaya",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Are you free?",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "busy",
+            "options": [
+              "sine",
+              "libre",
+              "abala",
+              "lakad"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "sine",
+            "options": [
+              "plans",
+              "free",
+              "movie",
+              "busy"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "free (available)",
+                "tl": "libre"
+              },
+              {
+                "en": "busy",
+                "tl": "abala"
+              },
+              {
+                "en": "plans",
+                "tl": "lakad"
+              },
+              {
+                "en": "come along",
+                "tl": "sumama"
+              },
+              {
+                "en": "movie",
+                "tl": "sine"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "sine",
+              "lakad",
+              "abala"
+            ],
+            "sentence": "May ___ ako bukas.",
+            "answerIndex": 1,
+            "translation": "I have plans tomorrow."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ako is a longer pronoun, so it would come after ba: Libre ba ako bukas? (Am I free tomorrow?)",
+              null,
+              "Ikaw starts a sentence. After a word, “you” is ka."
+            ],
+            "options": [
+              "ako",
+              "ka",
+              "ikaw"
+            ],
+            "sentence": "Libre ___ ba bukas?",
+            "answerIndex": 1,
+            "translation": "Are you free tomorrow?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Sila means “they”, not “we”.",
+              "Kami leaves out the person you're talking to, so it can't invite them."
+            ],
+            "options": [
+              "tayo",
+              "sila",
+              "kami"
+            ],
+            "sentence": "Manood ___ ng sine!",
+            "answerIndex": 0,
+            "translation": "Let's watch a movie!"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kami-tayo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "abala",
+              "ako",
+              "ngayong",
+              "hapon"
+            ],
+            "prompt": "I'm busy this afternoon.",
+            "promptLang": "en",
+            "distractors": [
+              "libre",
+              "ka",
+              "bukas"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "abala",
+            "answers": [
+              "busy"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Are you free tomorrow? Let's go see a movie.",
+                "tl": "Libre ka ba bukas? Manood tayo ng sine.",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Maanghang ang sabaw.",
+              "Sige! Gusto kong sumama.",
+              "Nasa mesa ang resibo."
+            ],
+            "replyEn": "Sure! I'd like to come along.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "can",
+              "you",
+              "come",
+              "with",
+              "us"
+            ],
+            "prompt": "Puwede ka bang sumama sa amin?",
+            "alternates": [
+              [
+                "can",
+                "you",
+                "come",
+                "along",
+                "with",
+                "us"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "along",
+              "we",
+              "me"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Sasama ako sa inyo.",
+            "translation": "I'll come with you."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Manonood kami ng sine bukas.",
+            "options": [
+              "We saw a movie yesterday.",
+              "Let's watch a movie tomorrow.",
+              "We're going to see a movie tomorrow."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "movie",
+            "answers": [
+              "sine",
+              "pelikula"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Pick a day and time",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "later today",
+            "options": [
+              "ngayon",
+              "kahapon",
+              "bukas",
+              "mamaya"
+            ],
+            "promptLang": "en",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "Sabado",
+            "options": [
+              "Sunday",
+              "Friday",
+              "Saturday",
+              "Monday"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "Saturday",
+                "tl": "Sabado"
+              },
+              {
+                "en": "later today",
+                "tl": "mamaya"
+              },
+              {
+                "en": "next week",
+                "tl": "sa susunod na linggo"
+              },
+              {
+                "en": "three o'clock",
+                "tl": "alas tres"
+              },
+              {
+                "en": "still on",
+                "tl": "tuloy"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Sabado",
+              "Mamaya",
+              "Alas tres"
+            ],
+            "sentence": "___ ng hapon ang sine.",
+            "answerIndex": 2,
+            "translation": "The movie is at three in the afternoon."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ng marks the thing acted on; it doesn't make a question.",
+              "Ang goes before a noun; it doesn't make a question.",
+              null
+            ],
+            "options": [
+              "ng",
+              "ang",
+              "ba"
+            ],
+            "sentence": "Tuloy ___ tayo?",
+            "answerIndex": 2,
+            "translation": "Are we still on?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Tuloy ang lakad natin bukas.",
+            "answers": [
+              [
+                "tuloy",
+                "ba",
+                "ang",
+                "lakad",
+                "natin",
+                "bukas"
+              ]
+            ],
+            "sourceEn": "Our plans for tomorrow are still on.",
+            "distractors": [
+              "ka",
+              "po"
+            ],
+            "instruction": "Make it a yes/no question"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "kakain",
+              "kami",
+              "mamaya"
+            ],
+            "prompt": "We'll eat later.",
+            "alternates": [
+              [
+                "kakain",
+                "tayo",
+                "mamaya"
+              ],
+              [
+                "mamaya",
+                "kami",
+                "kakain"
+              ],
+              [
+                "mamaya",
+                "tayo",
+                "kakain"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "kumain",
+              "kahapon",
+              "tayo"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "mamaya",
+            "answers": [
+              "later today",
+              "later",
+              "later on"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What time is the game on Saturday?",
+                "tl": "Anong oras ang laro sa Sabado?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Alas tres ng hapon.",
+              "Dalawang piso lang.",
+              "Malapit sa simbahan."
+            ],
+            "replyEn": "Three in the afternoon.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "we're",
+              "going",
+              "to",
+              "the",
+              "market",
+              "next",
+              "week"
+            ],
+            "prompt": "Pupunta kami sa palengke sa susunod na linggo.",
+            "alternates": [
+              [
+                "we",
+                "will",
+                "go",
+                "to",
+                "the",
+                "market",
+                "next",
+                "week"
+              ],
+              [
+                "next",
+                "week",
+                "we're",
+                "going",
+                "to",
+                "the",
+                "market"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "will",
+              "go",
+              "town"
+            ]
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Tuloy ba tayo bukas?",
+            "translation": "Are we still on for tomorrow?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Mamaya ang sine.",
+            "options": [
+              "The movie is later today.",
+              "The movie was yesterday.",
+              "The movie is next week."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "Saturday",
+            "answers": [
+              "Sabado"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
