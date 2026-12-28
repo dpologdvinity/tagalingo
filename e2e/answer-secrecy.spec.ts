@@ -15,6 +15,9 @@
  *     are looked for as `{"form":..,"value":..}` pairs, which is how a leak of the cells with
  *     their values filled in would serialise.
  *
+ * "Explain my answer" names the accepted answer, so `/api/explain` must refuse an exercise that has not
+ * been checked yet; that is checked on the wire too.
+ *
  * What counts as visible is spelled out per exercise type below (`publicValues`), independently
  * of `toClientExercise`: deriving it from the code under test would let a leak whitelist itself.
  */
@@ -274,6 +277,38 @@ test.describe("answer secrecy on the wire", () => {
        join "Skill" s on s.id = l."skillId" where s.slug = 'pagbati' and e.status = 'APPROVED'`,
     );
     await expectNoLeaks(captured, "/practice?weak=words", exercises);
+  });
+
+  test("an explanation is refused until the answer is checked", async ({ page }) => {
+    const email = await signUpFreshLearner(page);
+    await page.getByRole("button", { name: /Pagbati/ }).click();
+    await page.getByRole("link", { name: "Start lesson" }).click();
+    await page.waitForURL("**/lesson/**");
+    const host = page.locator("[data-exercise-id]");
+    await expect(host).toBeVisible();
+    const exerciseId = (await host.getAttribute("data-exercise-id"))!;
+    const [attempt] = await query<{ id: string }>(
+      `select a.id from "LessonAttempt" a join "User" u on u.id = a."userId" where u.email = $1`,
+      [email],
+    );
+    const [exercise] = await query<{ id: string; type: string; payload: unknown }>(
+      `select id, type, payload from "Exercise" where id = $1`,
+      [exerciseId],
+    );
+
+    // Before any Check there is no graded answer to name, whatever request id is sent.
+    for (const requestId of ["guess", crypto.randomUUID()]) {
+      const res = await page.request.post("/api/explain", {
+        data: { attemptId: attempt.id, exerciseId, requestId },
+      });
+      expect(res.status(), `explaining before answering (${requestId})`).toBe(404);
+      const body = await res.text();
+      expect(body).not.toMatch(SECRET_KEY);
+      for (const value of withheld(parseExercise(exercise.type as ExerciseType, exercise.payload))) {
+        if (distinctive(value)) expect(body).not.toMatch(asJson(value));
+      }
+      expect(body).not.toMatch(/"explanation"/);
+    }
   });
 
   // The shipped Pagbati lesson holds one grammar exercise, so the grammar types get their own lesson: the
