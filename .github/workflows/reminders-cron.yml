@@ -1,0 +1,37 @@
+# Triggers the daily-reminder sender: POST /api/cron/reminders every 15 minutes (see README, "Daily reminders").
+# The route ships with the app, so every deploy updates it, and the request wakes the stopped Fly machine. Sending is
+# idempotent ("at or after" the learner's time, once per local day), so a late or dropped run only makes a reminder
+# late. GitHub disables scheduled workflows after 60 days without repository activity; re-enable it in the Actions tab.
+#
+# Needs the CRON_SECRET repository secret (the same value as the Fly secret). REMINDERS_CRON_URL (a repository
+# variable) overrides the production URL. Until the secret is set, runs end with a notice instead of failing.
+name: reminders cron
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: reminders-cron
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: POST /api/cron/reminders
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          CRON_URL: ${{ vars.REMINDERS_CRON_URL || 'https://tagalingo.fly.dev/api/cron/reminders' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::notice::CRON_SECRET is not set; skipping the reminder run."
+            exit 0
+          fi
+          # --retry covers timeouts and 408/429/5xx answers, e.g. while a stopped machine starts.
+          curl --fail-with-body --silent --show-error --max-time 60 --retry 2 --retry-delay 20 \
+            -X POST -H "Authorization: Bearer $CRON_SECRET" "$CRON_URL"
