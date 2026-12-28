@@ -7733,8 +7733,8 @@ units:
             }
           - {
               tl: tinikling,
-              en: tinikling,
-              accept: [bamboo dance, tinikling dance],
+              en: bamboo dance,
+              accept: [tinikling, tinikling dance],
               pos: noun,
               note: "Dancers hop between two bamboo poles that are clapped together, copying the tikling bird stepping through rice fields.",
               ex: ["Sumayaw kami ng tinikling sa paaralan.", "We danced the tinikling at school."],
@@ -7978,8 +7978,8 @@ units:
         words:
           - {
               tl: kilig,
-              en: kilig,
-              accept: [thrill, butterflies, giddy feeling],
+              en: romantic thrill,
+              accept: [kilig, thrill, butterflies, giddy feeling],
               pos: noun,
               note: "The giddy rush of romance, real or on screen. Kinikilig ako! I'm all giddy!",
               ex: ["Kinikilig ako sa eksenang iyon!", "That scene gives me butterflies!"],
