@@ -1,6 +1,9 @@
 -- Cached explanations now belong to the learner they were written for. Rows written before this have no
--- owner, and the cache can always be rebuilt, so they are dropped rather than kept unowned.
-DELETE FROM "AnswerExplanation";
+-- owner, and the cache can always be rebuilt, so they are dropped rather than kept unowned. TRUNCATE (not
+-- DELETE) takes an ACCESS EXCLUSIVE lock held until this migration commits, so an insert from the old app
+-- during a deploy waits instead of slipping in an unowned row that would fail the NOT NULL column below.
+SET lock_timeout = '5s';
+TRUNCATE "AnswerExplanation";
 
 -- AlterTable
 ALTER TABLE "AnswerExplanation" ADD COLUMN     "userId" TEXT NOT NULL;

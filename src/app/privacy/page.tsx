@@ -124,7 +124,7 @@ export default function PrivacyPage() {
         <p>
           We keep your account and learning record until you delete the account. Rate-limit counters are deleted about a
           day after last use, or sooner when you delete your account. Saved Claude explanations of your answers are
-          deleted 90 days after they were written, or sooner when you delete your account.
+          deleted about 90 days after they were last written, or sooner when you delete your account.
         </p>
       </Section>
 
