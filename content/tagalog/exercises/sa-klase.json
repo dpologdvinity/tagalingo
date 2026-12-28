@@ -1,0 +1,538 @@
+{
+  "skill": "sa-klase",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Open your school bag",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "pencil",
+            "options": [
+              "lapis",
+              "libro",
+              "pisara",
+              "papel"
+            ],
+            "promptLang": "en",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "kuwaderno",
+            "options": [
+              "board",
+              "book",
+              "notebook",
+              "paper"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "notebook",
+                "tl": "kuwaderno"
+              },
+              {
+                "en": "pencil",
+                "tl": "lapis"
+              },
+              {
+                "en": "paper",
+                "tl": "papel"
+              },
+              {
+                "en": "book",
+                "tl": "libro"
+              },
+              {
+                "en": "board",
+                "tl": "pisara"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "pisara",
+              "lapis",
+              "papel"
+            ],
+            "sentence": "May dalawang ___ si Ben.",
+            "answerIndex": 1,
+            "translation": "Ben has two pencils."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Nasaan is a question word, not a place.",
+              null,
+              "Nasa already includes sa, so don't add another."
+            ],
+            "options": [
+              "nasaan",
+              "mesa",
+              "sa mesa"
+            ],
+            "sentence": "Nasa ___ ng guro ang libro.",
+            "answerIndex": 1,
+            "translation": "The book is on the teacher's desk."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nasa-nasaan-saan"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "nasaan",
+              "ang",
+              "libro",
+              "mo"
+            ],
+            "prompt": "Where is your book?",
+            "promptLang": "en",
+            "distractors": [
+              "nasa",
+              "ko",
+              "lapis"
+            ]
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "libro",
+            "answers": [
+              "book"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Where is your pencil?",
+                "tl": "Nasaan ang lapis mo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Nasa mesa ko.",
+              "Masarap ang sabaw.",
+              "Oo, Biyernes ngayon."
+            ],
+            "replyEn": "It's on my desk.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "the",
+              "book",
+              "is",
+              "on",
+              "the",
+              "teacher's",
+              "desk"
+            ],
+            "prompt": "Nasa mesa ng guro ang libro.",
+            "alternates": [
+              [
+                "the",
+                "book",
+                "is",
+                "on",
+                "the",
+                "teacher's",
+                "table"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "table",
+              "pencil",
+              "a"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Pahingi po ng papel.",
+            "translation": "May I have some paper, please?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "May lapis ka ba?",
+            "options": [
+              "Is this your pencil?",
+              "Where is your pencil?",
+              "Do you have a pencil?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "paper",
+            "answers": [
+              "papel"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "Nasa bahay ang kuwaderno ko.",
+            "options": [
+              "My notebook is at home.",
+              "My book is at home.",
+              "My notebook is at school."
+            ],
+            "answerIndex": 0
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Follow the directions",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "page",
+            "options": [
+              "pahina",
+              "pisara",
+              "libro",
+              "papel"
+            ],
+            "promptLang": "en",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "makinig",
+            "options": [
+              "listen",
+              "circle",
+              "read",
+              "write down"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "page",
+                "tl": "pahina"
+              },
+              {
+                "en": "read",
+                "tl": "basahin"
+              },
+              {
+                "en": "write down",
+                "tl": "isulat"
+              },
+              {
+                "en": "circle",
+                "tl": "bilugan"
+              },
+              {
+                "en": "listen",
+                "tl": "makinig"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Bilugan",
+              "Basahin",
+              "Isulat"
+            ],
+            "sentence": "___ mo ang pangalan mo sa papel.",
+            "answerIndex": 2,
+            "translation": "Write your name on the paper."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "infinitive",
+            "root": "bilog",
+            "affix": "an",
+            "answers": [
+              "bilugan"
+            ],
+            "sentence": "___ mo ang pangalan mo.",
+            "translation": "Circle your name."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ang marks a noun. After makinig you need ka (you).",
+              null,
+              "Mo goes with commands about a thing marked by ang, like Isulat mo ang pangalan mo. Makinig is a ma- verb, so it takes ka."
+            ],
+            "options": [
+              "ang",
+              "ka",
+              "mo"
+            ],
+            "sentence": "Makinig ___ sa guro.",
+            "answerIndex": 1,
+            "translation": "Listen to the teacher."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Isinulat ko ang pangalan ko.",
+            "answers": [
+              [
+                "isulat",
+                "mo",
+                "ang",
+                "pangalan",
+                "mo"
+              ]
+            ],
+            "sourceEn": "I wrote my name.",
+            "distractors": [
+              "isinulat",
+              "isusulat",
+              "ka"
+            ],
+            "instruction": "Tell someone to write their name"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "makinig",
+              "ka",
+              "sa",
+              "guro"
+            ],
+            "prompt": "Listen to the teacher.",
+            "alternates": [
+              [
+                "makinig",
+                "kayo",
+                "sa",
+                "guro"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "mo",
+              "ang",
+              "kayo"
+            ]
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "pahina",
+            "answers": [
+              "page"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What page should we read?",
+                "tl": "Anong pahina po ang babasahin namin?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Malapit ang tindahan.",
+              "Libre ako sa Sabado.",
+              "Basahin ninyo ang ikapitong pahina."
+            ],
+            "replyEn": "Read page seven.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "write",
+              "your",
+              "name",
+              "on",
+              "the",
+              "paper"
+            ],
+            "prompt": "Isulat mo ang pangalan mo sa papel.",
+            "promptLang": "tl",
+            "distractors": [
+              "read",
+              "my",
+              "in"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Makinig kayo sa guro.",
+            "translation": "Listen to the teacher."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Basahin mo ang libro.",
+            "options": [
+              "Open the book.",
+              "Write in the notebook.",
+              "Read the book."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "listen",
+            "answers": [
+              "makinig"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
