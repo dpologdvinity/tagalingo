@@ -1,19 +1,22 @@
 import "server-only";
 /**
- * The learner's vocabulary: every course word from a skill they have started (finished at least one
- * lesson of), each with a strength derived from their answers to exercises that mention it. Words
- * have no answer history of their own, so `listWords` joins three small reads in memory: the words,
- * the approved exercises of finished lessons (payload text is matched against each word of the same
- * skill) and the learner's first answer per exercise per attempt. Three queries however many words
- * there are. Used by the Words page and by the "Practise weak words" session.
+ * The learner's vocabulary: every word whose introducing lesson they have finished (the shared rule
+ * in `learned-words.ts`), each with a strength derived from their answers to exercises that test it.
+ * Words have no answer history of their own, so `wordStates` joins small reads in memory: the learned
+ * words, the approved exercises of finished lessons (`testedText` is matched against each word of the
+ * same skill, from the word's lesson on) and the learner's first answer per exercise per attempt.
+ * Used by the Words page and by the "Practise weak words" session.
  */
 import { db } from "@/lib/db";
+import { safeParseExercise } from "@/lib/content/schema";
 import { loadApprovedVerbTables } from "@/lib/content/grammar-persist";
 import { normalizeAnswer } from "@/lib/normalize";
+import { learnedWordRows } from "./learned-words";
 import {
-  exerciseMentions,
-  payloadStrings,
+  haystack,
+  inHaystack,
   sortWords,
+  testedText,
   wordStanding,
   type WordAnswer,
   type WordLabel,
@@ -25,13 +28,11 @@ export type WordEntry = {
   english: string;
   partOfSpeech: string;
   pic: string | null;
-  skillSlug: string;
-  skillTitle: string;
-  skillEmoji: string;
+  skill: { slug: string; title: string; emoji: string };
   label: WordLabel;
   strength: number;
   attempts: number;
-  /** When the learner first finished a lesson of the word's skill. */
+  /** When the learner first finished the lesson that introduces the word. */
   learnedAt: Date;
   /** Infinitive of the word's approved verb table (the form the verb sheet looks up), when it has one. */
   verbForm?: string;
@@ -40,39 +41,16 @@ export type WordEntry = {
 /** A word plus the exercises that test it (server only: ids feed the practice builder, never the page). */
 export type WordState = { word: WordEntry; exerciseIds: string[] };
 
-/** Every word of the learner's started skills with its standing at `now`. Unsorted. */
+/** Every learned word with its standing at `now`. Unsorted. */
 export async function wordStates(userId: string, now: Date): Promise<WordState[]> {
-  const finished = await db.lessonProgress.findMany({
-    where: { userId },
-    select: { lessonId: true, firstCompletedAt: true, lesson: { select: { skillId: true } } },
+  const { words, finished } = await learnedWordRows(db, userId);
+  if (words.length === 0) return [];
+
+  // Speaking exercises can be skipped without a microphone, so they say nothing about recall.
+  const exercises = await db.exercise.findMany({
+    where: { lessonId: { in: finished.map((f) => f.lessonId) }, status: "APPROVED", type: { not: "speak" } },
+    select: { id: true, type: true, payload: true, lesson: { select: { skillId: true, order: true } } },
   });
-  if (finished.length === 0) return [];
-  const learnedAt = new Map<string, Date>();
-  for (const f of finished) {
-    const prior = learnedAt.get(f.lesson.skillId);
-    if (!prior || f.firstCompletedAt < prior) learnedAt.set(f.lesson.skillId, f.firstCompletedAt);
-  }
-
-  const [words, exercises] = await Promise.all([
-    db.word.findMany({
-      where: { skillId: { in: [...learnedAt.keys()] } },
-      select: {
-        id: true,
-        skillId: true,
-        tagalog: true,
-        english: true,
-        partOfSpeech: true,
-        pic: true,
-        skill: { select: { slug: true, title: true, emoji: true } },
-      },
-    }),
-    // Speaking exercises can be skipped without a microphone, so they say nothing about recall.
-    db.exercise.findMany({
-      where: { lessonId: { in: finished.map((f) => f.lessonId) }, status: "APPROVED", type: { not: "speak" } },
-      select: { id: true, payload: true, lesson: { select: { skillId: true } } },
-    }),
-  ]);
-
   // First answer per exercise per attempt: a retry after a wrong answer is not new evidence.
   const answers = await db.attemptAnswer.findMany({
     where: { exerciseId: { in: exercises.map((e) => e.id) }, attempt: { userId } },
@@ -85,21 +63,27 @@ export async function wordStates(userId: string, now: Date): Promise<WordState[]
     const key = `${a.attemptId}:${a.exerciseId}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    byExercise.set(a.exerciseId, [
-      ...(byExercise.get(a.exerciseId) ?? []),
-      { correct: a.correct, answeredAt: a.createdAt },
-    ]);
+    const list = byExercise.get(a.exerciseId) ?? [];
+    list.push({ correct: a.correct, answeredAt: a.createdAt });
+    byExercise.set(a.exerciseId, list);
   }
 
-  const bySkill = new Map<string, { id: string; strings: string[] }[]>();
+  // What each exercise tests, normalised once, grouped by skill.
+  const bySkill = new Map<string, { id: string; lessonOrder: number; hay: string }[]>();
   for (const e of exercises) {
+    const parsed = safeParseExercise(e.type, e.payload);
+    if (!parsed) continue;
     const list = bySkill.get(e.lesson.skillId) ?? [];
-    list.push({ id: e.id, strings: payloadStrings(e.payload) });
+    list.push({ id: e.id, lessonOrder: e.lesson.order, hay: haystack(testedText(parsed)) });
     bySkill.set(e.lesson.skillId, list);
   }
 
   return words.map((w) => {
-    const tests = (bySkill.get(w.skillId) ?? []).filter((e) => exerciseMentions(w.tagalog, e.strings));
+    const needle = normalizeAnswer(w.tagalog);
+    // An exercise of an earlier lesson cannot be testing a word the learner had not met yet.
+    const tests = (bySkill.get(w.skillId) ?? []).filter(
+      (e) => e.lessonOrder >= (w.lessonOrder ?? 0) && inHaystack(needle, e.hay),
+    );
     const standing = wordStanding(
       tests.flatMap((e) => byExercise.get(e.id) ?? []),
       now,
@@ -110,11 +94,9 @@ export async function wordStates(userId: string, now: Date): Promise<WordState[]
       english: w.english,
       partOfSpeech: w.partOfSpeech,
       pic: w.pic,
-      skillSlug: w.skill.slug,
-      skillTitle: w.skill.title,
-      skillEmoji: w.skill.emoji,
+      skill: w.skill,
       ...standing,
-      learnedAt: learnedAt.get(w.skillId) ?? now,
+      learnedAt: w.learnedAt,
     };
     return { word, exerciseIds: tests.map((e) => e.id) };
   });

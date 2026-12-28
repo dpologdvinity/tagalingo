@@ -63,7 +63,9 @@ export function BottomNav({ isReviewer }: { isReviewer: boolean }) {
       className="fixed inset-x-0 bottom-0 z-20 flex border-t-2 border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {items(isReviewer).map(({ href, label, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+        // Words has no tab of its own on mobile; Grammar is where it is reached from.
+        const active =
+          pathname === href || pathname.startsWith(`${href}/`) || (href === "/grammar" && pathname === "/words");
         return (
           <Link
             key={href}

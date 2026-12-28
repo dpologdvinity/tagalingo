@@ -8,6 +8,7 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { MORNING_HOURS, NIGHT_HOURS, type AchievementStats } from "@/lib/game/achievements";
 import { REWARD_MIN_COHORT, REWARD_MIN_XP } from "@/lib/game/league";
 import { effectiveStrength, strengthLabel } from "@/lib/game/strength";
+import { learnedWordRows } from "./learned-words";
 
 type Client = Prisma.TransactionClient | PrismaClient;
 
@@ -26,16 +27,9 @@ async function timeOfDayLessons(client: Client, userId: string, timezone: string
   return { night: row?.night ?? 0, morning: row?.morning ?? 0 };
 }
 
-/** Words in skills whose every lesson the learner has finished. */
+/** Words whose introducing lesson the learner has finished: the same rule as the Words page. */
 async function wordsLearned(client: Client, userId: string): Promise<number> {
-  const [skills, finished] = await Promise.all([
-    client.skill.findMany({ select: { lessons: { select: { id: true } }, _count: { select: { words: true } } } }),
-    client.lessonProgress.findMany({ where: { userId }, select: { lessonId: true } }),
-  ]);
-  const done = new Set(finished.map((f) => f.lessonId));
-  return skills
-    .filter((s) => s.lessons.length > 0 && s.lessons.every((l) => done.has(l.id)))
-    .reduce((sum, s) => sum + s._count.words, 0);
+  return (await learnedWordRows(client, userId)).words.length;
 }
 
 /** Patterns whose strength, decayed to `now`, currently labels "mastered". */

@@ -17,9 +17,8 @@ export type ListWord = {
   english: string;
   partOfSpeech: string;
   pic: string | null;
-  skillSlug: string;
-  skillTitle: string;
-  skillEmoji: string;
+  /** Index into the `skills` prop. */
+  skill: number;
   label: WordLabel;
   strength: number;
   /** Epoch ms: Dates don't survive a server-to-client prop cleanly, and sorting only needs the number. */
@@ -45,24 +44,21 @@ const SORTS: { value: WordSort; label: string }[] = [
   { value: "recent", label: "Recently learned" },
 ];
 
-export function WordList({ words }: { words: ListWord[] }) {
+export type ListSkill = { slug: string; title: string; emoji: string };
+
+export function WordList({ words, skills }: { words: ListWord[]; skills: ListSkill[] }) {
   const [query, setQuery] = useState("");
   const [skill, setSkill] = useState("");
   const [sort, setSort] = useState<WordSort>("weakest");
   const [shown, setShown] = useState(PAGE);
   const deferred = useDeferredValue(query);
-
-  const skills = useMemo(() => {
-    const seen = new Map<string, string>();
-    for (const w of words) if (!seen.has(w.skillSlug)) seen.set(w.skillSlug, `${w.skillEmoji} ${w.skillTitle}`);
-    return [...seen];
-  }, [words]);
+  const hasVerbs = useMemo(() => words.some((w) => w.verbForm), [words]);
 
   const rows = useMemo(() => {
     const q = normalizeAnswer(deferred);
     const matches = words.filter(
       (w) =>
-        (skill === "" || w.skillSlug === skill) &&
+        (skill === "" || w.skill === Number(skill)) &&
         (q === "" || normalizeAnswer(w.tagalog).includes(q) || normalizeAnswer(w.english).includes(q)),
     );
     return sortWords(
@@ -104,9 +100,9 @@ export function WordList({ words }: { words: ListWord[] }) {
             className="w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-base sm:w-auto"
           >
             <option value="">All skills</option>
-            {skills.map(([slug, title]) => (
-              <option key={slug} value={slug}>
-                {title}
+            {skills.map((k, i) => (
+              <option key={k.slug} value={i}>
+                {k.emoji} {k.title}
               </option>
             ))}
           </select>
@@ -135,10 +131,9 @@ export function WordList({ words }: { words: ListWord[] }) {
       </div>
 
       <p role="status" className="text-ink-soft">
-        {rows.length === words.length
-          ? "Verbs have a table of their forms."
-          : `${rows.length} ${rows.length === 1 ? "word matches" : "words match"}.`}
+        {rows.length === words.length ? "" : `${rows.length} ${rows.length === 1 ? "word matches" : "words match"}.`}
       </p>
+      {hasVerbs && rows.length === words.length && <p className="text-ink-soft">Verbs have a table of their forms.</p>}
 
       {rows.length === 0 ? (
         <p className="rounded-3xl border-2 border-dashed border-line p-5 text-ink-soft">No words match.</p>
@@ -166,6 +161,7 @@ export function WordList({ words }: { words: ListWord[] }) {
               </div>
               {w.verbForm && <VerbTableButton lookup={w.verbForm} label={`Verb table for ${w.tagalog}`} />}
               <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${LABEL_CLASS[w.label]}`}>
+                <span className="sr-only">Strength: </span>
                 {LABEL_TEXT[w.label]}
               </span>
             </li>

@@ -112,37 +112,27 @@ describe("loadAchievementStats", () => {
     expect(stats).toMatchObject({ nightLessons: 2, morningLessons: 1 });
   });
 
-  it("counts words only for skills whose every lesson is finished, and none for a skill without lessons", async () => {
+  it("counts a word once the lesson that introduces it is finished, and never a word no lesson teaches", async () => {
     const skill = await db.skill.findFirstOrThrow({
-      where: { lessons: { some: {} }, words: { some: {} } },
-      include: { lessons: true, _count: { select: { words: true } } },
+      where: { slug: "pagbati" },
+      include: { lessons: { orderBy: { order: "asc" } } },
     });
-    // Finishing only part of the skill counts nothing (the suite's fixture lesson may be one of them).
-    const mine = skill.lessons;
-    if (mine.length < 2) throw new Error("test needs a skill with at least two lessons");
     const finish = (id: string) => db.lessonProgress.create({ data: { userId: user.id, lessonId: id } });
-    const base = (await loadAchievementStats(db, user.id)).words;
-    await finish(mine[0].id);
-    expect((await loadAchievementStats(db, user.id)).words).toBe(base);
-    for (const l of mine.slice(1)) await finish(l.id);
-    expect((await loadAchievementStats(db, user.id)).words).toBe(base + skill._count.words);
+    expect((await loadAchievementStats(db, user.id)).words).toBe(0);
+    // Pagbati: lesson 1 introduces hindi, kumusta, mabuti, oo, salamat; lesson 2 five more.
+    await finish(skill.lessons[0].id);
+    expect((await loadAchievementStats(db, user.id)).words).toBe(5);
+    await finish(skill.lessons[1].id);
+    expect((await loadAchievementStats(db, user.id)).words).toBe(10);
 
-    // A skill with words but no lessons is never "finished".
-    const empty = await db.skill.create({
-      data: {
-        unitId: skill.unitId,
-        order: 8000 + Math.floor(Math.random() * 90_000),
-        slug: `ach-${Date.now()}`,
-        title: "Empty",
-        emoji: "x",
-        description: "x",
-      },
+    // A word in the skill's list that no lesson teaches is not learned, even with every lesson done.
+    const stray = await db.word.create({
+      data: { skillId: skill.id, tagalog: `stray${Date.now()}`, english: "x", partOfSpeech: "noun" },
     });
-    await db.word.create({ data: { skillId: empty.id, tagalog: "wala", english: "none", partOfSpeech: "adv" } });
     try {
-      expect((await loadAchievementStats(db, user.id)).words).toBe(base + skill._count.words);
+      expect((await loadAchievementStats(db, user.id)).words).toBe(10);
     } finally {
-      await db.skill.delete({ where: { id: empty.id } });
+      await db.word.delete({ where: { id: stray.id } });
     }
   });
 
