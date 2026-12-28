@@ -15,16 +15,20 @@
  */
 import type { ExerciseType } from "@/lib/content/schema";
 
-/** Questions a placement may ask beyond the minimum perfect run: room for a few slips, each costing about three. */
-export const PLACEMENT_SLACK = 3;
-/** Hard ceiling on a placement's length however large the course grows. */
-export const PLACEMENT_MAX_LENGTH = 60;
 /**
  * Right answers a unit needs to count as known. One is a coin flip on a four-option question; two
  * independent right answers are guessed about 6% of the time, and a wrong answer in between drops the
  * learner back, so skipping a unit by luck is rare while the test stays short.
  */
 export const PLACEMENT_RIGHT_TO_KNOW = 2;
+/**
+ * Questions a placement may ask beyond the minimum perfect run, room for three slips. A slip above Unit 1 costs
+ * two questions (the wrong answer, then one right answer back in the unit below) and one in Unit 1; three slips
+ * at two questions each is `3 * PLACEMENT_RIGHT_TO_KNOW`.
+ */
+export const PLACEMENT_SLACK = 3 * PLACEMENT_RIGHT_TO_KNOW;
+/** Hard ceiling on a placement's length however large the course grows. */
+export const PLACEMENT_MAX_LENGTH = 60;
 /** Questions in a checkpoint or test-out (fewer if the unit has fewer testable exercises). */
 export const CHECKPOINT_LENGTH = 15;
 /** Share of a checkpoint or test-out that must be right: 12 of 15, so at most 3 mistakes. */
@@ -67,7 +71,7 @@ export function placedUnits(history: readonly PlacementAnswer[], levels: number)
 
 /**
  * The most questions a placement over `levels` testable units asks. A perfect run needs
- * `PLACEMENT_RIGHT_TO_KNOW` right answers in each unit but the last, plus `PLACEMENT_SLACK` for slips, capped at
+ * `PLACEMENT_RIGHT_TO_KNOW` right answers in each unit but the last, plus `PLACEMENT_SLACK` for three slips, capped at
  * `PLACEMENT_MAX_LENGTH`. It follows the course, so adding units needs no edit here. Most learners stop sooner.
  */
 export function placementLength(levels: number): number {
