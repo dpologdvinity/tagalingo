@@ -37,7 +37,8 @@ describe("vapidFromEnv", () => {
       const { config, warnings } = vapidFromEnv({ ...full, [name]: value });
       expect(config).toBeNull();
       expect(warnings).toHaveLength(1);
-      expect(warnings[0]).toMatch(new RegExp(`^${name}: .*; reminders are off$`));
+      expect(warnings[0].startsWith(`${name}: `)).toBe(true);
+      expect(warnings[0].endsWith("; reminders are off")).toBe(true);
       expect(warnings[0]).not.toContain(value);
     }
   });
