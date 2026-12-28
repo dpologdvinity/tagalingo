@@ -44,7 +44,7 @@ export default async function SkillPage({ params }: PageProps<"/skills/[slug]">)
             {skill.state === "complete" ? "Replay a lesson" : skill.completedLessons > 0 ? "Continue" : "Start lesson"}
           </ButtonLink>
         )}
-        {skill.completedLessons > 0 && (
+        {skill.playedLessons > 0 && (
           <ButtonLink href={`/practice?skill=${skill.id}` as Route} variant="secondary">
             Practise this skill
           </ButtonLink>
@@ -111,7 +111,7 @@ export default async function SkillPage({ params }: PageProps<"/skills/[slug]">)
         </details>
       </Card>
 
-      {skill.dialogues.length === 0 && skill.completedLessons === 0 && (
+      {skill.dialogues.length === 0 && skill.playedLessons === 0 && (
         <p className="rounded-3xl border-2 border-dashed border-line p-5 text-ink-soft">
           Finish a lesson here to unlock its conversation for listening and reading practice.
         </p>
