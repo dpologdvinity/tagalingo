@@ -78,13 +78,15 @@ test.describe("placement", () => {
     await page.waitForURL("**/placement");
     await page.getByRole("button", { name: "Start the test" }).click();
 
-    // A perfect run asks two questions in every unit but the last, so it is far shorter than the cap.
-    expect(await playTest(page)).toBeGreaterThanOrEqual(PLACEMENT_RIGHT_TO_KNOW * 2);
-    const heading = page.getByRole("heading", { name: /You placed into Unit/ });
-    await expect(heading).toBeVisible();
-    const unit = Number(/Unit (\d+)/.exec((await heading.textContent()) ?? "")?.[1]);
-    expect(unit).toBeGreaterThan(1);
-
+    // Units that can host questions: the ones with approved, testable (not speak or match_pairs) exercises.
+    const [{ n, last }] = await query<{ n: string; last: number }>(
+      `select count(*) n, max("order") last from "Unit" u where exists (
+         select 1 from "Exercise" e join "Lesson" l on l.id = e."lessonId" join "Skill" s on s.id = l."skillId"
+         where s."unitId" = u.id and e.status = 'APPROVED' and e.type::text not in ('speak', 'match_pairs'))`,
+    );
+    // A perfect run asks two questions in every unit but the last, then stops, and places into the last unit.
+    expect(await playTest(page)).toBe(PLACEMENT_RIGHT_TO_KNOW * (Number(n) - 1));
+    await expect(page.getByRole("heading", { name: `You placed into Unit ${last}` })).toBeVisible();
     const [counts] = await query<{ placed: string; played: string }>(
       `select count(*) filter (where p.source = 'PLACEMENT') placed, count(*) filter (where p.source = 'PLAYED') played
        from "LessonProgress" p join "User" u on u.id = p."userId" where u.email = $1`,
