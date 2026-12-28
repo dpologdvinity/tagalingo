@@ -383,6 +383,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "gisa",
+      "affix": "i",
+      "en": "sauté",
+      "forms": {
+        "infinitive": [
+          "igisa"
+        ],
+        "completed": [
+          "iginisa"
+        ],
+        "incompleted": [
+          "iginigisa"
+        ],
+        "contemplated": [
+          "igigisa"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "gupit",
       "affix": "magpa",
       "en": "get a haircut",
@@ -398,6 +419,27 @@
         ],
         "contemplated": [
           "magpapagupit"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "halo",
+      "affix": "in",
+      "en": "stir",
+      "forms": {
+        "infinitive": [
+          "haluin"
+        ],
+        "completed": [
+          "hinalo"
+        ],
+        "incompleted": [
+          "hinahalo"
+        ],
+        "contemplated": [
+          "hahaluin"
         ]
       },
       "irregular": [],
@@ -496,6 +538,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "hiwa",
+      "affix": "in",
+      "en": "cut",
+      "forms": {
+        "infinitive": [
+          "hiwain"
+        ],
+        "completed": [
+          "hiniwa"
+        ],
+        "incompleted": [
+          "hinihiwa"
+        ],
+        "contemplated": [
+          "hihiwain"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "hugas",
       "affix": "mag",
       "en": "wash",
@@ -561,6 +624,27 @@
         "recent": [
           "kahuhulog",
           "kakahulog"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "ihaw",
+      "affix": "in",
+      "en": "grill",
+      "forms": {
+        "infinitive": [
+          "ihawin"
+        ],
+        "completed": [
+          "inihaw"
+        ],
+        "incompleted": [
+          "iniihaw"
+        ],
+        "contemplated": [
+          "iihawin"
         ]
       },
       "irregular": [],
@@ -897,6 +981,48 @@
         "recent": [
           "kalalaba",
           "kakalaba"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "laga",
+      "affix": "i",
+      "en": "boil",
+      "forms": {
+        "infinitive": [
+          "ilaga"
+        ],
+        "completed": [
+          "inilaga"
+        ],
+        "incompleted": [
+          "inilalaga"
+        ],
+        "contemplated": [
+          "ilalaga"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "lagay",
+      "affix": "i",
+      "en": "put",
+      "forms": {
+        "infinitive": [
+          "ilagay"
+        ],
+        "completed": [
+          "inilagay"
+        ],
+        "incompleted": [
+          "inilalagay"
+        ],
+        "contemplated": [
+          "ilalagay"
         ]
       },
       "irregular": [],
@@ -1374,6 +1500,30 @@
         "recent": [
           "kapaplantsa",
           "kakaplantsa"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "prito",
+      "affix": "i",
+      "en": "fry",
+      "forms": {
+        "infinitive": [
+          "iprito"
+        ],
+        "completed": [
+          "ipinrito",
+          "ipinirito",
+          "iprinito"
+        ],
+        "incompleted": [
+          "ipiniprito",
+          "ipinipirito"
+        ],
+        "contemplated": [
+          "ipiprito"
         ]
       },
       "irregular": [],

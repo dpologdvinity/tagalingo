@@ -5874,6 +5874,293 @@ units:
           - { root: kita, en: see, affixes: [maka] }
           - { root: balik, en: come back, affixes: [um] }
 
+  - slug: sa-kusina
+    title: Sa Kusina
+    subtitle: Name the ingredients, follow a recipe and tell someone how to cook a dish.
+    color: "#9C4221"
+    skills:
+      - slug: mga-sangkap
+        title: Mga Sangkap
+        emoji: "🧄"
+        description: Ingredients for everyday Filipino cooking
+        lessons:
+          - title: Garlic and onions
+            words: [sangkap, bawang, sibuyas, kamatis, asin, paminta]
+            uses: [ng-object]
+          - title: Soy sauce and vinegar
+            words: [itlog, karne, gulay, mantika, toyo, suka]
+            uses: [ba-questions]
+        words:
+          - {
+              tl: sangkap,
+              en: ingredient,
+              accept: [ingredients],
+              pos: noun,
+              note: "Mga sangkap is the ingredients list of a recipe.",
+              ex: ["Nasa mesa na ang mga sangkap.", "The ingredients are on the table now."],
+              exAccept: ["The ingredients are already on the table."],
+            }
+          - {
+              tl: bawang,
+              en: garlic,
+              pos: noun,
+              ex: ["Bumili ako ng bawang sa palengke.", "I bought garlic at the market."],
+              exAccept: ["I bought some garlic at the market."],
+              pic: "🧄",
+            }
+          - {
+              tl: sibuyas,
+              en: onion,
+              accept: [onions],
+              pos: noun,
+              ex: ["Mura ang sibuyas ngayon.", "Onions are cheap now."],
+              exAccept: ["Onions are cheap today.", "The onions are cheap now."],
+              pic: "🧅",
+            }
+          - {
+              tl: kamatis,
+              en: tomato,
+              accept: [tomatoes],
+              pos: noun,
+              ex: ["Pula na ang kamatis.", "The tomato is red now."],
+              exAccept: ["The tomato is ripe now.", "The tomatoes are red now."],
+              pic: "🍅",
+            }
+          - {
+              tl: asin,
+              en: salt,
+              pos: noun,
+              ex: ["Pahingi ng asin.", "Can I have some salt?"],
+              exAccept: ["May I have some salt?", "Some salt, please."],
+              pic: "🧂",
+            }
+          - {
+              tl: paminta,
+              en: black pepper,
+              accept: [pepper],
+              pos: noun,
+              note: "Sili (Unit 5) is chili; paminta is ground black pepper.",
+              ex: ["May paminta ba sa sabaw?", "Is there pepper in the soup?"],
+              exAccept: ["Is there any pepper in the soup?", "Does the soup have pepper?"],
+            }
+          - {
+              tl: itlog,
+              en: egg,
+              accept: [eggs],
+              pos: noun,
+              ex: ["Kumain ako ng itlog sa almusal.", "I ate eggs for breakfast."],
+              exAccept: ["I had eggs for breakfast.", "I ate an egg for breakfast.", "I had an egg for breakfast."],
+              pic: "🥚",
+            }
+          - {
+              tl: karne,
+              en: meat,
+              pos: noun,
+              note: "Karne ng baboy is pork and karne ng baka is beef (this baka is a cow, not maybe). For chicken people just say manok.",
+              ex: ["Mahal ang karne ngayon.", "Meat is expensive now."],
+              exAccept: ["Meat is expensive these days.", "The meat is expensive now."],
+              pic: "🥩",
+            }
+          - {
+              tl: gulay,
+              en: vegetables,
+              accept: [vegetable, veggies],
+              pos: noun,
+              ex: ["Kumain ka ng gulay.", "Eat your vegetables."],
+              exAccept: ["Eat some vegetables.", "Eat vegetables."],
+              pic: "🥬",
+            }
+          - {
+              tl: mantika,
+              en: cooking oil,
+              accept: [oil, lard],
+              pos: noun,
+              ex: ["Mainit na ang mantika.", "The oil is hot now."],
+              exAccept: ["The oil is already hot.", "The oil's hot now."],
+            }
+          - {
+              tl: toyo,
+              en: soy sauce,
+              pos: noun,
+              note: "Toyo also jokingly means a bad mood: May toyo siya (He's in a mood).",
+              ex: ["Kulang sa toyo ang ulam.", "The dish needs more soy sauce."],
+              exAccept: ["The dish doesn't have enough soy sauce.", "The food needs more soy sauce."],
+            }
+          - {
+              tl: suka,
+              en: vinegar,
+              pos: noun,
+              note: "Fried fish and grilled meat come with a small dish of suka, often with garlic and chili.",
+              ex: ["Masarap ang isda sa suka.", "Fish is delicious with vinegar."],
+              exAccept: ["Fish tastes great with vinegar.", "The fish is good with vinegar."],
+            }
+        tips:
+          - "Toyo (soy sauce), suka (vinegar), bawang (garlic) and paminta (black pepper) are the base of adobo, the dish many call the national favourite."
+          - "Sawsawan is a dipping sauce. Many tables have a small dish of suka with sili and bawang, or toyo with calamansi."
+          - "May … pa ba? asks if there's any left: May itlog pa ba? (Are there any eggs left?). Wala na means there's none left."
+          - "Buying or cooking an unspecified amount takes ng: Bumili ako ng sibuyas (I bought some onions)."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Ano ang kulang sa sabaw?", "What's missing from the soup?"]
+              - [B, "Asin at paminta.", "Salt and pepper."]
+            wrong: [Lumaki ako sa probinsiya., Pumila po kayo doon.]
+          - lesson: 2
+            lines:
+              - [A, "May itlog pa ba tayo?", "Do we have any eggs left?"]
+              - [B, "Wala na. Bibili ako mamaya.", "None left. I'll buy some later."]
+            wrong: [Mas matangkad si Kuya kaysa kay Ate., Naiwan ko ang payong sa jeep.]
+
+      - slug: pagluluto
+        title: Pagluluto
+        emoji: "🍳"
+        description: Following a recipe and giving cooking instructions
+        lessons:
+          - title: Chop the onion
+            words: [hiwain, haluin, ilagay, iprito, kawali, kutsilyo]
+            teaches: [object-focus-in-i]
+            uses: [commands-mo-paki]
+          - title: Grill, sauté, boil
+            words: [ihawin, igisa, ilaga, kaldero, hilaw, luto]
+            uses: [object-focus-in-i]
+        words:
+          - {
+              tl: hiwain,
+              en: cut,
+              accept: [slice, chop, cut up, chop up, slice up],
+              pos: verb,
+              note: "From hiwa (a slice). The thing being cut takes ang: Hiwain mo ang sibuyas.",
+              ex: ["Hiwain mo ang sibuyas.", "Chop the onion."],
+              exAccept: ["Cut the onion.", "Slice the onion.", "Cut up the onion."],
+            }
+          - {
+              tl: haluin,
+              en: stir,
+              accept: [mix, stir in, mix in],
+              pos: verb,
+              note: "From halo (mix). Halo-halo, the shaved-ice dessert, means mix-mix.",
+              ex: ["Haluin mo ang sabaw.", "Stir the soup."],
+              exAccept: ["Give the soup a stir."],
+            }
+          - {
+              tl: ilagay,
+              en: put,
+              accept: [put in, place, add, put on],
+              pos: verb,
+              note: "Ilagay sa is put in or put on: Ilagay mo sa mesa (Put it on the table).",
+              ex: ["Ilagay mo ang asin sa sabaw.", "Put the salt in the soup."],
+              exAccept: ["Add the salt to the soup.", "Put salt in the soup."],
+            }
+          - {
+              tl: iprito,
+              en: fry,
+              accept: [deep-fry, fry it],
+              pos: verb,
+              note: "From prito (fried), as in pritong isda (fried fish). People also say magprito: Magprito ka ng itlog.",
+              ex: ["Iprito mo ang isda.", "Fry the fish."],
+            }
+          - {
+              tl: kawali,
+              en: frying pan,
+              accept: [pan, wok, skillet],
+              pos: noun,
+              ex: ["Ilagay mo ang mantika sa kawali.", "Put the oil in the pan."],
+              exAccept: ["Put the oil in the frying pan.", "Pour the oil into the pan."],
+            }
+          - {
+              tl: kutsilyo,
+              en: knife,
+              pos: noun,
+              ex: ["Nasaan ang kutsilyo?", "Where's the knife?"],
+              exAccept: ["Where is the knife?"],
+              pic: "🔪",
+            }
+          - {
+              tl: ihawin,
+              en: grill,
+              accept: [barbecue, roast, broil, grill it],
+              pos: verb,
+              note: "From ihaw. Inihaw (grilled) is everywhere: inihaw na isda, inihaw na manok.",
+              ex: ["Ihawin natin ang manok.", "Let's grill the chicken."],
+              exAccept: ["Let's barbecue the chicken."],
+            }
+          - {
+              tl: igisa,
+              en: sauté,
+              accept: [saute, stir-fry, fry lightly],
+              pos: verb,
+              note: "Many Filipino dishes start with ginisa: garlic, then onion, then tomato, sautéed in a little oil.",
+              ex: ["Igisa mo ang bawang at sibuyas.", "Sauté the garlic and onion."],
+              exAccept: ["Saute the garlic and onion.", "Sauté the garlic and the onion."],
+            }
+          - {
+              tl: ilaga,
+              en: boil,
+              accept: [hard-boil, cook in water],
+              pos: verb,
+              note: "Nilaga is boiled food, like nilagang manok (chicken boiled with vegetables).",
+              ex: ["Ilaga mo ang itlog.", "Boil the egg."],
+              exAccept: ["Boil the eggs.", "Hard-boil the egg."],
+            }
+          - {
+              tl: kaldero,
+              en: pot,
+              accept: [cooking pot, saucepan],
+              pos: noun,
+              ex: ["Nasa kaldero pa ang kanin.", "The rice is still in the pot."],
+              pic: "🍲",
+            }
+          - {
+              tl: hilaw,
+              en: raw,
+              accept: [unripe, uncooked, not cooked],
+              pos: adjective,
+              note: "For raw meat, or fruit that isn't ripe yet: hilaw na mangga (green mango).",
+              ex: ["Hilaw pa ang manok.", "The chicken is still raw."],
+              exAccept: ["The chicken isn't cooked yet.", "The chicken is still uncooked."],
+            }
+          - {
+              tl: luto,
+              en: cooked,
+              accept: [done, ready, cooking],
+              pos: adjective,
+              note: "Luto na! means the food is ready. Luto is also the root of magluto (cook), and luto mo is your cooking.",
+              ex: ["Luto na ang kanin.", "The rice is cooked."],
+              exAccept: ["The rice is done.", "The rice is ready."],
+            }
+        tips:
+          - "Recipes are lists of commands: Hiwain mo ang sibuyas (Chop the onion), Iprito mo ang isda (Fry the fish). The food takes ang and the cook is mo."
+          - "Some cooking verbs take -in (hiwain, haluin, ihawin) and some take i- (ilagay, iprito, igisa, ilaga). Learn each one together with its verb."
+          - "Steps follow each other with una, tapos and pagkatapos: Una, igisa mo ang bawang. Tapos, ilagay mo ang manok."
+          - "Ginisa (garlic, onion and tomato sautéed in oil) starts many dishes, and nearly every kitchen has a rice cooker."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Ano ang susunod?", "What's next?"]
+              - [B, "Hiwain mo ang sibuyas at kamatis.", "Chop the onion and the tomato."]
+            wrong: [Nawala ang pitaka ko., Mahaba ang buhok ni Ate.]
+          - lesson: 2
+            lines:
+              - [A, "Luto na ba ang manok?", "Is the chicken cooked?"]
+              - [B, "Hindi pa. Hilaw pa ito.", "Not yet. It's still raw."]
+            wrong: [Sumakay kami ng bangka., Magalang ang anak mo.]
+        verbs:
+          # hiwa and halo end in a glottal stop, so the suffix adds no h: hiwain, haluin.
+          - { root: hiwa, en: cut, affixes: [in], glottal: true }
+          - { root: halo, en: stir, affixes: [in], glottal: true }
+          - { root: lagay, en: put, affixes: [i] }
+          # The -in- infix of a cluster-initial loan goes after the first consonant (ipinrito); the
+          # nativised pirito (ipinirito) and the infix after the cluster (iprinito) are heard too.
+          - {
+              root: prito,
+              en: fry,
+              affixes: [i],
+              forms: { i: { completed: [ipinrito, ipinirito, iprinito], incompleted: [ipiniprito, ipinipirito] } },
+            }
+          - { root: ihaw, en: grill, affixes: [in] }
+          - { root: gisa, en: sauté, affixes: [i] }
+          - { root: laga, en: boil, affixes: [i] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read
@@ -6732,4 +7019,64 @@ grammar:
               null,
               "Kasi goes before a reason. Sira na ito is the result of the fall, so it takes kaya.",
               "Pero means but, and a broken phone is no surprise after a fall.",
+            ]
+
+  - id: object-focus-in-i
+    title: "Object focus: -in and i-"
+    rule: "With mag- and -um- verbs the doer is the focus and the thing takes ng: Nagluto ako ng isda (I cooked some fish). With -in and i- verbs the thing is the focus: it takes ang, and the doer takes the ng form, such as ko, mo or ni Ana: Hiniwa ko ang sibuyas (I chopped the onion). Use object focus for a definite thing, and for commands about it: Hiwain mo ang sibuyas. Some verbs take -in (hiwain, haluin) and some take i- (ilagay, iprito), so learn each with its verb."
+    table:
+      head: [command, done]
+      rows:
+        - [Hiwain mo ang sibuyas., Hiniwa ko ang sibuyas.]
+        - [Haluin mo ang sabaw., Hinalo ko ang sabaw.]
+        - [Ilagay mo ang asin., Inilagay ko ang asin.]
+    examples:
+      - [Hiwain mo ang sibuyas., Chop the onion.]
+      - [Iprito mo ang isda., Fry the fish.]
+      - [Inilagay ko ang asin sa sabaw., I put the salt in the soup.]
+    notes:
+      - "Compare Nagluto ako ng isda (I cooked some fish) with Hiniwa ko ang sibuyas (I chopped the onion): object focus points at one definite thing."
+      - "The -in suffix drops in the past and the present (hiniwa, hinihiwa) and comes back in the future (hihiwain). The i- prefix stays throughout: inilagay, inilalagay, ilalagay."
+      - "-an verbs such as hugasan (wash) and buksan (open) work the same way: Hugasan mo ang kamatis."
+      - "With elders or a group, the doer is ninyo: Hiwain po ninyo ang sibuyas."
+    mistakes:
+      - [Hiwain ka ang sibuyas., "With -in and i- verbs the doer is mo, not ka: Hiwain mo ang sibuyas."]
+      - [Hiniwa ko ng sibuyas., "The thing in focus takes ang, not ng: Hiniwa ko ang sibuyas."]
+      - [Hiniwa ako ang sibuyas., "The doer of an -in verb takes the ng form, ko, not ako: Hiniwa ko ang sibuyas."]
+    requires: [commands-mo-paki]
+    drills:
+      frames:
+        - [___ mo ang kamatis., Cut up the tomato., in, infinitive, hiwa]
+        - [___ ko na ang sabaw., I've already stirred the soup., in, completed, halo]
+        - [___ ko ang asin mamaya., I'll put the salt in later., i, contemplated, lagay]
+      transforms:
+        - [Hiniwa ko ang sibuyas., I chopped the onion., Tell someone to chop the onion, [Hiwain mo ang sibuyas.]]
+        - [Inilagay ko ang asin., I put the salt in., Tell someone to put the salt in, [Ilagay mo ang asin.]]
+      choices:
+        - - ___ mo ang sibuyas.
+          - Chop the onion.
+          - [Hiwain, Hiniwa, Hihiwain]
+          - 0
+          - [
+              null,
+              "Hiniwa is the past (chopped). A command uses the plain -in form.",
+              "Hihiwain is the future (will chop). A command uses the plain -in form.",
+            ]
+        - - Iprito ___ ang isda.
+          - Fry the fish.
+          - [mo, ka, ako]
+          - 0
+          - [
+              null,
+              "Ka goes with mag- and -um- verbs, like Magluto ka. Iprito, with ang isda, takes mo.",
+              "Ako means “I”, but a command speaks to “you”.",
+            ]
+        - - Inilagay ko ___ asin sa sabaw.
+          - I put the salt in the soup.
+          - [ang, ng, si]
+          - 0
+          - [
+              null,
+              "Inilagay is object focus, so the salt is the focus and takes ang. Ng marks the thing only with mag- and -um- verbs.",
+              "Si marks a person's name. Asin is a thing, so it takes ang.",
             ]
