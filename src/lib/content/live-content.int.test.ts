@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { conjugate } from "@/lib/grammar/morphology";
-import { completeAttempt } from "@/server/lessons";
+import { completeAttempt, submitAnswer } from "@/server/lessons";
 import { parseCourse } from "./course";
 import { deleteSupersededDrafts, loadLiveContent } from "./live-content";
 import { generateDraftsForEmptyLessons, syncCourseStructure } from "./persist";
@@ -279,7 +279,13 @@ describe("loadLiveContent", () => {
       },
       verbTables: { added: 0, approvedDrafts: 0, kept: 1, conflicts: [] },
     });
-    expect(await db.exercise.findUnique({ where: { id: original.id } })).toEqual(original);
+    // The kept row moves to its place in the file (first) and now belongs to the release.
+    expect(await db.exercise.findUnique({ where: { id: original.id } })).toEqual({
+      ...original,
+      order: 1,
+      releasedHash: expect.any(String),
+      updatedAt: expect.any(Date),
+    });
     expect(await db.exercise.findUnique({ where: { id: refused.id } })).toEqual(refused);
     expect(await db.exercise.findUnique({ where: { id: pending.id }, include: { patterns: true } })).toMatchObject({
       status: "APPROVED",
@@ -291,7 +297,7 @@ describe("loadLiveContent", () => {
       where: { lessonId: lesson.id, type: "conjugate" },
       include: { patterns: true },
     });
-    expect(added).toMatchObject({ order: 5, status: "APPROVED", patterns: [{ patternId: pattern.id }] });
+    expect(added).toMatchObject({ order: 3, status: "APPROVED", patterns: [{ patternId: pattern.id }] });
     expect(await db.lessonAttempt.findUnique({ where: { id: attempt.id } })).toEqual(attempt);
     expect(await db.attemptAnswer.findUnique({ where: { id: answer.id } })).toEqual(answer);
     expect(await db.lessonProgress.count({ where: { userId: user.id, lessonId: lesson.id } })).toBe(1);
@@ -486,5 +492,159 @@ describe("loadLiveContent", () => {
     ]);
     expect(await db.lessonProgress.count({ where: { userId: learner.id } })).toBe(1);
     expect(await db.attemptAnswer.count({ where: { attemptId: attempt.id } })).toBe(1);
+  });
+});
+
+describe("loadLiveContent with edited shipped content", () => {
+  const rice = translation("rice", "kanin");
+  const fish = translation("fish", "isda");
+  const corrected = translation("a fish", "isda");
+  const lessonRows = async () => {
+    const lesson = await db.lesson.findFirstOrThrow({ where: { skill: { slug: skill.slug } } });
+    return db.exercise.findMany({ where: { lessonId: lesson.id }, orderBy: [{ order: "asc" }, { id: "asc" }] });
+  };
+  /** The lesson's live exercises in the order the player serves them. */
+  const live = async () =>
+    (await lessonRows())
+      .filter((row) => row.status === "APPROVED")
+      .map((row) => (row.payload as { prompt: string }).prompt);
+  const unchanged = { added: 0, approvedDrafts: 0, restored: 0, retired: 0, reordered: 0, conflicts: [] };
+  const learner = () =>
+    db.user.create({ data: { name: "Learner", email: "test-live-loader@example.test", passwordHash: "x" } });
+
+  it("retires an edited exercise learners answered, keeps its history and lets an in-progress attempt finish", async () => {
+    writeExercises([rice, fish]);
+    await loadLiveContent(db, def, dir);
+    const [riceRow, fishRow] = await lessonRows();
+    const user = await learner();
+    const finished = await db.lessonAttempt.create({
+      data: {
+        userId: user.id,
+        kind: "LESSON",
+        lessonId: riceRow.lessonId,
+        exerciseIds: [riceRow.id, fishRow.id],
+        status: "COMPLETED",
+      },
+    });
+    const history = await db.attemptAnswer.create({
+      data: { attemptId: finished.id, exerciseId: fishRow.id, correct: false, answer: { text: "isad" } },
+    });
+    const attempt = await db.lessonAttempt.create({
+      data: { userId: user.id, kind: "LESSON", lessonId: riceRow.lessonId, exerciseIds: [riceRow.id, fishRow.id] },
+    });
+    await submitAnswer(user.id, attempt.id, riceRow.id, { text: "kanin" });
+
+    writeExercises([rice, corrected]);
+    expect((await loadLiveContent(db, def, dir)).exercises).toMatchObject({
+      ...unchanged,
+      added: 1,
+      retired: 1,
+      kept: 1,
+      warnings: [],
+    });
+    expect(await live()).toEqual(["rice", "a fish"]);
+    expect(await db.exercise.findUniqueOrThrow({ where: { id: fishRow.id } })).toMatchObject({
+      status: "RETIRED",
+      payload: fishRow.payload,
+    });
+    expect(await db.attemptAnswer.findUnique({ where: { id: history.id } })).toEqual(history);
+    expect(await submitAnswer(user.id, attempt.id, fishRow.id, { text: "isda" })).toMatchObject({ correct: true });
+    await expect(completeAttempt(user.id, attempt.id)).resolves.toMatchObject({ kind: "LESSON" });
+
+    expect((await loadLiveContent(db, def, dir)).exercises).toMatchObject({ ...unchanged, kept: 2, warnings: [] });
+  });
+
+  it("retires an edited exercise nobody answered, and reverting the edit restores the original row", async () => {
+    writeExercises([rice, fish]);
+    await loadLiveContent(db, def, dir);
+    const [, fishRow] = await lessonRows();
+
+    writeExercises([rice, corrected]);
+    expect((await loadLiveContent(db, def, dir)).exercises).toMatchObject({ ...unchanged, added: 1, retired: 1 });
+    expect(await db.exercise.findUniqueOrThrow({ where: { id: fishRow.id } })).toMatchObject({ status: "RETIRED" });
+    const correctedRow = (await lessonRows()).find((row) => (row.payload as { prompt: string }).prompt === "a fish")!;
+
+    writeExercises([rice, fish]);
+    expect((await loadLiveContent(db, def, dir)).exercises).toMatchObject({
+      ...unchanged,
+      restored: 1,
+      retired: 1,
+      kept: 1,
+    });
+    expect(await live()).toEqual(["rice", "fish"]);
+    expect(await db.exercise.findUniqueOrThrow({ where: { id: fishRow.id } })).toMatchObject({
+      status: "APPROVED",
+      order: 2,
+    });
+    expect(await db.exercise.findUniqueOrThrow({ where: { id: correctedRow.id } })).toMatchObject({
+      status: "RETIRED",
+    });
+    expect((await loadLiveContent(db, def, dir)).exercises).toMatchObject({ ...unchanged, kept: 2 });
+  });
+
+  it("keeps and reports approved exercises the release doesn't own: Studio approvals and Studio edits", async () => {
+    writeExercises([rice, fish]);
+    await loadLiveContent(db, def, dir);
+    const [riceRow, fishRow] = await lessonRows();
+    const reviewer = await learner();
+    const studioFish = { ...fish.payload, prompt: "fish (Studio)" };
+    await db.exercise.update({ where: { id: fishRow.id }, data: { payload: studioFish, reviewedById: reviewer.id } });
+    const approved = await db.exercise.create({
+      data: {
+        lessonId: riceRow.lessonId,
+        order: 3,
+        type: "type_translation",
+        payload: { prompt: "water", promptLang: "en", answers: ["tubig"] },
+        source: "CLAUDE",
+        status: "APPROVED",
+        reviewedById: reviewer.id,
+        reviewedAt: new Date(),
+      },
+    });
+
+    writeExercises([corrected, rice]);
+    const lesson = `${skill.slug} lesson 1`;
+    const warnings = [
+      `${lesson}: approved exercise ${fishRow.id} is not in the release (kept)`,
+      `${lesson}: approved exercise ${approved.id} is not in the release (kept)`,
+    ];
+    expect((await loadLiveContent(db, def, dir)).exercises).toMatchObject({
+      ...unchanged,
+      added: 1,
+      kept: 1,
+      reordered: 3,
+      warnings,
+    });
+    expect(await live()).toEqual(["a fish", "rice", "fish (Studio)", "water"]);
+    expect((await loadLiveContent(db, def, dir)).exercises).toMatchObject({ ...unchanged, kept: 2, warnings });
+  });
+
+  it("updates an edited verb table the release owns in place, and leaves a Studio edit as a conflict", async () => {
+    writeExercises([drill]);
+    await loadLiveContent(db, def, dir);
+    const table = await db.verbTable.findFirstOrThrow({ where: { course: { slug } } });
+    const verbsFile = path.join(dir, "grammar", "verbs.json");
+    const shipVerb = (en: string) =>
+      writeFileSync(
+        verbsFile,
+        JSON.stringify({ verbs: [{ root: "kain", affix: "um", en, forms, irregular: [], reviewNote: "Corrected" }] }),
+      );
+
+    shipVerb("to eat");
+    expect((await loadLiveContent(db, def, dir)).verbTables).toMatchObject({ updated: 1, kept: 0, conflicts: [] });
+    expect(await db.verbTable.findUniqueOrThrow({ where: { id: table.id } })).toMatchObject({
+      en: "to eat",
+      status: "APPROVED",
+      reviewNote: "Corrected",
+    });
+    expect((await loadLiveContent(db, def, dir)).verbTables).toMatchObject({ updated: 0, kept: 1, warnings: [] });
+
+    await db.verbTable.update({ where: { id: table.id }, data: { en: "to eat (Studio)" } });
+    shipVerb("to dine");
+    expect((await loadLiveContent(db, def, dir)).verbTables).toMatchObject({
+      updated: 0,
+      conflicts: ["kain/um (approved table in the database)"],
+    });
+    expect(await db.verbTable.findUniqueOrThrow({ where: { id: table.id } })).toMatchObject({ en: "to eat (Studio)" });
   });
 });

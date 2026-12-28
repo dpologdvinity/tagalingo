@@ -18,6 +18,7 @@ import { loadApprovedVerbTables, syncGrammar } from "./grammar-persist";
 import { GRAMMAR_AFTER } from "./generators/grammar-drills";
 import { StubGenerator } from "./generators/stub";
 import type { ExerciseGenerator } from "./generators/types";
+import { markExercisesReleased } from "./released";
 import { parseExercise } from "./schema";
 import { exportFileSchema, type ExportFile } from "./shipped";
 
@@ -369,6 +370,11 @@ export async function importApprovedExercises(prisma: PrismaClient, contentDir: 
           l.exercises[order - 1].patterns.map((slug) => ({ exerciseId: id, patternId: patternIds.get(slug)! })),
         );
         await tx.exercisePattern.createMany({ data: tags });
+        // The release owns what it shipped, so a later content:load may retire these when the files change.
+        await markExercisesReleased(
+          tx,
+          created.map(({ id }) => id),
+        );
       });
     }
     imported.add(file.skill);
