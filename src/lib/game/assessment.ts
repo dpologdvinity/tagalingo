@@ -3,11 +3,11 @@
  * exercises, grades them and writes the results.
  *
  * Three tests share one player and one set of rules:
- *  - PLACEMENT: an adaptive staircase over the course's units. It starts in Unit 1, steps up a unit after a
- *    correct answer and down after a wrong one, and ends after `PLACEMENT_LENGTH` questions. A unit counts
- *    as known when the learner got more right than wrong there, and the known units must be unbroken from
+ *  - PLACEMENT: an adaptive staircase over the course's units. It starts in Unit 1, steps up a unit after enough
+ *    correct answers and down after a wrong one, and ends after `PLACEMENT_LENGTH` questions. A unit counts
+ *    correct answers and down after a wrong one, and ends after `PLACEMENT_LENGTH` questions. A unit counts
+ *    as known when it has at least two right answers and more right than wrong, and the known units must be unbroken from
  *    Unit 1: one lucky guess in Unit 6 cannot skip Units 3 to 5.
- *  - CHECKPOINT: `CHECKPOINT_LENGTH` questions from one unit, spread over its skills. Passing crowns the unit.
  *  - TESTOUT: the same test over the unit before a locked unit. Passing unlocks everything before it.
  *
  * Tests have no hearts and reveal no answers. Speaking and match-pairs exercises are never drawn: the
@@ -15,8 +15,17 @@
  */
 import type { ExerciseType } from "@/lib/content/schema";
 
-/** Questions in a placement test. */
-export const PLACEMENT_LENGTH = 12;
+/**
+ * Questions in a placement test. A perfect run needs `PLACEMENT_RIGHT_TO_KNOW` questions in each unit but the
+ * last, so 15 covers all eight planned units with a slip to spare.
+ */
+export const PLACEMENT_LENGTH = 15;
+/**
+ * Right answers a unit needs to count as known. One is a coin flip on a four-option question; two
+ * independent right answers are guessed about 6% of the time, and a wrong answer in between drops the
+ * learner back, so skipping a unit by luck is rare while the test stays short.
+ */
+export const PLACEMENT_RIGHT_TO_KNOW = 2;
 /** Questions in a checkpoint or test-out (fewer if the unit has fewer testable exercises). */
 export const CHECKPOINT_LENGTH = 15;
 /** Share of a checkpoint or test-out that must be right: 12 of 15, so at most 3 mistakes. */
@@ -35,19 +44,23 @@ export function nextLevel(history: readonly PlacementAnswer[], levels: number): 
   const last = history.at(-1);
   if (!last) return 0;
   const top = Math.max(0, levels - 1);
-  return last.correct ? Math.min(top, last.level + 1) : Math.max(0, last.level - 1);
+  if (!last.correct) return Math.max(0, last.level - 1);
+  // Stay in the unit until it has been answered right often enough to count, so one lucky guess never moves on.
+  const right = history.filter((a) => a.level === last.level && a.correct).length;
+  return right >= PLACEMENT_RIGHT_TO_KNOW ? Math.min(top, last.level + 1) : last.level;
 }
 
 /**
- * How many whole units the learner showed they know, counted from Unit 1 and capped at `levels - 1`:
- * the learner always starts in a unit, so even a perfect score places them into the last one.
+ * How many whole units the learner showed they know, counted from Unit 1 and capped at `levels - 1`: the
+ * learner always starts in a unit, so even a perfect score places them into the last one. A unit counts
+ * once it has `PLACEMENT_RIGHT_TO_KNOW` right answers and more right than wrong.
  */
 export function placedUnits(history: readonly PlacementAnswer[], levels: number): number {
   let known = 0;
   while (known < levels - 1) {
     const here = history.filter((a) => a.level === known);
     const right = here.filter((a) => a.correct).length;
-    if (right <= here.length - right) break;
+    if (right < PLACEMENT_RIGHT_TO_KNOW || right <= here.length - right) break;
     known++;
   }
   return known;

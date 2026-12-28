@@ -7,7 +7,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { parseExercise, type ExerciseType } from "@/lib/content/schema";
 import type { ClientExercise } from "@/lib/content/client-view";
-import { CHECKPOINT_LENGTH, nextLevel, PLACEMENT_LENGTH } from "@/lib/game/assessment";
+import { CHECKPOINT_LENGTH, nextLevel, PLACEMENT_LENGTH, type PlacementAnswer } from "@/lib/game/assessment";
 import { CHECKPOINT_GEMS } from "@/lib/game/gems";
 import { correctAnswer, wrongAnswer } from "@/test/answers";
 import { expectLedgerConsistent } from "@/test/ledger";
@@ -134,11 +134,12 @@ describe("placement", () => {
     const attempt = await db.lessonAttempt.findUniqueOrThrow({ where: { id: started.attemptId } });
     const rows = await db.exercise.findMany({ where: { id: { in: attempt.exerciseIds } } });
     for (const id of attempt.exerciseIds) levels.push(levelOf.get(rows.find((r) => r.id === id)!.lessonId)!);
-    // Replay the staircase: right answers climb a unit (up to the last one), wrong answers drop one.
+    // Replay the staircase over the answers given: right answers climb once a unit has enough, wrong ones drop.
     const expected: number[] = [];
-    for (let i = 0, level = 0; i < levels.length; i++) {
-      expected.push(level);
-      level = nextLevel([{ level, correct: i < 3 || i % 2 === 0 }], all.length);
+    const history: PlacementAnswer[] = [];
+    for (let i = 0; i < levels.length; i++) {
+      expected.push(nextLevel(history, all.length));
+      history.push({ level: expected[i], correct: i < 3 || i % 2 === 0 });
     }
     expect(levels).toEqual(expected);
     expect(new Set(levels).size).toBeGreaterThan(1);
@@ -368,5 +369,71 @@ describe("the path", () => {
 
     await (await playTest(user, { kind: "CHECKPOINT", unitId: unit.id })).finish();
     expect((await states())[0]).toEqual(["crowned", false]);
+  });
+});
+
+describe("scoping: lesson and test paths refuse each other's attempts", () => {
+  it("submitAnswer (the lesson path) refuses a test attempt and records nothing", async () => {
+    const started = await startTest(user, { kind: "PLACEMENT" });
+    const parsed = await parsedOf(started.exercise.id);
+    await expect(
+      submitAnswer(user.id, started.attemptId, started.exercise.id, correctAnswer(parsed)),
+    ).rejects.toMatchObject({ code: "not_in_progress" });
+    expect(await db.attemptAnswer.count({ where: { attemptId: started.attemptId } })).toBe(0);
+  });
+
+  it("answerTest (the test path) refuses a lesson attempt and records nothing", async () => {
+    const lesson = lessonIdsOf((await units())[0])[0];
+    const attempt = await startAttempt(user, lesson);
+    const id = attempt.exercises[0].id;
+    await expect(answerTest(user.id, attempt.attemptId, id, correctAnswer(await parsedOf(id)))).rejects.toMatchObject({
+      code: "not_in_progress",
+    });
+    expect(await db.attemptAnswer.count({ where: { attemptId: attempt.attemptId } })).toBe(0);
+  });
+
+  it("accepts only the question that was served, and the test can still be finished afterwards", async () => {
+    const unit = await completeUnit(user.id, 0);
+    const started = await startTest(user, { kind: "CHECKPOINT", unitId: unit.id });
+    const attempt = await db.lessonAttempt.findUniqueOrThrow({ where: { id: started.attemptId } });
+    const later = attempt.exerciseIds[3];
+    await expect(
+      answerTest(user.id, started.attemptId, later, correctAnswer(await parsedOf(later))),
+    ).rejects.toMatchObject({ code: "invalid" });
+    expect(await db.attemptAnswer.count({ where: { attemptId: started.attemptId } })).toBe(0);
+
+    let current: ClientExercise | null = started.exercise;
+    while (current) {
+      current = (await answerTest(user.id, started.attemptId, current.id, correctAnswer(await parsedOf(current.id))))
+        .next;
+    }
+    await expect(finishTest(user.id, started.attemptId)).resolves.toMatchObject({ passed: true });
+  });
+});
+
+describe("placement limits", () => {
+  it("is free before anything is played, but a second placement waits an hour", async () => {
+    const t0 = new Date("2027-02-01T10:00:00Z");
+    await (await playTest(user, { kind: "PLACEMENT" }, () => true, t0)).finish();
+    // The first retake spends the hourly try; a second inside the hour is refused.
+    await startTest(user, { kind: "PLACEMENT" }, new Date(t0.getTime() + 5 * 60_000));
+    await expect(startTest(user, { kind: "PLACEMENT" }, new Date(t0.getTime() + 30 * 60_000))).rejects.toMatchObject({
+      code: "rate_limited",
+    });
+    await expect(startTest(user, { kind: "PLACEMENT" }, new Date(t0.getTime() + 70 * 60_000))).resolves.toBeTruthy();
+  });
+
+  it("is limited from the first try once a lesson has been played", async () => {
+    await completeUnit(user.id, 0);
+    const t0 = new Date("2027-03-01T10:00:00Z");
+    await startTest(user, { kind: "PLACEMENT" }, t0);
+    await expect(startTest(user, { kind: "PLACEMENT" }, new Date(t0.getTime() + 60_000))).rejects.toMatchObject({
+      code: "rate_limited",
+    });
+  });
+
+  it("lets a learner who has not placed yet restart an unfinished first placement", async () => {
+    await startTest(user, { kind: "PLACEMENT" });
+    await expect(startTest(user, { kind: "PLACEMENT" })).resolves.toBeTruthy();
   });
 });
