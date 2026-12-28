@@ -137,6 +137,42 @@ describe("loadLiveContent", () => {
     expect(await loadLiveContent(db, def, dir)).toMatchObject({ exercises: { supersededDrafts: 0 } });
   });
 
+  it("keeps drafts a person requested, drafts queued after the first approval and drafts a learner answered", async () => {
+    await syncCourseStructure(db, def);
+    const lesson = await db.lesson.findFirstOrThrow({ where: { skill: { slug: skill.slug } } });
+    const user = await db.user.create({
+      data: { name: "Learner", email: "test-live-loader@example.test", passwordHash: "x" },
+    });
+    const studioRun = await db.generationRun.create({
+      data: { skillId: lesson.skillId, provider: "stub", model: "stub", requestedById: user.id },
+    });
+    const make = (n: number, extra: Record<string, unknown> = {}) =>
+      db.exercise.create({
+        data: {
+          lessonId: lesson.id,
+          order: n,
+          type: "type_translation",
+          payload: { prompt: `draft ${n}`, promptLang: "en", answers: ["x"] },
+          status: "DRAFT",
+          source: "STUB",
+          ...extra,
+        },
+      });
+    const requested = await make(5, { generationRunId: studioRun.id });
+    const answered = await make(6);
+    const attempt = await db.lessonAttempt.create({ data: { userId: user.id, kind: "PRACTICE", lessonId: lesson.id } });
+    await db.attemptAnswer.create({
+      data: { attemptId: attempt.id, exerciseId: answered.id, correct: true, answer: { text: "x" } },
+    });
+    writeExercises([translation("rice", "kanin"), drill]);
+    await loadLiveContent(db, def, dir);
+    const later = await make(7); // queued by Studio or --grammar-only after the release shipped
+
+    expect(await loadLiveContent(db, def, dir)).toMatchObject({ exercises: { supersededDrafts: 0 } });
+    const left = await db.exercise.findMany({ where: { id: { in: [requested.id, answered.id, later.id] } } });
+    expect(left).toHaveLength(3);
+  });
+
   it("leaves drafts alone in lessons that ship no approved content", async () => {
     await syncCourseStructure(db, def);
     const lesson = await db.lesson.findFirstOrThrow({ where: { skill: { slug: skill.slug } } });
