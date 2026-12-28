@@ -27,7 +27,7 @@ morphology engine, and every verb table is reviewed by hand before a drill may u
   (ten tiers, Bronze to Diamond). The week runs Monday 00:00 to Monday 00:00 UTC; afterwards the top
   seven move up, the bottom five move down (cohorts under ten never demote), and first to third place
   earn 20, 15 and 10 gems. `/leaderboard` shows your cohort with its zones, plus an "All learners" board.
-- **Skill path:** 8 units and 21 skills; stops unlock in order. Skills whose content is still in
+- **Skill path:** 12 units and 29 skills; stops unlock in order. Skills whose content is still in
   review show as locked until it's approved.
 - **Hearts:** 5 maximum. A wrong answer costs one, and one comes back every 30 minutes.
 - **Content Studio** (`/studio`, reviewers only): generate drafts, preview each exercise as a
@@ -416,8 +416,8 @@ Pushing a `v*` tag drafts a GitHub release.
 
 ## Content status
 
-The shipped exercises for all eight units (538 of them, 86 of which are grammar drills), plus the
-dialogues, tips, pronunciation guide, 15 grammar cards and 30 verb tables, were written or
+The shipped exercises for all twelve units (741 of them, 106 of which are grammar drills), plus the
+dialogues, tips, pronunciation guide, 15 grammar cards and 44 verb tables, were written or
 generated and reviewed with AI. Units 4–8 cover shopping, eating out, making plans, school and
-work. **They still need a review by a native Tagalog speaker.** All lesson content is original to
-Tagalingo.
+work; Units 9–12 cover health, weather and feelings, free time and travel. **They still need a
+review by a native Tagalog speaker.** All lesson content is original to Tagalingo.
