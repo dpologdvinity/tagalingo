@@ -678,6 +678,24 @@ Selection: whole-word match, ≤8 words, approved, has an English translation (a
 - Tatoeba: **no usable sentences**
 - ⚠️ Zero Tatoeba hits. Many speakers say 'orange' or 'kulay dalandan' instead. Fix: ask the native reviewer whether kahel is the right word to teach; consider accepting 'orange' (loanword) as a Tagalog answer.
 
+## Units 9–12 (added 2026-12-28)
+
+Every example sentence and dialogue line of Units 9–12 was searched on Tatoeba (the API, exact text). These
+match a Tatoeba sentence verbatim (the dialogues reuse two of them). The rest are original, built on the
+patterns Tatoeba attests for each word (for example `May lagnat siya.`, `Masakit ang likod ni Tom.`,
+`Mahilig kami sa musika.`, `Naantala ang bus.`).
+
+- katawan / masakit: `Masakit ang ulo ko.` = My head hurts. — **attested** ([#5299968](https://tatoeba.org/en/sentences/show/5299968))
+- katawan / bibig: `Buksan mo ang bibig mo.` = Open your mouth. — **attested** ([#11450440](https://tatoeba.org/en/sentences/show/11450440))
+- katawan / kamay: `Hugasan mo ang kamay mo.` = Wash your hands. — **attested** ([#13890161](https://tatoeba.org/en/sentences/show/13890161))
+- sa-doktor / gamot: `Uminom ka ng gamot.` = Take some medicine. — **attested** ([#10170552](https://tatoeba.org/en/sentences/show/10170552))
+- sa-doktor / magpatingin: `Magpatingin ka na sa doktor.` = You should see a doctor now. — **attested** ([#5300919](https://tatoeba.org/en/sentences/show/5300919))
+- panahon / umuulan: `Umuulan sa labas.` = It's raining outside. — **attested** ([#11446974](https://tatoeba.org/en/sentences/show/11446974))
+- panahon / malakas: `Malakas ang ulan kahapon.` = The rain was heavy yesterday. — **attested** ([#2304060](https://tatoeba.org/en/sentences/show/2304060))
+- damdamin / pagod: `Pagod na ako.` = I'm tired. — **attested** ([#11816849](https://tatoeba.org/en/sentences/show/11816849))
+- damdamin / bakit: `Bakit ka malungkot?` = Why are you sad? — **attested** ([#2847991](https://tatoeba.org/en/sentences/show/2847991))
+- sa-hotel / marumi: `Marumi ang banyo.` = The bathroom is dirty. — **attested** ([#2478239](https://tatoeba.org/en/sentences/show/2478239))
+
 ## Excluded sentences
 
 - #11731457: kape: mistranslated as cola
