@@ -1,0 +1,537 @@
+{
+  "skill": "sa-internet",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Is the Wi-Fi working?",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "mabilis",
+            "options": [
+              "slow",
+              "fast",
+              "ugly",
+              "delete"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "mabagal",
+            "options": [
+              "fast",
+              "look at",
+              "slow",
+              "photo"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "slow",
+                "tl": "mabagal"
+              },
+              {
+                "en": "fast",
+                "tl": "mabilis"
+              },
+              {
+                "en": "working",
+                "tl": "gumagana"
+              },
+              {
+                "en": "broken",
+                "tl": "sira"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Ng marks an object or an owner. The thing being described takes ang.",
+              "With the description first, the noun after it takes ang, not ay."
+            ],
+            "options": [
+              "ang",
+              "ng",
+              "ay"
+            ],
+            "sentence": "Mabilis ___ Wi-Fi ni Lola.",
+            "answerIndex": 0,
+            "translation": "Grandma's Wi-Fi is fast."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Mabagal",
+              "Password",
+              "Numero"
+            ],
+            "sentence": "___ ang internet dito.",
+            "answerIndex": 0,
+            "translation": "The internet is slow here."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "mabilis",
+              "ang",
+              "Wi-Fi",
+              "sa",
+              "opisina"
+            ],
+            "prompt": "The Wi-Fi at the office is fast.",
+            "alternates": [
+              [
+                "mabilis",
+                "sa",
+                "opisina",
+                "ang",
+                "Wi-Fi"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "mabagal",
+              "walang",
+              "gumagana"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "gumagana",
+            "answers": [
+              "working",
+              "works",
+              "is working",
+              "functioning"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What's the Wi-Fi password?",
+                "tl": "Ano ang password ng Wi-Fi?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Nasa kanto ang jeep.",
+              "Maligayang Pasko po!",
+              "Pasensya na, sira ang Wi-Fi namin."
+            ],
+            "replyEn": "Sorry, our Wi-Fi is broken.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "there's",
+              "no",
+              "internet",
+              "at",
+              "Grandma's",
+              "house"
+            ],
+            "prompt": "Walang internet sa bahay ni Lola.",
+            "alternates": [
+              [
+                "Grandma's",
+                "house",
+                "has",
+                "no",
+                "internet"
+              ],
+              [
+                "there",
+                "is",
+                "no",
+                "internet",
+                "at",
+                "Grandma's",
+                "house"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "I",
+              "look",
+              "ugly"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "May Wi-Fi ba dito?",
+            "translation": "Is there Wi-Fi here?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Hindi gumagana ang Wi-Fi.",
+            "options": [
+              "Your photo is beautiful.",
+              "Delete that.",
+              "The Wi-Fi isn't working."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "fast",
+            "answers": [
+              "mabilis"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Photos and posts",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "kuhanan",
+            "options": [
+              "delete",
+              "take a photo of",
+              "slow",
+              "working"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "tingnan",
+            "options": [
+              "working",
+              "ugly",
+              "look at",
+              "take a photo of"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "photo",
+                "tl": "litrato"
+              },
+              {
+                "en": "look at",
+                "tl": "tingnan"
+              },
+              {
+                "en": "ugly",
+                "tl": "pangit"
+              },
+              {
+                "en": "post",
+                "tl": "mag-post"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "infinitive",
+            "root": "bura",
+            "affix": "in",
+            "answers": [
+              "burahin"
+            ],
+            "mistakes": [
+              {
+                "why": "Binura is the past (deleted). A command uses the plain -in form: burahin.",
+                "answer": "binura"
+              },
+              {
+                "why": "Buburahin is the future (will delete). A command uses the plain -in form.",
+                "answer": "buburahin"
+              }
+            ],
+            "sentence": "___ mo ang litrato ko.",
+            "translation": "Delete my photo."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Mabagal",
+              "Tingnan",
+              "Mabilis"
+            ],
+            "sentence": "___ mo ang litrato.",
+            "answerIndex": 1,
+            "translation": "Look at the photo."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "pangit",
+              "ako",
+              "sa",
+              "litratong",
+              "ito"
+            ],
+            "prompt": "I look ugly in this photo.",
+            "promptLang": "en",
+            "distractors": [
+              "mabilis",
+              "ang",
+              "Wi-Fi"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "mag-post",
+            "answers": [
+              "post",
+              "post online",
+              "posted",
+              "share online"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Could you take our picture?",
+                "tl": "Puwede mo ba kaming kuhanan ng litrato?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sige. Isa, dalawa, tatlo!",
+              "Takot ako sa paputok.",
+              "Wala na akong load."
+            ],
+            "replyEn": "Sure. One, two, three!",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "your",
+              "photo",
+              "is",
+              "beautiful"
+            ],
+            "prompt": "Maganda ang litrato mo.",
+            "alternates": [
+              [
+                "your",
+                "picture",
+                "is",
+                "beautiful"
+              ],
+              [
+                "your",
+                "photo",
+                "is",
+                "lovely"
+              ],
+              [
+                "your",
+                "picture",
+                "is",
+                "nice"
+              ],
+              [
+                "your",
+                "photo",
+                "is",
+                "nice"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "I",
+              "look",
+              "ugly"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Kuhanan mo kami ng litrato.",
+            "translation": "Take a picture of us."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Huwag kang mag-post ng litrato ko!",
+            "options": [
+              "Don't post my photo!",
+              "The Wi-Fi at the office is fast.",
+              "What's the Wi-Fi password?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Mabagal",
+              "Pangit",
+              "Burahin"
+            ],
+            "sentence": "___ mo iyan.",
+            "answerIndex": 2,
+            "translation": "Delete that."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "look at",
+            "answers": [
+              "tingnan"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
