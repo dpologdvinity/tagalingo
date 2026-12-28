@@ -4,7 +4,8 @@
  * It takes the learner's id from the session (never from the request), reads only rows with that id, and leaves
  * out the password hash. Other people appear only as a username and name, and only when their profile is
  * public: a private profile is not shown in follower lists in the app, so it is counted here but not named.
- * Chat with the tutor is not stored on the server, so it has no section.
+ * Chat with the tutor is not stored on the server, so it has no section. Claude-written explanations of the
+ * learner's answers (`AnswerExplanation`) are listed, since they can quote what the learner typed.
  */
 import "server-only";
 import { db } from "@/lib/db";
@@ -53,6 +54,7 @@ export async function buildExport(userId: string) {
     reviewedExercises,
     reviewedVerbTables,
     generationRuns,
+    answerExplanations,
   ] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: userId }, omit: { passwordHash: true } }),
     db.lessonAttempt.findMany({
@@ -95,6 +97,11 @@ export async function buildExport(userId: string) {
       where: { requestedById: userId },
       orderBy: { createdAt: "asc" },
       select: { id: true, skillId: true, provider: true, model: true, exerciseCount: true, createdAt: true },
+    }),
+    db.answerExplanation.findMany({
+      ...byUser,
+      orderBy: { createdAt: "asc" },
+      select: { exerciseId: true, text: true, model: true, createdAt: true, updatedAt: true },
     }),
   ]);
 
@@ -149,6 +156,7 @@ export async function buildExport(userId: string) {
     reviewedExercises,
     reviewedVerbTables,
     generationRuns,
+    answerExplanations,
     reportsMade: reportsMade.map((r) => ({
       reportedUsername: r.reported.username,
       reason: r.reason,
