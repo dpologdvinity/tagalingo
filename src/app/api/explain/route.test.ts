@@ -46,6 +46,19 @@ describe("POST /api/explain", () => {
       body: JSON.stringify({ ...body, pad: "x".repeat(4900) }),
     });
     expect((await POST(huge)).status).toBe(413);
+    // A streamed body with no Content-Length is cut off at the cap too.
+    const stream = new ReadableStream({
+      start(controller) {
+        for (let i = 0; i < 10; i++) controller.enqueue(new TextEncoder().encode("x".repeat(500)));
+        controller.close();
+      },
+    });
+    const chunked = new Request("http://localhost/api/explain", {
+      method: "POST",
+      body: stream,
+      duplex: "half",
+    } as RequestInit);
+    expect((await POST(chunked)).status).toBe(413);
     expect(explainAnswer).not.toHaveBeenCalled();
   });
 
