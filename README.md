@@ -416,8 +416,8 @@ Pushing a `v*` tag drafts a GitHub release.
 
 ## Content status
 
-The shipped exercises for Units 1–3 (274 of them, 47 of which are grammar drills), plus the
-dialogues, tips, pronunciation guide, 15 grammar cards and 18 verb tables, were written or
-generated and reviewed with AI. **They still need a review by a native Tagalog speaker.** A fresh
-seed generates Studio drafts for Units 4–8, with grammar review in each lesson. These units cover
-shopping, eating out, making plans, school and work. All lesson content is original to Tagalingo.
+The shipped exercises for all eight units (538 of them, 86 of which are grammar drills), plus the
+dialogues, tips, pronunciation guide, 15 grammar cards and 30 verb tables, were written or
+generated and reviewed with AI. Units 4–8 cover shopping, eating out, making plans, school and
+work. **They still need a review by a native Tagalog speaker.** All lesson content is original to
+Tagalingo.
