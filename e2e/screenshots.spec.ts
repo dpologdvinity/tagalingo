@@ -55,6 +55,11 @@ test.describe("screenshots", () => {
     await shoot(page, project, "05-shop");
     await page.goto("/achievements");
     await shoot(page, project, "05-achievements");
+    await page.goto("/practice/challenge");
+    await shoot(page, project, "05-speed-round-intro");
+    await page.getByRole("button", { name: "Start" }).click();
+    await expect(page.locator("button[lang=tl]").first()).toBeVisible();
+    await shoot(page, project, "05-speed-round-board");
     const [skill] = await query<{ id: string }>(`select id from "Skill" where slug = 'pagbati'`);
     await page.goto(`/studio/skills/${skill.id}`);
     await shoot(page, project, "06-studio");
