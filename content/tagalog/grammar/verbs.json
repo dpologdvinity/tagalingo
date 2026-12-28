@@ -1,6 +1,31 @@
 {
   "verbs": [
     {
+      "root": "alis",
+      "affix": "um",
+      "en": "leave",
+      "forms": {
+        "infinitive": [
+          "umalis"
+        ],
+        "completed": [
+          "umalis"
+        ],
+        "incompleted": [
+          "umaalis"
+        ],
+        "contemplated": [
+          "aalis"
+        ],
+        "recent": [
+          "kaaalis",
+          "kakaalis"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "aral",
       "affix": "mag",
       "en": "study",
@@ -828,6 +853,31 @@
         "recent": [
           "katatala",
           "kakatala"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "tanong",
+      "affix": "mag",
+      "en": "ask",
+      "forms": {
+        "infinitive": [
+          "magtanong"
+        ],
+        "completed": [
+          "nagtanong"
+        ],
+        "incompleted": [
+          "nagtatanong"
+        ],
+        "contemplated": [
+          "magtatanong"
+        ],
+        "recent": [
+          "katatanong",
+          "kakatanong"
         ]
       },
       "irregular": [],
