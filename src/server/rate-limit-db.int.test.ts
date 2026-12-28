@@ -2,10 +2,10 @@
  * Integration tests for the Postgres rate-limit store: counting, window expiry, reset, cleanup and
  * a parallel burst that must not slip past the limit.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import type { Rule } from "@/lib/rate-limit";
-import { consume, purgeExpiredBuckets, resetBucket } from "./rate-limit-db";
+import { consume, purgeExpiredBuckets, resetBucket, resetPurgeThrottle } from "./rate-limit-db";
 
 const rule: Rule = { limit: 3, windowSeconds: 600 };
 const t0 = new Date("2026-12-27T10:00:00Z");
@@ -46,8 +46,24 @@ describe("retention", () => {
     const stale = key();
     const old = new Date(Date.now() - 2 * 24 * 3600 * 1000);
     await db.rateLimitBucket.create({ data: { key: stale, count: 1, windowStart: old, updatedAt: old } });
+    resetPurgeThrottle();
     await consume(key(), rule, new Date());
-    expect(await db.rateLimitBucket.findUnique({ where: { key: stale } })).toBeNull();
+    // The purge runs in the background, so wait for it.
+    await vi.waitFor(async () => expect(await db.rateLimitBucket.findUnique({ where: { key: stale } })).toBeNull());
+  });
+});
+
+describe("purge throttle", () => {
+  it("purges at most once a minute per process", async () => {
+    resetPurgeThrottle();
+    await consume(key(), rule, new Date()); // takes the purge slot
+    const stale = key();
+    const old = new Date(Date.now() - 2 * 24 * 3600 * 1000);
+    await db.rateLimitBucket.create({ data: { key: stale, count: 1, windowStart: old, updatedAt: old } });
+    await consume(key(), rule, new Date());
+    await new Promise((r) => setTimeout(r, 200));
+    expect(await db.rateLimitBucket.findUnique({ where: { key: stale } })).not.toBeNull();
+    await purgeExpiredBuckets();
   });
 });
 
