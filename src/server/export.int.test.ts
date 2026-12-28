@@ -26,7 +26,15 @@ describe("buildExport", () => {
       await newUser("priv", { profilePrivate: true }),
       await newUser("fan"),
     ];
-    await db.user.update({ where: { id: me.id }, data: { theme: "dark" } });
+    const sentAt = new Date("2026-12-27T11:00:00Z");
+    await db.user.update({
+      where: { id: me.id },
+      data: { theme: "dark", reminderMinutes: 7 * 60 + 30, lastReminderAt: sentAt },
+    });
+    const endpoint = `https://fcm.googleapis.com/fcm/send/${uniq()}`;
+    await db.pushSubscription.create({
+      data: { userId: me.id, endpoint, p256dh: "browser-public-key", auth: "browser-auth-secret" },
+    });
     await db.follow.createMany({
       data: [
         { followerId: me.id, followeeId: pub.id },
@@ -49,7 +57,13 @@ describe("buildExport", () => {
     const text = JSON.stringify(data);
 
     expect(data.profile).toMatchObject({ email: me.email, username: me.username, name: "me" });
-    expect(data.settings).toMatchObject({ theme: "dark", dailyGoalXp: 20, soundEffects: true });
+    expect(data.settings).toMatchObject({ theme: "dark", dailyGoalXp: 20, soundEffects: true, reminderTime: "07:30" });
+    expect(data.reminders.lastReminderAt).toEqual(sentAt);
+    expect(data.reminders.devices).toEqual([
+      { endpoint, createdAt: expect.any(Date), lastSuccessAt: null, failureCount: 0 },
+    ]);
+    // The browser's encryption keys are a secret between it and the push service, like the password hash.
+    expect(text).not.toContain("browser-auth-secret");
     expect(data.lessonAttempts[0].answers[0]).toMatchObject({ correct: false, answer: { typed: "kumusta" } });
     expect(data.following.people.map((p) => p.username)).toEqual([pub.username]);
     expect(data.following.notListed).toBe(1);

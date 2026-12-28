@@ -5,10 +5,12 @@
  * out the password hash. Other people appear only as a username and name, and only when their profile is
  * public: a private profile is not shown in follower lists in the app, so it is counted here but not named.
  * Chat with the tutor is not stored on the server, so it has no section. Claude-written explanations of the
- * learner's answers (`AnswerExplanation`) are listed, since they can quote what the learner typed.
+ * learner's answers (`AnswerExplanation`) are listed, since they can quote what the learner typed. Reminder devices
+ * are listed by push address and dates; the browser's encryption keys for them are left out, like the password hash.
  */
 import "server-only";
 import { db } from "@/lib/db";
+import { formatReminderTime } from "@/lib/reminders/schedule";
 
 /** Bumped when a section is renamed or removed, so a script reading the file can tell. */
 export const EXPORT_FORMAT_VERSION = 1;
@@ -55,6 +57,7 @@ export async function buildExport(userId: string) {
     reviewedVerbTables,
     generationRuns,
     answerExplanations,
+    pushSubscriptions,
   ] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: userId }, omit: { passwordHash: true } }),
     db.lessonAttempt.findMany({
@@ -103,6 +106,11 @@ export async function buildExport(userId: string) {
       orderBy: { createdAt: "asc" },
       select: { exerciseId: true, text: true, model: true, createdAt: true, updatedAt: true },
     }),
+    db.pushSubscription.findMany({
+      ...byUser,
+      orderBy: { createdAt: "asc" },
+      select: { endpoint: true, createdAt: true, lastSuccessAt: true, failureCount: true },
+    }),
   ]);
 
   const { id, email, name, username, createdAt, timezone, dailyGoalXp, soundEffects, theme, profilePrivate, ...rest } =
@@ -135,7 +143,14 @@ export async function buildExport(userId: string) {
       onboardedAt: rest.onboardedAt,
       learningReason: rest.learningReason,
     },
-    settings: { dailyGoalXp, timezone, soundEffects, theme, profilePrivate },
+    settings: {
+      dailyGoalXp,
+      timezone,
+      soundEffects,
+      theme,
+      profilePrivate,
+      reminderTime: formatReminderTime(rest.reminderMinutes),
+    },
     stats,
     lessonAttempts,
     lessonProgress,
@@ -151,6 +166,7 @@ export async function buildExport(userId: string) {
     speedRounds,
     leagueMemberships,
     leagueResults,
+    reminders: { lastReminderAt: rest.lastReminderAt, devices: pushSubscriptions },
     following: people(following.map((f) => ({ createdAt: f.createdAt, user: f.followee }))),
     followers: people(followers.map((f) => ({ createdAt: f.createdAt, user: f.follower }))),
     reviewedExercises,
