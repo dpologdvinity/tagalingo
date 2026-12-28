@@ -7250,7 +7250,7 @@ units:
               en: be able to eat,
               accept: [can eat, get to eat, could eat],
               pos: verb,
-              note: "From kain with maka-. Nakakain ka na ba? (Have you managed to eat yet?) is a caring question.",
+              note: "From kain with maka-: being able to eat. Nakakain ka na ba ng balut? asks whether you have ever eaten balut.",
               ex: ["Hindi ako makakain. Masakit ang ngipin ko.", "I can't eat. My tooth hurts."],
             }
           - {
@@ -7796,11 +7796,12 @@ units:
             }
           - {
               tl: larawan,
-              en: painting,
-              accept: [picture, drawing, image, portrait],
+              en: picture,
+              accept: [painting, image, portrait, drawing],
               pos: noun,
-              note: "A painting or a picture; a photo is usually litrato (Unit 14).",
-              ex: ["Maganda ang larawan sa museo.", "The painting in the museum is beautiful."],
+              note: "A picture, painting or portrait; a photo is usually litrato (Unit 14).",
+              ex: ["Maganda ang larawan sa museo.", "The picture in the museum is beautiful."],
+              exAccept: ["The painting in the museum is beautiful."],
             }
           - {
               tl: magaling,
@@ -8055,11 +8056,11 @@ units:
           - {
               tl: suyuin,
               en: coax,
-              accept: [win back, sweet-talk, appease, make up with],
+              accept: [sweet-talk, appease, make up with],
               pos: verb,
               note: "From suyo. You suyuin someone who is nagtatampo, with sweet words or a small treat.",
-              ex: ["Suyuin mo na siya.", "Go and win her back."],
-              exAccept: ["Go and win him back.", "Go and sweet-talk her."],
+              ex: ["Suyuin mo na siya.", "Go and coax her."],
+              exAccept: ["Go and coax him.", "Go and make up with her.", "Go and sweet-talk her."],
             }
           - {
               tl: patawad,
