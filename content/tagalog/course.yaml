@@ -782,7 +782,15 @@ units:
               exAccept: ["The day is hot.", "It is a hot day."],
               pic: ☀️,
             }
-          - { tl: oras, en: time, accept: [hour], pos: noun, ex: ["Anong oras na?", "What time is it?"], pic: ⏰ }
+          - {
+              tl: oras,
+              en: time,
+              accept: [hour],
+              pos: noun,
+              note: "Anong oras na? (What time is it?) is worth learning whole; ano (what) comes in Unit 3.",
+              ex: ["Anong oras na?", "What time is it?"],
+              pic: ⏰,
+            }
           - {
               tl: Lunes,
               en: Monday,
@@ -6121,7 +6129,7 @@ units:
             }
           - {
               tl: luto,
-              en: cooked,
+              en: cooked (done),
               accept: [done, ready, cooking],
               pos: adjective,
               note: "Luto na! means the food is ready. Luto is also the root of magluto (cook), and luto mo is your cooking.",
@@ -6129,7 +6137,7 @@ units:
               exAccept: ["The rice is done.", "The rice is ready."],
             }
         tips:
-          - "Recipes are lists of commands: Hiwain mo ang sibuyas (Chop the onion), Iprito mo ang isda (Fry the fish). The food takes ang and the cook is mo."
+          - "Recipes are lists of commands: Hiwain mo ang sibuyas (Chop the onion), Iprito mo ang isda (Fry the fish). The food takes ang and the cook is mo. Written recipes often drop mo: Igisa ang bawang."
           - "Some cooking verbs take -in (hiwain, haluin, ihawin) and some take i- (ilagay, iprito, igisa, ilaga). Learn each one together with its verb."
           - "Steps follow each other with una, tapos and pagkatapos: Una, igisa mo ang bawang. Tapos, ilagay mo ang manok."
           - "Ginisa (garlic, onion and tomato sautéed in oil) starts many dishes, and nearly every kitchen has a rice cooker."
@@ -6149,13 +6157,13 @@ units:
           - { root: hiwa, en: cut, affixes: [in], glottal: true }
           - { root: halo, en: stir, affixes: [in], glottal: true }
           - { root: lagay, en: put, affixes: [i] }
-          # The -in- infix of a cluster-initial loan goes after the first consonant (ipinrito); the
-          # nativised pirito (ipinirito) and the infix after the cluster (iprinito) are heard too.
+          # The nativised pirito (ipinirito) leads because it is what people say and write; the infix
+          # after the cluster (iprinito) and the rule's infix after the first consonant (ipinrito) are accepted too.
           - {
               root: prito,
               en: fry,
               affixes: [i],
-              forms: { i: { completed: [ipinrito, ipinirito, iprinito], incompleted: [ipiniprito, ipinipirito] } },
+              forms: { i: { completed: [ipinirito, iprinito, ipinrito], incompleted: [ipinipirito, ipiniprito] } },
             }
           - { root: ihaw, en: grill, affixes: [in] }
           - { root: gisa, en: sauté, affixes: [i] }
@@ -6562,7 +6570,7 @@ units:
               en: build,
               accept: [put up, construct, set up, built],
               pos: verb,
-              note: "From tayo (stand), spelled like tayo (we). Magtayo is to make something stand: a house, a bridge, or a business.",
+              note: "From tayô (stand), stressed on the last syllable, unlike táyo (we). Magtayo is to make something stand: a house, a bridge, or a business.",
               ex: ["Kailangan nating magtayo ng bagong tulay.", "We need to build a new bridge."],
               exAccept: ["We have to build a new bridge."],
             }
@@ -6585,7 +6593,7 @@ units:
         verbs:
           - { root: yari, en: happen, affixes: [mang] }
           - { root: taas, en: go up, affixes: [um] }
-          # Tayo (stand) is spelled like the pronoun tayo (we); only the affixed forms are analysed.
+          # Tayô (stand) is spelled like the pronoun táyo (we); only the affixed forms are analysed.
           - { root: tayo, en: build, affixes: [mag] }
 
       - slug: opinyon
@@ -6627,7 +6635,7 @@ units:
             }
           - {
               tl: tama,
-              en: right,
+              en: right (correct),
               accept: [correct],
               pos: adjective,
               note: "Tama ka: you're right. Tama na! means that's enough!",
@@ -6817,7 +6825,7 @@ units:
               en: win,
               accept: [won, to win],
               pos: verb,
-              note: "Nanalo is won and mananalo is will win. The opposite is matalo (lose).",
+              note: "Nanalo is won and mananalo is will win. The root is talo (beaten): mang- turns the t into n, as in panalo (a win). Matalo is to lose.",
               ex: ["Gusto naming manalo.", "We want to win."],
             }
           - {
@@ -6841,7 +6849,7 @@ units:
         tips:
           - "Pangarap is a dream for the future; a dream in your sleep is panaginip. Pangarap kong maging doktor: My dream is to become a doctor."
           - "Maging (become) is irregular: naging (became), nagiging (is becoming), magiging (will become)."
-          - "Kung (if) usually takes the future in its result: Kung manalo ako, bibili ako ng bahay. Sana (I hope) goes first: Sana manalo ako."
+          - "Kung (if) usually takes the future in its result: Kung manalo ako, bibili ako ng bahay. Sana (I hope) usually goes first: Sana manalo ako."
           - "Suwerte (lucky) and malas (unlucky) are everyday words, and many families keep small habits for luck at New Year."
         dialogues:
           - lesson: 1
@@ -6857,7 +6865,7 @@ units:
         verbs:
           - { root: tupad, en: come true, affixes: [ma] }
           # The root of manalo (win) is talo (lose): mang- turns t into n, as in panalo (a win).
-          - { root: talo, en: win, affixes: [mang] }
+          - { root: talo, en: "win (talo alone means lost)", affixes: [mang] }
 
       - slug: kinabukasan
         title: Kinabukasan
@@ -6982,7 +6990,7 @@ units:
               exAccept: ["I want to be successful in business.", "I want my business to succeed."],
             }
         tips:
-          - "Plans take the future form, which repeats the first syllable of the root: magtatrabaho (will work), magpapakasal (will get married)."
+          - "Plans take the future form, which repeats the first consonant and vowel of the root: magtatrabaho (will work). With magpa- verbs the pa repeats instead: magpapakasal (will get married)."
           - "Sa ibang bansa means abroad. Millions of Filipinos work overseas as OFWs (Overseas Filipino Workers) and send money home."
           - "Bahala na (come what may) is often traced to Bathala, an old word for God. It can sound brave or careless, depending on the moment."
           - "Kung may pagkakataon (if I get the chance) is a gentle way to talk about plans that may or may not happen."
@@ -6998,7 +7006,7 @@ units:
               - [B, "Kung may pagkakataon, babalik ako. Pangako!", "If I get the chance, I'll come back. I promise!"]
             wrong: [Barado ang lababo., May reklamo ang kapitbahay namin.]
         verbs:
-          - { root: trabaho, en: work, affixes: [mag] }
+          - { root: trabaho, en: work (at a job), affixes: [mag] }
           - { root: kasal, en: get married, affixes: [magpa] }
           - { root: tapos, en: finish, affixes: [ma] }
           - { root: sikap, en: work hard, affixes: [mag] }
@@ -7881,6 +7889,7 @@ grammar:
       - "Compare Nagluto ako ng isda (I cooked some fish) with Hiniwa ko ang sibuyas (I chopped the onion): object focus points at one definite thing."
       - "The -in suffix drops in the past and the present (hiniwa, hinihiwa) and comes back in the future (hihiwain). The i- prefix stays throughout: inilagay, inilalagay, ilalagay."
       - "-an verbs such as hugasan (wash) and buksan (open) work the same way: Hugasan mo ang kamatis."
+      - "Some roots take both: iprito or prituhin. With halo they differ: Haluin mo ang sabaw (stir the soup), Ihalo mo ang asin (mix the salt in)."
       - "With elders or a group, the doer is ninyo: Hiwain po ninyo ang sibuyas."
     mistakes:
       - [Hiwain ka ang sibuyas., "With -in and i- verbs the doer is mo, not ka: Hiwain mo ang sibuyas."]
@@ -7920,7 +7929,7 @@ grammar:
           - 0
           - [
               null,
-              "Inilagay is object focus, so the salt is the focus and takes ang. Ng marks the thing only with mag- and -um- verbs.",
+              "Inilagay is object focus, so the salt is the focus and takes ang. Ng marks the thing when the doer is the focus, as with mag- and -um- verbs.",
               "Si marks a person's name. Asin is a thing, so it takes ang.",
             ]
 
@@ -7938,14 +7947,16 @@ grammar:
       - [Sana matupad ang pangarap mo., I hope your dream comes true.]
       - ["Kung mayaman ako, bibili sana ako ng bahay.", "If I were rich, I would buy a house."]
     notes:
-      - "After sana, use the plain form of the verb for a hope about what's to come: Sana manalo tayo bukas."
+      - "After sana, the plain form is the standard way to hope: Sana manalo tayo bukas. In everyday speech you'll also hear the future, Sana mananalo tayo, and it means the same."
+      - "Sana can also follow a plain verb in a hope: Manalo sana tayo bukas. The verb tells you which: plain manalo is a hope, future bibili with sana is would."
+      - "After kung, both the plain form and the future work for what's to come: Kung manalo tayo, Kung uulan bukas."
       - "Kung also answers a worry with a plan: Kung mahuhuli ka, tumawag ka (If you're going to be late, call)."
       - "Sana also softens a request: Magtatanong po sana ako (I'd like to ask something)."
       - "Kung … lang means if only: Kung mayaman lang ako! (If only I were rich!)"
     mistakes:
       - [
           "Kung may pera ako, bumili ako ng bahay.",
-          "The result of kung is still to come, so it takes the future: bibili ako ng bahay.",
+          "If I have money looks ahead, so the result takes the future: bibili ako ng bahay.",
         ]
       - [Sana nanalo tayo bukas., "Bukas is still to come, so the hope takes the plain form: Sana manalo tayo bukas."]
     requires: [um-aspect]
@@ -7956,7 +7967,7 @@ grammar:
             Mananalo tayo bukas.,
             "We'll win tomorrow.",
             "Make it a hope: “I hope we win tomorrow.”",
-            [Sana manalo tayo bukas., Manalo sana tayo bukas.],
+            [Sana manalo tayo bukas., Manalo sana tayo bukas., Sana mananalo tayo bukas.],
           ]
       choices:
         - - ___ may pera ako, bibili ako ng bahay.
@@ -7975,7 +7986,7 @@ grammar:
           - [
               null,
               "Bumili is the past (bought). The result of kung is still to come: bibili.",
-              "Bumibili is the present (is buying). The result of kung is still to come: bibili.",
+              "Bumibili is the present (buys, is buying). I'll buy is still to come: bibili.",
             ]
         - - ___ matupad ang pangarap mo.
           - I hope your dream comes true.

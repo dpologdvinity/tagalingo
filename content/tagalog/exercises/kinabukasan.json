@@ -126,6 +126,13 @@
                 "bansa",
                 "kami",
                 "magpapakasal"
+              ],
+              [
+                "sa",
+                "ibang",
+                "bansa",
+                "magpapakasal",
+                "kami"
               ]
             ],
             "promptLang": "en",
@@ -252,7 +259,8 @@
           "payload": {
             "prompt": "get married",
             "answers": [
-              "magpakasal"
+              "magpakasal",
+              "ikasal"
             ],
             "promptLang": "en"
           },
@@ -329,9 +337,9 @@
           "type": "fill_blank",
           "payload": {
             "why": [
-              "Bumabalik is the present (is going back). The result of kung is still to come: babalik.",
+              "Bumabalik is the present (go back, as a habit). I'll go back is still to come: babalik.",
               null,
-              "Bumalik is the past (went back). The result of kung is still to come: babalik."
+              "Bumalik is the past (went back). I'll go back is still to come: babalik."
             ],
             "options": [
               "bumabalik",
