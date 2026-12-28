@@ -17,7 +17,7 @@ import { Button, ButtonLink } from "@/components/ui";
 import { useSound } from "@/components/use-sound";
 import { CHALLENGE } from "@/lib/game/challenge";
 import { dealBoard, matchOnBoard, type Board } from "@/lib/game/challenge-board";
-import { rng } from "@/lib/random";
+import { randomInt } from "@/lib/crypto-random";
 import type { RoundResult } from "@/server/challenge";
 
 type Phase =
@@ -34,9 +34,6 @@ const TICK_MS = 200;
 
 /** Monotonic milliseconds: the round clock must not follow changes to the wall clock. */
 const clock = (): number => performance.now();
-
-/** A fresh 32-bit seed for the board shuffles. */
-const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0]!;
 
 const tile = (active: boolean, shaking: boolean) =>
   `w-full rounded-2xl border-2 px-3 py-3.5 text-lg font-bold transition-colors ${
@@ -81,7 +78,6 @@ function RoundScreen({ best, canPlay, seconds, soundEffects, say }: Props & { sa
   const round = useRef<{ id: string; deadline: number; warned: boolean; score: number } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const firstTile = useRef<HTMLButtonElement>(null);
-  const rngRef = useRef<() => number>(() => 0.5);
 
   const finish = useCallback(async () => {
     const current = round.current;
@@ -101,8 +97,7 @@ function RoundScreen({ best, canPlay, seconds, soundEffects, say }: Props & { sa
     const started = await startChallengeAction();
     if (!started.ok) return setPhase({ name: "intro", error: started.message });
     const { roundId, durationMs, words } = started.data;
-    rngRef.current = rng(randomSeed());
-    setBoard(dealBoard(words, CHALLENGE.boardSize, rngRef.current));
+    setBoard(dealBoard(words, CHALLENGE.boardSize, randomInt));
     setScore(0);
     setLeft(null);
     setRight(null);
@@ -157,7 +152,7 @@ function RoundScreen({ best, canPlay, seconds, soundEffects, say }: Props & { sa
     }
     setLeft(null);
     setRight(null);
-    const next = matchOnBoard(board, tl, en, rngRef.current);
+    const next = matchOnBoard(board, tl, en, randomInt);
     if (next.matched) {
       round.current.score += 1;
       setScore(round.current.score);

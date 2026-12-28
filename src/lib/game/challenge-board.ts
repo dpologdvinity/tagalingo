@@ -7,7 +7,6 @@
  * words are drawn from the words not on the board, least recently shown first, so the whole pool is
  * seen before a word comes back.
  */
-import { shuffle } from "../random";
 import type { ChallengeWord } from "./challenge";
 
 export type Board = {
@@ -18,10 +17,10 @@ export type Board = {
 };
 
 /** A fresh board of up to `size` words from `pool`. */
-export function dealBoard(pool: readonly ChallengeWord[], size: number, rand: () => number): Board {
-  const order = shuffle(pool, rand);
+export function dealBoard(pool: readonly ChallengeWord[], size: number, randInt: (max: number) => number): Board {
+  const order = shuffled(pool, randInt);
   const onBoard = order.slice(0, size);
-  return { left: shuffle(onBoard, rand), right: shuffle(onBoard, rand), queue: order.slice(size) };
+  return { left: shuffled(onBoard, randInt), right: shuffled(onBoard, randInt), queue: order.slice(size) };
 }
 
 /**
@@ -32,7 +31,7 @@ export function matchOnBoard(
   board: Board,
   tagalogId: string,
   englishId: string,
-  rand: () => number,
+  randInt: (max: number) => number,
 ): { matched: boolean; board: Board } {
   if (tagalogId !== englishId) return { matched: false, board };
   const leftSlot = board.left.findIndex((w) => w.id === tagalogId);
@@ -46,15 +45,30 @@ export function matchOnBoard(
   const right = [...board.right];
   // The fresh word goes to a different slot than the one just tapped, on each side, so tapping the
   // same two positions again does not match: the learner has to read the tiles.
-  placeElsewhere(left, leftSlot, fresh, rand);
-  placeElsewhere(right, rightSlot, fresh, rand);
+  placeElsewhere(left, leftSlot, fresh, randInt);
+  placeElsewhere(right, rightSlot, fresh, randInt);
   return { matched: true, board: { left, right, queue } };
 }
 
 /** Put `fresh` in place of `slot`'s word, then swap it with a random other slot (when there is one). */
-function placeElsewhere(column: ChallengeWord[], slot: number, fresh: ChallengeWord, rand: () => number): void {
+function placeElsewhere(
+  column: ChallengeWord[],
+  slot: number,
+  fresh: ChallengeWord,
+  randInt: (max: number) => number,
+): void {
   column[slot] = fresh;
   if (column.length < 2) return;
-  const other = (slot + 1 + Math.floor(rand() * (column.length - 1))) % column.length;
+  const other = (slot + 1 + randInt(column.length - 1)) % column.length;
   [column[slot], column[other]] = [column[other]!, column[slot]!];
+}
+
+/** Fisher-Yates shuffle into a new array; `randInt(n)` returns a uniform integer in [0, n). */
+function shuffled<T>(items: readonly T[], randInt: (max: number) => number): T[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = randInt(i + 1);
+    [a[i], a[j]] = [a[j]!, a[i]!];
+  }
+  return a;
 }

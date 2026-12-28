@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ChallengeWord } from "./challenge";
 import { dealBoard, matchOnBoard, type Board } from "./challenge-board";
-import { rng } from "./../random";
+import { rng } from "../random";
+
+/** A seeded `randInt`, so the board tests are deterministic. */
+const seeded = (seed: number) => {
+  const r = rng(seed);
+  return (max: number) => Math.floor(r() * max);
+};
 
 const word = (i: number): ChallengeWord => ({ id: `w${i}`, tagalog: `tl${i}`, english: `en${i}` });
 const pool = (n: number) => Array.from({ length: n }, (_, i) => word(i));
@@ -9,7 +15,7 @@ const ids = (words: readonly ChallengeWord[]) => words.map((w) => w.id).sort();
 
 describe("dealBoard", () => {
   it("deals `size` words on both sides, the same set, in independent orders", () => {
-    const board = dealBoard(pool(20), 5, rng(1));
+    const board = dealBoard(pool(20), 5, seeded(1));
     expect(board.left).toHaveLength(5);
     expect(board.right).toHaveLength(5);
     expect(ids(board.left)).toEqual(ids(board.right));
@@ -17,15 +23,15 @@ describe("dealBoard", () => {
   });
 
   it("deals fewer words when the pool is smaller than the board", () => {
-    expect(dealBoard(pool(3), 5, rng(1)).left).toHaveLength(3);
+    expect(dealBoard(pool(3), 5, seeded(1)).left).toHaveLength(3);
   });
 });
 
 describe("matchOnBoard", () => {
   it("a right pair removes the word from both sides and deals a new one elsewhere", () => {
-    const board = dealBoard(pool(20), 5, rng(2));
+    const board = dealBoard(pool(20), 5, seeded(2));
     const target = board.left[2]!;
-    const next = matchOnBoard(board, target.id, target.id, rng(9));
+    const next = matchOnBoard(board, target.id, target.id, seeded(9));
     expect(next.matched).toBe(true);
     expect(next.board.left).toHaveLength(5);
     expect(next.board.right).toHaveLength(5);
@@ -36,16 +42,16 @@ describe("matchOnBoard", () => {
   });
 
   it("a wrong pair changes nothing", () => {
-    const board = dealBoard(pool(20), 5, rng(2));
-    const next = matchOnBoard(board, board.left[0]!.id, board.left[1]!.id, rng(9));
+    const board = dealBoard(pool(20), 5, seeded(2));
+    const next = matchOnBoard(board, board.left[0]!.id, board.left[1]!.id, seeded(9));
     expect(next).toEqual({ matched: false, board });
   });
 
   it("keeps the board full and unique through a whole round on a pool as small as the board", () => {
-    let board: Board = dealBoard(pool(5), 5, rng(4));
+    let board: Board = dealBoard(pool(5), 5, seeded(4));
     for (let i = 0; i < 200; i++) {
       const w = board.left[i % board.left.length]!;
-      const r = matchOnBoard(board, w.id, w.id, rng(9));
+      const r = matchOnBoard(board, w.id, w.id, seeded(9));
       expect(r.matched).toBe(true);
       board = r.board;
       expect(board.left).toHaveLength(5);
@@ -55,11 +61,11 @@ describe("matchOnBoard", () => {
   });
 
   it("eventually shows every word of a larger pool before repeating one", () => {
-    let board: Board = dealBoard(pool(12), 5, rng(6));
+    let board: Board = dealBoard(pool(12), 5, seeded(6));
     const seen = new Set(board.left.map((w) => w.id));
     for (let i = 0; i < 7; i++) {
       const w = board.left[0]!;
-      board = matchOnBoard(board, w.id, w.id, rng(9)).board;
+      board = matchOnBoard(board, w.id, w.id, seeded(9)).board;
       board.left.forEach((x) => seen.add(x.id));
     }
     expect(seen.size).toBe(12);
@@ -68,7 +74,7 @@ describe("matchOnBoard", () => {
   it("never puts the fresh pair in the slots just tapped, whatever the pool size", () => {
     for (const poolSize of [6, 8, 30]) {
       for (let seed = 1; seed <= 40; seed++) {
-        const rand = rng(seed);
+        const rand = seeded(seed);
         const board = dealBoard(pool(poolSize), 5, rand);
         const target = board.left[2]!;
         const rightSlot = board.right.findIndex((w) => w.id === target.id);
@@ -86,8 +92,8 @@ describe("matchOnBoard", () => {
 
   it("a learner who keeps tapping the same two positions cannot keep matching", () => {
     for (const poolSize of [6, 8, 30]) {
-      let board: Board = dealBoard(pool(poolSize), 5, rng(11));
-      const rand = rng(12);
+      let board: Board = dealBoard(pool(poolSize), 5, seeded(11));
+      const rand = seeded(12);
       let hits = 0;
       for (let i = 0; i < 300; i++) {
         const r = matchOnBoard(board, board.left[0]!.id, board.right[0]!.id, rand);
