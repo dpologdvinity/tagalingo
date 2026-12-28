@@ -8,23 +8,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "doctor",
-            "options": [
-              "may sakit",
-              "sipon",
-              "doktor",
-              "nars"
-            ],
-            "promptLang": "en",
-            "answerIndex": 2
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "lagnat",
             "options": [
               "pharmacy",
@@ -86,19 +69,19 @@
           "payload": {
             "why": [
               null,
-              "Ay joins a subject to the description after it (Ikaw ay estudyante). It can't end a question.",
-              "Ang goes before a noun, so it can't end the sentence."
+              "Ay can't go here. In a yes/no question, ba comes right after the first word or phrase.",
+              "Si already marks Lola, so ang can't go here. The question needs ba."
             ],
             "options": [
               "ba",
               "ay",
               "ang"
             ],
-            "sentence": "Estudyante ka ___?",
+            "sentence": "May sakit ___ si Lola?",
             "answerIndex": 0,
-            "translation": "Are you a student?"
+            "translation": "Is Grandma sick?"
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "ba-questions"
@@ -288,23 +271,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "see a doctor",
-            "options": [
-              "doktor",
-              "sipon",
-              "botika",
-              "magpatingin"
-            ],
-            "promptLang": "en",
-            "answerIndex": 3
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "klinika",
             "options": [
               "sick",
@@ -365,20 +331,20 @@
           "type": "fill_blank",
           "payload": {
             "why": [
-              "Oo means “yes”; it doesn't add respect.",
-              "Opo is a polite “yes” on its own. After salamat, add po.",
-              null
+              null,
+              "Opo is a polite “yes” on its own. Inside a question, use po.",
+              "Oo means “yes”. It doesn't make a request polite."
             ],
             "options": [
-              "oo",
+              "po",
               "opo",
-              "po"
+              "oo"
             ],
-            "sentence": "Salamat ___.",
-            "answerIndex": 2,
-            "translation": "Thank you. (to your grandmother)"
+            "sentence": "Puwede ___ bang magpatingin?",
+            "answerIndex": 0,
+            "translation": "Could I see the doctor? (at the clinic)"
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "po-opo"
@@ -414,7 +380,7 @@
             "distractors": [
               "magpatingin",
               "ka",
-              "na"
+              "ng"
             ]
           },
           "source": "STUB",

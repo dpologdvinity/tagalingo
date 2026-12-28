@@ -8,23 +8,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "painful",
-            "options": [
-              "bibig",
-              "paa",
-              "masakit",
-              "tainga"
-            ],
-            "promptLang": "en",
-            "answerIndex": 2
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "ulo",
             "options": [
               "stomach",
@@ -85,20 +68,20 @@
           "type": "fill_blank",
           "payload": {
             "why": [
-              "Ako means “I”, but the sentence is about the man.",
+              null,
               "With the description first, the noun after it takes ang, not ay.",
-              null
+              "Si marks a person's name. Tiyan is a thing, so it takes ang."
             ],
             "options": [
-              "ako",
+              "ang",
               "ay",
-              "ang"
+              "si"
             ],
-            "sentence": "Guro ___ lalaki.",
-            "answerIndex": 2,
-            "translation": "The man is a teacher."
+            "sentence": "Masakit ___ tiyan ni Ana.",
+            "answerIndex": 0,
+            "translation": "Ana's stomach hurts."
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "predicate-first"
@@ -268,23 +251,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "eye",
-            "options": [
-              "ulo",
-              "likod",
-              "mata",
-              "lalamunan"
-            ],
-            "promptLang": "en",
-            "answerIndex": 2
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "tainga",
             "options": [
               "foot",
@@ -345,15 +311,25 @@
           "type": "conjugate",
           "payload": {
             "form": "infinitive",
-            "root": "upo",
-            "affix": "um",
+            "root": "hugas",
+            "affix": "an",
             "answers": [
-              "umupo"
+              "hugasan"
             ],
-            "sentence": "___ ka dito.",
-            "translation": "Sit here."
+            "mistakes": [
+              {
+                "why": "Hinugasan is the past (washed). A command uses the plain -an form: hugasan.",
+                "answer": "hinugasan"
+              },
+              {
+                "why": "Huhugasan is the future (will wash). A command uses the plain -an form.",
+                "answer": "huhugasan"
+              }
+            ],
+            "sentence": "___ mo ang paa mo.",
+            "translation": "Wash your feet."
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "commands-mo-paki"

@@ -8,23 +8,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "weather",
-            "options": [
-              "bagyo",
-              "mainit",
-              "malamig",
-              "panahon"
-            ],
-            "promptLang": "en",
-            "answerIndex": 3
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "maganda",
             "options": [
               "typhoon",
@@ -280,23 +263,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "rainy season",
-            "options": [
-              "malakas",
-              "tag-ulan",
-              "payong",
-              "ulan"
-            ],
-            "promptLang": "en",
-            "answerIndex": 1
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "tag-init",
             "options": [
               "wind",
@@ -358,7 +324,7 @@
           "payload": {
             "why": [
               "Ako means “I”, but a command speaks to “you”.",
-              "Ka goes with -um-, mag- and ma- verbs like umupo. Isara, with ang bintana, takes mo.",
+              "Ka goes with -um- and mag- verbs like magdala. Buksan, with ang payong, takes mo.",
               null
             ],
             "options": [
@@ -366,11 +332,11 @@
               "ka",
               "mo"
             ],
-            "sentence": "Isara ___ ang bintana.",
+            "sentence": "Buksan ___ ang payong.",
             "answerIndex": 2,
-            "translation": "Close the window."
+            "translation": "Open the umbrella."
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "commands-mo-paki"
@@ -430,6 +396,14 @@
               "kahapon"
             ],
             "prompt": "The rain was heavy yesterday.",
+            "alternates": [
+              [
+                "kahapon",
+                "malakas",
+                "ang",
+                "ulan"
+              ]
+            ],
             "promptLang": "en",
             "distractors": [
               "walang",

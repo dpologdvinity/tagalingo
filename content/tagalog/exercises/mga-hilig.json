@@ -8,23 +8,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "fond of",
-            "options": [
-              "maglakad",
-              "pelikula",
-              "mahilig",
-              "gitara"
-            ],
-            "promptLang": "en",
-            "answerIndex": 2
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "musika",
             "options": [
               "walk",
@@ -147,6 +130,15 @@
               "paaralan"
             ],
             "prompt": "My older sister danced at school.",
+            "alternates": [
+              [
+                "sumayaw",
+                "sa",
+                "paaralan",
+                "si",
+                "Ate"
+              ]
+            ],
             "promptLang": "en",
             "distractors": [
               "mahilig",
@@ -302,23 +294,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "hobby",
-            "options": [
-              "maglakad",
-              "gitara",
-              "musika",
-              "libangan"
-            ],
-            "promptLang": "en",
-            "answerIndex": 3
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "basketbol",
             "options": [
               "walk",
@@ -380,19 +355,19 @@
           "payload": {
             "why": [
               null,
-              "Nag-aaral is the present (is studying). The future keeps m-: mag-aaral.",
-              "Nag-aral is the past (studied), but this is tomorrow."
+              "Naglalaro is the present (is playing). The future keeps m-: maglalaro.",
+              "Naglaro is the past (played), but this is tomorrow."
             ],
             "options": [
-              "Mag-aaral",
-              "Nag-aaral",
-              "Nag-aral"
+              "Maglalaro",
+              "Naglalaro",
+              "Naglaro"
             ],
-            "sentence": "___ ako ng Tagalog bukas.",
+            "sentence": "___ kami ng basketbol bukas.",
             "answerIndex": 0,
-            "translation": "I'll study Tagalog tomorrow."
+            "translation": "We'll play basketball tomorrow."
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "mag-aspect"

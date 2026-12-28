@@ -8,23 +8,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "happy",
-            "options": [
-              "gusto",
-              "ayaw",
-              "masaya",
-              "nakakapagod"
-            ],
-            "promptLang": "en",
-            "answerIndex": 2
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "malungkot",
             "options": [
               "sad",
@@ -87,18 +70,18 @@
             "why": [
               null,
               "Ang goes before a noun, so it can't end the sentence.",
-              "Ay only joins a person who comes first: Siya ay babae."
+              "Ay only joins a subject that comes first: Siya ay masaya."
             ],
             "options": [
               "siya",
               "ang",
               "ay"
             ],
-            "sentence": "Babae ___.",
+            "sentence": "Masaya ___.",
             "answerIndex": 0,
-            "translation": "She's a woman."
+            "translation": "She's happy."
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "predicate-first"
@@ -133,6 +116,15 @@
               "akin"
             ],
             "prompt": "Mom is angry with me.",
+            "alternates": [
+              [
+                "galit",
+                "sa",
+                "akin",
+                "si",
+                "Nanay"
+              ]
+            ],
             "promptLang": "en",
             "distractors": [
               "gusto",
@@ -264,23 +256,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "I think",
-            "options": [
-              "takot",
-              "pagod",
-              "sa tingin ko",
-              "masaya"
-            ],
-            "promptLang": "en",
-            "answerIndex": 2
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "gusto",
             "options": [
               "tiring",
@@ -341,19 +316,24 @@
           "type": "transform",
           "payload": {
             "mode": "build",
-            "source": "Guro siya.",
+            "source": "Gusto mo ng kape.",
             "answers": [
               [
-                "guro",
+                "gusto",
+                "mo",
                 "ba",
-                "siya"
+                "ng",
+                "kape"
               ]
             ],
-            "sourceEn": "He's a teacher.",
-            "distractors": [],
+            "sourceEn": "You want coffee.",
+            "distractors": [
+              "ka",
+              "ay"
+            ],
             "instruction": "Make it a yes/no question"
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "ba-questions"

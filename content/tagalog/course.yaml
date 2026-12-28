@@ -2734,7 +2734,7 @@ units:
             }
         tips:
           - "Weather sentences need no “it”: Mainit (It's hot), Umuulan (It's raining)."
-          - "The Philippines has two seasons: tag-init, the hot dry months from about March to May, and tag-ulan, the rainy months from about June to November, when typhoons (bagyo) come."
+          - "The Philippines has two seasons: tag-init, the dry season, hottest from about March to May (December to February is dry but cooler), and tag-ulan, the rainy months from about June to November, when typhoons (bagyo) come."
           - "Raw (daw after a consonant) passes on what you heard: May bagyo raw bukas (They say there's a typhoon tomorrow)."
         dialogues:
           - lesson: 1
@@ -2867,7 +2867,8 @@ units:
               tl: inaantok,
               en: sleepy,
               accept: [drowsy],
-              pos: adjective,
+              pos: verb,
+              note: "From antok (sleepiness): literally “is being overcome by sleep”.",
               ex: ["Inaantok na ako.", "I'm getting sleepy."],
               exAccept: ["I'm sleepy now.", "I'm sleepy.", "I am sleepy."],
               pic: 😪,
@@ -3274,7 +3275,7 @@ units:
               exAccept: ["How was your journey?"],
             }
         tips:
-          - "Paliparan comes from lipad (fly). In everyday speech many people just say airport, and flight rather than lipad."
+          - "Paliparan comes from lipad (fly). In everyday speech many people just say airport, and flight for the plane trip."
           - "Umalis (leave) and dumating (arrive) are -um- verbs: aalis (will leave), darating (will arrive)."
           - "Ingat sa biyahe! (Have a safe trip!) is how Filipinos see someone off."
         dialogues:
@@ -3290,6 +3291,21 @@ units:
             wrong: [Kaarawan ni Lola sa Linggo., Hugasan mo ang kamay mo.]
         verbs:
           - { root: alis, en: leave, affixes: [um] }
+          # d becomes r between vowels here (dumarating, darating), which is lexical, not a rule: magdadala keeps d.
+          - {
+              root: dating,
+              en: arrive,
+              affixes: [um],
+              forms:
+                {
+                  um:
+                    {
+                      incompleted: [dumarating, dumadating],
+                      contemplated: [darating, dadating],
+                      recent: [kararating, kakarating],
+                    },
+                },
+            }
 
       - slug: sa-hotel
         title: Sa Hotel

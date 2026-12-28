@@ -8,23 +8,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "weekend",
-            "options": [
-              "maglinis",
-              "katapusan ng linggo",
-              "regalo",
-              "mall"
-            ],
-            "promptLang": "en",
-            "answerIndex": 1
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "mamasyal",
             "options": [
               "clean",
@@ -68,8 +51,8 @@
                 "tl": "mamasyal"
               },
               {
-                "en": "mall",
-                "tl": "mall"
+                "en": "clean",
+                "tl": "maglinis"
               },
               {
                 "en": "take a rest",
@@ -85,24 +68,24 @@
           "type": "transform",
           "payload": {
             "mode": "build",
-            "source": "Nagluto ako ng manok.",
+            "source": "Naglinis ako ng bahay.",
             "answers": [
               [
-                "magluluto",
+                "maglilinis",
                 "ako",
                 "ng",
-                "manok"
+                "bahay"
               ]
             ],
-            "sourceEn": "I cooked chicken.",
+            "sourceEn": "I cleaned the house.",
             "distractors": [
-              "magluto",
-              "nagluto",
-              "nagluluto"
+              "maglinis",
+              "naglinis",
+              "naglilinis"
             ],
-            "instruction": "Make it future: “I will cook chicken.”"
+            "instruction": "Make it future: “I will clean the house.”"
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "mag-aspect"
@@ -112,13 +95,13 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "magpahinga",
+              "mamasyal",
               "mall",
-              "mamasyal"
+              "baka"
             ],
-            "sentence": "Pumunta kami sa ___ kahapon.",
-            "answerIndex": 1,
-            "translation": "We went to the mall yesterday."
+            "sentence": "Gusto mo bang ___ bukas?",
+            "answerIndex": 0,
+            "translation": "Do you want to go out tomorrow?"
           },
           "source": "STUB",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
@@ -135,6 +118,15 @@
               "bahay"
             ],
             "prompt": "I'll just rest at home.",
+            "alternates": [
+              [
+                "sa",
+                "bahay",
+                "lang",
+                "ako",
+                "magpapahinga"
+              ]
+            ],
             "promptLang": "en",
             "distractors": [
               "maglinis",
@@ -279,23 +271,6 @@
         {
           "type": "select_translation",
           "payload": {
-            "prompt": "birthday",
-            "options": [
-              "sa susunod na lang",
-              "kaarawan",
-              "maglinis",
-              "magpahinga"
-            ],
-            "promptLang": "en",
-            "answerIndex": 1
-          },
-          "source": "STUB",
-          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
-          "patterns": []
-        },
-        {
-          "type": "select_translation",
-          "payload": {
             "prompt": "handaan",
             "options": [
               "too bad",
@@ -356,7 +331,7 @@
           "type": "fill_blank",
           "payload": {
             "why": [
-              "Tayo would include you, but you aren't a student.",
+              "Tayo would include you, but you can't come.",
               "Sila means “they”, not “we”.",
               null
             ],
@@ -365,11 +340,11 @@
               "sila",
               "kami"
             ],
-            "sentence": "Hindi ka estudyante. Estudyante ___.",
+            "sentence": "Hindi ka puwede sa Sabado? Sayang. Pupunta ___ sa handaan.",
             "answerIndex": 2,
-            "translation": "You're not a student. We are."
+            "translation": "You can't make it on Saturday? Too bad. We're going to the party."
           },
-          "source": "STUB",
+          "source": "HUMAN",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
           "patterns": [
             "kami-tayo"
