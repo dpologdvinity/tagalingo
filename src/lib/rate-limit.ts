@@ -16,6 +16,11 @@ export const RATE_LIMITS = {
   loginIp: { limit: 30, windowSeconds: 15 * 60 },
   signupIp: { limit: 5, windowSeconds: 60 * 60 },
   generateDrafts: { limit: 20, windowSeconds: 60 * 60 },
+  // Social actions, per signed-in learner. Follow counts unfollows too, so toggling cannot be used to spam.
+  follow: { limit: 60, windowSeconds: 60 * 60 },
+  userSearch: { limit: 60, windowSeconds: 10 * 60 },
+  usernameChange: { limit: 5, windowSeconds: 24 * 60 * 60 },
+  profileReport: { limit: 10, windowSeconds: 24 * 60 * 60 },
 } as const satisfies Record<string, Rule>;
 
 /** Record one attempt against `bucket` (null when none exists) at `now`. */
@@ -65,6 +70,10 @@ export const loginEmailKey = (email: string) => `login:email:${email.trim().toLo
 export const loginIpKey = (ip: string) => `login:ip:${ip}`;
 export const signupIpKey = (ip: string) => `signup:ip:${ip}`;
 export const generateDraftsKey = (userId: string) => `generate:user:${userId}`;
+export const followKey = (userId: string) => `follow:user:${userId}`;
+export const userSearchKey = (userId: string) => `search:user:${userId}`;
+export const usernameChangeKey = (userId: string) => `username:user:${userId}`;
+export const profileReportKey = (userId: string) => `report:user:${userId}`;
 
 /** "N minute(s)", rounded up with a one-minute floor. */
 export function retryInMinutes(retryAfterSeconds: number): string {
