@@ -7314,6 +7314,281 @@ units:
           - { root: basa, en: be able to read, affixes: [ma_obj] }
           - { root: kain, en: be able to eat, affixes: [maka] }
 
+  - slug: paniniwala-at-kaugalian
+    title: Paniniwala at Kaugalian
+    subtitle: Talk about faith, superstitions and the values that hold communities together.
+    color: "#3F6212"
+    skills:
+      - slug: mga-paniniwala
+        title: Mga Paniniwala
+        emoji: "🙏"
+        description: Churchgoing, faith and superstitions
+        lessons:
+          - title: Going to church
+            words: [magsimba, misa, pari, magdasal, Diyos, relihiyon]
+            uses: [mag-aspect]
+          - title: Superstitions
+            words: [pamahiin, naniniwala, malas, multo, burol, tabi-tabi po]
+            uses: [ba-questions]
+        words:
+          - {
+              tl: magsimba,
+              en: go to church,
+              accept: [go to Mass, attend Mass, went to church],
+              pos: verb,
+              note: "From simba. Nagsisimba kami tuwing Linggo: we go to church every Sunday.",
+              ex: ["Sasama ka bang magsimba?", "Are you coming to church?"],
+              exAccept: ["Will you come to church with us?", "Are you coming to Mass?"],
+            }
+          - {
+              tl: misa,
+              en: Mass,
+              accept: [church service, mass],
+              pos: noun,
+              note: "Simbang Gabi (Unit 13) is the dawn Mass before Christmas.",
+              ex: ["Mahaba ang misa ngayon.", "Mass is long today."],
+              exAccept: ["The Mass is long today."],
+            }
+          - {
+              tl: pari,
+              en: priest,
+              accept: [priests],
+              pos: noun,
+              ex: ["Bata pa ang pari namin.", "Our priest is still young."],
+            }
+          - {
+              tl: magdasal,
+              en: pray,
+              accept: [prayed, say a prayer, to pray],
+              pos: verb,
+              ex: ["Magdasal tayo bago kumain.", "Let's pray before we eat."],
+              exAccept: ["Let's say grace before eating.", "Let's pray before eating."],
+            }
+          - {
+              tl: Diyos,
+              en: God,
+              pos: noun,
+              note: "Salamat sa Diyos! (Thank God!) Kaawaan ka ng Diyos (God bless you) is the elder's reply to mano po.",
+              ex: ["Salamat sa Diyos!", "Thank God!"],
+            }
+          - {
+              tl: relihiyon,
+              en: religion,
+              accept: [faith, religions],
+              pos: noun,
+              note: "Most Filipinos are Catholic. Many Muslims live in Mindanao, and Iglesia ni Cristo and other churches are large too.",
+              ex: ["Ano ang relihiyon mo?", "What's your religion?"],
+            }
+          - {
+              tl: pamahiin,
+              en: superstition,
+              accept: [superstitions],
+              pos: noun,
+              note: "Many people follow them half seriously, out of habit or respect for their elders.",
+              ex: ["Naniniwala ka ba sa pamahiin?", "Do you believe in superstitions?"],
+            }
+          - {
+              tl: naniniwala,
+              en: believe,
+              accept: [believes, believe in, believing],
+              pos: verb,
+              note: "Naniniwala ako sa iyo: I believe you. A belief is paniniwala.",
+              ex: ["Naniniwala si Lola sa multo.", "Grandma believes in ghosts."],
+            }
+          - {
+              tl: malas,
+              en: unlucky,
+              accept: [bad luck, unfortunate, jinxed],
+              pos: adjective,
+              note: "The opposite of suwerte (Unit 24).",
+              ex: ["Malas daw magwalis sa gabi.", "They say sweeping at night is bad luck."],
+              exAccept: ["Sweeping at night is said to be unlucky."],
+            }
+          - {
+              tl: multo,
+              en: ghost,
+              accept: [ghosts, spirit],
+              pos: noun,
+              ex: ["Takot ako sa multo.", "I'm scared of ghosts."],
+              exAccept: ["I'm afraid of ghosts."],
+              pic: "👻",
+            }
+          - {
+              tl: burol,
+              en: wake (for the dead),
+              accept: [wake, vigil],
+              pos: noun,
+              note: "Families keep vigil for several days. Afterwards many people stop somewhere before going home (pagpag), so that the spirit won't follow.",
+              ex: ["Pumunta kami sa burol ng lolo niya.", "We went to her grandfather's wake."],
+              exAccept:
+                [
+                  "We went to his grandfather's wake.",
+                  "We went to his grandpa's wake.",
+                  "We went to her grandpa's wake.",
+                ],
+            }
+          - {
+              tl: tabi-tabi po,
+              en: excuse us (to unseen spirits),
+              accept: [excuse me, excuse us, please let us pass],
+              pos: phrase,
+              note: "Said softly when passing a mound, a big tree or a dark field, asking unseen beings to let you through.",
+              ex: ["Tabi-tabi po!", "Excuse us, please!"],
+              exAccept: ["Excuse me, please!"],
+            }
+        tips:
+          - "Most Filipinos are Catholic, and many go to Mass (misa) every Sunday. Muslim communities are mostly in Mindanao, and Iglesia ni Cristo and other churches are large too."
+          - "Salamat sa Diyos (Thank God) and Kaawaan ka ng Diyos (God bless you, an elder's reply to mano po) are part of daily speech."
+          - "Pamahiin (superstitions) are often kept half seriously: no sweeping at night, a stop somewhere after a wake (pagpag), and Tabi-tabi po when passing a mound or a big tree."
+          - "Naniniwala ka ba…? (Do you believe…?) is a polite way to ask about beliefs. Listen with respect, even if you don't share them."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Saan kayo nagsisimba?", "Where do you go to church?"]
+              - [B, "Sa simbahan malapit sa palengke.", "At the church near the market."]
+            wrong: [Hindi ko mabasa ang sulat-kamay niya., Nasa Luneta ang monumento ni Rizal.]
+          - lesson: 2
+            lines:
+              - [A, "Naniniwala ba si Lola sa pamahiin?", "Does Grandma believe in superstitions?"]
+              - [B, "Oo! Bawal daw magwalis sa gabi.", "Yes! She says you mustn't sweep at night."]
+            wrong: [Ipinanganak si Rizal sa Calamba., Mura ang sibuyas ngayon.]
+        verbs:
+          - { root: simba, en: go to church, affixes: [mag] }
+          - { root: dasal, en: pray, affixes: [mag] }
+
+      - slug: bayanihan
+        title: Bayanihan
+        emoji: "🤝"
+        description: Community spirit, respect and debts of gratitude
+        lessons:
+          - title: Helping each other
+            words: [bayanihan, kapwa, pakikisama, respeto, magbuhat, sama-sama]
+            uses: [kami-tayo]
+          - title: A debt of gratitude
+            words: [utang na loob, hiya, magpasalamat, bumawi, nakatatanda, kapalit]
+            uses: [po-opo]
+        words:
+          - {
+              tl: bayanihan,
+              en: community spirit,
+              accept: [bayanihan, working together, helping each other],
+              pos: noun,
+              note: "From bayan (town). The classic picture is neighbours carrying a whole house on bamboo poles to its new place.",
+              ex: ["Nakita ko ang bayanihan sa barangay namin.", "I saw bayanihan in our barangay."],
+              exAccept: ["I saw community spirit in our barangay."],
+            }
+          - {
+              tl: kapwa,
+              en: fellow human,
+              accept: [others, fellow person, one's neighbour],
+              pos: noun,
+              note: "Kapwa is the idea that other people share your self, so you treat them as you would yourself.",
+              ex: ["Tumulong tayo sa kapwa.", "Let's help others."],
+              exAccept: ["Let's help our fellow human beings."],
+            }
+          - {
+              tl: pakikisama,
+              en: getting along,
+              accept: [getting along with others, going along with the group, smooth relations],
+              pos: noun,
+              note: "Fitting in and keeping the peace with a group, sometimes by going along with what the others want.",
+              ex: ["Kailangan ang pakikisama sa trabaho.", "You need to get along with people at work."],
+              exAccept: ["Getting along is needed at work."],
+            }
+          - {
+              tl: respeto,
+              en: respect,
+              pos: noun,
+              ex: ["Ang mano po ay respeto sa matanda.", "Mano po is a sign of respect for elders."],
+              exAccept: ["Mano po shows respect for the elderly."],
+            }
+          - {
+              tl: magbuhat,
+              en: lift,
+              accept: [carry, lifted, carried],
+              pos: verb,
+              ex: ["Tumulong kaming magbuhat ng bahay.", "We helped carry a house."],
+            }
+          - {
+              tl: sama-sama,
+              en: together,
+              accept: [all together, as one],
+              pos: adverb,
+              ex: ["Sama-sama tayong kumain.", "Let's eat together."],
+            }
+          - {
+              tl: utang na loob,
+              en: debt of gratitude,
+              accept: [gratitude, debt of honour],
+              pos: phrase,
+              note: "A lasting obligation to someone who helped you. You repay it over the years, often in ways no one asked for.",
+              ex: ["Malaki ang utang na loob ko sa kanila.", "I owe them a lot."],
+              exAccept: ["I have a big debt of gratitude to them.", "I'm deeply grateful to them."],
+            }
+          - {
+              tl: hiya,
+              en: shame,
+              accept: [embarrassment, shyness, sense of shame],
+              pos: noun,
+              note: "Hiya keeps people from embarrassing themselves or others. Walang hiya (shameless) is a strong insult.",
+              ex: ["Dahil sa hiya, hindi siya nagtanong.", "Out of shyness, she didn't ask."],
+              exAccept: ["Out of shyness, he didn't ask.", "She was too shy to ask."],
+            }
+          - {
+              tl: magpasalamat,
+              en: thank,
+              accept: [give thanks, thanked, say thank you, be grateful],
+              pos: verb,
+              note: "Magpasalamat sa or kay means thank someone: Magpasalamat ka kay Lola.",
+              ex: ["Magpasalamat ka kay Tita.", "Thank Auntie."],
+              exAccept: ["Say thank you to Auntie."],
+            }
+          - {
+              tl: bumawi,
+              en: make it up,
+              accept: [make up for it, repay, return the favour, return the favor, made up for it],
+              pos: verb,
+              note: "From bawi (take back): to repay a kindness, or to make up for a mistake. Babawi ako! I'll make it up to you!",
+              ex: ["Gusto kong bumawi sa iyo.", "I want to make it up to you."],
+            }
+          - {
+              tl: nakatatanda,
+              en: elders,
+              accept: [the elderly, older people, seniors],
+              pos: noun,
+              note: "A respectful word for older people. Matanda (Unit 13) is old.",
+              ex: ["Nagmamano kami sa nakatatanda.", "We ask our elders for their blessing."],
+            }
+          - {
+              tl: kapalit,
+              en: in return,
+              accept: [in exchange, replacement],
+              pos: noun,
+              note: "Walang kapalit: nothing expected in return.",
+              ex: ["Tumulong siya nang walang kapalit.", "He helped without expecting anything in return."],
+              exAccept: ["She helped without expecting anything in return."],
+            }
+        tips:
+          - "Bayanihan, from bayan (town), is community spirit: neighbours once carried whole houses on bamboo poles to new sites."
+          - "Utang na loob is a lasting debt of gratitude. Repaying it (bumawi) can take years and is expected without being asked."
+          - "Pakikisama (getting along) and hiya (a sense of shame or propriety) shape how people disagree: softly, and rarely in public."
+          - "Kapwa means others as part of yourself: Tumulong tayo sa kapwa (Let's help others)."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Tutulong ba kayo kay Mang Ben?", "Will you help Mang Ben?"]
+              - [B, "Oo, sama-sama kaming magbubuhat ng bahay niya.", "Yes, we'll all carry his house together."]
+            wrong: [Malas daw magwalis sa gabi., Luma na ang simbahan.]
+          - lesson: 2
+            lines:
+              - [A, "Maraming salamat sa tulong ninyo!", "Thank you so much for your help!"]
+              - [B, "Wala iyon. Malaki ang utang na loob ko sa iyo.", "It's nothing. I owe you so much."]
+            wrong: [Mahaba ang misa ngayon., Hindi kami makapasok.]
+        verbs:
+          - { root: buhat, en: lift, affixes: [mag] }
+          - { root: salamat, en: thank, affixes: [magpa] }
+          - { root: bawi, en: make up for, affixes: [um] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read

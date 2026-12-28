@@ -1,0 +1,513 @@
+{
+  "skill": "mga-paniniwala",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Going to church",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "pari",
+            "options": [
+              "priest",
+              "Mass",
+              "religion",
+              "pray"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "relihiyon",
+            "options": [
+              "priest",
+              "God",
+              "go to church",
+              "religion"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "go to church",
+                "tl": "magsimba"
+              },
+              {
+                "en": "Mass",
+                "tl": "misa"
+              },
+              {
+                "en": "pray",
+                "tl": "magdasal"
+              },
+              {
+                "en": "God",
+                "tl": "Diyos"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "incompleted",
+            "root": "simba",
+            "affix": "mag",
+            "answers": [
+              "nagsisimba"
+            ],
+            "mistakes": [
+              {
+                "why": "Nagsimba is the past (went to church). Every Sunday is a habit: nagsisimba.",
+                "answer": "nagsimba"
+              },
+              {
+                "why": "Magsisimba is the future (will go to church). Every Sunday is a habit: nagsisimba.",
+                "answer": "magsisimba"
+              }
+            ],
+            "sentence": "___ kami tuwing Linggo ng umaga.",
+            "translation": "We go to church every Sunday morning."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "misa",
+              "pari",
+              "Diyos"
+            ],
+            "sentence": "Mahaba ang ___ ngayon.",
+            "answerIndex": 0,
+            "translation": "Mass is long today."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "magdasal",
+              "tayo",
+              "bago",
+              "kumain"
+            ],
+            "prompt": "Let's pray before we eat.",
+            "promptLang": "en",
+            "distractors": [
+              "nagdasal",
+              "kami",
+              "ang"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "magdasal",
+            "answers": [
+              "pray",
+              "to pray",
+              "say a prayer",
+              "prayed"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Where do you go to church?",
+                "tl": "Saan kayo nagsisimba?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Hindi ko mabasa ang sulat-kamay niya.",
+              "Nasa Luneta ang monumento ni Rizal.",
+              "Sa simbahan malapit sa palengke."
+            ],
+            "replyEn": "At the church near the market.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "our",
+              "priest",
+              "is",
+              "still",
+              "young"
+            ],
+            "prompt": "Bata pa ang pari namin.",
+            "promptLang": "tl",
+            "distractors": [
+              "old",
+              "their",
+              "church"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Salamat sa Diyos!",
+            "translation": "Thank God!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Nagsimba kami kahapon.",
+            "options": [
+              "We prayed at home yesterday.",
+              "We went to church yesterday.",
+              "We'll go to church tomorrow."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "relihiyon",
+              "misa",
+              "magsimba"
+            ],
+            "sentence": "Ano ang ___ mo?",
+            "answerIndex": 0,
+            "translation": "What's your religion?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "priest",
+            "answers": [
+              "pari"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Superstitions",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "malas",
+            "options": [
+              "superstition",
+              "believe",
+              "unlucky",
+              "ghost"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "burol",
+            "options": [
+              "believe",
+              "wake (for the dead)",
+              "ghost",
+              "unlucky"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "superstition",
+                "tl": "pamahiin"
+              },
+              {
+                "en": "believe",
+                "tl": "naniniwala"
+              },
+              {
+                "en": "ghost",
+                "tl": "multo"
+              },
+              {
+                "en": "wake (for the dead)",
+                "tl": "burol"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Naniniwala ka sa multo.",
+            "answers": [
+              [
+                "naniniwala",
+                "ka",
+                "ba",
+                "sa",
+                "multo"
+              ]
+            ],
+            "sourceEn": "You believe in ghosts.",
+            "distractors": [
+              "ang",
+              "ay"
+            ],
+            "instruction": "Make it a yes/no question"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "multo",
+              "naniniwala",
+              "misa"
+            ],
+            "sentence": "Takot si Bunso sa ___.",
+            "answerIndex": 0,
+            "translation": "Our youngest is scared of ghosts."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "malas",
+              "daw",
+              "magwalis",
+              "sa",
+              "gabi"
+            ],
+            "prompt": "They say sweeping at night is bad luck.",
+            "promptLang": "en",
+            "distractors": [
+              "umaga",
+              "suwerte",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "pamahiin",
+            "answers": [
+              "superstition",
+              "superstitions",
+              "a superstition"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Does Grandma believe in superstitions?",
+                "tl": "Naniniwala ba si Lola sa pamahiin?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Ipinanganak si Rizal sa Calamba.",
+              "Mura ang sibuyas ngayon.",
+              "Oo! Bawal daw magwalis sa gabi."
+            ],
+            "replyEn": "Yes! She says you mustn't sweep at night.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "we",
+              "went",
+              "to",
+              "the",
+              "wake",
+              "yesterday"
+            ],
+            "prompt": "Pumunta kami sa burol kahapon.",
+            "alternates": [
+              [
+                "yesterday",
+                "we",
+                "went",
+                "to",
+                "the",
+                "wake"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "church",
+              "tomorrow",
+              "will"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Tabi-tabi po!",
+            "translation": "Excuse us, please! (to unseen spirits)"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Malas daw ang numerong ito.",
+            "options": [
+              "I believe in this number.",
+              "They say this number is unlucky.",
+              "This number is lucky."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "naniniwala",
+              "malas",
+              "burol"
+            ],
+            "sentence": "Hindi ako ___ sa multo.",
+            "answerIndex": 0,
+            "translation": "I don't believe in ghosts."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "ghost",
+            "answers": [
+              "multo"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
