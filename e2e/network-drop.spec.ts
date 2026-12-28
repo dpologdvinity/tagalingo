@@ -23,7 +23,7 @@ async function dropServerActionResponses(page: Page) {
 
 /** Server actions are POSTs carrying a `next-action` header. While `state.hang` is set they never get a
  * response; `release()` lets every held request through to the server (and answers it late). */
-async function hangServerActions(page: Page) {
+async function hangServerActions(page: Page, { holdPageFetches = false } = {}) {
   const held: (() => Promise<void>)[] = [];
   const state = {
     hang: false,
@@ -37,7 +37,10 @@ async function hangServerActions(page: Page) {
   };
   await page.route("**/lesson/**", async (route) => {
     const req = route.request();
-    if (!state.hang || req.method() !== "POST" || !req.headers()["next-action"]) return route.continue();
+    const isAction = req.method() === "POST" && Boolean(req.headers()["next-action"]);
+    // With `holdPageFetches` the whole network is dead: the RSC fetch of a navigation hangs too.
+    const isPageFetch = holdPageFetches && req.method() === "GET" && Boolean(req.headers()["rsc"]);
+    if (!state.hang || !(isAction || isPageFetch)) return route.continue();
     held.push(() => route.continue().catch(() => {}));
   });
   return state;
@@ -94,6 +97,32 @@ test.describe("network drop in the lesson player", () => {
     test.setTimeout(90_000);
     const email = await startFirstLesson(page);
     const net = await hangServerActions(page);
+    await advanceToPenalisedExercise(page);
+
+    net.hang = true;
+    await answerCurrent(page, { wrong: true });
+    // Two 10 s timeouts (the call and its automatic retry); the retry only gets out because the stalled
+    // action was abandoned, since Next runs server actions one at a time.
+    await expect(connectionLost(page)).toBeVisible({ timeout: 45_000 });
+    expect(net.held).toBeGreaterThanOrEqual(2);
+
+    await net.release();
+    await page.getByRole("button", { name: "Retry" }).click();
+    await expect(page.getByText("Correct answer:")).toBeVisible();
+
+    const [row] = await query<{ hearts: number; answers: string }>(
+      `select u.hearts, (select count(*) from "AttemptAnswer" a join "LessonAttempt" t on t.id = a."attemptId" where t."userId" = u.id and a.correct = false) as answers from "User" u where u.email = $1`,
+      [email],
+    );
+    expect(row).toMatchObject({ hearts: 4, answers: "1" });
+  });
+
+  test("a hung answer request on a fully dead network shows Connection lost, and Retry after it is released grades once", async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const email = await startFirstLesson(page);
+    const net = await hangServerActions(page, { holdPageFetches: true });
     await advanceToPenalisedExercise(page);
 
     net.hang = true;
