@@ -15,7 +15,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { dayKey } from "@/lib/game/streak";
 import { reminderMessage, type ReminderMessage } from "./copy";
-import { reminderDecision } from "./schedule";
+import { reminderDecision, reminderTtlSeconds } from "./schedule";
 import type { StoredSubscription } from "./subscription";
 
 /** Consecutive failed pushes after which a subscription is dropped (about a week of daily reminders). */
@@ -32,7 +32,8 @@ export type PushPayload = ReminderMessage & { tag: "daily-reminder" };
 /** `gone`: the push service says the subscription no longer exists (404 or 410). */
 export type PushResult = { ok: true } | { ok: false; gone: boolean; status?: number };
 
-export type PushSender = (target: PushTarget, payload: PushPayload) => Promise<PushResult>;
+/** `ttlSeconds`: how long the push service may hold the push for an offline device (see `reminderTtlSeconds`). */
+export type PushSender = (target: PushTarget, payload: PushPayload, ttlSeconds: number) => Promise<PushResult>;
 
 export type ReminderRunSummary = {
   /** Learners who were sent today's reminder. */
@@ -47,7 +48,11 @@ export type ReminderRunSummary = {
 };
 
 /** Claim today's reminder for `userId` and return what it should say, or null when it is not (or no longer) due. */
-async function claim(prisma: PrismaClient, userId: string, now: Date): Promise<ReminderMessage | null> {
+async function claim(
+  prisma: PrismaClient,
+  userId: string,
+  now: Date,
+): Promise<{ message: ReminderMessage; ttlSeconds: number } | null> {
   return prisma.$transaction(async (tx) => {
     // The shared per-learner lock (server/lock.ts), written out because this module runs outside Next.js.
     await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
@@ -66,7 +71,10 @@ async function claim(prisma: PrismaClient, userId: string, now: Date): Promise<R
     });
     if (!decision.send) return null;
     await tx.user.update({ where: { id: userId }, data: { lastReminderAt: now } });
-    return reminderMessage({ today: decision.today, streak: user, todayXp, dailyGoalXp: user.dailyGoalXp });
+    return {
+      message: reminderMessage({ today: decision.today, streak: user, todayXp, dailyGoalXp: user.dailyGoalXp }),
+      ttlSeconds: reminderTtlSeconds(now, user.timezone),
+    };
   });
 }
 
@@ -76,11 +84,12 @@ async function deliver(
   send: PushSender,
   sub: PushTarget & { id: string; failureCount: number },
   payload: PushPayload,
+  ttlSeconds: number,
   now: Date,
 ): Promise<"delivered" | "removed" | "failed"> {
   let result: PushResult;
   try {
-    result = await send({ endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth }, payload);
+    result = await send({ endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth }, payload, ttlSeconds);
   } catch (error) {
     // A socket error or a bug in the sender: counted like any other failure, and the run goes on.
     console.error(`push failed for subscription ${sub.id}:`, error instanceof Error ? error.message : error);
@@ -132,14 +141,14 @@ export async function sendDueReminders(
         dailyGoalXp: learner.dailyGoalXp,
       });
       if (!first.send) continue;
-      const message = await claim(prisma, learner.id, now);
-      if (!message) continue;
+      const claimed = await claim(prisma, learner.id, now);
+      if (!claimed) continue;
       summary.reminded++;
-      const payload: PushPayload = { ...message, tag: "daily-reminder" };
+      const payload: PushPayload = { ...claimed.message, tag: "daily-reminder" };
       const subs = await prisma.pushSubscription.findMany({ where: { userId: learner.id } });
       for (const sub of subs) {
         summary.pushes++;
-        summary[await deliver(prisma, send, sub, payload, now)]++;
+        summary[await deliver(prisma, send, sub, payload, claimed.ttlSeconds, now)]++;
       }
     }
   }
