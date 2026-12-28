@@ -17,19 +17,9 @@ import type { AnswerFeedback, LessonResult, PracticeScope } from "@/server/lesso
 import { CheckIcon, CloseIcon, HeartIcon } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { useSound } from "@/components/use-sound";
-import {
-  Dialogue,
-  FillBlank,
-  ListenSelect,
-  MatchPairs,
-  SelectTranslation,
-  Speak,
-  TypeTranslation,
-  WordBank,
-} from "./exercises";
 import { GrammarCardView, PatternChip } from "./grammar-card";
 import { chipOwnsEnter, dialogOpen, isControl } from "./keys";
-import { Conjugate, FindRoot, Paradigm, Transform } from "./grammar-exercises";
+import { ExerciseView } from "./exercise-view";
 import { buildSteps, chipCards, type ExercisePatterns, type Step } from "./steps";
 import { LessonResults, OutOfHearts, ReviewCaughtUp } from "./lesson-screens";
 
@@ -257,35 +247,14 @@ export function LessonPlayer({
                 <PatternChip key={c.slug} card={c} />
               ))}
             </div>
-            {current.type === "select_translation" && (
-              <SelectTranslation exercise={current} disabled={locked} onChange={setAnswer} />
-            )}
-            {current.type === "fill_blank" && <FillBlank exercise={current} disabled={locked} onChange={setAnswer} />}
-            {current.type === "word_bank" && <WordBank exercise={current} disabled={locked} onChange={setAnswer} />}
-            {current.type === "type_translation" && (
-              <TypeTranslation exercise={current} disabled={locked} onChange={setAnswer} />
-            )}
-            {current.type === "match_pairs" && (
-              <MatchPairs exercise={current} disabled={locked} onSolved={onMatchSolved} />
-            )}
-            {current.type === "listen_select" && (
-              <ListenSelect exercise={current} disabled={locked} onChange={setAnswer} />
-            )}
-            {current.type === "speak" && (
-              <Speak exercise={current} disabled={locked} onChange={setAnswer} onSubmit={(a) => void submit(a)} />
-            )}
-            {current.type === "dialogue" && <Dialogue exercise={current} disabled={locked} onChange={setAnswer} />}
-            {current.type === "conjugate" && <Conjugate exercise={current} disabled={locked} onChange={setAnswer} />}
-            {current.type === "find_root" && <FindRoot exercise={current} disabled={locked} onChange={setAnswer} />}
-            {current.type === "transform" && <Transform exercise={current} disabled={locked} onChange={setAnswer} />}
-            {current.type === "paradigm" && (
-              <Paradigm
-                exercise={current}
-                disabled={locked}
-                onChange={setAnswer}
-                wrongCells={phase === "feedback" ? (feedback?.wrongCells ?? null) : null}
-              />
-            )}
+            <ExerciseView
+              exercise={current}
+              locked={locked}
+              onChange={setAnswer}
+              onMatchSolved={onMatchSolved}
+              onSubmit={(a) => void submit(a)}
+              wrongCells={phase === "feedback" ? (feedback?.wrongCells ?? null) : null}
+            />
           </div>
         )}
       </main>
