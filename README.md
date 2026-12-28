@@ -137,7 +137,7 @@ and feeds. Names and usernames pass a small abuse list (`src/lib/social/blocklis
   (kept only to tailor the welcome line), your daily XP goal, and whether you are new or want to **Find my
   level**. "Skip for now" keeps the defaults. Learners who signed up before this existed skip it. There is
   no reminder step, because the app has no reminders.
-- **Placement test** (`/placement`): 12 adaptive questions. Right answers move you up a unit, wrong ones
+- **Placement test** (`/placement`): 15 adaptive questions. Two right answers in a unit move you up a unit, a wrong one
   (or "I don't know") move you down, and the unit you start in is the first one you did not show you know.
   The units before it open on the path. It pays no XP, gems, streak or achievements, and it is not
   learning: the words and grammar of units you were placed past are not marked as learned and

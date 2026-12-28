@@ -363,7 +363,7 @@ XP rows and answers, and a rounds metric would be a new row type for little gain
 | `src/components/player/test-player.tsx`, `test-results.tsx`                   | One player for all three tests; `exercise-view.tsx` is the exercise switch shared with the lesson player                     |
 | `src/app/onboarding`, `placement`, `checkpoint/[unitId]`, `test-out/[unitId]` | The screens (intro, then the player)                                                                                         |
 
-- **Tests are attempts.** `AttemptKind` gains `PLACEMENT`, `CHECKPOINT` and `TESTOUT`; `submitAnswer` grades
+- **Tests are attempts.** `AttemptKind` gains `PLACEMENT`, `CHECKPOINT` and `TESTOUT`; `gradeInTx` grades
   them with the lesson machinery but skips hearts and pattern strength and takes one answer per question.
   `completeAttempt` refuses them: `finishTest` ends them, flipping IN_PROGRESS to COMPLETED once under
   `lockLearner`. Starting a test abandons an unfinished one of the same kind and unit.

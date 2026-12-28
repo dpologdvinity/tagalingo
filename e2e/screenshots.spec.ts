@@ -103,11 +103,11 @@ test.describe("screenshots", () => {
     const project = testInfo.project.name;
     await signUpFreshLearner(page, { onboard: true });
     await shoot(page, project, "15-onboarding-reason");
-    await page.getByRole("radio", { name: "Travel" }).click();
+    await page.getByRole("radio", { name: "Travel" }).check();
     await page.getByRole("button", { name: "Continue" }).click();
     await shoot(page, project, "15-onboarding-goal");
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByRole("radio", { name: /Find my level/ }).click();
+    await page.getByRole("radio", { name: /Find my level/ }).check();
     await shoot(page, project, "15-onboarding-level");
     await page.getByRole("button", { name: "Let’s go" }).click();
     await page.waitForURL("**/placement");
