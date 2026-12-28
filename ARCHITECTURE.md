@@ -557,9 +557,9 @@ subscription; there is no separate flag, so "off" deletes every row.
   deletes the subscription; other failures count, and the seventh in a row deletes it. The web-push adapter
   re-checks the endpoint before every POST.
 - **Schedule.** `scripts/send-reminders.ts` (`npm run reminders:send`) runs the sender (a no-op without VAPID keys)
-  and `lib/explain/prune.pruneOldExplanations` (explanation texts over 90 days old). On Fly it is an hourly
-  scheduled machine on the app image, chosen over an in-app interval because the app machine stops when idle and
-  would not be running to send anything. Fly doesn't update `fly machine run` machines on deploy, so the deploy
+  and `lib/explain/prune.pruneOldExplanations` (explanation texts over 90 days old; the app's rate-limit sweep calls
+  the same rule). On Fly it is an hourly scheduled machine on the app image, chosen over an in-app interval because
+  the app machine stops when idle and would not be running to send anything. Fly doesn't update `fly machine run` machines on deploy, so the deploy
   steps in README re-point it at each new image.
 - **Tests.** The pure rules have unit tests; the sender, settings, export and deletion run against Postgres with a
   fake push service; `e2e/reminders.spec.ts` stubs the browser's push API (headless Chromium has none), turns
