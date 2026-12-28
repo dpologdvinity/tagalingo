@@ -56,7 +56,11 @@ export async function getDayActivity(
   // Answers are bounded by the learner's attempts that touched the window (completed in it, or started
   // in it), so the answers query is an attemptId lookup instead of a join scan over every attempt.
   const windowAttempts = await client.lessonAttempt.findMany({
-    where: { userId: user.id, kind: { in: ["LESSON", "PRACTICE"] }, OR: [{ completedAt: window }, { startedAt: window }] },
+    where: {
+      userId: user.id,
+      kind: { in: ["LESSON", "PRACTICE"] },
+      OR: [{ completedAt: window }, { startedAt: window }],
+    },
     select: { id: true },
   });
   const [xpEvents, attempts, answers] = await Promise.all([

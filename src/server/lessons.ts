@@ -151,7 +151,8 @@ async function lessonPractice(
   const inScope = "skillId" in scope ? { skillId: scope.skillId } : { skill: { unitId: scope.unitId } };
   const finished = await db.lessonProgress.findMany({
     where: { userId, source: "PLAYED", lesson: inScope },
-    select: { lessonId: true } });
+    select: { lessonId: true },
+  });
   if (finished.length === 0) throw new LessonError("locked", "Finish a lesson here first, then practise it.");
   const rows = await db.exercise.findMany({
     where: { lessonId: { in: finished.map((f) => f.lessonId) }, status: "APPROVED" },

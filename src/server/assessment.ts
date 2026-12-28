@@ -223,7 +223,7 @@ type TestAttempt = { id: string; userId: string; kind: TestKind; exerciseIds: st
  * (placement) a new one picked from the staircase and appended to the snapshot, else nothing. Called
  * under the learner lock, so a repeated call never serves two different questions.
  */
-async function serveNext(tx: Prisma.TransactionClient, attempt: TestAttempt, now: Date) {
+async function serveNext(tx: Prisma.TransactionClient, attempt: TestAttempt) {
   const answers = await tx.attemptAnswer.findMany({
     where: { attemptId: attempt.id },
     select: { exerciseId: true, correct: true },
@@ -274,7 +274,7 @@ export async function answerTest(
   return db.$transaction(async (tx) => {
     await lockLearner(tx, userId);
     const fresh = await tx.lessonAttempt.findFirstOrThrow({ where: { id: attemptId, userId } });
-    return serveNext(tx, { id: fresh.id, userId, kind: fresh.kind as TestKind, exerciseIds: fresh.exerciseIds }, now);
+    return serveNext(tx, { id: fresh.id, userId, kind: fresh.kind as TestKind, exerciseIds: fresh.exerciseIds });
   });
 }
 
@@ -288,7 +288,7 @@ export async function finishTest(userId: string, attemptId: string, now = new Da
     if (!attempt || attempt.status !== "IN_PROGRESS" || !isTest(attempt.kind))
       throw new LessonError("not_in_progress", "This test is over");
     const kind = attempt.kind;
-    const progress = await serveNext(tx, { id: attempt.id, userId, kind, exerciseIds: attempt.exerciseIds }, now);
+    const progress = await serveNext(tx, { id: attempt.id, userId, kind, exerciseIds: attempt.exerciseIds });
     if (progress.next) throw new LessonError("incomplete", "Some questions are not answered yet");
 
     const flipped = await tx.lessonAttempt.updateMany({

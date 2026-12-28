@@ -53,7 +53,10 @@ export async function wordStates(userId: string, now: Date): Promise<WordState[]
   });
   // First answer per exercise per attempt: a retry after a wrong answer is not new evidence.
   const answers = await db.attemptAnswer.findMany({
-    where: { exerciseId: { in: exercises.map((e) => e.id) }, attempt: { userId, kind: { in: ["LESSON", "PRACTICE"] } } },
+    where: {
+      exerciseId: { in: exercises.map((e) => e.id) },
+      attempt: { userId, kind: { in: ["LESSON", "PRACTICE"] } },
+    },
     select: { attemptId: true, exerciseId: true, correct: true, createdAt: true },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
