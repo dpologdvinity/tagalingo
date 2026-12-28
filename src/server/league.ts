@@ -3,6 +3,10 @@
  * `/leaderboard`, the side panel and the result card. The rules themselves are pure and live in
  * `lib/game/league`.
  *
+ * Fast path. Reading a league (the app layout does so on every full page load) takes no lock and no
+ * transaction for a learner who is already seated or has no XP yet: one to two plain reads. Only a real join or
+ * a real settlement locks anything.
+ *
  * Joining. A learner with XP in the current week and no seat yet takes one in the newest open cohort of
  * their tier. Joins of one (week, tier) are serialised by a transaction-scoped advisory lock, so there is
  * only ever one open cohort per tier and week, it fills to `COHORT_SIZE`, and two simultaneous first joins
@@ -50,6 +54,9 @@ import { syncAchievementsInTx } from "./achievements";
 import { creditGems } from "./gems";
 import { lockLearner } from "./lock";
 
+/** A cohort settles in one transaction of up to a few hundred statements; Prisma's default 5 s is too tight. */
+const SETTLE_TX_OPTIONS = { timeout: 30_000, maxWait: 10_000 } as const;
+
 /** Times a join starts over because the learner's tier changed under it. */
 const JOIN_ATTEMPTS = 3;
 
@@ -70,13 +77,34 @@ async function weeklyXp(
   );
 }
 
+/** A learner's seat this week: the cohort and the tier it is in. */
+type Seat = { cohortId: string; tier: number };
+
 /**
- * Seat the learner in this week's cohort if they have earned XP this week and have no seat yet.
- * Returns the cohort id, or null when there is nothing to join (no XP, an earlier week still unsettled).
- * Safe to call any number of times, from any number of requests.
+ * Seat the learner in this week's cohort if they have earned XP this week and have no seat yet, and return
+ * the seat (null when there is nothing to join: no XP, or an earlier week still unsettled). Safe to call any
+ * number of times, from any number of requests.
+ *
+ * Fast path, no locks and no transaction: a learner who already has a seat, or has no XP this week, costs
+ * one or two plain reads. Only a real join takes the advisory lock and the learner lock.
  */
-export async function joinLeagueIfEarned(userId: string, now: Date = new Date()): Promise<string | null> {
+async function ensureSeat(userId: string, now: Date): Promise<Seat | null> {
   const week = weekKey(now);
+  const seated = await db.leagueMembership.findUnique({
+    where: { userId_week: { userId, week } },
+    select: { cohortId: true, tier: true },
+  });
+  if (seated) return seated;
+  const earned = await db.xpEvent.findFirst({
+    where: { userId, createdAt: { gte: weekKeyStart(week), lt: weekKeyEnd(week) }, amount: { gt: 0 } },
+    select: { id: true },
+  });
+  if (!earned) return null;
+  return joinLocked(userId, week);
+}
+
+/** The locked join: everything is re-checked under the locks (see the module header for the lock order). */
+async function joinLocked(userId: string, week: string): Promise<Seat | null> {
   for (let attempt = 0; attempt < JOIN_ATTEMPTS; attempt++) {
     const hint = await db.user.findUnique({ where: { id: userId }, select: { leagueTier: true } });
     if (!hint) return null;
@@ -88,7 +116,7 @@ export async function joinLeagueIfEarned(userId: string, now: Date = new Date())
       if (user.leagueTier !== hint.leagueTier) return "retry" as const;
 
       const seat = await tx.leagueMembership.findUnique({ where: { userId_week: { userId, week } } });
-      if (seat) return seat.cohortId;
+      if (seat) return { cohortId: seat.cohortId, tier: seat.tier };
       const unsettled = await tx.leagueMembership.count({
         where: { userId, week: { lt: week }, cohort: { settledAt: null } },
       });
@@ -107,11 +135,16 @@ export async function joinLeagueIfEarned(userId: string, now: Date = new Date())
       const cohortId = open?.id ?? (await tx.leagueCohort.create({ data: { week, tier: user.leagueTier } })).id;
       await tx.leagueMembership.create({ data: { userId, week, tier: user.leagueTier, cohortId } });
       await tx.leagueCohort.update({ where: { id: cohortId }, data: { size: { increment: 1 } } });
-      return cohortId;
+      return { cohortId, tier: user.leagueTier };
     });
     if (outcome !== "retry") return outcome;
   }
   return null;
+}
+
+/** Seat the learner if they have earned XP this week; returns the cohort id or null (see `ensureSeat`). */
+export async function joinLeagueIfEarned(userId: string, now: Date = new Date()): Promise<string | null> {
+  return (await ensureSeat(userId, now))?.cohortId ?? null;
 }
 
 /**
@@ -192,7 +225,7 @@ export async function settleCohort(cohortId: string, now: Date = new Date()): Pr
 
     await tx.leagueCohort.update({ where: { id: cohortId }, data: { settledAt: now } });
     return true;
-  });
+  }, SETTLE_TX_OPTIONS);
 }
 
 /**
@@ -238,18 +271,16 @@ export type LeagueView = {
  */
 export const getLeagueView = cache(async (userId: string): Promise<LeagueView> => {
   const now = new Date();
-  await settleDueLeagues(userId, now);
-  await joinLeagueIfEarned(userId, now);
+  // A settlement failure (lock wait, timeout) is logged and retried by the next request, never a 500.
+  await settleDueLeagues(userId, now).catch((e) => console.error(`league settlement failed for user ${userId}`, e));
   const week = weekKey(now);
-  const [user, seat] = await Promise.all([
-    db.user.findUniqueOrThrow({ where: { id: userId }, select: { leagueTier: true } }),
-    db.leagueMembership.findUnique({
-      where: { userId_week: { userId, week } },
-      select: { cohortId: true, tier: true },
-    }),
-  ]);
+  const seat = await ensureSeat(userId, now).catch((e) => {
+    console.error(`league join failed for user ${userId}`, e);
+    return null;
+  });
   const base = { resetsAt: nextWeekStartUtc(now).toISOString() };
   if (!seat) {
+    const user = await db.user.findUniqueOrThrow({ where: { id: userId }, select: { leagueTier: true } });
     return {
       ...base,
       tier: user.leagueTier,
