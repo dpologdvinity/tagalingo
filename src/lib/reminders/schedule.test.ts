@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_REMINDER_MINUTES,
+  LATEST_REMINDER_MINUTES,
+  MAX_PUSH_TTL_SECONDS,
+  MIN_PUSH_TTL_SECONDS,
+  reminderTtlSeconds,
   formatReminderTime,
   localMinutes,
   parseReminderTime,
@@ -28,7 +32,12 @@ describe("reminder times", () => {
     expect(parseReminderTime("07:05")).toBe(7 * 60 + 5);
     expect(formatReminderTime(7 * 60 + 5)).toBe("07:05");
     expect(parseReminderTime("00:00")).toBe(0);
-    expect(parseReminderTime("23:59")).toBe(1439);
+    expect(parseReminderTime("23:00")).toBe(23 * 60);
+  });
+
+  it("stops at 23:00, so the scheduler always has a run left before midnight", () => {
+    expect(LATEST_REMINDER_MINUTES).toBe(23 * 60);
+    for (const late of ["23:01", "23:30", "23:59"]) expect(parseReminderTime(late)).toBeNull();
   });
 
   it("refuses anything that is not a time of day", () => {
@@ -53,7 +62,7 @@ describe("reminderDecision", () => {
       reason: "too-early",
     });
     expect(reminderDecision(base)).toEqual({ send: true, today: "2026-12-28" });
-    expect(reminderDecision({ ...base, now: at("2026-12-28T15:59:00Z") })).toEqual({ send: true, today: "2026-12-28" });
+    expect(reminderDecision({ ...base, now: at("2026-12-28T15:45:00Z") })).toEqual({ send: true, today: "2026-12-28" });
   });
 
   it("stays quiet once the daily goal is met, even after the chosen time", () => {
@@ -127,5 +136,38 @@ describe("reminderDecision", () => {
     }
     expect(sent).toBe(1);
     expect(lastReminderAt).toEqual(at("2026-12-28T11:00:00Z"));
+  });
+
+  it("skips the day when too little of it is left for the push to arrive before midnight", () => {
+    // Manila 23:52 is 15:52Z: 8 minutes to local midnight.
+    expect(reminderDecision({ ...base, now: at("2026-12-28T15:52:00Z") })).toEqual({ send: false, reason: "too-late" });
+    // 23:45 still leaves 15 minutes.
+    expect(reminderDecision({ ...base, now: at("2026-12-28T15:45:00Z") }).send).toBe(true);
+  });
+});
+
+describe("reminderTtlSeconds", () => {
+  it("is at most 4 hours", () => {
+    expect(MAX_PUSH_TTL_SECONDS).toBe(4 * 3600);
+    // Manila 08:00: 16 hours to midnight.
+    expect(reminderTtlSeconds(at("2026-12-28T00:00:00Z"), "Asia/Manila")).toBe(MAX_PUSH_TTL_SECONDS);
+  });
+
+  it("ends at local midnight, so a late delivery never arrives on the next day", () => {
+    // Manila 22:00 (14:00Z): 2 hours left.
+    expect(reminderTtlSeconds(at("2026-12-28T14:00:00Z"), "Asia/Manila")).toBe(2 * 3600);
+    // Los Angeles 21:30 (05:30Z next UTC day).
+    expect(reminderTtlSeconds(at("2026-12-29T05:30:00Z"), "America/Los_Angeles")).toBe(2.5 * 3600);
+  });
+
+  it("measures a DST night by the real clock", () => {
+    // New York 2027-11-07 is 25 hours long. 22:00 EST (03:00Z on the 8th) is 2 hours from midnight.
+    expect(reminderTtlSeconds(at("2027-11-08T03:00:00Z"), "America/New_York")).toBe(2 * 3600);
+    // Spring forward 2027-03-14: 22:00 EDT (02:00Z on the 15th) is 2 hours from midnight.
+    expect(reminderTtlSeconds(at("2027-03-15T02:00:00Z"), "America/New_York")).toBe(2 * 3600);
+  });
+
+  it(`is under ${MIN_PUSH_TTL_SECONDS / 60} minutes in the last minutes of the day`, () => {
+    expect(reminderTtlSeconds(at("2026-12-28T15:55:00Z"), "Asia/Manila")).toBeLessThan(MIN_PUSH_TTL_SECONDS);
   });
 });
