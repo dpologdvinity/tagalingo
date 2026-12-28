@@ -5542,6 +5542,338 @@ units:
           - { root: pirma, en: sign, affixes: [an] }
           - { root: hintay, en: wait, affixes: [mag] }
 
+  - slug: kuwento
+    title: Kuwento
+    subtitle: Tell stories about your childhood and a trip you took, step by step.
+    color: "#6E4A9E"
+    skills:
+      - slug: noong-bata-ako
+        title: Noong Bata Ako
+        emoji: "🧒"
+        description: Childhood memories, reasons and results
+        lessons:
+          - title: When I was little
+            words: [noong, dati, lumaki, probinsiya, palagi, kapitbahay]
+            uses: [um-aspect]
+          - title: Because and so
+            words: [kasi, kaya, pero, umiyak, nahulog, natuwa]
+            teaches: [kasi-kaya]
+        words:
+          - {
+              tl: noong,
+              en: when,
+              accept: [back when, in, during, last],
+              pos: particle,
+              note: "Noong points to a time in the past: noong bata ako (when I was little), noong Lunes (last Monday).",
+              ex: ["Noong bata ako, nakatira kami sa Batangas.", "When I was little, we lived in Batangas."],
+              exAccept:
+                [
+                  "When I was a kid, we lived in Batangas.",
+                  "When I was a child, we lived in Batangas.",
+                  "When I was young, we lived in Batangas.",
+                ],
+            }
+          - {
+              tl: dati,
+              en: used to,
+              accept: [before, formerly, in the past, previously],
+              pos: adverb,
+              note: "Dati describes how things used to be. Tulad ng dati: as before.",
+              ex: ["Dati, mahaba ang buhok ko.", "I used to have long hair."],
+              exAccept: ["My hair used to be long.", "Before, my hair was long.", "I had long hair before."],
+            }
+          - {
+              tl: lumaki,
+              en: grow up,
+              accept: [grew up, grow, grew, was raised],
+              pos: verb,
+              note: "From laki (size), the root of malaki (big).",
+              ex: ["Lumaki ako sa probinsiya.", "I grew up in the province."],
+              exAccept:
+                ["I grew up in the provinces.", "I was raised in the province.", "I grew up in the countryside."],
+            }
+          - {
+              tl: probinsiya,
+              en: province,
+              accept: [the provinces, countryside, home province],
+              pos: noun,
+              note: "Anywhere outside Metro Manila. Also spelled probinsya.",
+              ex: ["Nasa probinsiya ang lola ko.", "My grandma is in the province."],
+              exAccept:
+                [
+                  "My grandmother is in the province.",
+                  "My grandma lives in the province.",
+                  "My grandma is in the provinces.",
+                ],
+            }
+          - {
+              tl: palagi,
+              en: always,
+              accept: [all the time, every time],
+              pos: adverb,
+              note: "Also lagi.",
+              ex: ["Palagi kaming naglalaro sa labas.", "We always played outside."],
+              exAccept:
+                ["We always used to play outside.", "We were always playing outside.", "We always play outside."],
+            }
+          - {
+              tl: kapitbahay,
+              en: neighbour,
+              accept: [neighbor, neighbours, neighbors],
+              pos: noun,
+              note: "Kapit (next to) + bahay (house).",
+              ex: ["Kapitbahay namin sila.", "They're our neighbours."],
+              exAccept: ["They are our neighbours.", "They're our neighbors.", "They are our neighbors."],
+            }
+          - {
+              tl: kasi,
+              en: because,
+              accept: [since, cause],
+              pos: particle,
+              note: "The everyday because, right before the reason. Dahil means the same and is more formal.",
+              ex: ["Umiyak ako kasi nahulog ako.", "I cried because I fell."],
+            }
+          - {
+              tl: kaya,
+              en: so,
+              accept: [that's why, therefore],
+              pos: particle,
+              note: "Right before the result. Kaya also means can or able: Kaya mo ba? (Can you manage?)",
+              ex: ["Umuulan, kaya sa bahay lang kami.", "It's raining, so we're staying home."],
+              exAccept:
+                [
+                  "It's raining, so we'll stay home.",
+                  "It's raining, so we're staying at home.",
+                  "It's raining, so we're just staying home.",
+                ],
+            }
+          - {
+              tl: pero,
+              en: but,
+              accept: [however, yet],
+              pos: particle,
+              ex: ["Maliit ang bahay namin, pero masaya kami.", "Our house is small, but we're happy."],
+              exAccept: ["Our house was small, but we were happy.", "We have a small house, but we're happy."],
+            }
+          - {
+              tl: umiyak,
+              en: cry,
+              accept: [cried, weep, wept],
+              pos: verb,
+              ex: ["Bakit ka umiyak?", "Why did you cry?"],
+              exAccept: ["Why were you crying?"],
+            }
+          - {
+              tl: nahulog,
+              en: fell,
+              accept: [fall, fell down, fell off, dropped, was dropped],
+              pos: verb,
+              note: "From hulog. Nahulog ang cellphone ko: my phone fell, or I dropped my phone.",
+              ex: ["Nahulog ako sa puno.", "I fell out of a tree."],
+              exAccept:
+                ["I fell from a tree.", "I fell off a tree.", "I fell out of the tree.", "I fell from the tree."],
+            }
+          - {
+              tl: natuwa,
+              en: was glad,
+              accept: [glad, pleased, was pleased, happy, was happy, delighted, was delighted],
+              pos: verb,
+              note: "From tuwa (joy). Masaya (happy) describes a state; natuwa is being glad about something.",
+              ex: ["Natuwa si Lola sa regalo ko.", "Grandma was happy with my gift."],
+              exAccept:
+                [
+                  "Grandma was pleased with my gift.",
+                  "Grandma was glad about my gift.",
+                  "Grandma loved my gift.",
+                  "Grandma was delighted with my present.",
+                ],
+            }
+        tips:
+          - "Noong points to a time in the past: noong bata ako (when I was little), noong Sabado (last Saturday)."
+          - "Stories use the completed form for single events (lumaki, nahulog, umiyak) and the incompleted form for habits: Palagi kaming naglalaro sa labas (We always played outside)."
+          - "Kasi (because) comes before the reason and kaya (so) before the result. Kasi often answers bakit on its own: Bakit ka umiyak? Kasi nahulog ako."
+          - "Many Manila families have roots in the province, and going home for Christmas or Holy Week is a big trip."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Saan ka lumaki?", "Where did you grow up?"]
+              - [B, "Lumaki ako sa probinsiya, sa Iloilo.", "I grew up in the province, in Iloilo."]
+            wrong: [Pirmahan po ninyo dito., Maikli ang buhok ko ngayon.]
+          - lesson: 2
+            lines:
+              - [A, "Bakit ka umiyak?", "Why did you cry?"]
+              - [B, "Kasi nahulog ako sa puno.", "Because I fell out of the tree."]
+            wrong: [Maghintay po kayo sandali., Pareho kami ng sapatos.]
+        verbs:
+          - { root: laki, en: grow up, affixes: [um] }
+          - { root: iyak, en: cry, affixes: [um] }
+          - { root: hulog, en: fall, affixes: [ma] }
+          - { root: tuwa, en: be glad, affixes: [ma] }
+
+      - slug: ang-biyahe-ko
+        title: Ang Biyahe Ko
+        emoji: "🗺️"
+        description: Telling the story of a trip, step by step
+        lessons:
+          - title: First, then, after that
+            words: [una, tapos, pagkatapos, sa wakas, nagbakasyon, naligaw]
+            uses: [mag-aspect]
+          - title: Worth it!
+            words: [bangka, tanawin, nakakita, bumalik, ulit, sulit]
+            uses: [kasi-kaya, um-aspect]
+        words:
+          - {
+              tl: una,
+              en: first,
+              accept: [at first, firstly, first of all],
+              pos: adverb,
+              note: "Before a noun it takes the linker: unang araw (the first day).",
+              ex: ["Una, pumunta kami sa Baguio.", "First, we went to Baguio."],
+              exAccept: ["First we went to Baguio.", "First of all, we went to Baguio."],
+            }
+          - {
+              tl: tapos,
+              en: then,
+              accept: [and then, after that, next],
+              pos: adverb,
+              note: "In a story tapos means and then. Tapos na means done or finished.",
+              ex: ["Kumain kami, tapos natulog kami.", "We ate, and then we slept."],
+              exAccept: ["We ate, then we slept.", "We ate and then went to sleep.", "We ate, then we went to sleep."],
+            }
+          - {
+              tl: pagkatapos,
+              en: after that,
+              accept: [afterwards, after, then, later],
+              pos: adverb,
+              note: "Pagkatapos ng + a noun means after: pagkatapos ng almusal (after breakfast).",
+              ex: ["Pagkatapos ng almusal, umalis kami.", "After breakfast, we left."],
+              exAccept: ["We left after breakfast.", "After breakfast we left."],
+            }
+          - {
+              tl: sa wakas,
+              en: finally,
+              accept: [at last, in the end, at long last],
+              pos: phrase,
+              note: "Wakas is the end.",
+              ex: ["Sa wakas, dumating din kami!", "At last, we arrived!"],
+              exAccept: ["Finally, we arrived!", "We finally arrived!", "We got there at last!", "At last we arrived!"],
+            }
+          - {
+              tl: nagbakasyon,
+              en: went on vacation,
+              accept: [vacationed, went on holiday, had a vacation, took a vacation, holidayed],
+              pos: verb,
+              note: "Bakasyon (vacation) with mag-: magbabakasyon kami (we'll go on vacation).",
+              ex: ["Nagbakasyon kami sa Palawan.", "We went on vacation in Palawan."],
+              exAccept:
+                [
+                  "We vacationed in Palawan.",
+                  "We went on holiday to Palawan.",
+                  "We had a vacation in Palawan.",
+                  "We went on vacation to Palawan.",
+                  "We went to Palawan on vacation.",
+                ],
+            }
+          - {
+              tl: naligaw,
+              en: got lost,
+              accept: [lost our way, lost my way, were lost, was lost, lost],
+              pos: verb,
+              note: "For people who lose their way. A lost thing is nawala.",
+              ex: ["Naligaw kami sa Maynila.", "We got lost in Manila."],
+              exAccept: ["We lost our way in Manila.", "We were lost in Manila."],
+            }
+          - {
+              tl: bangka,
+              en: boat,
+              accept: [banca, small boat, outrigger, canoe],
+              pos: noun,
+              note: "A small wooden boat, often with outriggers.",
+              ex: ["Sumakay kami ng bangka papunta sa isla.", "We took a boat to the island."],
+              exAccept:
+                [
+                  "We rode a boat to the island.",
+                  "We went to the island by boat.",
+                  "We took a boat out to the island.",
+                ],
+              pic: 🛶,
+            }
+          - {
+              tl: tanawin,
+              en: view,
+              accept: [scenery, the view, sight, landscape],
+              pos: noun,
+              ex: ["Maganda ang tanawin sa bundok.", "The view from the mountain is beautiful."],
+              exAccept:
+                [
+                  "The view on the mountain is beautiful.",
+                  "The scenery in the mountains is beautiful.",
+                  "The view from the mountain is lovely.",
+                ],
+            }
+          - {
+              tl: nakakita,
+              en: saw,
+              accept: [see, seen, spotted, got to see, managed to see],
+              pos: verb,
+              note: "From kita (see) with maka-: nakakita kami ng … (we saw a …).",
+              ex: ["Nakakita kami ng malaking isda.", "We saw a big fish."],
+              exAccept: ["We spotted a big fish.", "We saw a huge fish.", "We got to see a big fish."],
+            }
+          - {
+              tl: bumalik,
+              en: come back,
+              accept: [go back, return, came back, went back, returned],
+              pos: verb,
+              ex: ["Gusto kong bumalik sa Palawan.", "I want to go back to Palawan."],
+              exAccept:
+                ["I'd like to go back to Palawan.", "I want to return to Palawan.", "I'd love to go back to Palawan."],
+            }
+          - {
+              tl: ulit,
+              en: again,
+              accept: [once more, one more time],
+              pos: adverb,
+              note: "Ulitin (repeat it) comes from the same root.",
+              ex: ["Babalik kami ulit.", "We'll come back again."],
+              exAccept: ["We will come back again.", "We'll be back again.", "We'll go back again."],
+            }
+          - {
+              tl: sulit,
+              en: worth it,
+              accept: [worthwhile, good value, value for money, worth the money],
+              pos: adjective,
+              note: "High praise for a trip, a meal or a bargain: Sulit! (It was worth it!)",
+              ex: ["Mahal ang tiket, pero sulit!", "The ticket was expensive, but it was worth it!"],
+              exAccept:
+                [
+                  "The ticket is expensive, but it's worth it!",
+                  "The ticket was pricey, but worth it!",
+                  "The ticket was expensive but worth it!",
+                ],
+            }
+        tips:
+          - "String a story together with una (first), tapos (then), pagkatapos (after that) and sa wakas (finally)."
+          - "Tell what happened in the completed form: nagbakasyon, sumakay, nakakita, bumalik. Babalik (will come back) looks ahead to next time."
+          - "Pagkatapos ng + a noun means after: pagkatapos ng almusal (after breakfast), pagkatapos ng klase (after class)."
+          - "Island hopping by bangka, a wooden outrigger boat, is a classic trip in Palawan, Bohol and many other islands."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Kumusta ang bakasyon ninyo?", "How was your vacation?"]
+              - [B, "Masaya! Pero naligaw kami sa unang araw.", "Fun! But we got lost on the first day."]
+            wrong: [Tumawag ka ng pulis!, "Pakisuyo, pakisara ang pinto."]
+          - lesson: 2
+            lines:
+              - [A, "Sulit ba ang biyahe?", "Was the trip worth it?"]
+              - [B, "Oo! Babalik kami ulit.", "Yes! We'll go back again."]
+            wrong: [Pumila po kayo doon., Kamukha mo ang tatay mo.]
+        verbs:
+          - { root: bakasyon, en: go on vacation, affixes: [mag] }
+          - { root: ligaw, en: get lost, affixes: [ma] }
+          - { root: kita, en: see, affixes: [maka] }
+          - { root: balik, en: come back, affixes: [um] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read
@@ -6321,4 +6653,83 @@ grammar:
               null,
               "Mas matanda compares two people. The oldest of the whole family takes pinaka-.",
               "Matanda only says old. The oldest takes pinaka-.",
+            ]
+
+  - id: kasi-kaya
+    title: "Kasi and kaya: because and so"
+    rule: "Kasi (because) comes right before the reason, and kaya (so) comes right before the result. Each joins two whole sentences: Umiyak ako kasi nahulog ako (I cried because I fell). To start with the reason, use kaya: Nahulog ako, kaya umiyak ako (I fell, so I cried). Pero (but) joins two ideas that pull against each other."
+    table:
+      head: [with kasi, with kaya]
+      rows:
+        - [Umiyak ako kasi nahulog ako., "Nahulog ako, kaya umiyak ako."]
+        - [Sa bahay lang kami kasi umuulan., "Umuulan, kaya sa bahay lang kami."]
+        - [Natulog si Lola kasi pagod siya., "Pagod si Lola, kaya natulog siya."]
+    examples:
+      - [Umiyak ako kasi nahulog ako., I cried because I fell.]
+      - ["Natuwa si Lola, kaya kumanta siya.", "Grandma was happy, so she sang."]
+      - ["Gusto kong lumangoy, pero malamig ang tubig.", "I want to swim, but the water is cold."]
+    notes:
+      - "Dahil means because too. It is more formal, and you'll see it in writing."
+      - "Kasi often answers bakit (why) on its own: Bakit ka umiyak? Kasi nahulog ako."
+      - "Kaya has other meanings, such as can or able (Kaya mo ba?), but between two sentences it means so."
+    mistakes:
+      - [
+          Nahulog ako kasi umiyak ako.,
+          "This says you fell because you cried. Kasi goes right before the reason: Umiyak ako kasi nahulog ako.",
+        ]
+      - [
+          Umiyak ako kaya nahulog ako.,
+          "This says crying made you fall. Kaya goes right before the result: Nahulog ako, kaya umiyak ako.",
+        ]
+    requires: [um-aspect]
+    drills:
+      transforms:
+        - [
+            Umiyak ako kasi nahulog ako.,
+            I cried because I fell.,
+            "Start with the reason: “I fell, so I cried.”",
+            ["Nahulog ako, kaya umiyak ako."],
+          ]
+        - [
+            Natuwa si Lola kasi dumating kami.,
+            Grandma was glad because we came.,
+            "Start with the reason: “We came, so Grandma was glad.”",
+            ["Dumating kami, kaya natuwa si Lola."],
+          ]
+      choices:
+        - - Umiyak si Bunso ___ nahulog siya.
+          - Our youngest cried because he fell.
+          - [kasi, kaya, pero]
+          - 0
+          - [
+              null,
+              "Kaya goes before a result. Nahulog siya is the reason, so it takes kasi.",
+              "Pero means but. Falling and then crying don't pull against each other.",
+            ]
+        - - Umuulan, ___ sa bahay lang kami.
+          - "It's raining, so we're staying home."
+          - [kaya, kasi, pero]
+          - 0
+          - [
+              null,
+              "Kasi goes before a reason, but staying home is the result of the rain.",
+              "Pero means but, and the rain doesn't go against staying home.",
+            ]
+        - - Pagod ako, ___ masaya ako.
+          - "I'm tired, but I'm happy."
+          - [pero, kaya, kasi]
+          - 0
+          - [
+              null,
+              "Kaya would make being happy the result of being tired. The sentence means but.",
+              "Kasi would make being happy the reason you're tired. The sentence means but.",
+            ]
+        - - Nahulog ang cellphone ko, ___ sira na ito.
+          - "My phone fell, so now it's broken."
+          - [kaya, kasi, pero]
+          - 0
+          - [
+              null,
+              "Kasi goes before a reason. Sira na ito is the result of the fall, so it takes kaya.",
+              "Pero means but, and a broken phone is no surprise after a fall.",
             ]

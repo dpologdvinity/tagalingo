@@ -1,0 +1,542 @@
+{
+  "skill": "ang-biyahe-ko",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "First, then, after that",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "naligaw",
+            "options": [
+              "first",
+              "got lost",
+              "went on vacation",
+              "finally"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "pagkatapos",
+            "options": [
+              "after that",
+              "first",
+              "finally",
+              "went on vacation"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "first",
+                "tl": "una"
+              },
+              {
+                "en": "then",
+                "tl": "tapos"
+              },
+              {
+                "en": "finally",
+                "tl": "sa wakas"
+              },
+              {
+                "en": "went on vacation",
+                "tl": "nagbakasyon"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "contemplated",
+            "root": "bakasyon",
+            "affix": "mag",
+            "answers": [
+              "magbabakasyon"
+            ],
+            "mistakes": [
+              {
+                "why": "Nagbakasyon is the past (went on vacation), but this is next month.",
+                "answer": "nagbakasyon"
+              },
+              {
+                "why": "Nagbabakasyon is the present (is on vacation). For next month, keep the m-: magbabakasyon.",
+                "answer": "nagbabakasyon"
+              }
+            ],
+            "sentence": "___ kami sa Bohol sa susunod na buwan.",
+            "translation": "We'll go on vacation to Bohol next month."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Nagbakasyon",
+              "Una",
+              "Naligaw"
+            ],
+            "sentence": "___ kami sa Maynila.",
+            "answerIndex": 2,
+            "translation": "We got lost in Manila."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "pagkatapos",
+              "ng",
+              "almusal",
+              "umalis",
+              "kami"
+            ],
+            "prompt": "After breakfast, we left.",
+            "alternates": [
+              [
+                "umalis",
+                "kami",
+                "pagkatapos",
+                "ng",
+                "almusal"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "una",
+              "ang",
+              "aalis"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sa wakas",
+            "answers": [
+              "finally",
+              "at last",
+              "in the end",
+              "at long last"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "How was your vacation?",
+                "tl": "Kumusta ang bakasyon ninyo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Pakisuyo, pakisara ang pinto.",
+              "Masaya! Pero naligaw kami sa unang araw.",
+              "Tumawag ka ng pulis!"
+            ],
+            "replyEn": "Fun! But we got lost on the first day.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "First",
+              "we",
+              "went",
+              "to",
+              "Baguio"
+            ],
+            "prompt": "Una, pumunta kami sa Baguio.",
+            "promptLang": "tl",
+            "distractors": [
+              "then",
+              "will",
+              "finally"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Nagbakasyon kami sa Palawan.",
+            "translation": "We went on vacation in Palawan."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Kumain kami, tapos natulog kami.",
+            "options": [
+              "We ate, and then we slept.",
+              "We slept, and then we ate.",
+              "We ate because we were tired."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Una",
+              "Pagkatapos",
+              "Sa wakas"
+            ],
+            "sentence": "___, dumating din kami!",
+            "answerIndex": 2,
+            "translation": "At last, we arrived!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "first",
+            "answers": [
+              "una"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Worth it!",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "tanawin",
+            "options": [
+              "boat",
+              "again",
+              "worth it",
+              "view"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "bangka",
+            "options": [
+              "island",
+              "again",
+              "boat",
+              "view"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "boat",
+                "tl": "bangka"
+              },
+              {
+                "en": "view",
+                "tl": "tanawin"
+              },
+              {
+                "en": "again",
+                "tl": "ulit"
+              },
+              {
+                "en": "worth it",
+                "tl": "sulit"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "contemplated",
+            "root": "balik",
+            "affix": "um",
+            "answers": [
+              "babalik"
+            ],
+            "mistakes": [
+              {
+                "why": "Bumalik is the past (came back), but this is next year.",
+                "answer": "bumalik"
+              },
+              {
+                "why": "Bumabalik is the present (is coming back). Next year needs the future: babalik.",
+                "answer": "bumabalik"
+              }
+            ],
+            "sentence": "___ kami sa Palawan sa susunod na taon.",
+            "translation": "We'll come back to Palawan next year."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Kasi goes before a reason, but being late is the result of getting lost.",
+              "Pero means but, and being late is no surprise after getting lost.",
+              null
+            ],
+            "options": [
+              "kasi",
+              "pero",
+              "kaya"
+            ],
+            "sentence": "Naligaw kami, ___ mahuhuli kami.",
+            "answerIndex": 2,
+            "translation": "We got lost, so we'll be late."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "ulit",
+              "tanawin",
+              "bangka"
+            ],
+            "sentence": "Maganda ang ___ sa bundok.",
+            "answerIndex": 1,
+            "translation": "The view from the mountain is beautiful."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "gusto",
+              "kong",
+              "bumalik",
+              "sa",
+              "Palawan"
+            ],
+            "prompt": "I want to go back to Palawan.",
+            "promptLang": "en",
+            "distractors": [
+              "babalik",
+              "mo",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sulit",
+            "answers": [
+              "worth it",
+              "worthwhile",
+              "good value",
+              "value for money",
+              "worth the money",
+              "it's worth it"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Was the trip worth it?",
+                "tl": "Sulit ba ang biyahe?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Oo! Babalik kami ulit.",
+              "Pumila po kayo doon.",
+              "Kamukha mo ang tatay mo."
+            ],
+            "replyEn": "Yes! We'll go back again.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "We",
+              "saw",
+              "a",
+              "big",
+              "fish"
+            ],
+            "prompt": "Nakakita kami ng malaking isda.",
+            "promptLang": "tl",
+            "distractors": [
+              "will",
+              "small",
+              "bird"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Babalik kami ulit.",
+            "translation": "We'll come back again."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Mahal ang tiket, pero sulit!",
+            "options": [
+              "The ticket was cheap, so it was worth it!",
+              "The ticket was expensive, so we came back.",
+              "The ticket was expensive, but it was worth it!"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "kasi-kaya"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "eroplano",
+              "bangka",
+              "tanawin"
+            ],
+            "sentence": "Sumakay kami ng ___ papunta sa isla.",
+            "answerIndex": 1,
+            "translation": "We took a boat to the island."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "again",
+            "answers": [
+              "ulit",
+              "muli"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

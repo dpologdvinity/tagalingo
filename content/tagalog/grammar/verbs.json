@@ -101,6 +101,56 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "bakasyon",
+      "affix": "mag",
+      "en": "go on vacation",
+      "forms": {
+        "infinitive": [
+          "magbakasyon"
+        ],
+        "completed": [
+          "nagbakasyon"
+        ],
+        "incompleted": [
+          "nagbabakasyon"
+        ],
+        "contemplated": [
+          "magbabakasyon"
+        ],
+        "recent": [
+          "kababakasyon",
+          "kakabakasyon"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "balik",
+      "affix": "um",
+      "en": "come back",
+      "forms": {
+        "infinitive": [
+          "bumalik"
+        ],
+        "completed": [
+          "bumalik"
+        ],
+        "incompleted": [
+          "bumabalik"
+        ],
+        "contemplated": [
+          "babalik"
+        ],
+        "recent": [
+          "kababalik",
+          "kakabalik"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "basa",
       "affix": "in",
       "en": "read",
@@ -492,6 +542,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "hulog",
+      "affix": "ma",
+      "en": "fall",
+      "forms": {
+        "infinitive": [
+          "mahulog"
+        ],
+        "completed": [
+          "nahulog"
+        ],
+        "incompleted": [
+          "nahuhulog"
+        ],
+        "contemplated": [
+          "mahuhulog"
+        ],
+        "recent": [
+          "kahuhulog",
+          "kakahulog"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "inom",
       "affix": "um",
       "en": "drink",
@@ -557,6 +632,31 @@
         ],
         "contemplated": [
           "maiiwan"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "iyak",
+      "affix": "um",
+      "en": "cry",
+      "forms": {
+        "infinitive": [
+          "umiyak"
+        ],
+        "completed": [
+          "umiyak"
+        ],
+        "incompleted": [
+          "umiiyak"
+        ],
+        "contemplated": [
+          "iiyak"
+        ],
+        "recent": [
+          "kaiiyak",
+          "kakaiyak"
         ]
       },
       "irregular": [],
@@ -705,6 +805,29 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "kita",
+      "affix": "maka",
+      "en": "see",
+      "forms": {
+        "infinitive": [
+          "makakita"
+        ],
+        "completed": [
+          "nakakita"
+        ],
+        "incompleted": [
+          "nakakikita",
+          "nakakakita"
+        ],
+        "contemplated": [
+          "makakikita",
+          "makakakita"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "kuha",
       "affix": "um",
       "en": "take",
@@ -805,6 +928,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "laki",
+      "affix": "um",
+      "en": "grow up",
+      "forms": {
+        "infinitive": [
+          "lumaki"
+        ],
+        "completed": [
+          "lumaki"
+        ],
+        "incompleted": [
+          "lumalaki"
+        ],
+        "contemplated": [
+          "lalaki"
+        ],
+        "recent": [
+          "kalalaki",
+          "kakalaki"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "langoy",
       "affix": "um",
       "en": "swim",
@@ -849,6 +997,31 @@
         "recent": [
           "kalalaro",
           "kakalaro"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "ligaw",
+      "affix": "ma",
+      "en": "get lost",
+      "forms": {
+        "infinitive": [
+          "maligaw"
+        ],
+        "completed": [
+          "naligaw"
+        ],
+        "incompleted": [
+          "naliligaw"
+        ],
+        "contemplated": [
+          "maliligaw"
+        ],
+        "recent": [
+          "kaliligaw",
+          "kakaligaw"
         ]
       },
       "irregular": [],
@@ -1753,6 +1926,31 @@
         "recent": [
           "katutulong",
           "kakatulong"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "tuwa",
+      "affix": "ma",
+      "en": "be glad",
+      "forms": {
+        "infinitive": [
+          "matuwa"
+        ],
+        "completed": [
+          "natuwa"
+        ],
+        "incompleted": [
+          "natutuwa"
+        ],
+        "contemplated": [
+          "matutuwa"
+        ],
+        "recent": [
+          "katutuwa",
+          "kakatuwa"
         ]
       },
       "irregular": [],
