@@ -114,6 +114,15 @@
               "ito"
             ],
             "prompt": "This is my favourite song.",
+            "alternates": [
+              [
+                "ito",
+                "ang",
+                "kantang",
+                "paborito",
+                "ko"
+              ]
+            ],
             "promptLang": "en",
             "distractors": [
               "mo",
@@ -177,6 +186,16 @@
               "later"
             ],
             "prompt": "May videoke sa handaan mamaya.",
+            "alternates": [
+              [
+                "there's",
+                "karaoke",
+                "later",
+                "at",
+                "the",
+                "party"
+              ]
+            ],
             "promptLang": "tl",
             "distractors": [
               "school",
@@ -366,6 +385,14 @@
                 "Sabado",
                 "pupunta",
                 "kami",
+                "sa",
+                "konsiyerto"
+              ],
+              [
+                "sa",
+                "Sabado",
+                "kami",
+                "pupunta",
                 "sa",
                 "konsiyerto"
               ]
