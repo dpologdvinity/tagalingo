@@ -181,6 +181,16 @@ test.describe("accessibility", () => {
       await expectAccessible(page, testInfo, `/profile reminders (${theme})`);
     });
 
+  // The explanation that replaces the switch (here: notifications blocked) is scanned too.
+  for (const theme of THEMES)
+    test(`the profile with reminders blocked by the browser (${theme})`, async ({ page }, testInfo) => {
+      await stubPushApi(page, { permission: "denied" });
+      await signUpWithTheme(page, theme);
+      await page.goto("/profile");
+      await expect(page.getByText("Notifications are blocked for Tagalingo.")).toBeVisible();
+      await expectAccessible(page, testInfo, `/profile reminders blocked (${theme})`);
+    });
+
   test("spaced review caught-up screen", async ({ page }, testInfo) => {
     await logInAsDemo(page);
     await page.goto("/practice?review=due");
