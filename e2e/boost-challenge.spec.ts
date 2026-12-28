@@ -16,13 +16,17 @@ async function pagbatiMeanings(): Promise<Map<string, string>> {
   return new Map(rows.map((r) => [r.tagalog, r.english]));
 }
 
-/** Match `count` pairs on the open board by reading the visible Tagalog tiles. */
+/** Match `count` pairs on the open board using only the keyboard: focus a tile, press Enter or Space. */
 async function matchPairs(page: Page, count: number, meanings: Map<string, string>) {
   for (let i = 0; i < count; i++) {
     const tagalog = (await page.locator('button[lang="tl"]').first().textContent()) ?? "";
-    await page.getByRole("button", { name: tagalog, exact: true }).click();
-    await page.getByRole("button", { name: meanings.get(tagalog)!, exact: true }).click();
+    await page.getByRole("button", { name: tagalog, exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: meanings.get(tagalog)!, exact: true }).focus();
+    await page.keyboard.press("Space");
     await expect(page.getByTestId("challenge-score")).toHaveText(String(i + 1));
+    // The tiles keep their DOM nodes (keyed by slot), so a match never drops focus to the page.
+    await expect(page.locator("button:focus")).toHaveCount(1);
   }
 }
 
@@ -73,9 +77,7 @@ test.describe("speed round", () => {
     await expect(page.getByRole("button", { name: "Start" })).toBeDisabled();
   });
 
-  test("a round is played with the keyboard-reachable board, scored by the server and recorded as a best", async ({
-    page,
-  }) => {
+  test("a round is played with the keyboard, scored by the server and recorded as a best", async ({ page }) => {
     test.setTimeout(150_000);
     const email = await signUpFreshLearner(page);
     await finishSkill(email, "pagbati");
@@ -87,9 +89,7 @@ test.describe("speed round", () => {
     await page.waitForURL("**/practice/challenge");
     await page.getByRole("button", { name: "Start" }).click();
     await expect(page.getByRole("status")).toContainText("Round started");
-
-    // Tiles are plain buttons: they are in the tab order and show a focus ring.
-    await page.keyboard.press("Tab");
+    // Start unmounted, so focus moves to the first tile for keyboard play.
     await expect(page.locator("button[lang=tl]").first()).toBeFocused();
     await matchPairs(page, 6, meanings);
 

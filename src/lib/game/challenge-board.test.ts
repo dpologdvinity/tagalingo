@@ -22,22 +22,22 @@ describe("dealBoard", () => {
 });
 
 describe("matchOnBoard", () => {
-  it("a right pair removes the word from both sides and deals a new one into the same slots", () => {
+  it("a right pair removes the word from both sides and deals a new one elsewhere", () => {
     const board = dealBoard(pool(20), 5, rng(2));
     const target = board.left[2]!;
-    const next = matchOnBoard(board, target.id, target.id);
+    const next = matchOnBoard(board, target.id, target.id, rng(9));
     expect(next.matched).toBe(true);
     expect(next.board.left).toHaveLength(5);
     expect(next.board.right).toHaveLength(5);
     expect(ids(next.board.left)).toEqual(ids(next.board.right));
-    expect(next.board.left[2]!.id).not.toBe(target.id);
+    expect(next.board.left.map((w) => w.id)).not.toContain(target.id);
     expect(next.board.left.filter((w) => w.id === target.id)).toHaveLength(0);
     expect(new Set(ids(next.board.left)).size).toBe(5);
   });
 
   it("a wrong pair changes nothing", () => {
     const board = dealBoard(pool(20), 5, rng(2));
-    const next = matchOnBoard(board, board.left[0]!.id, board.left[1]!.id);
+    const next = matchOnBoard(board, board.left[0]!.id, board.left[1]!.id, rng(9));
     expect(next).toEqual({ matched: false, board });
   });
 
@@ -45,7 +45,7 @@ describe("matchOnBoard", () => {
     let board: Board = dealBoard(pool(5), 5, rng(4));
     for (let i = 0; i < 200; i++) {
       const w = board.left[i % board.left.length]!;
-      const r = matchOnBoard(board, w.id, w.id);
+      const r = matchOnBoard(board, w.id, w.id, rng(9));
       expect(r.matched).toBe(true);
       board = r.board;
       expect(board.left).toHaveLength(5);
@@ -59,9 +59,43 @@ describe("matchOnBoard", () => {
     const seen = new Set(board.left.map((w) => w.id));
     for (let i = 0; i < 7; i++) {
       const w = board.left[0]!;
-      board = matchOnBoard(board, w.id, w.id).board;
-      seen.add(board.left[0]!.id);
+      board = matchOnBoard(board, w.id, w.id, rng(9)).board;
+      board.left.forEach((x) => seen.add(x.id));
     }
     expect(seen.size).toBe(12);
+  });
+
+  it("never puts the fresh pair in the slots just tapped, whatever the pool size", () => {
+    for (const poolSize of [6, 8, 30]) {
+      for (let seed = 1; seed <= 40; seed++) {
+        const rand = rng(seed);
+        const board = dealBoard(pool(poolSize), 5, rand);
+        const target = board.left[2]!;
+        const rightSlot = board.right.findIndex((w) => w.id === target.id);
+        const next = matchOnBoard(board, target.id, target.id, rand).board;
+        const before = new Set(ids(board.left));
+        const fresh = next.left.find((w) => !before.has(w.id))!;
+        // The fresh word is in neither tapped slot, so tapping them again cannot match it.
+        expect(next.left[2]!.id).not.toBe(fresh.id);
+        expect(next.right[rightSlot]!.id).not.toBe(fresh.id);
+        expect(next.left[2]!.id).not.toBe(target.id);
+        expect(next.right[rightSlot]!.id).not.toBe(target.id);
+      }
+    }
+  });
+
+  it("a learner who keeps tapping the same two positions cannot keep matching", () => {
+    for (const poolSize of [6, 8, 30]) {
+      let board: Board = dealBoard(pool(poolSize), 5, rng(11));
+      const rand = rng(12);
+      let hits = 0;
+      for (let i = 0; i < 300; i++) {
+        const r = matchOnBoard(board, board.left[0]!.id, board.right[0]!.id, rand);
+        if (r.matched) hits++;
+        board = r.board;
+      }
+      // Blind tapping of fixed slots should match about one time in five, nowhere near always.
+      expect(hits).toBeLessThan(120);
+    }
   });
 });

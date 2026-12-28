@@ -32,6 +32,12 @@ type Phase =
 const WARNING_SECONDS = 10;
 const TICK_MS = 200;
 
+/** Monotonic milliseconds: the round clock must not follow changes to the wall clock. */
+const clock = (): number => performance.now();
+
+/** A fresh 32-bit seed for the board shuffles. */
+const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0]!;
+
 const tile = (active: boolean, shaking: boolean) =>
   `w-full rounded-2xl border-2 px-3 py-3.5 text-lg font-bold transition-colors ${
     shaking
@@ -41,55 +47,69 @@ const tile = (active: boolean, shaking: boolean) =>
         : "border-line bg-surface shadow-press"
   }`;
 
-export function ChallengeRound({
-  best,
-  canPlay,
-  seconds,
-  soundEffects,
-}: {
-  best: number;
-  canPlay: boolean;
-  seconds: number;
-  soundEffects: boolean;
-}) {
+type Props = { best: number; canPlay: boolean; seconds: number; soundEffects: boolean };
+
+/**
+ * The screen plus one polite status line. The line is mounted before anything is written to it (and
+ * stays mounted across the intro, board and results), because screen readers ignore text that arrives
+ * in the same render that creates a live region.
+ */
+export function ChallengeRound(props: Props) {
+  const [announcement, setAnnouncement] = useState("");
+  const repeats = useRef(0);
+  // Saying the same words twice in a row ("Not a match.") only re-announces if the text node changes.
+  const say = useCallback((text: string) => setAnnouncement(text + (repeats.current++ % 2 ? "\u200b" : "")), []);
+  return (
+    <>
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
+      <RoundScreen {...props} say={say} />
+    </>
+  );
+}
+
+function RoundScreen({ best, canPlay, seconds, soundEffects, say }: Props & { say: (text: string) => void }) {
   const play = useSound(soundEffects);
   const [phase, setPhase] = useState<Phase>({ name: "intro", error: null });
   const [board, setBoard] = useState<Board | null>(null);
   const [score, setScore] = useState(0);
   const [msLeft, setMsLeft] = useState(seconds * 1000);
-  const [announce, setAnnounce] = useState("");
   const [left, setLeft] = useState<string | null>(null);
   const [right, setRight] = useState<string | null>(null);
   const [wrong, setWrong] = useState<[string, string] | null>(null);
   const round = useRef<{ id: string; deadline: number; warned: boolean; score: number } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const firstTile = useRef<HTMLButtonElement>(null);
+  const rngRef = useRef<() => number>(() => 0.5);
 
   const finish = useCallback(async () => {
     const current = round.current;
     if (!current) return;
     round.current = null;
     setPhase({ name: "saving" });
-    setAnnounce("Time's up.");
+    say("Time's up.");
     const result = await finishChallengeAction(current.id, current.score);
     if (!result.ok) return setPhase({ name: "failed", message: result.message });
     if (result.data.newBest) play("unlock");
     play("complete");
     setPhase({ name: "done", result: result.data });
-  }, [play]);
+  }, [play, say]);
 
   const start = async () => {
     setPhase({ name: "starting" });
     const started = await startChallengeAction();
     if (!started.ok) return setPhase({ name: "intro", error: started.message });
     const { roundId, durationMs, words } = started.data;
-    setBoard(dealBoard(words, CHALLENGE.boardSize, rng(Math.floor(Math.random() * 2 ** 32))));
+    rngRef.current = rng(randomSeed());
+    setBoard(dealBoard(words, CHALLENGE.boardSize, rngRef.current));
     setScore(0);
     setLeft(null);
     setRight(null);
     setMsLeft(durationMs);
     // The clock starts once the words are here, which is after the server's start: an honest finish is never early.
-    round.current = { id: roundId, deadline: performance.now() + durationMs, warned: false, score: 0 };
-    setAnnounce(`Round started. ${Math.round(durationMs / 1000)} seconds.`);
+    round.current = { id: roundId, deadline: clock() + durationMs, warned: false, score: 0 };
+    say(`Round started. ${Math.round(durationMs / 1000)} seconds.`);
     setPhase({ name: "playing" });
   };
 
@@ -99,16 +119,21 @@ export function ChallengeRound({
     const id = setInterval(() => {
       const current = round.current;
       if (!current) return;
-      const remaining = Math.max(0, current.deadline - performance.now());
+      const remaining = Math.max(0, current.deadline - clock());
       setMsLeft(remaining);
       if (!current.warned && remaining <= WARNING_SECONDS * 1000 && remaining > 0 && seconds > WARNING_SECONDS) {
         current.warned = true;
-        setAnnounce(`${WARNING_SECONDS} seconds left.`);
+        say(`${WARNING_SECONDS} seconds left.`);
       }
       if (remaining <= 0) void finish();
     }, TICK_MS);
     return () => clearInterval(id);
-  }, [playing, finish, seconds]);
+  }, [playing, finish, seconds, say]);
+
+  // The Start button unmounts when the board appears: put focus on the first tile so keyboard play can begin.
+  useEffect(() => {
+    if (playing) firstTile.current?.focus();
+  }, [playing]);
 
   useEffect(() => {
     if (phase.name === "done" || phase.name === "failed") heading.current?.focus();
@@ -132,15 +157,17 @@ export function ChallengeRound({
     }
     setLeft(null);
     setRight(null);
-    const next = matchOnBoard(board, tl, en);
+    const next = matchOnBoard(board, tl, en, rngRef.current);
     if (next.matched) {
       round.current.score += 1;
       setScore(round.current.score);
       setBoard(next.board);
       play("correct");
+      say(`Match. ${round.current.score} ${round.current.score === 1 ? "pair" : "pairs"}.`);
     } else {
       setWrong([tl, en]);
       play("wrong");
+      say("Not a match.");
     }
   };
 
@@ -244,6 +271,9 @@ export function ChallengeRound({
             You have played {CHALLENGE.xpRoundsPerDay} XP rounds today. More rounds still count for your best.
           </p>
         )}
+        <p className="text-sm text-ink-soft">
+          Speed-round XP counts toward your daily goal, but only lessons keep a streak.
+        </p>
         <AchievementUnlocks unlocked={r.achievements} />
         <Button onClick={() => setPhase({ name: "intro", error: null })} className="w-full">
           Play again
@@ -275,18 +305,16 @@ export function ChallengeRound({
           style={{ width: `${Math.min(100, (msLeft / (seconds * 1000)) * 100)}%` }}
         />
       </div>
-      <p role="status" className="sr-only">
-        {announce}
-      </p>
       <p className="font-bold">
         Pairs: <span data-testid="challenge-score">{score}</span>
       </p>
       {board && (
         <div className="grid grid-cols-2 gap-3">
           <div className="grid content-start gap-3">
-            {board.left.map((w) => (
+            {board.left.map((w, i) => (
               <button
-                key={w.id}
+                key={`tl-${i}`}
+                ref={i === 0 ? firstTile : undefined}
                 type="button"
                 lang="tl"
                 disabled={over}
@@ -299,9 +327,9 @@ export function ChallengeRound({
             ))}
           </div>
           <div className="grid content-start gap-3">
-            {board.right.map((w) => (
+            {board.right.map((w, i) => (
               <button
-                key={w.id}
+                key={`en-${i}`}
                 type="button"
                 disabled={over}
                 aria-pressed={right === w.id}
