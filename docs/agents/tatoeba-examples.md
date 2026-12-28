@@ -696,6 +696,18 @@ patterns Tatoeba attests for each word (for example `May lagnat siya.`, `Masakit
 - damdamin / bakit: `Bakit ka malungkot?` = Why are you sad? — **attested** ([#2847991](https://tatoeba.org/en/sentences/show/2847991))
 - sa-hotel / marumi: `Marumi ang banyo.` = The bathroom is dirty. — **attested** ([#2478239](https://tatoeba.org/en/sentences/show/2478239))
 
+## Units 13–16 (added 2026-12-28)
+
+Every example sentence and dialogue line of Units 13–16 was searched on Tatoeba (the API, exact phrase).
+Two match a Tatoeba sentence verbatim. The rest are original, built on patterns Tatoeba attests, for
+example `Kulang ang pera ko ngayon.` ([#2753875](https://tatoeba.org/en/sentences/show/2753875)),
+`Pasensiya na po, wala po akong barya.` ([#12298277](https://tatoeba.org/en/sentences/show/12298277)),
+`Mahilig ako sa mga hayop, lalo na sa mga pusa.` ([#11460737](https://tatoeba.org/en/sentences/show/11460737))
+and `…kailangan ko ng pera.` ([#10170391](https://tatoeba.org/en/sentences/show/10170391)).
+
+- pasko-at-bagong-taon / Pasko: `Malapit na ang Pasko!` = Christmas is almost here! — **attested** ([#11368829](https://tatoeba.org/en/sentences/show/11368829))
+- dagat-at-bagyo / buhangin: `Mainit ang buhangin.` = The sand is hot. — **attested** ([#5214199](https://tatoeba.org/en/sentences/show/5214199))
+
 ## Excluded sentences
 
 - #11731457: kape: mistranslated as cola
