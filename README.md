@@ -94,10 +94,10 @@ have a short card, and 18 verb tables list each verb's forms by aspect.
 
 ### Added in 1.4: achievements and celebrations
 
-- **Achievements** (`/achievements`, and a card on your profile): thirteen tiered badges such as
+- **Achievements** (`/achievements`, and a card on your profile): fourteen tiered badges such as
   **Wildfire** (streak days), **Sage** (total XP), **Scholar** (lessons), **Sharpshooter** (perfect
   lessons), **Quest Master**, **Grammarian** (patterns mastered), **Wordsmith**, **Night Owl**,
-  **Early Bird**, **Regular**, **Barkada Champion** (league wins), **Climber** (league tier) and **Friendly** (people you follow). Each tier pays gems once. Progress is computed from what you have
+  **Early Bird**, **Regular**, **Barkada Champion** (league wins), **Climber** (league tier), **Friendly** (people you follow) and **Unit Champion** (unit checkpoints passed). Each tier pays gems once. Progress is computed from what you have
   already done, so existing learners get their badges (and gems) with their next lesson or quest claim.
 - **Celebrations:** finishing a lesson plays a short fanfare, a perfect lesson, a longer streak, a
   reached daily goal, a claimed quest or a new badge adds confetti, and new badges are listed on the
@@ -130,6 +130,26 @@ and feeds. Names and usernames pass a small abuse list (`src/lib/social/blocklis
   you can in 60 seconds. The server keeps the clock and caps the score at what a human can tap, so
   XP (1 per 2 pairs, at most 10 a round, for the first 5 rounds a day) and your personal best can't
   be forged. Speedster and Overdrive are the matching achievements.
+
+### Onboarding, placement and checkpoints
+
+- **Onboarding** (`/onboarding`): after sign-up, three one-question screens: why you are learning Tagalog
+  (kept only to tailor the welcome line), your daily XP goal, and whether you are new or want to **Find my
+  level**. "Skip for now" keeps the defaults. Learners who signed up before this existed skip it. There is
+  no reminder step, because the app has no reminders.
+- **Placement test** (`/placement`): 12 adaptive questions. Right answers move you up a unit, wrong ones
+  (or "I don't know") move you down, and the unit you start in is the first one you did not show you know.
+  The units before it open on the path. It pays no XP, gems, streak or achievements, and it is not
+  learning: the words and grammar of units you were placed past are not marked as learned and
+  practice stays empty until you play a lesson. Playing a placed lesson later pays first-time XP.
+- **Unit checkpoints** (`/checkpoint/<unit>`): once every lesson of a unit is finished, a 15-question
+  review of that unit. 80% (12 of 15) crowns the unit with a trophy on the path and pays 20 gems once;
+  retakes are free and unlimited but pay nothing. Crowned units count toward **Unit Champion**.
+- **Jump here?** On a locked unit, a test-out (`/test-out/<unit>`) asks the same kind of 15 questions
+  about the unit before it. 80% opens every lesson before the unit you jumped to. One try per unit per hour.
+- Tests show no right or wrong as you go and never send an answer to the browser before you submit.
+  Speaking and match-pairs exercises are left out (the first needs a microphone, the second cannot be
+  answered wrongly).
 
 ### Spaced review
 

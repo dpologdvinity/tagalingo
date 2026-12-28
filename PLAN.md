@@ -400,6 +400,43 @@ Speed-round XP counts toward the daily goal and the league but never extends a s
 
 **Left out:** per-word spaced-repetition scheduling, and a manual "mark as known".
 
+## Version 1.7: onboarding, placement and checkpoints (done)
+
+**Request:** a first-run flow, a placement test, unit checkpoints and a way to jump ahead.
+
+**What shipped:** `/onboarding` (reason, daily goal, new or find-my-level, skippable), `/placement`
+(adaptive, 12 questions), `/checkpoint/<unit>` (15 questions, 80% crowns the unit, 20 gems once),
+`/test-out/<unit>` behind "Jump here?" on locked units, trophies on the path, the **Unit Champion**
+achievement (1, 3 and 6 crowned units; 10/25/60 gems) and a demo with Unit 1 crowned.
+
+**Decisions (the owner delegated the design):**
+
+- **Placement unlocks, it does not teach.** `LessonProgress.source` is `PLAYED` or `PLACEMENT`. Placed
+  lessons open the path (the path counts both) but are not "learned": no words on the Words page or in
+  Wordsmith, no grammar card unlock, no practice or spaced review, no profile lesson count, and no XP,
+  gems or quest progress. Playing a placed lesson flips it to `PLAYED` and pays first-time XP.
+- **One test engine.** A test is a `LessonAttempt` of kind `PLACEMENT`, `CHECKPOINT` or `TESTOUT`, graded by
+  `submitAnswer` like a lesson. No hearts, no pattern strength, one answer per question, no verdict sent
+  back, only the next question. Placement picks each question from the answers so far, so its
+  `exerciseIds` grows as it goes; a checkpoint snapshots 15 spread over the unit's skills.
+- **The staircase** starts in Unit 1, steps up after a right answer and down after a wrong one, and ends after 12
+  questions. A unit is known when more answers were right than wrong in it, and the known units must
+  be unbroken from Unit 1 (a lucky guess in Unit 6 cannot skip Units 3 to 5). It is capped so the learner always
+  starts in a real unit. Units without approved exercises are not levels yet.
+- **Pass mark** 80% for checkpoints and test-outs (12 of 15). No hearts at all, so there is no heart rule to decide.
+- **Checkpoints do not gate the next unit** (that would lock existing learners out); they are a reward.
+  A checkpoint opens when every lesson of the unit is complete, played or placed.
+- **A test-out for unit N tests unit N-1** (the brief's "previous unit's checkpoint test") and, on a pass,
+  opens every lesson before N. It crowns nothing and pays nothing. Limit: one start per unit per hour (the
+  shared Postgres limiter; starting spends the try, so the intro screen comes first).
+- **Gem bonus** is a `CHECKPOINT` ledger row keyed `checkpoint:<unitId>`, written under `lockLearner` with the
+  crown (`UnitCrown`); the key makes a concurrent or repeated pass pay once.
+- The reminder opt-in step is skipped: the app has no reminders to opt into.
+
+**Data model changes:** `User.onboardedAt` (existing learners stamped by the migration), `User.learningReason`,
+`LessonProgress.source`, `LessonAttempt.passed` and `placedUnits`, attempt kinds and `GemReason` values
+`PLACEMENT`, `CHECKPOINT`, `TESTOUT` and `CHECKPOINT`, `UnitCrown` (migration `20261230100000_onboarding_placement_checkpoints`).
+
 ## Version 1.6: friends and public profiles (done)
 
 **Request:** a social layer: usernames, public profiles, a follow graph, a friends league and a light

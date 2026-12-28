@@ -8,7 +8,16 @@
  */
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { answerCurrent, logInAsDemo, query, seedLeagueWeek, signUpFreshLearner, userIdOf } from "./helpers";
+import {
+  answerCurrent,
+  finishUnit,
+  logInAsDemo,
+  playTest,
+  query,
+  seedLeagueWeek,
+  signUpFreshLearner,
+  userIdOf,
+} from "./helpers";
 
 const DIR = process.env.SCREENSHOTS_DIR;
 
@@ -87,6 +96,45 @@ test.describe("screenshots", () => {
     await answerCurrent(page, { wrong: true });
     await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
     await shoot(page, project, "08-feedback");
+  });
+
+  test("onboarding, placement, checkpoint and jump ahead", async ({ page }, testInfo) => {
+    test.slow();
+    const project = testInfo.project.name;
+    await signUpFreshLearner(page, { onboard: true });
+    await shoot(page, project, "15-onboarding-reason");
+    await page.getByRole("radio", { name: "Travel" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await shoot(page, project, "15-onboarding-goal");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("radio", { name: /Find my level/ }).click();
+    await shoot(page, project, "15-onboarding-level");
+    await page.getByRole("button", { name: "Let’s go" }).click();
+    await page.waitForURL("**/placement");
+    await shoot(page, project, "16-placement-intro");
+    await page.getByRole("button", { name: "Start the test" }).click();
+    await expect(page.locator("[data-exercise-id]")).toBeVisible();
+    await shoot(page, project, "16-placement-question");
+    await playTest(page);
+    await expect(page.getByRole("heading", { name: /You placed into Unit/ })).toBeVisible();
+    await shoot(page, project, "16-placement-result");
+
+    // A learner with Unit 1 done: the checkpoint card, its result, and a locked unit's "Jump here?".
+    await page.context().clearCookies();
+    const email = await signUpFreshLearner(page);
+    await finishUnit(email, 1);
+    await page.goto("/learn");
+    await expect(page.getByRole("region", { name: "Unit 1 checkpoint" })).toBeVisible();
+    await shoot(page, project, "17-checkpoint-card");
+    await page.getByRole("link", { name: "Start the checkpoint" }).click();
+    await shoot(page, project, "17-checkpoint-intro");
+    await page.getByRole("button", { name: "Start the checkpoint" }).click();
+    await playTest(page);
+    await expect(page.getByRole("heading", { name: "Unit crowned!" })).toBeVisible();
+    await shoot(page, project, "17-checkpoint-crowned");
+    await page.getByRole("link", { name: "Back to the path" }).click();
+    await page.getByRole("link", { name: "Jump here?" }).first().click();
+    await shoot(page, project, "18-test-out-intro");
   });
 
   test("league result card", async ({ page }, testInfo) => {

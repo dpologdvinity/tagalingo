@@ -11,7 +11,7 @@
  */
 import fs from "node:fs";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { logInAsDemo, query } from "./helpers";
+import { logInAsDemo, query, signUpFreshLearner } from "./helpers";
 
 const KB = 1024;
 
@@ -69,6 +69,7 @@ test.describe("page weight", () => {
     const [lesson] = await query<{ id: string }>(
       `select l.id from "Lesson" l join "Skill" s on s.id = l."skillId" where s.slug = 'pagbati' and l."order" = 1`,
     );
+    const [unit] = await query<{ id: string }>(`select id from "Unit" where "order" = 2`);
     const pages: { label: string; path: string; budgetKb: number; prepare?: (page: Page) => Promise<void> }[] = [
       { label: "Landing", path: "/", budgetKb: 165 },
       { label: "Log in", path: "/login", budgetKb: 160 },
@@ -95,6 +96,18 @@ test.describe("page weight", () => {
       { label: "Market role-play", path: "/chat?scene=market", budgetKb: 203, prepare: logInAsDemo },
       { label: "Market listening", path: "/chat?scene=market-listening", budgetKb: 205, prepare: logInAsDemo },
       { label: "Bus-stop listening", path: "/chat?scene=bus-stop-listening", budgetKb: 205, prepare: logInAsDemo },
+      // Measured 147 KB (onboarding PR: the shared app shell plus the flow); budget is that plus 15%.
+      {
+        label: "Onboarding",
+        path: "/onboarding",
+        budgetKb: 169,
+        prepare: (p) => signUpFreshLearner(p, { onboard: true }).then(() => undefined),
+      },
+      // Measured 156 KB each (onboarding PR: the shell plus the test player and its exercise views, which a
+      // lesson loads too); budget is that plus 15%. The intro screen weighs the same as the questions.
+      { label: "Placement test", path: "/placement", budgetKb: 180, prepare: logInAsDemo },
+      { label: "Unit checkpoint", path: `/checkpoint/${unit.id}`, budgetKb: 180, prepare: logInAsDemo },
+      { label: "Test-out", path: `/test-out/${unit.id}`, budgetKb: 180, prepare: logInAsDemo },
       { label: "Studio grammar", path: "/studio/grammar", budgetKb: 165, prepare: logInAsDemo },
       { label: "Studio verbs", path: "/studio/verbs", budgetKb: 165, prepare: logInAsDemo },
     ];
