@@ -308,7 +308,7 @@ pg_dump "postgresql://<user>:<password>@localhost:15432/tagalingo" -Fc -f tagali
 Restore a dump with `pg_restore --clean -d <url> tagalingo.dump`. Take a manual dump before any risky
 migration.
 
-Redeploy with `fly deploy --build-arg APP_VERSION=$(git rev-parse --short HEAD)` (the build id `/api/health` reports; without the argument it shows the package version); list releases with `fly releases` and roll back by deploying an
+Machines are health-checked with `GET /api/health` (200 only when the database answers; 30 s grace period). Redeploy with `fly deploy --build-arg APP_VERSION=$(git rev-parse --short HEAD)` (the build id `/api/health` reports; without the argument it shows the package version); list releases with `fly releases` and roll back by deploying an
 earlier image (`fly deploy --image <ref from fly releases --image>`). A rollback does not revert the schema (migrations only go forward), so a destructive migration needs a
 DB restore. Optional keys:
 `fly secrets set ANTHROPIC_API_KEY=... GOOGLE_TTS_API_KEY=...`. Custom domain: `fly certs add <domain>`.
