@@ -58,7 +58,10 @@ test.describe("words", () => {
     await expect(page.getByText("No words match.")).toBeVisible();
 
     await page.getByLabel("Search").fill("");
-    await page.getByLabel("Skill").selectOption("pagkain");
+    const [pagkain] = await query<{ emoji: string; title: string }>(
+      `select emoji, title from "Skill" where slug = 'pagkain'`,
+    );
+    await page.getByLabel("Skill").selectOption({ label: `${pagkain.emoji} ${pagkain.title}` });
     await expect(rows(page)).toHaveCount(await wordCount("pagkain"));
     await expect(page.getByRole("button", { name: "Play: salamat" })).toHaveCount(0);
   });
