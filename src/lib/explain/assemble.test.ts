@@ -161,6 +161,52 @@ describe("assembleExplanation", () => {
     expect(e.details).not.toContain(e.summary);
   });
 
+  it("adds course meanings and lists several missing words in one line", () => {
+    const glossary = [
+      { tl: "oo", en: "yes" },
+      { tl: "gutom", en: "hungry" },
+      { tl: "ako", en: "I" },
+      { tl: "ingat", en: "take care" },
+    ];
+    const ex = parseExercise("word_bank", {
+      prompt: "Yes, I'm hungry.",
+      promptLang: "en",
+      answer: ["oo", "gutom", "ako"],
+      distractors: ["ingat"],
+    });
+    const answer = { tokens: ["ingat"] };
+    const e = assembleExplanation(gatherFacts(ex, answer, gradeAnswer(ex, answer), { glossary }));
+    expect(e.summary).toBe("You left out oo (yes), gutom (hungry) and ako (I).");
+    expect(e.details).toEqual(["ingat (take care) isn't in the answer."]);
+
+    const pick = parseExercise("select_translation", {
+      prompt: "Kumusta?",
+      promptLang: "tl",
+      options: ["how are you", "take care"],
+      answerIndex: 0,
+    });
+    const picked = assembleExplanation(
+      gatherFacts(pick, { choice: 1 }, gradeAnswer(pick, { choice: 1 }), { glossary }),
+    );
+    expect(picked.details).toEqual(["take care is ingat in Tagalog."]);
+  });
+
+  it("glosses a right Tagalog answer word by word", () => {
+    const glossary = [
+      { tl: "oo", en: "yes" },
+      { tl: "gutom", en: "hungry" },
+    ];
+    const ex = parseExercise("word_bank", {
+      prompt: "Yes, I'm hungry.",
+      promptLang: "en",
+      answer: ["oo", "gutom", "ako"],
+      distractors: [],
+    });
+    const answer = { tokens: ["oo", "gutom", "ako"] };
+    const e = assembleExplanation(gatherFacts(ex, answer, gradeAnswer(ex, answer), { glossary }));
+    expect(e.details).toEqual(["Word by word: oo (yes), gutom (hungry), ako."]);
+  });
+
   it("spots a missing or extra linker on a describing word", () => {
     const tb = { prompt: "a beautiful woman", promptLang: "en", answers: ["magandang babae"] };
     expect(explain("type_translation", tb, { text: "maganda babae" }, []).summary).toBe(

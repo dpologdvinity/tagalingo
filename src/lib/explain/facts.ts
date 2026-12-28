@@ -1,7 +1,8 @@
 /**
  * Gathers the facts behind one graded answer for "Explain my answer": what was asked, what the
  * learner gave, the accepted answer closest to it, a word diff, verb-form contrasts against the
- * reviewed verb tables, what grading already said, and the grammar patterns the exercise drills.
+ * reviewed verb tables, what grading already said, the grammar patterns the exercise drills, and the
+ * course glossary's meanings for the words in play.
  *
  * Pure and server-side: the facts hold accepted answers, so they are only built for an answer that
  * has been graded, and only the explanation assembled from them ever reaches the browser. Answers
@@ -13,10 +14,15 @@ import type { VerbTableData } from "@/lib/grammar/analyse";
 import { VERB_FORMS } from "@/lib/grammar/types";
 import { normalizeAnswer } from "@/lib/normalize";
 import { closestAnswer, diffTokens, words, type TokenDiff } from "./diff";
-import type { ExplainFacts, PatternFact, Verdict } from "./types";
+import type { ExplainFacts, GlossaryEntry, PatternFact, Verdict } from "./types";
 import { contrastVerbs, readingsOf, type VerbContrast, type VerbReading } from "./verbs";
 
-export type FactsContext = { verbTables?: readonly VerbTableData[]; patterns?: readonly PatternFact[] };
+export type FactsContext = {
+  verbTables?: readonly VerbTableData[];
+  patterns?: readonly PatternFact[];
+  /** The course's words; only the entries for words in play are kept. */
+  glossary?: readonly GlossaryEntry[];
+};
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 
@@ -215,6 +221,11 @@ export function gatherFacts(
     const contrast = contrastVerbs(given, expected, tables);
     if (contrast) verbs.push(contrast);
   }
+  // A conjugate drill asks for one form; of the answer's readings (kumain is infinitive and past), name that one.
+  if (ex.type === "conjugate") {
+    for (const v of verbs)
+      if (v.expected.forms.includes(ex.payload.form)) v.expected = { ...v.expected, forms: [ex.payload.form] };
+  }
   const cells = shape.cells ?? [];
   for (const cell of cells) {
     const contrast = contrastVerbs(cell.given, cell.expected, tables);
@@ -245,7 +256,40 @@ export function gatherFacts(
     answerVerbs,
     cells,
     patterns: [...(ctx.patterns ?? [])],
+    meanings: meaningsInPlay(ctx.glossary ?? [], tagalog, given, expected),
   };
+}
+
+/** English meanings split into alternatives ("eat; consume" → both), normalised. */
+const englishKeys = (en: string) => en.split(/[;,/]/).map(normalizeAnswer).filter(Boolean);
+
+/**
+ * The glossary entries for the words in play, in order and once each: every Tagalog word of the
+ * learner's answer and then the accepted one; for an English answer, the entry whose meaning is the
+ * learner's (so a picked "take care" can be named as ingat).
+ */
+function meaningsInPlay(
+  glossary: readonly GlossaryEntry[],
+  tagalog: boolean,
+  given: string | null,
+  expected: string,
+): GlossaryEntry[] {
+  const found: GlossaryEntry[] = [];
+  const add = (entry: GlossaryEntry | undefined) => {
+    if (entry && !found.some((f) => f.tl === entry.tl)) found.push(entry);
+  };
+  if (tagalog) {
+    const byWord = new Map(glossary.map((g) => [normalizeAnswer(g.tl), g]));
+    for (const word of [...words(given ?? ""), ...words(expected)]) {
+      const entry = byWord.get(word);
+      add(entry && { tl: word, en: entry.en });
+    }
+  } else if (given !== null) {
+    const key = normalizeAnswer(given);
+    const entry = glossary.find((g) => englishKeys(g.en).includes(key));
+    add(entry && { tl: normalizeAnswer(entry.tl), en: entry.en });
+  }
+  return found;
 }
 
 /**

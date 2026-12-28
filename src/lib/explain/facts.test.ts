@@ -118,17 +118,18 @@ describe("gatherFacts", () => {
     const f = facts(
       "conjugate",
       {
-        sentence: "___ ako bukas.",
-        translation: "I will eat tomorrow.",
+        sentence: "___ ako kahapon.",
+        translation: "I ate yesterday.",
         root: "kain",
         affix: "um",
-        form: "contemplated",
-        answers: ["kakain"],
+        form: "completed",
+        answers: ["kumain"],
       },
-      { text: "kumain" },
+      { text: "kakain" },
     );
-    expect(f.verbs[0]).toMatchObject({ differs: ["aspect"], expected: { canonical: "kakain" } });
-    expect(f.task).toBe('Fill in "___ ako bukas." (I will eat tomorrow.) with a form of kain');
+    // kumain is also the infinitive, but the exercise asks for the past, so only that form is named.
+    expect(f.verbs[0]).toMatchObject({ differs: ["aspect"], expected: { canonical: "kumain", forms: ["completed"] } });
+    expect(f.task).toBe('Fill in "___ ako kahapon." (I ate yesterday.) with a form of kain');
   });
 
   it("lists a paradigm's wrong cells with what each should be", () => {
@@ -171,6 +172,41 @@ describe("gatherFacts", () => {
         { choice: 9 },
       ).given,
     ).toBeNull();
+  });
+});
+
+describe("gatherFacts with the course glossary", () => {
+  const glossary = [
+    { tl: "gutom", en: "hungry" },
+    { tl: "Ingat", en: "take care" },
+    { tl: "kumusta", en: "how are you" },
+    { tl: "magandang umaga", en: "good morning" },
+  ];
+
+  it("keeps the meanings of the Tagalog words on both sides", () => {
+    const ex = parseExercise("word_bank", {
+      prompt: "I'm hungry.",
+      promptLang: "en",
+      answer: ["Gutom", "ako"],
+      distractors: ["ingat"],
+    });
+    const answer = { tokens: ["ingat", "ako"] };
+    const f = gatherFacts(ex, answer, gradeAnswer(ex, answer), { glossary });
+    expect(f.meanings).toEqual([
+      { tl: "ingat", en: "take care" },
+      { tl: "gutom", en: "hungry" },
+    ]);
+  });
+
+  it("maps a picked English option back to its Tagalog word", () => {
+    const ex = parseExercise("select_translation", {
+      prompt: "Kumusta?",
+      promptLang: "tl",
+      options: ["how are you", "take care"],
+      answerIndex: 0,
+    });
+    const f = gatherFacts(ex, { choice: 1 }, gradeAnswer(ex, { choice: 1 }), { glossary });
+    expect(f.meanings).toEqual([{ tl: "ingat", en: "take care" }]);
   });
 });
 

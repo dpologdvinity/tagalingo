@@ -28,7 +28,7 @@ const TOOL = "explain";
 
 export const EXPLAIN_SYSTEM_PROMPT = `You explain one graded answer in a Tagalog course to an adult beginner who speaks English.
 
-- Use only the facts in the message: the task, the learner's answer, the accepted answer, the course's notes and the grammar patterns. Never add a rule, a meaning or a word form that is not in them.
+- Use only the facts in the message: the task, the learner's answer, the accepted answer, the course's notes, the grammar patterns and the course words. Never add a rule, a meaning or a word form that is not in them.
 - Write at most ${EXPLAIN_MAX_WORDS} words of plain text: no markdown, no lists, no greeting.
 - If the answer was wrong, name the specific difference (a verb's affix or aspect, a missing or extra marker such as ang, ng or sa, a linker, the word order, or a misspelt word) and why the accepted answer is right. If it was right, say briefly why.
 - Name the grammar pattern by its title when one is given.
@@ -50,6 +50,7 @@ export function explanationPrompt(facts: ExplainFacts, draft: Explanation): stri
   if (facts.patterns.length) {
     lines.push("Grammar patterns:", ...facts.patterns.map((p) => `- ${p.title}: ${p.rule}`));
   }
+  if (facts.meanings.length) lines.push("Course words:", ...facts.meanings.map((m) => `- ${m.tl}: ${m.en}`));
   return lines.join("\n");
 }
 

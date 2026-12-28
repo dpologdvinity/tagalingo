@@ -8,6 +8,9 @@
  * gets explained. Test attempts (placement, checkpoint, test-out) are refused like a missing answer:
  * their screens never say right or wrong.
  *
+ * The facts come from the course itself: the exercise, its pattern cards, the approved verb tables and
+ * the word list (for meanings).
+ *
  * Every request counts against the learner's `explain` bucket. With a writer (Claude), a cached text
  * for the same exercise and normalised answer is reused; otherwise a fresh one spends the learner's
  * `explainClaude` budget. A spent budget, a timeout or any failure falls back to the rule-based text.
@@ -106,12 +109,16 @@ export async function explainAnswer(
     examples: card.examples,
   }));
   const courseId = row.exercise.lesson.skill.unit.courseId;
-  const verbTables = await loadApprovedVerbTables(db, courseId, undefined, { skipInvalid: true });
+  const [verbTables, words] = await Promise.all([
+    loadApprovedVerbTables(db, courseId, undefined, { skipInvalid: true }),
+    db.word.findMany({ where: { skill: { unit: { courseId } } }, select: { tagalog: true, english: true } }),
+  ]);
+  const glossary = words.map((w) => ({ tl: w.tagalog, en: w.english }));
   const grade = gradeAnswer(parsed, row.answer, {
     verbTables,
     patternMistakes: cards.flatMap(({ card }) => card.mistakes),
   });
-  const facts = gatherFacts(parsed, row.answer, grade, { verbTables, patterns });
+  const facts = gatherFacts(parsed, row.answer, grade, { verbTables, patterns, glossary });
   const draft = assembleExplanation(facts);
   if (!writer) return draft;
 

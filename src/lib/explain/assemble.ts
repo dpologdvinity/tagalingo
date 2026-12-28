@@ -10,7 +10,7 @@
 import { FORM_LABEL } from "@/lib/grammar/types";
 import { normalizeAnswer } from "@/lib/normalize";
 import { glossOf, linkerChange } from "./function-words";
-import type { Swap } from "./diff";
+import { words, type Swap } from "./diff";
 import type { Explanation, ExplainFacts } from "./types";
 import { describeContrast, describeReading } from "./verbs";
 
@@ -21,6 +21,17 @@ export const MAX_DETAILS = 4;
 const CHOICE_TYPES = new Set(["select_translation", "fill_blank", "listen_select", "dialogue", "find_root"]);
 
 const sentence = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
+
+/** "a", "a and b", "a, b and c". */
+function listOf(items: readonly string[]): string {
+  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** A Tagalog word with its course meaning in brackets, when the glossary has one: "gutom (hungry)". */
+function withMeaning(facts: ExplainFacts, word: string): string {
+  const entry = facts.answerLang === "tl" ? facts.meanings.find((m) => m.tl === normalizeAnswer(word)) : undefined;
+  return entry ? `${word} (${entry.en})` : word;
+}
 
 /** The gloss of a Tagalog function word, or null (always null for English answers). */
 function gloss(facts: ExplainFacts, word: string): string | null {
@@ -34,7 +45,10 @@ function swapPoints(facts: ExplainFacts, s: Swap): string[] {
   if (s.kind === "typo") return [`${s.given} is misspelt: it's ${s.expected}.`];
   if (s.kind === "related") return []; // named by its verb contrast
   const glosses = [gloss(facts, s.given), gloss(facts, s.expected)].flatMap((g) => (g ? [sentence(g)] : []));
-  return [`You wrote ${s.given} where the answer has ${s.expected}.`, ...glosses];
+  return [
+    `You wrote ${withMeaning(facts, s.given)} where the answer has ${withMeaning(facts, s.expected)}.`,
+    ...glosses,
+  ];
 }
 
 /** Every point about a wrong answer, most specific first. */
@@ -54,6 +68,16 @@ function wrongPoints(facts: ExplainFacts): string[] {
       const g = gloss(facts, word);
       if (g) points.push(sentence(g));
     }
+    // A picked option the course has a word for: "take care is ingat in Tagalog" / "ingat means take care".
+    const picked = normalizeAnswer(facts.given);
+    const entry =
+      facts.answerLang === "tl"
+        ? facts.meanings.find((m) => m.tl === picked)
+        : facts.meanings.find((m) => normalizeAnswer(m.en) === picked);
+    if (entry && !gloss(facts, facts.given))
+      points.push(
+        facts.answerLang === "tl" ? `${facts.given} means ${entry.en}.` : `${facts.given} is ${entry.tl} in Tagalog.`,
+      );
   }
   const diff = facts.diff;
   if (diff) {
@@ -65,14 +89,22 @@ function wrongPoints(facts: ExplainFacts): string[] {
         `The answer reads: ${sentence(facts.expected)}`,
       ];
     for (const s of diff.swapped) points.push(...swapPoints(facts, s));
+    // Function words get a line each (with what they do); content words share one line.
+    const missing = diff.missing.filter((w) => !gloss(facts, w));
     for (const word of diff.missing) {
       const g = gloss(facts, word);
-      points.push(g ? `You left out ${word}: ${sentence(g)}` : `You left out ${word}.`);
+      if (g) points.push(`You left out ${word}: ${sentence(g)}`);
     }
+    if (missing.length) points.push(`You left out ${listOf(missing.map((w) => withMeaning(facts, w)))}.`);
+    const extra = diff.extra.filter((w) => !gloss(facts, w));
     for (const word of diff.extra) {
       const g = gloss(facts, word);
-      points.push(g ? `${word} doesn't belong here; ${sentence(g)}` : `${word} isn't in the answer.`);
+      if (g) points.push(`${word} doesn't belong here; ${sentence(g)}`);
     }
+    if (extra.length)
+      points.push(
+        `${listOf(extra.map((w) => withMeaning(facts, w)))} ${extra.length === 1 ? "isn't" : "aren't"} in the answer.`,
+      );
     if (diff.moved.length) points.push(`Check the word order: the answer reads ${sentence(facts.expected)}`);
   }
   return points;
@@ -85,6 +117,13 @@ function rightPoints(facts: ExplainFacts): { summary: string; details: string[] 
       details: [],
     };
   const details = facts.answerVerbs.map(describeReading);
+  // Word by word, when the course knows at least two of the answer's words.
+  if (facts.answerLang === "tl") {
+    const answerWords = words(facts.expected);
+    const known = answerWords.filter((w) => facts.meanings.some((m) => m.tl === w));
+    if (answerWords.length > 1 && known.length >= 2)
+      details.push(`Word by word: ${answerWords.map((w) => withMeaning(facts, w)).join(", ")}.`);
+  }
   if (facts.verdict === "typo") {
     const slip = facts.diff?.swapped.find((s) => s.kind !== "related");
     const summary = slip
