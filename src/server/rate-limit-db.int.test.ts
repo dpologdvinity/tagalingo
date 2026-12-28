@@ -2,7 +2,7 @@
  * Integration tests for the Postgres rate-limit store: counting, window expiry, reset, cleanup and
  * a parallel burst that must not slip past the limit.
  */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import type { Rule } from "@/lib/rate-limit";
 import { consume, maybePurge, purgeExpiredBuckets, resetBucket, resetPurgeThrottle } from "./rate-limit-db";
@@ -54,6 +54,8 @@ describe("retention", () => {
 });
 
 describe("purge throttle", () => {
+  afterEach(resetPurgeThrottle); // the test leaves the slot taken a minute into the future
+
   it("purges at most once a minute per process", async () => {
     const wall = Date.now();
     const stale = key();
