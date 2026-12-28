@@ -246,13 +246,13 @@
           "type": "fill_blank",
           "payload": {
             "options": [
+              "pasahero",
               "naantala",
-              "umalis",
-              "lipad"
+              "umalis"
             ],
-            "sentence": "Anong oras ang ___ mo?",
-            "answerIndex": 2,
-            "translation": "What time is your flight?"
+            "sentence": "Nasa eroplano na ang mga ___.",
+            "answerIndex": 0,
+            "translation": "The passengers are already on the plane."
           },
           "source": "STUB",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
@@ -412,9 +412,9 @@
               "Pila",
               "Naantala"
             ],
-            "sentence": "___ ang lipad namin.",
+            "sentence": "___ ang eroplano.",
             "answerIndex": 2,
-            "translation": "Our flight was delayed."
+            "translation": "The plane was delayed."
           },
           "source": "STUB",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
@@ -461,8 +461,8 @@
           "payload": {
             "lines": [
               {
-                "en": "Our flight is delayed.",
-                "tl": "Naantala ang lipad natin.",
+                "en": "Our plane is delayed.",
+                "tl": "Naantala ang eroplano natin.",
                 "speaker": "A"
               }
             ],
@@ -535,7 +535,7 @@
             "options": [
               "How was your trip?",
               "Is the airport far?",
-              "What time is your flight?"
+              "The passengers are already on the plane."
             ],
             "promptLang": "tl",
             "answerIndex": 0

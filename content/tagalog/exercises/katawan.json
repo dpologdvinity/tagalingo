@@ -109,8 +109,8 @@
           "payload": {
             "options": [
               "tiyan",
-              "katawan",
-              "lalamunan"
+              "masakit",
+              "kumain"
             ],
             "sentence": "Masakit ang ___ ng anak ko.",
             "answerIndex": 0,
@@ -505,12 +505,12 @@
           "type": "fill_blank",
           "payload": {
             "options": [
-              "ngipin",
-              "ulo",
-              "katawan"
+              "katawan",
+              "mabuti",
+              "uminom"
             ],
             "sentence": "Masakit ang ___ ko.",
-            "answerIndex": 2,
+            "answerIndex": 0,
             "translation": "My body aches."
           },
           "source": "STUB",
