@@ -1,41 +1,50 @@
 /**
  * Abuse check for display names and usernames (the word lists are in `blocklist-data.ts`).
  *
- * The text is lowercased and common look-alikes are folded to letters (0 to o, 1 to i, 3 to e, 4 or @ to a,
- * 5 or $ to s, 7 to t). Then two checks run: every word on its own against both lists, and the text with
- * all separators removed against the strong list only, which catches "f u c k" and "fuck_you" without
- * flagging "assistant" or "Scunthorpe".
+ * It works on words, never on the whole text squashed together, so a name that merely contains a blocked
+ * string across or inside words ("Nazir", "Kshitij", "Josh Iturralde") passes. The text is lowercased and
+ * accents dropped, then split into tokens on anything that is not a letter or digit. For each token:
+ *   - a trailing run of digits is dropped ("josh1745" is "josh", so a generated handle never trips the check);
+ *   - the remaining look-alike digits are folded to letters (0 o, 1 i, 3 e, 4 a, 5 s, 7 t), so "sh1t" is caught;
+ *   - the token is blocked if it equals a word on either list, or contains a `STRONG` term.
+ * Spaced-out spellings are caught two ways: two adjacent tokens that join into exactly one term ("Tang-ina"),
+ * and a run of single-letter tokens ("f u c k", "f.u.c.k").
  */
 import { STRONG, WHOLE_WORD } from "./blocklist-data";
 
-const LOOKALIKES: Record<string, string> = {
-  "0": "o",
-  "1": "i",
-  "3": "e",
-  "4": "a",
-  "5": "s",
-  "7": "t",
-  "@": "a",
-  $: "s",
-};
+const LOOKALIKES: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t" };
+const WORDS: ReadonlySet<string> = new Set([...STRONG, ...WHOLE_WORD]);
 
-/** Lowercase, drop accents and fold look-alike digits and symbols to letters. */
-function fold(text: string): string {
+/** Lowercase, drop accents, and turn "@" and "$" between letters into a and s. */
+function normalize(text: string): string {
   return text
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
-    .replace(/[013457@$]/g, (c) => LOOKALIKES[c] ?? c);
+    .replace(/(?<=[a-z])@(?=[a-z])/g, "a")
+    .replace(/(?<=[a-z])\$(?=[a-z])/g, "s");
+}
+
+/** The letters of one token: trailing digits removed, other digits read as the letters they imitate. */
+function letters(token: string): string {
+  return token.replace(/\d+$/, "").replace(/[013457]/g, (d) => LOOKALIKES[d]);
 }
 
 /** True when the display name or username contains a blocked term (see the module header for how). */
 export function containsBlocked(text: string): boolean {
-  const folded = fold(text);
-  const words = folded.split(/[^a-z]+/).filter(Boolean);
-  const wholeWords = new Set(WHOLE_WORD);
-  const strong = new Set(STRONG);
-  if (words.some((w) => wholeWords.has(w) || strong.has(w))) return true;
-  // The username "bobo" is one word; "x_gago_x" splits on the underscore into words and is caught above.
-  const squashed = folded.replace(/[^a-z]/g, "");
-  return STRONG.some((term) => squashed.includes(term));
+  const tokens = normalize(text)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map(letters)
+    .filter(Boolean);
+
+  if (tokens.some((t) => WORDS.has(t) || STRONG.some((term) => t.includes(term)))) return true;
+  // "tang-ina": two neighbours that make exactly one term.
+  if (tokens.some((t, i) => i > 0 && WORDS.has(tokens[i - 1] + t))) return true;
+  // "f u c k": a run of single letters that spells or contains a strong term.
+  const runs = tokens.join(" ").match(/(?:^| )(?:[a-z] )*[a-z](?= |$)/g) ?? [];
+  return runs.some((run) => {
+    const joined = run.replace(/ /g, "");
+    return joined.length > 1 && (WORDS.has(joined) || STRONG.some((term) => joined.includes(term)));
+  });
 }

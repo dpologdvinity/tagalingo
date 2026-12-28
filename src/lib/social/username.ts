@@ -14,6 +14,7 @@ const PATTERN = /^[a-z0-9_]+$/;
  * Generated and backfilled handles always end in digits or hex, so they can never equal one of these.
  */
 export const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
+  "achievements",
   "admin",
   "administrator",
   "api",
@@ -21,6 +22,9 @@ export const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
   "auth",
   "chat",
   "contact",
+  "demo_learner",
+  "followers",
+  "following",
   "friends",
   "grammar",
   "guide",
@@ -40,6 +44,7 @@ export const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
   "privacy",
   "profile",
   "root",
+  "search",
   "settings",
   "shop",
   "signup",
@@ -52,6 +57,7 @@ export const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
   "team",
   "terms",
   "undefined",
+  "words",
   "u",
   "www",
 ]);

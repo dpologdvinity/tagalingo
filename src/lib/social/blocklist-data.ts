@@ -3,29 +3,30 @@
  * strong profanity. It is not a moderation system; it only stops the plainest abuse in display names and
  * usernames. The owner can extend it without touching any logic.
  *
- * Lowercase, letters and digits only. `STRONG` terms are specific enough to be caught inside a longer
- * string ("xxfuckxx"); `WHOLE_WORD` terms are short or common as parts of ordinary words, so they only
- * count when they stand alone as a word of a display name or are the whole username.
+ * Lowercase letters only. See `blocklist.ts` for how each list is matched.
  */
 
-/** Caught anywhere in a name once spacing, punctuation and common digit/symbol swaps are removed. */
+/**
+ * Caught inside any single word, so "xxfuckxx" and "bullshit" are found. Only terms that essentially never
+ * occur inside a real name or word belong here; anything that does (for example "nazi" in Nazir or "shit" in
+ * Kshitij) goes in `WHOLE_WORD` instead.
+ */
 export const STRONG: readonly string[] = [
   // English
   "fuck",
-  "shit",
   "bitch",
   "nigger",
   "nigga",
   "faggot",
   "retard",
   "whore",
-  "slut",
   "pussy",
   "asshole",
   "bastard",
-  "rapist",
-  "nazi",
   "hitler",
+  "bullshit",
+  "shithead",
+  "shitty",
   // Tagalog
   "putangina",
   "putang",
@@ -35,27 +36,29 @@ export const STRONG: readonly string[] = [
   "pakshet",
   "hindot",
   "kantot",
-  "burat",
   "pekpek",
-  "tamod",
 ];
 
-/** Counted only as a whole word (or the whole username), to avoid flagging innocent longer words. */
+/** Counted only as a whole word (or the whole username), to avoid flagging innocent longer words and names. */
 export const WHOLE_WORD: readonly string[] = [
   // English
+  "shit",
+  "cunt",
+  "slut",
+  "nazi",
+  "rapist",
   "dick",
   "cock",
   "cum",
   "ass",
   "tits",
   "rape",
-  "cunt",
   // Tagalog
+  "burat",
+  "tamod",
   "gago",
-  "gaga",
   "bobo",
   "ulol",
   "puta",
   "puki",
-  "titi",
 ];
