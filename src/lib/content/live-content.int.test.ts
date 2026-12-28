@@ -348,4 +348,52 @@ describe("loadLiveContent", () => {
     expect(await db.exercise.count({ where: { lesson: { skill: { slug: skill.slug } } } })).toBe(2);
     expect(await db.user.count({ where: { email: "test-live-loader@example.test" } })).toBe(0);
   });
+  it("re-running an unchanged release only backfills Word.lessonOrder and keeps learners and ids", async () => {
+    writeExercises([translation("rice", "kanin"), drill]);
+    await loadLiveContent(db, def, dir);
+    const snapshot = async () => ({
+      exercises: (
+        await db.exercise.findMany({ where: { lesson: { skill: { slug: skill.slug } } }, orderBy: { id: "asc" } })
+      ).map((e) => [e.id, e.status, e.payload]),
+      lessons: (await db.lesson.findMany({ where: { skill: { slug: skill.slug } }, orderBy: { id: "asc" } })).map(
+        (l) => [l.id, l.title],
+      ),
+      words: (await db.word.findMany({ where: { skill: { slug: skill.slug } }, orderBy: { tagalog: "asc" } })).map(
+        ({ lessonOrder: _unused, ...rest }) => rest,
+      ),
+      verbs: (await db.verbTable.findMany({ where: { course: { slug } }, orderBy: { id: "asc" } })).map((v) => [
+        v.id,
+        v.status,
+      ]),
+    });
+    const lesson = await db.lesson.findFirstOrThrow({ where: { skill: { slug: skill.slug } } });
+    const learner = await db.user.create({
+      data: { email: "test-live-loader@example.test", name: "Live", passwordHash: "x" },
+    });
+    const exerciseId = (await db.exercise.findFirstOrThrow({ where: { lessonId: lesson.id } })).id;
+    await db.lessonProgress.create({ data: { userId: learner.id, lessonId: lesson.id } });
+    const attempt = await db.lessonAttempt.create({
+      data: { userId: learner.id, kind: "LESSON", lessonId: lesson.id, exerciseIds: [exerciseId], status: "COMPLETED" },
+    });
+    await db.attemptAnswer.create({ data: { attemptId: attempt.id, exerciseId, correct: true, answer: {} } });
+
+    // The state of a database from before the column existed: every lessonOrder null.
+    await db.word.updateMany({ where: { skill: { slug: skill.slug } }, data: { lessonOrder: null } });
+    const before = await snapshot();
+    const result = await loadLiveContent(db, def, dir);
+
+    expect(result.exercises).toMatchObject({ added: 0, approvedDrafts: 0, conflicts: [] });
+    expect(result.verbTables).toMatchObject({ added: 0, approvedDrafts: 0, conflicts: [] });
+    expect(await snapshot()).toEqual(before);
+    const orders = await db.word.findMany({ where: { skill: { slug: skill.slug } }, orderBy: { tagalog: "asc" } });
+    // Only "kain" is listed by a lesson (lesson 1); the others are in no lesson.
+    expect(orders.map((w) => [w.tagalog, w.lessonOrder])).toEqual([
+      ["ako", null],
+      ["isda", null],
+      ["kain", 1],
+      ["kanin", null],
+    ]);
+    expect(await db.lessonProgress.count({ where: { userId: learner.id } })).toBe(1);
+    expect(await db.attemptAnswer.count({ where: { attemptId: attempt.id } })).toBe(1);
+  });
 });
