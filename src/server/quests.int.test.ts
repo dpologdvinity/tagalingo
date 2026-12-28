@@ -195,7 +195,11 @@ describe("claiming", () => {
 
   it("claiming pays the tier's gems once", async () => {
     await finishSession();
-    expect(await claimQuest(user.id, "finish_session", NOW)).toEqual({ gems: QUEST_GEMS.easy, achievements: [] });
+    expect(await claimQuest(user.id, "finish_session", NOW)).toEqual({
+      gems: QUEST_GEMS.easy,
+      achievements: [],
+      boostMinutes: 0,
+    });
     expect(await gemsOf()).toBe(QUEST_GEMS.easy);
     expect(await refusal(claimQuest(user.id, "finish_session", NOW))).toBe("already_claimed");
     expect(await gemsOf()).toBe(QUEST_GEMS.easy);
