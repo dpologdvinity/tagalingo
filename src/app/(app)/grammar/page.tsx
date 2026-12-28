@@ -1,7 +1,7 @@
 /**
  * Grammar: every pattern in course order. Unlocked patterns show their card, how well the learner
  * knows them and a button to practise just that pattern; locked ones show only their title and the
- * skill that unlocks them.
+ * skill that unlocks them. Each entry is an anchor (`#slug`), so other screens can link to one card.
  */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -50,7 +50,8 @@ export default async function GrammarPage() {
 
           <ul className="space-y-6">
             {patterns.map((p) => (
-              <li key={p.slug}>
+              // The id is the anchor "Explain my answer" links to (/grammar#slug).
+              <li key={p.slug} id={p.slug} className="scroll-mt-6">
                 {p.card ? (
                   <Card>
                     <PatternEntry slug={p.slug} title={p.title} card={p.card} label={p.label} effective={p.effective} />
