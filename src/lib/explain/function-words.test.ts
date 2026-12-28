@@ -23,6 +23,13 @@ describe("linkerChange", () => {
     expect(linkerChange("magandang", "maganda")).toBe("extra");
   });
 
+  it("does not read nang or pang as na or pa plus a linker: they are words of their own", () => {
+    expect(linkerChange("na", "nang")).toBeNull();
+    expect(linkerChange("nang", "na")).toBeNull();
+    expect(linkerChange("pa", "pang")).toBeNull();
+    expect(glossOf("nang")).toMatch(/^nang /);
+  });
+
   it("ignores words that differ in other ways", () => {
     expect(linkerChange("maganda", "maganda")).toBeNull();
     expect(linkerChange("aso", "asong")).toBe("missing");

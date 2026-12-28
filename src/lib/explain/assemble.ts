@@ -82,11 +82,12 @@ function wrongPoints(facts: ExplainFacts): string[] {
   const diff = facts.diff;
   if (diff) {
     const onlyOrder = diff.moved.length > 0 && !diff.missing.length && !diff.extra.length && !diff.swapped.length;
+    // Tagalog lets phrases after the verb move, so an order-only miss may be a missing alternate.
     if (onlyOrder)
       return [
         ...points,
-        "You have the right words in the wrong order.",
-        `The answer reads: ${sentence(facts.expected)}`,
+        "You have the right words, but this exercise expects another order.",
+        `The course's answer puts them in this order: ${sentence(facts.expected)} Tagalog can move some phrases, so if yours sounds right too, the exercise may just not list it yet.`,
       ];
     for (const s of diff.swapped) points.push(...swapPoints(facts, s));
     // Function words get a line each (with what they do); content words share one line.
@@ -126,9 +127,11 @@ function rightPoints(facts: ExplainFacts): { summary: string; details: string[] 
   }
   if (facts.verdict === "typo") {
     const slip = facts.diff?.swapped.find((s) => s.kind !== "related");
-    const summary = slip
-      ? `Accepted, but check the spelling: ${slip.given} should be ${slip.expected}.`
-      : `Accepted with a small slip. The spelling is ${sentence(facts.correctAnswer)}`;
+    const summary = !slip
+      ? `Accepted with a small slip. The spelling is ${sentence(facts.correctAnswer)}`
+      : slip.kind === "word"
+        ? `Accepted, but ${withMeaning(facts, slip.given)} and ${withMeaning(facts, slip.expected)} are different words: the answer uses ${slip.expected}.`
+        : `Accepted, but check the spelling: ${slip.given} should be ${slip.expected}.`;
     return { summary, details };
   }
   return { summary: `That's right: ${sentence(facts.correctAnswer)}`, details };

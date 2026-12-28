@@ -20,6 +20,8 @@ const GLOSSES: Record<string, string> = {
   kina: "kina is kay for two or more people",
   mga: "mga makes the noun after it plural",
   ay: "ay comes after a topic moved to the front (Ako ay gutom = Gutom ako)",
+  nang: 'nang links a verb to how it is done (Tumakbo siya nang mabilis), and also means "when"',
+  pa: 'pa means "still", "yet" or "more"',
   na: 'na links a describing word to the word it describes (after a consonant), or means "already" / "now"',
   po: "po makes the sentence polite, for elders and strangers",
   opo: 'opo is the polite "yes"',
@@ -40,8 +42,11 @@ export function glossOf(word: string): string | null {
 export function linkerChange(given: string, expected: string): "missing" | "extra" | null {
   const g = normalizeAnswer(given);
   const e = normalizeAnswer(expected);
+  // A function word takes no joined linker: na → nang and pa → pang are different words, not na + -ng.
   const linked = (bare: string, withLinker: string) =>
-    /[aeiou]$/.test(bare) ? withLinker === `${bare}ng` : bare.endsWith("n") && withLinker === `${bare}g`;
+    glossOf(bare) === null &&
+    glossOf(withLinker) === null &&
+    (/[aeiou]$/.test(bare) ? withLinker === `${bare}ng` : bare.endsWith("n") && withLinker === `${bare}g`);
   if (linked(g, e)) return "missing";
   if (linked(e, g)) return "extra";
   return null;

@@ -198,6 +198,17 @@ describe("gatherFacts with the course glossary", () => {
     ]);
   });
 
+  it("joins the meanings of words spelled the same instead of dropping one", () => {
+    const ex = parseExercise("type_translation", { prompt: "the year", promptLang: "en", answers: ["taon"] });
+    const answer = { text: "taon" };
+    const homonyms = [
+      { tl: "taon", en: "year" },
+      { tl: "Taon", en: "age (in years)" },
+    ];
+    const f = gatherFacts(ex, answer, gradeAnswer(ex, answer), { glossary: homonyms });
+    expect(f.meanings).toEqual([{ tl: "taon", en: "year; age (in years)" }]);
+  });
+
   it("maps a picked English option back to its Tagalog word", () => {
     const ex = parseExercise("select_translation", {
       prompt: "Kumusta?",
