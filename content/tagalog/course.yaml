@@ -3167,6 +3167,249 @@ units:
           - { root: hinga, en: take a rest, affixes: [magpa] }
           - { root: linis, en: clean, affixes: [mag] }
 
+  - slug: paglalakbay
+    title: Paglalakbay
+    subtitle: Get through the airport and sort out your hotel room.
+    color: "#7A5C00"
+    skills:
+      - slug: sa-paliparan
+        title: Sa Paliparan
+        emoji: "🛫"
+        description: Passports, tickets and flights
+        lessons:
+          - title: Passport and tickets
+            words: [paliparan, pasaporte, tiket, bagahe, maleta, lipad]
+            uses: [nasa-nasaan-saan]
+          - title: Departures and arrivals
+            words: [umalis, dumating, naantala, pila, biyahe]
+            uses: [um-aspect]
+        words:
+          - {
+              tl: paliparan,
+              en: airport,
+              pos: noun,
+              note: "From lipad (fly). Many people simply say airport.",
+              ex: ["Malayo ba ang paliparan?", "Is the airport far?"],
+              exAccept: ["Is the airport far away?", "Is the airport far from here?"],
+            }
+          - {
+              tl: pasaporte,
+              en: passport,
+              pos: noun,
+              ex: ["Nasaan ang pasaporte mo?", "Where is your passport?"],
+              exAccept: ["Where's your passport?"],
+              pic: 🛂,
+            }
+          - {
+              tl: tiket,
+              en: ticket,
+              pos: noun,
+              ex: ["Bumili ako ng tiket papuntang Cebu.", "I bought a ticket to Cebu."],
+              exAccept: ["I bought a ticket for Cebu.", "I bought a ticket going to Cebu."],
+              pic: 🎫,
+            }
+          - {
+              tl: bagahe,
+              en: luggage,
+              accept: [baggage, bags],
+              pos: noun,
+              ex: ["May bagahe ka ba?", "Do you have any luggage?"],
+              exAccept: ["Do you have luggage?", "Do you have any bags?", "Do you have any baggage?"],
+            }
+          - {
+              tl: maleta,
+              en: suitcase,
+              pos: noun,
+              ex: ["Dalawa ang maleta namin.", "We have two suitcases."],
+              exAccept: ["We've got two suitcases."],
+              pic: 🧳,
+            }
+          - {
+              tl: lipad,
+              en: flight,
+              pos: noun,
+              note: "Lipad means flying; ang lipad mo is your flight. Many people simply say flight.",
+              ex: ["Anong oras ang lipad mo?", "What time is your flight?"],
+              exAccept: ["What time's your flight?"],
+              pic: ✈️,
+            }
+          - {
+              tl: umalis,
+              en: left,
+              accept: [leave, departed, depart],
+              pos: verb,
+              ex: ["Umalis na ang eroplano.", "The plane has already left."],
+              exAccept: ["The plane already left.", "The plane has left."],
+            }
+          - {
+              tl: dumating,
+              en: arrived,
+              accept: [arrive, came, come],
+              pos: verb,
+              ex: ["Dumating kami sa Maynila kahapon.", "We arrived in Manila yesterday."],
+              exAccept: ["We got to Manila yesterday."],
+            }
+          - {
+              tl: naantala,
+              en: was delayed,
+              accept: [delayed, got delayed],
+              pos: verb,
+              note: "In everyday speech many people say na-delay.",
+              ex: ["Naantala ang lipad namin.", "Our flight was delayed."],
+              exAccept: ["Our flight got delayed.", "Our flight is delayed."],
+            }
+          - {
+              tl: pila,
+              en: line,
+              accept: [queue],
+              pos: noun,
+              ex: ["Nasa pila pa kami.", "We're still in line."],
+              exAccept: ["We are still in line.", "We're still in the queue.", "We're still queuing."],
+            }
+          - {
+              tl: biyahe,
+              en: trip,
+              accept: [journey, travel],
+              pos: noun,
+              ex: ["Kumusta ang biyahe mo?", "How was your trip?"],
+              exAccept: ["How was your journey?"],
+            }
+        tips:
+          - "Paliparan comes from lipad (fly). On signs and in announcements you'll see the Tagalog words; in conversation many people just say airport and flight."
+          - "Umalis (leave) and dumating (arrive) are -um- verbs: aalis (will leave), darating (will arrive)."
+          - "Ingat sa biyahe! (Have a safe trip!) is how Filipinos see someone off."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Puwede ko po bang makita ang pasaporte ninyo?", "May I see your passport?"]
+              - [B, "Opo. Ito po.", "Yes. Here it is."]
+            wrong: [Mahilig ako sa musika., Malakas ang hangin.]
+          - lesson: 2
+            lines:
+              - [A, "Naantala ang lipad natin.", "Our flight is delayed."]
+              - [B, "Talaga? Anong oras tayo aalis?", "Really? What time are we leaving?"]
+            wrong: [Kaarawan ni Lola sa Linggo., Hugasan mo ang kamay mo.]
+        verbs:
+          - { root: alis, en: leave, affixes: [um] }
+
+      - slug: sa-hotel
+        title: Sa Hotel
+        emoji: "🏨"
+        description: Checking in, room problems and asking for help
+        lessons:
+          - title: Checking in
+            words: [reserbasyon, susi, almusal, palapag, ilan]
+            uses: [po-opo]
+          - title: Something's wrong
+            words: [sira, aircon, tuwalya, marumi, tulong, magtanong]
+            uses: [commands-mo-paki]
+        words:
+          - {
+              tl: reserbasyon,
+              en: reservation,
+              accept: [booking],
+              pos: noun,
+              ex: ["May reserbasyon po ako.", "I have a reservation."],
+              exAccept: ["I have a booking.", "I've got a reservation."],
+            }
+          - {
+              tl: susi,
+              en: key,
+              accept: [keys],
+              pos: noun,
+              ex: ["Ito po ang susi ng kuwarto ninyo.", "Here's the key to your room."],
+              exAccept: ["Here is the key to your room.", "This is the key to your room.", "Here's your room key."],
+              pic: 🔑,
+            }
+          - {
+              tl: almusal,
+              en: breakfast,
+              pos: noun,
+              ex: ["Kasama ba ang almusal?", "Is breakfast included?"],
+              exAccept: ["Does it include breakfast?"],
+              pic: 🍳,
+            }
+          - {
+              tl: palapag,
+              en: floor,
+              accept: [storey, story, level],
+              pos: noun,
+              note: "A floor of a building. The floor you walk on is sahig.",
+              ex: ["Saang palapag ang kuwarto ko?", "Which floor is my room on?"],
+              exAccept: ["What floor is my room on?"],
+            }
+          - {
+              tl: ilan,
+              en: how many,
+              pos: adverb,
+              note: "Ilan asks how many; magkano asks how much it costs.",
+              ex: ["Ilan ang kama sa kuwarto?", "How many beds are in the room?"],
+              exAccept: ["How many beds does the room have?", "How many beds are there in the room?"],
+            }
+          - {
+              tl: sira,
+              en: broken,
+              accept: [not working, out of order],
+              pos: adjective,
+              ex: ["Sira ang ilaw sa banyo.", "The light in the bathroom is broken."],
+              exAccept: ["The bathroom light is broken.", "The light in the bathroom isn't working."],
+            }
+          - {
+              tl: aircon,
+              en: air conditioner,
+              accept: [aircon, air conditioning, AC],
+              pos: noun,
+              ex: ["Pakibukas po ang aircon.", "Please turn on the air conditioner."],
+              exAccept:
+                ["Please turn on the aircon.", "Please turn on the AC.", "Please turn on the air conditioning."],
+              pic: ❄️,
+            }
+          - {
+              tl: tuwalya,
+              en: towel,
+              pos: noun,
+              ex: ["Pahingi po ng tuwalya.", "Could I have a towel, please?"],
+              exAccept: ["May I have a towel, please?", "Can I have a towel, please?", "A towel, please."],
+            }
+          - { tl: marumi, en: dirty, pos: adjective, ex: ["Marumi ang banyo.", "The bathroom is dirty."] }
+          - {
+              tl: tulong,
+              en: help,
+              accept: [assistance],
+              pos: noun,
+              ex: ["Salamat sa tulong mo.", "Thanks for your help."],
+              exAccept: ["Thank you for your help.", "Thanks for helping."],
+            }
+          - {
+              tl: magtanong,
+              en: ask,
+              accept: [ask a question],
+              pos: verb,
+              ex: ["Puwede po bang magtanong?", "May I ask something?"],
+              exAccept: ["May I ask a question?", "Can I ask something?", "Can I ask a question?"],
+            }
+        tips:
+          - "Open a request to a stranger with Puwede po bang magtanong? (May I ask something?)"
+          - "Paki- plus a root makes a polite request: Pakibukas po ang aircon (Please turn on the air conditioner)."
+          - "Sira means broken or not working: Sira ang ilaw (The light isn't working)."
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Magandang hapon po. May reserbasyon po ako.", "Good afternoon. I have a reservation."]
+              - [B, "Sige po. Ano po ang pangalan ninyo?", "Sure. What's your name?"]
+            wrong: [Umalis na ang eroplano., Masakit ang tiyan ko.]
+          - lesson: 2
+            lines:
+              - [
+                  A,
+                  "Puwede po bang magtanong? May malapit po bang botika dito?",
+                  "May I ask something? Is there a pharmacy nearby?",
+                ]
+              - [B, "Mayroon po. Sa kanto lang.", "Yes, there is. Just at the corner."]
+            wrong: [Sira ang ilaw sa banyo., Ingat sa biyahe!]
+        verbs:
+          - { root: tanong, en: ask, affixes: [mag] }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read

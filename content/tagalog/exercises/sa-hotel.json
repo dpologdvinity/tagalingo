@@ -1,0 +1,555 @@
+{
+  "skill": "sa-hotel",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Checking in",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "reservation",
+            "options": [
+              "reserbasyon",
+              "ilan",
+              "marumi",
+              "palapag"
+            ],
+            "promptLang": "en",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "susi",
+            "options": [
+              "floor",
+              "key",
+              "dirty",
+              "help"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "almusal",
+            "options": [
+              "towel",
+              "breakfast",
+              "dirty",
+              "broken"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "reservation",
+                "tl": "reserbasyon"
+              },
+              {
+                "en": "key",
+                "tl": "susi"
+              },
+              {
+                "en": "breakfast",
+                "tl": "almusal"
+              },
+              {
+                "en": "floor",
+                "tl": "palapag"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Opo answers a question (“yes”). Inside a greeting, use po.",
+              null,
+              "Oo means “yes”; it doesn't make a greeting polite."
+            ],
+            "options": [
+              "opo",
+              "po",
+              "oo"
+            ],
+            "sentence": "Magandang gabi ___, Lola.",
+            "answerIndex": 1,
+            "translation": "Good evening, Grandma."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "almusal",
+              "marumi",
+              "ilan"
+            ],
+            "sentence": "Kasama ba ang ___?",
+            "answerIndex": 0,
+            "translation": "Is breakfast included?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "saang",
+              "palapag",
+              "ang",
+              "kuwarto",
+              "ko"
+            ],
+            "prompt": "Which floor is my room on?",
+            "promptLang": "en",
+            "distractors": [
+              "pakibukas",
+              "po",
+              "aircon"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "ilan",
+            "answers": [
+              "how many"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Good afternoon. I have a reservation.",
+                "tl": "Magandang hapon po. May reserbasyon po ako.",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sige po. Ano po ang pangalan ninyo?",
+              "Masakit ang tiyan ko.",
+              "Umalis na ang eroplano."
+            ],
+            "replyEn": "Sure. What's your name?",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I",
+              "have",
+              "a",
+              "reservation"
+            ],
+            "prompt": "May reserbasyon po ako.",
+            "alternates": [
+              [
+                "I",
+                "have",
+                "a",
+                "booking"
+              ],
+              [
+                "I've",
+                "got",
+                "a",
+                "reservation"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "could",
+              "towel",
+              "please"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Ito po ang susi ng kuwarto ninyo.",
+            "translation": "Here's the key to your room."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Ilan ang kama sa kuwarto?",
+            "options": [
+              "Please turn on the air conditioner.",
+              "How many beds are in the room?",
+              "The light in the bathroom is broken."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "breakfast",
+            "answers": [
+              "almusal"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Something's wrong",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "broken",
+            "options": [
+              "sira",
+              "reserbasyon",
+              "marumi",
+              "ilan"
+            ],
+            "promptLang": "en",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "aircon",
+            "options": [
+              "dirty",
+              "air conditioner",
+              "how many",
+              "key"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "tuwalya",
+            "options": [
+              "how many",
+              "dirty",
+              "ask",
+              "towel"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "broken",
+                "tl": "sira"
+              },
+              {
+                "en": "air conditioner",
+                "tl": "aircon"
+              },
+              {
+                "en": "towel",
+                "tl": "tuwalya"
+              },
+              {
+                "en": "dirty",
+                "tl": "marumi"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Binuksan ko ang bintana.",
+            "answers": [
+              [
+                "buksan",
+                "mo",
+                "ang",
+                "bintana"
+              ]
+            ],
+            "sourceEn": "I opened the window.",
+            "distractors": [
+              "binuksan",
+              "binubuksan",
+              "bubuksan"
+            ],
+            "instruction": "Tell someone to open the window"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Binuksan is the past (opened). A polite request is paki- plus the root: pakibukas.",
+              "Bubuksan is the future (will open). A polite request is paki- plus the root: pakibukas."
+            ],
+            "options": [
+              "Pakibukas",
+              "Binuksan",
+              "Bubuksan"
+            ],
+            "sentence": "___ po ang bintana.",
+            "answerIndex": 0,
+            "translation": "Please open the window."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "tuwalya",
+              "magtanong",
+              "sira"
+            ],
+            "sentence": "Pahingi po ng ___.",
+            "answerIndex": 0,
+            "translation": "Could I have a towel, please?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "marumi",
+              "ang",
+              "banyo"
+            ],
+            "prompt": "The bathroom is dirty.",
+            "promptLang": "en",
+            "distractors": [
+              "puwede",
+              "po",
+              "bang"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "tulong",
+            "answers": [
+              "help",
+              "assistance"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "May I ask something? Is there a pharmacy nearby?",
+                "tl": "Puwede po bang magtanong? May malapit po bang botika dito?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Sira ang ilaw sa banyo.",
+              "Ingat sa biyahe!",
+              "Mayroon po. Sa kanto lang."
+            ],
+            "replyEn": "Yes, there is. Just at the corner.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "please",
+              "turn",
+              "on",
+              "the",
+              "air",
+              "conditioner"
+            ],
+            "prompt": "Pakibukas po ang aircon.",
+            "alternates": [
+              [
+                "please",
+                "turn",
+                "on",
+                "the",
+                "aircon"
+              ],
+              [
+                "please",
+                "turn",
+                "on",
+                "the",
+                "AC"
+              ],
+              [
+                "please",
+                "turn",
+                "on",
+                "the",
+                "air",
+                "conditioning"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "bathroom",
+              "is",
+              "dirty"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Salamat sa tulong mo.",
+            "translation": "Thanks for your help."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Puwede po bang magtanong?",
+            "options": [
+              "Here's the key to your room.",
+              "How many beds are in the room?",
+              "May I ask something?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "towel",
+            "answers": [
+              "tuwalya"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

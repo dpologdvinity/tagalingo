@@ -1,0 +1,563 @@
+{
+  "skill": "sa-paliparan",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Passport and tickets",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "airport",
+            "options": [
+              "bagahe",
+              "naantala",
+              "paliparan",
+              "pasaporte"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "pasaporte",
+            "options": [
+              "ticket",
+              "airport",
+              "suitcase",
+              "passport"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "tiket",
+            "options": [
+              "ticket",
+              "suitcase",
+              "passport",
+              "airport"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "airport",
+                "tl": "paliparan"
+              },
+              {
+                "en": "passport",
+                "tl": "pasaporte"
+              },
+              {
+                "en": "ticket",
+                "tl": "tiket"
+              },
+              {
+                "en": "luggage",
+                "tl": "bagahe"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Nasa already includes sa, so don't add another.",
+              "Nasaan is a question word, not a place."
+            ],
+            "options": [
+              "simbahan",
+              "sa simbahan",
+              "nasaan"
+            ],
+            "sentence": "Nasa ___ si Lola.",
+            "answerIndex": 0,
+            "translation": "Grandma is at church."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nasa-nasaan-saan"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "tiket",
+              "naantala",
+              "dumating"
+            ],
+            "sentence": "Bumili ako ng ___ papuntang Cebu.",
+            "answerIndex": 0,
+            "translation": "I bought a ticket to Cebu."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "may",
+              "bagahe",
+              "ka",
+              "ba"
+            ],
+            "prompt": "Do you have any luggage?",
+            "promptLang": "en",
+            "distractors": [
+              "anong",
+              "oras",
+              "ang"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "maleta",
+            "answers": [
+              "suitcase"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "May I see your passport?",
+                "tl": "Puwede ko po bang makita ang pasaporte ninyo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Malakas ang hangin.",
+              "Opo. Ito po.",
+              "Mahilig ako sa musika."
+            ],
+            "replyEn": "Yes. Here it is.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "is",
+              "the",
+              "airport",
+              "far"
+            ],
+            "prompt": "Malayo ba ang paliparan?",
+            "alternates": [
+              [
+                "is",
+                "the",
+                "airport",
+                "far",
+                "away"
+              ],
+              [
+                "is",
+                "the",
+                "airport",
+                "far",
+                "from",
+                "here"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "I",
+              "bought",
+              "a"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Nasaan ang pasaporte mo?",
+            "translation": "Where is your passport?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nasa-nasaan-saan"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Dalawa ang maleta namin.",
+            "options": [
+              "How was your trip?",
+              "We have two suitcases.",
+              "We're still in line."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "naantala",
+              "umalis",
+              "lipad"
+            ],
+            "sentence": "Anong oras ang ___ mo?",
+            "answerIndex": 2,
+            "translation": "What time is your flight?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "ticket",
+            "answers": [
+              "tiket"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Departures and arrivals",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "arrived",
+            "options": [
+              "tiket",
+              "dumating",
+              "maleta",
+              "pila"
+            ],
+            "promptLang": "en",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "umalis",
+            "options": [
+              "left",
+              "luggage",
+              "passport",
+              "airport"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "naantala",
+            "options": [
+              "arrived",
+              "was delayed",
+              "airport",
+              "ticket"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "left",
+                "tl": "umalis"
+              },
+              {
+                "en": "arrived",
+                "tl": "dumating"
+              },
+              {
+                "en": "was delayed",
+                "tl": "naantala"
+              },
+              {
+                "en": "line",
+                "tl": "pila"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Iinom is the future (will drink), but this happened kahapon, yesterday.",
+              "Umiinom is the present (is drinking), but “drank” is the past.",
+              null
+            ],
+            "options": [
+              "Iinom",
+              "Umiinom",
+              "Uminom"
+            ],
+            "sentence": "___ siya ng tubig kahapon.",
+            "answerIndex": 2,
+            "translation": "He drank water yesterday."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "contemplated",
+            "root": "alis",
+            "affix": "um",
+            "answers": [
+              "aalis"
+            ],
+            "mistakes": [
+              {
+                "why": "Umalis is the past (left), but this is bukas, tomorrow.",
+                "answer": "umalis"
+              },
+              {
+                "why": "Umaalis is the present (is leaving). The future repeats the first syllable: aalis.",
+                "answer": "umaalis"
+              }
+            ],
+            "sentence": "___ ang eroplano bukas ng umaga.",
+            "translation": "The plane will leave tomorrow morning."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Tiket",
+              "Pila",
+              "Naantala"
+            ],
+            "sentence": "___ ang lipad namin.",
+            "answerIndex": 2,
+            "translation": "Our flight was delayed."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "nasa",
+              "pila",
+              "pa",
+              "kami"
+            ],
+            "prompt": "We're still in line.",
+            "promptLang": "en",
+            "distractors": [
+              "dalawa",
+              "ang",
+              "maleta"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "biyahe",
+            "answers": [
+              "trip",
+              "journey",
+              "travel"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Our flight is delayed.",
+                "tl": "Naantala ang lipad natin.",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Hugasan mo ang kamay mo.",
+              "Talaga? Anong oras tayo aalis?",
+              "Kaarawan ni Lola sa Linggo."
+            ],
+            "replyEn": "Really? What time are we leaving?",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "the",
+              "plane",
+              "has",
+              "already",
+              "left"
+            ],
+            "prompt": "Umalis na ang eroplano.",
+            "alternates": [
+              [
+                "the",
+                "plane",
+                "already",
+                "left"
+              ],
+              [
+                "the",
+                "plane",
+                "has",
+                "left"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "what",
+              "time",
+              "is"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Dumating kami sa Maynila kahapon.",
+            "translation": "We arrived in Manila yesterday."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "um-aspect"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Kumusta ang biyahe mo?",
+            "options": [
+              "How was your trip?",
+              "Is the airport far?",
+              "What time is your flight?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "was delayed",
+            "answers": [
+              "naantala"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
