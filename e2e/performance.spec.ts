@@ -65,7 +65,7 @@ test.describe("page weight", () => {
   test.skip(({ isMobile }) => isMobile, "desktop only");
 
   test("key screens stay within their JavaScript budgets", async ({ browser }, testInfo) => {
-    test.slow(); // eighteen cold browser contexts, fifteen of them signed in
+    test.slow(); // twenty cold browser contexts, seventeen of them signed in
     const [lesson] = await query<{ id: string }>(
       `select l.id from "Lesson" l join "Skill" s on s.id = l."skillId" where s.slug = 'pagbati' and l."order" = 1`,
     );
@@ -82,6 +82,9 @@ test.describe("page weight", () => {
       { label: "Achievements", path: "/achievements", budgetKb: 160, prepare: logInAsDemo },
       { label: "Skill page", path: "/skills/pagbati", budgetKb: 165, prepare: logInAsDemo },
       { label: "Leaderboard", path: "/leaderboard", budgetKb: 160, prepare: logInAsDemo },
+      // Measured 147 KB each (friends PR: the shared shell plus the follow and copy buttons); budget is that plus 15%.
+      { label: "Friends", path: "/friends", budgetKb: 169, prepare: logInAsDemo },
+      { label: "Public profile", path: "/u/demo_learner", budgetKb: 169, prepare: logInAsDemo },
       { label: "Studio", path: "/studio", budgetKb: 160, prepare: logInAsDemo },
       { label: "Grammar", path: "/grammar", budgetKb: 165, prepare: logInAsDemo },
       // Measured 152 KB of script (Words PR, demo learner); budget is that plus 15%. The row props travel in the

@@ -25,6 +25,7 @@ describe("containsBlocked", () => {
       "Assistant",
       "Classic",
       "Analyst",
+      "Tae Yang",
     ])
       expect(containsBlocked(name), name).toBe(false);
   });
