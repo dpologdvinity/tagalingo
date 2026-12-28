@@ -396,6 +396,8 @@ the browser over the whole list, shown 50 rows at a time. Words is a side-rail i
 Grammar and Profile, not a sixth bottom tab, because six tabs crowd a 390px bar. Weak-word practice
 needs at least one weak word with an exercise; otherwise the button is disabled with a reason.
 
+Speed-round XP counts toward the daily goal and the league but never extends a streak (streaks are lesson days). A learner has one live round: starting another abandons the first, and starts are rate-limited (30 an hour). `CHALLENGE_SECONDS` is 10 to 300 and is ignored, with a warning, when `FLY_APP_NAME` is set; Speedster is sized for the 60 s production round.
+
 **Left out:** per-word spaced-repetition scheduling, and a manual "mark as known".
 
 ## Version 1.6: friends and public profiles (done)
@@ -438,8 +440,8 @@ all three daily quests gives a free 15 minutes once a day. The doubled part is a
 (reason `boost`), counted by the daily goal, the weekly league and XP quests, as Duolingo does. Buying
 while a boost runs is refused ("Your boost is already running"); the free grant extends it. A speed
 round is 60 seconds (`CHALLENGE_SECONDS`), pays 1 XP per 2 pairs, at most 10 XP a round and for the
-first 5 rounds each local day, and the score is capped at one pair per 400 ms. Overdrive counts boosts
-started (1, 5, 20) and Speedster the best round (10, 20, 30 pairs). Schema: `User.xpBoostUntil`,
+first 5 rounds each local day, and the score is capped at one pair per 400 ms. Overdrive counts boosts bought or earned (a free grant that extends a running boost counts too)
+(1, 5, 20) and Speedster the best round (10, 20, 30 pairs). Schema: `User.xpBoostUntil`,
 `XpBoostGrant`, `ChallengeRound`, `GemReason.XP_BOOST` (migration `20261229120000_xp_boost_challenge`).
 
 **Left out:** a "finish a speed round" daily quest (quest metrics are derived from existing rows),

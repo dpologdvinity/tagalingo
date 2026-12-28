@@ -189,20 +189,20 @@ leaderboard, and reviewer access to the Studio.
 Everything has a working local default, so no `.env` file is required for development. To
 override, create `.env` (it's git-ignored) with any of:
 
-| Variable               | Required in production | Default (dev only)                                          | Purpose                                                                                  |
-| ---------------------- | ---------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `DATABASE_URL`         | yes                    | `postgresql://tagalingo:tagalingo@localhost:5433/tagalingo` | Postgres connection string                                                               |
-| `AUTH_SECRET`          | yes                    | a fixed dev secret (refused in production)                  | Signs session cookies. `npx auth secret`                                                 |
-| `AUTH_TRUST_HOST`      | behind a proxy         | `true` is set in code                                       | Auth.js host trust                                                                       |
-| `ANTHROPIC_API_KEY`    | no                     | unset                                                       | Enables Claude for draft generation                                                      |
-| `CONTENT_GENERATOR`    | no                     | `claude` if a key is set, else `stub`                       | Force `stub` or `claude`                                                                 |
-| `ANTHROPIC_MODEL`      | no                     | `claude-sonnet-5-5`                                         | Model used for drafts                                                                    |
-| `GOOGLE_TTS_API_KEY`   | no                     | unset (browser voices)                                      | Server-side Tagalog audio via Google Cloud TTS                                           |
-| `CHAT_TUTOR`           | no                     | `claude` if a key is set, else `stub`                       | Force the Chat with Tala tutor                                                           |
-| `HEART_REFILL_MINUTES` | no                     | `30`                                                        | Minutes per heart                                                                        |
-| `CHALLENGE_SECONDS`    | no                     | `60`                                                        | Length of a speed round, 5 to 300 (CI uses 10 so the end-to-end specs stay quick)        |
-| `APP_VERSION`          | no                     | package version                                             | Build id returned by `/api/health` (falls back to `VERCEL_GIT_COMMIT_SHA`)               |
-| `DEMO_CAN_REVIEW`      | no                     | demo is a reviewer outside production                       | Set `true` to let the public demo account use the Studio in production (not recommended) |
+| Variable               | Required in production | Default (dev only)                                          | Purpose                                                                                            |
+| ---------------------- | ---------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`         | yes                    | `postgresql://tagalingo:tagalingo@localhost:5433/tagalingo` | Postgres connection string                                                                         |
+| `AUTH_SECRET`          | yes                    | a fixed dev secret (refused in production)                  | Signs session cookies. `npx auth secret`                                                           |
+| `AUTH_TRUST_HOST`      | behind a proxy         | `true` is set in code                                       | Auth.js host trust                                                                                 |
+| `ANTHROPIC_API_KEY`    | no                     | unset                                                       | Enables Claude for draft generation                                                                |
+| `CONTENT_GENERATOR`    | no                     | `claude` if a key is set, else `stub`                       | Force `stub` or `claude`                                                                           |
+| `ANTHROPIC_MODEL`      | no                     | `claude-sonnet-5-5`                                         | Model used for drafts                                                                              |
+| `GOOGLE_TTS_API_KEY`   | no                     | unset (browser voices)                                      | Server-side Tagalog audio via Google Cloud TTS                                                     |
+| `CHAT_TUTOR`           | no                     | `claude` if a key is set, else `stub`                       | Force the Chat with Tala tutor                                                                     |
+| `HEART_REFILL_MINUTES` | no                     | `30`                                                        | Minutes per heart                                                                                  |
+| `CHALLENGE_SECONDS`    | no                     | `60`                                                        | Length of a speed round, 10 to 300; ignored on Fly (CI uses 10 so the end-to-end specs stay quick) |
+| `APP_VERSION`          | no                     | package version                                             | Build id returned by `/api/health` (falls back to `VERCEL_GIT_COMMIT_SHA`)                         |
+| `DEMO_CAN_REVIEW`      | no                     | demo is a reviewer outside production                       | Set `true` to let the public demo account use the Studio in production (not recommended)           |
 
 ### Security and operations
 

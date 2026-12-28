@@ -12,8 +12,9 @@ import { dailyQuests, QUEST_TIERS } from "@/lib/game/quests";
 import { dayKey } from "@/lib/game/streak";
 import { unlockAllAchievementsSilently } from "@/test/achievements";
 import { expectLedgerConsistent, grantGems } from "@/test/ledger";
+import { getLearnerStats } from "./learner";
 import { completeAttempt } from "./lessons";
-import { claimQuest } from "./quests";
+import { claimQuest, getDayActivity } from "./quests";
 import { RewardsError } from "./rewards-error";
 import { buyShopItem, getShopView } from "./shop";
 
@@ -164,9 +165,8 @@ describe("XP during a boost", () => {
       where: { userId_day: { userId: user.id, day: dayKey(NOW, "UTC") } },
     });
     expect(day.xp).toBe(result.xp.total * 2);
-    expect((await db.lessonAttempt.findUniqueOrThrow({ where: { id: attempt.id } })).xpAwarded).toBe(
-      result.xp.total * 2,
-    );
+    // The attempt keeps the base XP; the bonus is the separate boost event.
+    expect((await db.lessonAttempt.findUniqueOrThrow({ where: { id: attempt.id } })).xpAwarded).toBe(result.xp.total);
   });
 
   it("doubles practice XP too", async () => {
@@ -194,15 +194,17 @@ describe("XP during a boost", () => {
   it("counts the bonus toward the weekly total and the XP quests", async () => {
     await db.user.update({ where: { id: user.id }, data: { xpBoostUntil: new Date(NOW.getTime() + MIN) } });
     const result = await completeAttempt(user.id, (await open()).id, NOW);
-    const sum = await db.xpEvent.aggregate({ where: { userId: user.id }, _sum: { amount: true } });
-    expect(sum._sum.amount).toBe(result.xp.total * 2);
+    const stats = await getLearnerStats(await fresh(), NOW);
+    expect(stats.weeklyXp).toBe(result.xp.total * 2);
+    expect(stats.todayXp).toBe(result.xp.total * 2);
+    expect((await getDayActivity(db, user, NOW)).xp).toBe(result.xp.total * 2);
   });
 });
 
 describe("the free boost for all three daily quests", () => {
   /** A user id whose three quests are all completable from attempts and XP rows alone. */
-  async function questUser(): Promise<User> {
-    const today = dayKey(NOW, "UTC");
+  async function questUser(timezone = "UTC", at = NOW): Promise<User> {
+    const today = dayKey(at, timezone);
     const easy = ["finish_session", "earn_xp_15"];
     const medium = ["lessons_2", "earn_xp_30"];
     const hard = ["perfect_lesson", "lessons_3", "earn_xp_50"];
@@ -211,14 +213,14 @@ describe("the free boost for all three daily quests", () => {
       const keys = dailyQuests(id, today).map((q) => q.key as string);
       if (easy.includes(keys[0]!) && medium.includes(keys[1]!) && hard.includes(keys[2]!)) {
         return db.user.create({
-          data: { id, email: `${id}@test.local`, name: "Quester", passwordHash: "x", timezone: "UTC" },
+          data: { id, email: `${id}@test.local`, name: "Quester", passwordHash: "x", timezone },
         });
       }
     }
     throw new Error("no user id draws completable quests");
   }
 
-  async function finishEverything(u: User): Promise<void> {
+  async function finishEverything(u: User, at = NOW): Promise<void> {
     for (let i = 0; i < 3; i++) {
       await db.lessonAttempt.create({
         data: {
@@ -227,12 +229,12 @@ describe("the free boost for all three daily quests", () => {
           lessonId,
           status: "COMPLETED",
           mistakes: 0,
-          startedAt: NOW,
-          completedAt: NOW,
+          startedAt: at,
+          completedAt: at,
         },
       });
     }
-    await db.xpEvent.create({ data: { userId: u.id, amount: 60, reason: "lesson", createdAt: NOW } });
+    await db.xpEvent.create({ data: { userId: u.id, amount: 60, reason: "lesson", createdAt: at } });
   }
 
   it("grants the boost on the third claim only, once per day", async () => {
@@ -264,5 +266,30 @@ describe("the free boost for all three daily quests", () => {
     await db.user.update({ where: { id: user.id }, data: { xpBoostUntil: new Date(NOW.getTime() + 5 * MIN) } });
     for (const q of dailyQuests(user.id, dayKey(NOW, "UTC"))) await claimQuest(user.id, q.key as never, NOW);
     expect((await fresh()).xpBoostUntil).toEqual(new Date(NOW.getTime() + (5 + BOOST.questMinutes) * MIN));
+  });
+
+  it("grants once when the last two claims race", async () => {
+    user = await questUser();
+    await unlockAllAchievementsSilently(user.id);
+    await finishEverything(user);
+    const keys = dailyQuests(user.id, dayKey(NOW, "UTC")).map((q) => q.key);
+    await claimQuest(user.id, keys[0] as never, NOW);
+    const results = await Promise.all([
+      claimQuest(user.id, keys[1] as never, NOW),
+      claimQuest(user.id, keys[2] as never, NOW),
+    ]);
+    expect(results.reduce((sum, r) => sum + r.boostMinutes, 0)).toBe(BOOST.questMinutes);
+    expect(await db.xpBoostGrant.count({ where: { userId: user.id } })).toBe(1);
+  });
+
+  it("keys the daily grant by the learner's local day", async () => {
+    const lateEvening = new Date("2026-12-09T16:30:00Z"); // 00:30 on the 10th in Manila, still the 9th in UTC
+    user = await questUser("Asia/Manila", lateEvening);
+    await unlockAllAchievementsSilently(user.id);
+    await finishEverything(user, lateEvening);
+    for (const q of dailyQuests(user.id, "2026-12-10")) await claimQuest(user.id, q.key as never, lateEvening);
+    expect(await db.xpBoostGrant.findMany({ where: { userId: user.id }, select: { sourceKey: true } })).toEqual([
+      { sourceKey: "quests:2026-12-10" },
+    ]);
   });
 });

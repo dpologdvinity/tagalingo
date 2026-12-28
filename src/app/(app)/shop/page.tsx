@@ -71,7 +71,7 @@ export default async function ShopPage() {
               )}
               {item.id === "xp_boost" && view.xpBoostUntil && (
                 <p className="mt-2">
-                  <BoostChip until={view.xpBoostUntil} />
+                  <BoostChip until={view.xpBoostUntil} link={false} />
                 </p>
               )}
               {item.id === "streak_freeze" && (

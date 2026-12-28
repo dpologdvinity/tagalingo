@@ -499,8 +499,8 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
 
     // A running boost doubles the session's XP as a separate "boost" event (judged at completion time).
     const { bonus } = await recordXpEvents(tx, user, now, xp.total, isLesson ? "lesson" : "practice");
-    const earned = xp.total + bonus;
-    await tx.lessonAttempt.update({ where: { id: attemptId }, data: { xpAwarded: earned } });
+    const earned = xp.total + bonus; // `xpAwarded` keeps the base; the bonus lives in its own XpEvent
+    await tx.lessonAttempt.update({ where: { id: attemptId }, data: { xpAwarded: xp.total } });
     // A lesson that extends the streak supersedes an earlier "broken" judgement: the judged gap is covered
     // or gone (e.g. after a westward timezone change), and a stale marker would stop a held freeze from
     // bridging a later miss.

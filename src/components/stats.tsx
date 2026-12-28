@@ -62,20 +62,27 @@ export function minutesLeft(ms: number): string {
  * accessible name changes once a minute and the chip is not a live region, so a screen reader is
  * not interrupted every second.
  */
-export function BoostChip({ until }: { until: string }) {
+export function BoostChip({ until, link = true }: { until: string; link?: boolean }) {
   const remaining = useBoostRemaining(until);
   if (remaining !== null && remaining <= 0) return null;
   const label = `Double XP boost${remaining === null ? "" : `, ${minutesLeft(remaining)}`}`;
-  return (
-    <Link
-      href="/shop"
-      aria-label={label}
-      title={label}
-      className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-mango-soft px-2 py-0.5 text-sm text-mango-deep sm:px-2.5 sm:text-base"
-    >
+  const className =
+    "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-mango-soft px-2 py-0.5 text-sm text-mango-deep sm:px-2.5 sm:text-base";
+  const inner = (
+    <>
       <BoltIcon size={18} className="hidden text-mango sm:block" />
       <span aria-hidden>2× XP{remaining === null ? "" : ` · ${formatCountdown(remaining)}`}</span>
+    </>
+  );
+  // On /shop the chip sits beside the item, so it is plain text there rather than a second link to /shop.
+  return link ? (
+    <Link href="/shop" aria-label={label} title={label} className={className}>
+      {inner}
     </Link>
+  ) : (
+    <span role="img" aria-label={label} className={className}>
+      {inner}
+    </span>
   );
 }
 
