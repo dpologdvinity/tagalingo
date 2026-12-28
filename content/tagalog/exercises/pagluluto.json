@@ -1,0 +1,594 @@
+{
+  "skill": "pagluluto",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Chop the onion",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "haluin",
+            "options": [
+              "cut",
+              "fry",
+              "put",
+              "stir"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "kutsilyo",
+            "options": [
+              "put",
+              "stir",
+              "knife",
+              "frying pan"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "cut",
+                "tl": "hiwain"
+              },
+              {
+                "en": "put",
+                "tl": "ilagay"
+              },
+              {
+                "en": "fry",
+                "tl": "iprito"
+              },
+              {
+                "en": "frying pan",
+                "tl": "kawali"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "infinitive",
+            "root": "hiwa",
+            "affix": "in",
+            "answers": [
+              "hiwain"
+            ],
+            "mistakes": [
+              {
+                "why": "Hiniwa is the past (cut). A command uses the plain -in form: hiwain.",
+                "answer": "hiniwa"
+              },
+              {
+                "why": "Hihiwain is the future (will cut). A command uses the plain -in form: hiwain.",
+                "answer": "hihiwain"
+              }
+            ],
+            "sentence": "___ mo ang kamatis.",
+            "translation": "Cut up the tomato."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Ka goes with mag- and -um- verbs, like Magluto ka. Iprito, with ang isda, takes mo.",
+              "Ako means “I”, but a command speaks to “you”."
+            ],
+            "options": [
+              "mo",
+              "ka",
+              "ako"
+            ],
+            "sentence": "Iprito ___ ang isda.",
+            "answerIndex": 0,
+            "translation": "Fry the fish."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Hiniwa ko ang sibuyas.",
+            "answers": [
+              [
+                "hiwain",
+                "mo",
+                "ang",
+                "sibuyas"
+              ]
+            ],
+            "sourceEn": "I chopped the onion.",
+            "distractors": [
+              "hiniwa",
+              "ka",
+              "ng"
+            ],
+            "instruction": "Tell someone to chop the onion"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Inilagay is object focus, so the salt is the focus and takes ang. Ng marks the thing only with mag- and -um- verbs.",
+              "Si marks a person's name. Asin is a thing, so it takes ang.",
+              null
+            ],
+            "options": [
+              "ng",
+              "si",
+              "ang"
+            ],
+            "sentence": "Inilagay ko ___ asin sa sabaw.",
+            "answerIndex": 2,
+            "translation": "I put the salt in the soup."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "asin",
+              "kawali",
+              "kutsilyo"
+            ],
+            "sentence": "Mainit na ang ___.",
+            "answerIndex": 1,
+            "translation": "The pan is hot now."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "ilagay",
+              "mo",
+              "ang",
+              "isda",
+              "sa",
+              "kawali"
+            ],
+            "prompt": "Put the fish in the pan.",
+            "alternates": [
+              [
+                "ilagay",
+                "mo",
+                "sa",
+                "kawali",
+                "ang",
+                "isda"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "ka",
+              "ng",
+              "iprito"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "ilagay",
+            "answers": [
+              "put",
+              "put in",
+              "place",
+              "add",
+              "put on",
+              "to put"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What's next?",
+                "tl": "Ano ang susunod?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Hiwain mo ang sibuyas at kamatis.",
+              "Nawala ang pitaka ko.",
+              "Mahaba ang buhok ni Ate."
+            ],
+            "replyEn": "Chop the onion and the tomato.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "fry",
+              "the",
+              "egg",
+              "in",
+              "the",
+              "pan"
+            ],
+            "prompt": "Iprito mo ang itlog sa kawali.",
+            "promptLang": "tl",
+            "distractors": [
+              "boil",
+              "stir",
+              "knife"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Ilagay mo ang bawang sa kawali.",
+            "translation": "Put the garlic in the pan."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Hinalo ko na ang sabaw.",
+            "options": [
+              "Stir the soup.",
+              "I'll stir the soup later.",
+              "I've already stirred the soup."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "knife",
+            "answers": [
+              "kutsilyo"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Grill, sauté, boil",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "hilaw",
+            "options": [
+              "raw",
+              "cooked",
+              "pot",
+              "boil"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "igisa",
+            "options": [
+              "grill",
+              "boil",
+              "raw",
+              "sauté"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "grill",
+                "tl": "ihawin"
+              },
+              {
+                "en": "boil",
+                "tl": "ilaga"
+              },
+              {
+                "en": "pot",
+                "tl": "kaldero"
+              },
+              {
+                "en": "cooked",
+                "tl": "luto"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "contemplated",
+            "root": "ihaw",
+            "affix": "in",
+            "answers": [
+              "iihawin"
+            ],
+            "mistakes": [
+              {
+                "why": "Inihaw is the past (grilled), but mamaya is later today.",
+                "answer": "inihaw"
+              },
+              {
+                "why": "Iniihaw is the present (is grilling). For later, use the future: iihawin.",
+                "answer": "iniihaw"
+              }
+            ],
+            "sentence": "___ ko ang isda mamaya.",
+            "translation": "I'll grill the fish later."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Ilaga",
+              "Ihawin",
+              "Igisa"
+            ],
+            "sentence": "___ mo ang bawang sa mantika.",
+            "answerIndex": 2,
+            "translation": "Sauté the garlic in the oil."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "ilaga",
+              "mo",
+              "ang",
+              "itlog",
+              "sa",
+              "kaldero"
+            ],
+            "prompt": "Boil the eggs in the pot.",
+            "alternates": [
+              [
+                "ilaga",
+                "mo",
+                "sa",
+                "kaldero",
+                "ang",
+                "itlog"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "ka",
+              "iprito",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "ihawin",
+            "answers": [
+              "grill",
+              "barbecue",
+              "roast",
+              "broil",
+              "to grill",
+              "grill it"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Is the chicken cooked?",
+                "tl": "Luto na ba ang manok?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Magalang ang anak mo.",
+              "Hindi pa. Hilaw pa ito.",
+              "Sumakay kami ng bangka."
+            ],
+            "replyEn": "Not yet. It's still raw.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "Dad",
+              "grilled",
+              "the",
+              "chicken"
+            ],
+            "prompt": "Inihaw ni Tatay ang manok.",
+            "promptLang": "tl",
+            "distractors": [
+              "boiled",
+              "Mom",
+              "will"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Masarap ang inihaw na isda.",
+            "translation": "Grilled fish is delicious."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Hilaw pa ang mangga.",
+            "options": [
+              "The mango is still unripe.",
+              "The mango is already ripe.",
+              "The mango is cooked."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "kaldero",
+              "kutsilyo",
+              "kanin"
+            ],
+            "sentence": "Luto na ang ___. Kain na tayo!",
+            "answerIndex": 2,
+            "translation": "The rice is cooked. Let's eat!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "raw",
+            "answers": [
+              "hilaw"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,507 @@
+{
+  "skill": "mga-sangkap",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Garlic and onions",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "bawang",
+            "options": [
+              "garlic",
+              "onion",
+              "salt",
+              "ingredient"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "sibuyas",
+            "options": [
+              "tomato",
+              "black pepper",
+              "garlic",
+              "onion"
+            ],
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "tomato",
+                "tl": "kamatis"
+              },
+              {
+                "en": "salt",
+                "tl": "asin"
+              },
+              {
+                "en": "black pepper",
+                "tl": "paminta"
+              },
+              {
+                "en": "ingredient",
+                "tl": "sangkap"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Si marks a person's name. Kamatis is a thing, so it takes ng.",
+              null,
+              "Si Nanay already has the focus marker. What she bought takes ng."
+            ],
+            "options": [
+              "si",
+              "ng",
+              "ang"
+            ],
+            "sentence": "Bumili si Nanay ___ kamatis.",
+            "answerIndex": 1,
+            "translation": "Mom bought some tomatoes."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ng-object"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "kamatis",
+              "asin",
+              "bawang"
+            ],
+            "sentence": "Pula na ang ___.",
+            "answerIndex": 0,
+            "translation": "The tomatoes are red now."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "bumili",
+              "ako",
+              "ng",
+              "bawang",
+              "at",
+              "sibuyas"
+            ],
+            "prompt": "I bought garlic and onions.",
+            "alternates": [
+              [
+                "bumili",
+                "ako",
+                "ng",
+                "sibuyas",
+                "at",
+                "bawang"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "ang",
+              "asin",
+              "kami"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ng-object"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "sangkap",
+            "answers": [
+              "ingredient",
+              "ingredients",
+              "an ingredient",
+              "the ingredients"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What's missing from the soup?",
+                "tl": "Ano ang kulang sa sabaw?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Lumaki ako sa probinsiya.",
+              "Pumila po kayo doon.",
+              "Asin at paminta."
+            ],
+            "replyEn": "Salt and pepper.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "garlic",
+              "is",
+              "expensive",
+              "now"
+            ],
+            "prompt": "Mahal ang bawang ngayon.",
+            "promptLang": "tl",
+            "distractors": [
+              "cheap",
+              "onions",
+              "yesterday"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Pahingi po ng asin at paminta.",
+            "translation": "Could I have some salt and pepper, please?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Kulang sa asin ang sabaw.",
+            "options": [
+              "There's no soup left.",
+              "The soup needs more salt.",
+              "The soup is too salty."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "sangkap",
+              "asin",
+              "paminta"
+            ],
+            "sentence": "Ilan ang ___ ng sabaw?",
+            "answerIndex": 0,
+            "translation": "How many ingredients does the soup have?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "garlic",
+            "answers": [
+              "bawang"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Soy sauce and vinegar",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "toyo",
+            "options": [
+              "egg",
+              "soy sauce",
+              "vinegar",
+              "cooking oil"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "gulay",
+            "options": [
+              "vegetables",
+              "meat",
+              "egg",
+              "vinegar"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "egg",
+                "tl": "itlog"
+              },
+              {
+                "en": "meat",
+                "tl": "karne"
+              },
+              {
+                "en": "cooking oil",
+                "tl": "mantika"
+              },
+              {
+                "en": "vinegar",
+                "tl": "suka"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "May suka pa tayo.",
+            "answers": [
+              [
+                "may",
+                "suka",
+                "pa",
+                "ba",
+                "tayo"
+              ]
+            ],
+            "sourceEn": "We still have vinegar.",
+            "distractors": [
+              "ang",
+              "ay"
+            ],
+            "instruction": "Make it a yes/no question"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "itlog",
+              "mantika",
+              "asin"
+            ],
+            "sentence": "Ilang ___ ang kailangan mo?",
+            "answerIndex": 0,
+            "translation": "How many eggs do you need?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "mahal",
+              "ang",
+              "karne",
+              "pero",
+              "mura",
+              "ang",
+              "gulay"
+            ],
+            "prompt": "Meat is expensive, but vegetables are cheap.",
+            "promptLang": "en",
+            "distractors": [
+              "ng",
+              "itlog",
+              "kaya"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "mantika",
+            "answers": [
+              "cooking oil",
+              "oil",
+              "lard"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Do we have any eggs left?",
+                "tl": "May itlog pa ba tayo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Mas matangkad si Kuya kaysa kay Ate.",
+              "Naiwan ko ang payong sa jeep.",
+              "Wala na. Bibili ako mamaya."
+            ],
+            "replyEn": "None left. I'll buy some later.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "eggs",
+              "are",
+              "delicious",
+              "with",
+              "soy",
+              "sauce"
+            ],
+            "prompt": "Masarap ang itlog sa toyo.",
+            "promptLang": "tl",
+            "distractors": [
+              "vinegar",
+              "meat",
+              "not"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Ayaw ko ng karne. Gulay lang.",
+            "translation": "I don't want meat. Just vegetables."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Wala nang itlog.",
+            "options": [
+              "The eggs are cheap.",
+              "There are no more eggs.",
+              "There are two eggs."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "karne",
+              "suka",
+              "itlog"
+            ],
+            "sentence": "Bumili ako ng ___ ng baboy.",
+            "answerIndex": 0,
+            "translation": "I bought some pork."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "vegetables",
+            "answers": [
+              "gulay"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
