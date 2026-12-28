@@ -17,9 +17,10 @@ import type { ExerciseType } from "@/lib/content/schema";
 
 /**
  * Questions in a placement test. A perfect run needs `PLACEMENT_RIGHT_TO_KNOW` questions in each unit but the
- * last, so 15 covers all eight planned units with a slip to spare.
+ * last, so 23 covers all twelve units (2 × 11 = 22) with a slip to spare. Grow it when units are added; a unit
+ * test checks it against course.yaml.
  */
-export const PLACEMENT_LENGTH = 15;
+export const PLACEMENT_LENGTH = 23;
 /**
  * Right answers a unit needs to count as known. One is a coin flip on a four-option question; two
  * independent right answers are guessed about 6% of the time, and a wrong answer in between drops the
