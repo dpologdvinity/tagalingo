@@ -4,7 +4,13 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { readVerbFile } from "@/lib/grammar/verbs-file";
 import { loadCourseFile } from "./course";
-import { planLessonLoad, planVerbTableLoad, readLiveRelease } from "./live-content";
+import {
+  DrillMismatchError,
+  explainDrillMismatch,
+  planLessonLoad,
+  planVerbTableLoad,
+  readLiveRelease,
+} from "./live-content";
 import { CONTENT_DIR, COURSE_FILE } from "./paths";
 
 const def = loadCourseFile(COURSE_FILE);
@@ -260,6 +266,30 @@ describe("planLessonLoad", () => {
     };
     const corrected = { root, affix, en: "eat", forms: { ...forms, contemplated: ["kakainin"] } };
     expect(() => planLessonLoad("skill", exported, [kept], [corrected])).toThrow(/skill lesson 1 exercise 1:/);
+  });
+});
+
+describe("explainDrillMismatch", () => {
+  const conflicts = ["kain/um (approved table in the database)", "kain/mag (rejected table in the database)"];
+
+  it("names the conflicting table behind a drill and says how to fix it", () => {
+    const message = explainDrillMismatch(
+      new DrillMismatchError("s lesson 1 exercise 2: Answer", "kain", "um"),
+      conflicts,
+    );
+    expect(message.split("\n")).toEqual([
+      "s lesson 1 exercise 2: Answer",
+      "Verb table kain/um in the database differs from verbs.json (approved table in the database), most likely changed in Studio and not exported.",
+      "Export it (`npm run content:export`) and commit it, or revert it in Studio, then redeploy.",
+      "Nothing was loaded; the previous release keeps serving.",
+    ]);
+  });
+
+  it("lists every affix for a root-only drill, and points at the files when no table conflicts", () => {
+    expect(explainDrillMismatch(new DrillMismatchError("find root", "kain"), conflicts)).toContain("kain/mag");
+    expect(explainDrillMismatch(new DrillMismatchError("drill", "inom", "um"), conflicts).split("\n")[1]).toBe(
+      "Fix the drill or its table in verbs.json, then redeploy.",
+    );
   });
 });
 

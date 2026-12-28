@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -7,7 +7,9 @@ import { conjugate } from "@/lib/grammar/morphology";
 import { completeAttempt, submitAnswer } from "@/server/lessons";
 import { parseCourse } from "./course";
 import { deleteSupersededDrafts, loadLiveContent } from "./live-content";
-import { generateDraftsForEmptyLessons, syncCourseStructure } from "./persist";
+import { importVerbTables } from "./grammar-persist";
+import { generateDraftsForEmptyLessons, importApprovedExercises, syncCourseStructure } from "./persist";
+import { releasedExerciseIds, releasedVerbTableIds } from "./released";
 
 const slug = "test-live-loader";
 const def = parseCourse({
@@ -323,7 +325,13 @@ describe("loadLiveContent", () => {
     updated.course.title = "Uncommitted release";
     writeExercises([translation("rice", "kanin"), drill]);
 
-    await expect(loadLiveContent(db, updated, dir)).rejects.toThrow(/kakain.*approved/);
+    const error = await loadLiveContent(db, updated, dir).catch((e: Error) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toMatch(/kakain.*approved/);
+    // The cause (a Studio edit of the table) and the remedy are in the message the release log shows.
+    expect((error as Error).message).toContain("Verb table kain/um in the database differs from verbs.json");
+    expect((error as Error).message).toContain("npm run content:export");
+    expect((error as Error).message).toContain("revert it in Studio");
     expect(await db.course.findUnique({ where: { slug } })).toEqual(course);
     expect(await db.exercise.count({ where: { lesson: { skill: { slug: skill.slug } } } })).toBe(0);
     expect(await db.verbTable.findUnique({ where: { id: table.id } })).toMatchObject({
@@ -617,6 +625,87 @@ describe("loadLiveContent with edited shipped content", () => {
     });
     expect(await live()).toEqual(["a fish", "rice", "fish (Studio)", "water"]);
     expect((await loadLiveContent(db, def, dir)).exercises).toMatchObject({ ...unchanged, kept: 2, warnings });
+  });
+
+  it("owns what the seed imported: an edited seeded exercise is retired and an edited seeded table updated", async () => {
+    await syncCourseStructure(db, def);
+    writeExercises([rice, fish]);
+    await importVerbTables(db, def, dir);
+    await importApprovedExercises(db, dir);
+    writeExercises([rice, corrected]);
+    writeFileSync(
+      path.join(dir, "grammar", "verbs.json"),
+      JSON.stringify({ verbs: [{ root: "kain", affix: "um", en: "to eat", forms, irregular: [], reviewNote: "" }] }),
+    );
+
+    const result = await loadLiveContent(db, def, dir);
+    expect(result.exercises).toMatchObject({ ...unchanged, added: 1, retired: 1, kept: 1, warnings: [] });
+    expect(result.verbTables).toMatchObject({ added: 0, updated: 1, kept: 0, conflicts: [], warnings: [] });
+    expect(await live()).toEqual(["rice", "a fish"]);
+  });
+
+  it("owns exactly the rows the migration's backfill fingerprinted: approved ones with no reviewer", async () => {
+    const course = await syncCourseStructure(db, def);
+    const lesson = await db.lesson.findFirstOrThrow({ where: { skill: { slug: skill.slug } } });
+    const reviewer = await learner();
+    const make = (entry: typeof rice, status: "APPROVED" | "DRAFT", reviewedById: string | null = null) =>
+      db.exercise.create({
+        data: {
+          lessonId: lesson.id,
+          order: 1,
+          type: entry.type,
+          payload: entry.payload,
+          source: entry.source,
+          status,
+          reviewedById,
+        },
+      });
+    const shipped = await make(rice, "APPROVED");
+    await make(fish, "APPROVED", reviewer.id);
+    await make(corrected, "DRAFT");
+    const table = await db.verbTable.create({
+      data: { courseId: course.id, root: "kain", affix: "um", en: "eat", forms, status: "APPROVED" },
+    });
+    await db.verbTable.create({
+      data: {
+        courseId: course.id,
+        root: "kain",
+        affix: "mag",
+        en: "eat",
+        forms,
+        status: "APPROVED",
+        reviewedById: reviewer.id,
+      },
+    });
+
+    // Run the migration's own UPDATE statements, scoped to this fixture so other test files are unaffected.
+    const migrations = path.join(process.cwd(), "prisma", "migrations");
+    const folder = readdirSync(migrations).find((name) => name.endsWith("_exercise_retired_release_hash"))!;
+    const sql = readFileSync(path.join(migrations, folder, "migration.sql"), "utf8");
+    const updates = sql.match(/^UPDATE[\s\S]*?;/gm)!;
+    expect(updates).toHaveLength(2);
+    for (const update of updates) {
+      const scope = update.includes('"Exercise"') ? `"lessonId" = '${lesson.id}'` : `"courseId" = '${course.id}'`;
+      await db.$executeRawUnsafe(update.replace("WHERE", `WHERE ${scope} AND`));
+    }
+
+    expect(await releasedExerciseIds(db, [lesson.id])).toEqual(new Set([shipped.id]));
+    expect(await releasedVerbTableIds(db, course.id)).toEqual(new Set([table.id]));
+  });
+
+  it("fails the load, naming the Studio-edited table and the remedy, when a kept drill disagrees with it", async () => {
+    writeExercises([drill]);
+    await loadLiveContent(db, def, dir);
+    const table = await db.verbTable.findFirstOrThrow({ where: { course: { slug } } });
+    await db.verbTable.update({ where: { id: table.id }, data: { forms: { ...forms, contemplated: ["kakainin"] } } });
+
+    await expect(loadLiveContent(db, def, dir)).rejects.toThrow(
+      new RegExp(
+        `${skill.slug} lesson 1 exercise 1: Answer "kakain" is not in the approved contemplated form of kain \\(um\\)\\.\\n` +
+          "Verb table kain/um in the database differs from verbs.json \\(approved table in the database\\)",
+      ),
+    );
+    expect((await lessonRows()).map((row) => row.status)).toEqual(["APPROVED"]);
   });
 
   it("updates an edited verb table the release owns in place, and leaves a Studio edit as a conflict", async () => {

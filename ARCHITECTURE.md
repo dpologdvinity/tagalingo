@@ -139,7 +139,9 @@ VerbTable (APPROVED) ──► stub generator (--grammar-only or Generate drafts
   grading by snapshot doesn't filter by status, so an in-progress attempt still finishes. A legacy
   attempt without a snapshot infers its set from `APPROVED` rows, so it stops requiring (and
   accepting) a retired row but can still complete. Every listed verb drill, kept ones too, is
-  checked against the merged tables, so a `verbs.json` correction can't leave a stale drill live. Verb
+  checked against the merged tables, so a `verbs.json` correction can't leave a stale drill live.
+  A mismatch fails the load (and the deploy) with a message naming the verb table that differs,
+  usually one changed in Studio, and the remedy: export it, or revert it in Studio. Verb
   tables are unique per root and affix, so an edited one is updated in place.
 - **Release ownership.** Only rows the release owns are retired or updated: `releasedHash` is an
   md5 of the content `content:load` (or the seed) last loaded into the row, computed in SQL
