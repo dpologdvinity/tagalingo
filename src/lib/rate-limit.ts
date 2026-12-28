@@ -32,6 +32,10 @@ export const RATE_LIMITS = {
   accountDelete: { limit: 5, windowSeconds: 60 * 60 },
   /** Data export builds a full JSON of the learner's record, so it is metered like the other heavy reads. */
   dataExport: { limit: 10, windowSeconds: 60 * 60 },
+  /** "Explain my answer", per learner: one press per answer in a lesson stays far below this. */
+  explain: { limit: 60, windowSeconds: 10 * 60 },
+  /** Fresh Claude explanations per learner (cached ones are free); past it, the rule-based explainer answers. */
+  explainClaude: { limit: 30, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, Rule>;
 
 /** Record one attempt against `bucket` (null when none exists) at `now`. */
@@ -90,6 +94,8 @@ export const testOutKey = (userId: string, unitId: string) => `testout:${userId}
 export const profileReportKey = (userId: string) => `report:user:${userId}`;
 export const accountDeleteKey = (userId: string) => `account-delete:user:${userId}`;
 export const dataExportKey = (userId: string) => `export:user:${userId}`;
+export const explainKey = (userId: string) => `explain:user:${userId}`;
+export const explainClaudeKey = (userId: string) => `explain-claude:user:${userId}`;
 
 /** "N minute(s)", rounded up with a one-minute floor. */
 export function retryInMinutes(retryAfterSeconds: number): string {
