@@ -122,7 +122,12 @@ export function ReminderSettings(props: {
     setMessage({ text: "Reminders are off on all your devices." });
   }
 
+  /**
+   * Run one change at a time. While one runs the controls are only `aria-disabled`: really disabling the focused
+   * switch or button would drop keyboard focus to the page.
+   */
   async function run(task: () => Promise<unknown>) {
+    if (busy) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -159,7 +164,8 @@ export function ReminderSettings(props: {
               type="checkbox"
               role="switch"
               checked={on}
-              disabled={busy || support === "checking"}
+              disabled={support === "checking"}
+              aria-disabled={busy}
               onChange={(e) => run(e.target.checked ? turnOn : turnOff)}
               className="mt-1 size-4 accent-lagoon"
             />
@@ -190,7 +196,7 @@ export function ReminderSettings(props: {
               />
             </label>
             {on && time !== savedTime && (
-              <Button type="button" variant="secondary" disabled={busy || !time} onClick={() => run(saveTime)}>
+              <Button type="button" variant="secondary" aria-disabled={busy} onClick={() => run(saveTime)}>
                 Save time
               </Button>
             )}
