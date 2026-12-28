@@ -68,7 +68,8 @@ export async function attemptGrammar(
     include: { pattern: { include: { progress: { where: { userId } } } } },
     orderBy: [{ pattern: { order: "asc" } }, { pattern: { slug: "asc" } }],
   });
-  const lessonDone = lessonId !== null && (await db.lessonProgress.count({ where: { userId, lessonId, source: "PLAYED" } })) > 0;
+  const lessonDone =
+    lessonId !== null && (await db.lessonProgress.count({ where: { userId, lessonId, source: "PLAYED" } })) > 0;
 
   const exercisePatterns: Record<string, string[]> = {};
   const cards = new Map<string, LessonCard>();
