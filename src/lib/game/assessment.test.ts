@@ -6,6 +6,8 @@ import {
   MIN_TEST_POOL,
   nextLevel,
   passedTest,
+  PLACEMENT_LENGTH,
+  PLACEMENT_RIGHT_TO_KNOW,
   placedUnits,
   spreadPick,
   testSize,
@@ -13,7 +15,7 @@ import {
 } from "./assessment";
 
 /** Play a staircase where the learner answers right exactly at levels below `knows` (0-based). */
-function simulate(knows: number, levels: number, length = 12): PlacementAnswer[] {
+function simulate(knows: number, levels: number, length = PLACEMENT_LENGTH): PlacementAnswer[] {
   const history: PlacementAnswer[] = [];
   for (let i = 0; i < length; i++) {
     const level = nextLevel(history, levels);
@@ -22,17 +24,22 @@ function simulate(knows: number, levels: number, length = 12): PlacementAnswer[]
   return history;
 }
 
+const at = (level: number, ...results: boolean[]): PlacementAnswer[] => results.map((correct) => ({ level, correct }));
+
 describe("nextLevel", () => {
   it("starts in the first unit", () => expect(nextLevel([], 8)).toBe(0));
-  it("steps up after a right answer and down after a wrong one", () => {
-    expect(nextLevel([{ level: 2, correct: true }], 8)).toBe(3);
-    expect(nextLevel([{ level: 2, correct: false }], 8)).toBe(1);
+  it("asks again in the same unit until it has enough right answers, then steps up", () => {
+    expect(nextLevel(at(0, true), 8)).toBe(0);
+    expect(nextLevel(at(0, true, true), 8)).toBe(1);
+  });
+  it("steps down after a wrong answer", () => {
+    expect(nextLevel(at(2, false), 8)).toBe(1);
   });
   it("stays inside the course", () => {
-    expect(nextLevel([{ level: 7, correct: true }], 8)).toBe(7);
-    expect(nextLevel([{ level: 0, correct: false }], 8)).toBe(0);
+    expect(nextLevel(at(7, true, true), 8)).toBe(7);
+    expect(nextLevel(at(0, false), 8)).toBe(0);
   });
-  it("copes with a one-unit course", () => expect(nextLevel([{ level: 0, correct: true }], 1)).toBe(0));
+  it("copes with a one-unit course", () => expect(nextLevel(at(0, true, true), 1)).toBe(0));
 });
 
 describe("placedUnits", () => {
@@ -45,25 +52,19 @@ describe("placedUnits", () => {
   it("never places past the last unit, even after a perfect run", () => {
     expect(placedUnits(simulate(8, 8), 8)).toBe(7);
   });
-  it("needs more right than wrong in a unit", () => {
-    const history: PlacementAnswer[] = [
-      { level: 0, correct: true },
-      { level: 1, correct: true },
-      { level: 2, correct: true },
-      { level: 3, correct: false },
-      { level: 2, correct: false },
-      { level: 1, correct: false },
-    ];
-    // Unit 1: 1 right. Unit 2: 1 right, 1 wrong (not enough). So only Unit 1 is known.
-    expect(placedUnits(history, 8)).toBe(1);
+  it("fits a perfect run over every unit in the test length", () => {
+    expect(PLACEMENT_LENGTH).toBeGreaterThanOrEqual(PLACEMENT_RIGHT_TO_KNOW * 7);
+  });
+  it("does not count a unit from one right answer", () => {
+    expect(placedUnits(at(0, true), 8)).toBe(0);
+    expect(placedUnits([...at(0, true), ...at(1, true)], 8)).toBe(0);
+  });
+  it("does not count a unit with as many wrong answers as right", () => {
+    expect(placedUnits(at(0, true, true, false, false), 8)).toBe(0);
+    expect(placedUnits(at(0, true, true, false), 8)).toBe(1);
   });
   it("does not let a lucky guess skip units that were never shown", () => {
-    const history: PlacementAnswer[] = [
-      { level: 0, correct: false },
-      { level: 0, correct: false },
-      { level: 5, correct: true },
-    ];
-    expect(placedUnits(history, 8)).toBe(0);
+    expect(placedUnits([...at(0, false, false), ...at(5, true, true)], 8)).toBe(0);
   });
   it("counts a unit nobody asked about as unknown", () => {
     expect(placedUnits([], 8)).toBe(0);

@@ -26,6 +26,8 @@ export const RATE_LIMITS = {
   challengeStart: { limit: 30, windowSeconds: 60 * 60 },
   // One test-out try per unit per hour, so the jump-ahead test can't be brute-forced by retrying.
   testOut: { limit: 1, windowSeconds: 60 * 60 },
+  // A placement is free for a learner who hasn't played yet; any retake spends this one hourly try, like a test-out.
+  placementRetake: { limit: 1, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, Rule>;
 
 /** Record one attempt against `bucket` (null when none exists) at `now`. */
@@ -79,6 +81,7 @@ export const followKey = (userId: string) => `follow:user:${userId}`;
 export const userSearchKey = (userId: string) => `search:user:${userId}`;
 export const connectionsKey = (userId: string) => `connections:user:${userId}`;
 export const usernameChangeKey = (userId: string) => `username:user:${userId}`;
+export const placementKey = (userId: string) => `placement:${userId}`;
 export const testOutKey = (userId: string, unitId: string) => `testout:${userId}:${unitId}`;
 export const profileReportKey = (userId: string) => `report:user:${userId}`;
 

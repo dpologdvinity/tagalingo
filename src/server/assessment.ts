@@ -34,11 +34,12 @@ import {
 import { checkpointCredit } from "@/lib/game/gems";
 import { dayKey } from "@/lib/game/streak";
 import { hash, rng, shuffle } from "@/lib/random";
-import { RATE_LIMITS, retryInMinutes, testOutKey } from "@/lib/rate-limit";
+import type { Rule } from "@/lib/rate-limit";
+import { placementKey, RATE_LIMITS, retryInMinutes, testOutKey } from "@/lib/rate-limit";
 import type { Prisma, User } from "@/generated/prisma/client";
 import { syncAchievementsInTx, type UnlockedAchievement } from "./achievements";
 import { creditGems } from "./gems";
-import { LessonError, playable, submitAnswer } from "./lessons";
+import { gradeInTx, LessonError, playable } from "./lessons";
 import { lockLearner } from "./lock";
 import { consume } from "./rate-limit-db";
 import { unitTestPools } from "./test-pools";
@@ -138,6 +139,16 @@ async function placementLevels(): Promise<UnitInfo[]> {
   return units.filter((u) => (pools.get(u.id) ?? 0) > 0);
 }
 
+/** Use up one try on a rate-limited test, or say when the next one is allowed. */
+async function spendTry(key: string, rule: Rule, now: Date): Promise<void> {
+  const limit = await consume(key, rule, now);
+  if (!limit.allowed)
+    throw new LessonError(
+      "rate_limited",
+      `You can try this test again in ${retryInMinutes(limit.retryAfterSeconds)}. Tip: play the lessons to earn XP meanwhile.`,
+    );
+}
+
 /** Start a placement, checkpoint or test-out. Any unfinished test of the same kind and unit is abandoned. */
 export async function startTest(user: User, spec: TestSpec, now = new Date()): Promise<StartedTest> {
   const units = await loadUnits(db);
@@ -152,6 +163,13 @@ export async function startTest(user: User, spec: TestSpec, now = new Date()): P
       shuffle(xs, rng(hash(`${user.id}:${now.getTime()}`))),
     );
     if (!item) throw new LessonError("not_found", "The placement test isn't ready yet.");
+    // Free for a learner who hasn't played a lesson or placed yet (the onboarding case). Any retake spends the
+    // hourly try, so placing again can't stand in for the test-out limit or be used to probe the question pool.
+    const [played, placed] = await Promise.all([
+      db.lessonProgress.count({ where: { userId: user.id, source: "PLAYED" } }),
+      db.lessonAttempt.count({ where: { userId: user.id, kind: "PLACEMENT", status: "COMPLETED" } }),
+    ]);
+    if (played > 0 || placed > 0) await spendTry(placementKey(user.id), RATE_LIMITS.placementRetake, now);
     exerciseIds = [item.id];
     first = toClientExercise(item.id, item.parsed);
   } else {
@@ -173,14 +191,7 @@ export async function startTest(user: User, spec: TestSpec, now = new Date()): P
     const pool = await unitPool(db, tested.id);
     const size = testSize(pool.length);
     if (size === 0) throw new LessonError("not_found", "This test isn't ready yet.");
-    if (spec.kind === "TESTOUT") {
-      const limit = await consume(testOutKey(user.id, unit.id), RATE_LIMITS.testOut, now);
-      if (!limit.allowed)
-        throw new LessonError(
-          "rate_limited",
-          `You can try this test again in ${retryInMinutes(limit.retryAfterSeconds)}. Tip: play the lessons to earn XP meanwhile.`,
-        );
-    }
+    if (spec.kind === "TESTOUT") await spendTry(testOutKey(user.id, unit.id), RATE_LIMITS.testOut, now);
     const random = rng(hash(`${user.id}:${spec.kind}:${unit.id}:${now.getTime()}`));
     const items = spreadPick(pool, size, (xs) => shuffle(xs, random));
     exerciseIds = items.map((i) => i.id);
@@ -260,7 +271,11 @@ async function serveNext(tx: Prisma.TransactionClient, attempt: TestAttempt) {
   return { answered, next: null };
 }
 
-/** Grade one answer and serve the next question. Right and wrong are not sent back. */
+/**
+ * Grade one answer and serve the next question, in one transaction under the learner lock. Only the question
+ * that was served is accepted, so answers can't be taken out of order or used to probe the snapshot. Right and
+ * wrong are not sent back.
+ */
 export async function answerTest(
   userId: string,
   attemptId: string,
@@ -268,13 +283,17 @@ export async function answerTest(
   answer: unknown,
   now = new Date(),
 ): Promise<TestProgress> {
-  const attempt = await db.lessonAttempt.findFirst({ where: { id: attemptId, userId }, select: { kind: true } });
-  if (!attempt || !isTest(attempt.kind)) throw new LessonError("not_in_progress", "This test is over");
-  await submitAnswer(userId, attemptId, exerciseId, answer, now);
   return db.$transaction(async (tx) => {
     await lockLearner(tx, userId);
+    const attempt = await tx.lessonAttempt.findFirst({ where: { id: attemptId, userId } });
+    if (!attempt || attempt.status !== "IN_PROGRESS" || !isTest(attempt.kind))
+      throw new LessonError("not_in_progress", "This test is over");
+    const answered = await tx.attemptAnswer.count({ where: { attemptId } });
+    if (attempt.exerciseIds[answered] !== exerciseId)
+      throw new LessonError("invalid", "That isn't the question being asked");
+    await gradeInTx(tx, userId, attemptId, exerciseId, answer, now, "test");
     const fresh = await tx.lessonAttempt.findFirstOrThrow({ where: { id: attemptId, userId } });
-    return serveNext(tx, { id: fresh.id, userId, kind: fresh.kind as TestKind, exerciseIds: fresh.exerciseIds });
+    return serveNext(tx, { id: fresh.id, userId, kind: attempt.kind, exerciseIds: fresh.exerciseIds });
   });
 }
 

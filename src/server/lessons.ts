@@ -12,7 +12,7 @@
  *  - completion is idempotent (the attempt flips IN_PROGRESS → COMPLETED exactly once);
  *  - the first answer to an exercise in an attempt (speak skips aside) updates the learner's
  *    strength in each grammar pattern it drills; completing a lesson unlocks the patterns it teaches;
- *  - placement, checkpoint and test-out attempts are graded here too (`submitAnswer`) but never completed
+ *  - placement, checkpoint and test-out attempts are graded here too (`gradeInTx` with scope "test", never `submitAnswer`) but never completed
  *    here: they have no hearts, never touch pattern strength, take one answer per question and are
  *    finished by `assessment.ts`;
  *  - completion settles streak freezes first, then pays gems (lesson, perfect and streak-milestone
@@ -347,6 +347,99 @@ async function markSeen(tx: Prisma.TransactionClient, userId: string, patternIds
   });
 }
 
+/** Which attempts a grading call may touch: lessons and practice, or the tests of `assessment.ts`. */
+export type GradeScope = "lesson" | "test";
+
+/**
+ * Grade one answer inside the caller's transaction, which must already hold `lockLearner`. The scope
+ * keeps the two worlds apart: the lesson path answers lessons and practice (and says right or wrong),
+ * the test path answers tests (and its caller says nothing), so neither can be used on the other's attempts.
+ */
+export async function gradeInTx(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  attemptId: string,
+  exerciseId: string,
+  answer: unknown,
+  now: Date,
+  scope: GradeScope,
+): Promise<AnswerFeedback> {
+  const attempt = await tx.lessonAttempt.findFirst({ where: { id: attemptId, userId }, include: { user: true } });
+  if (!attempt || attempt.status !== "IN_PROGRESS" || TEST_KINDS.has(attempt.kind) !== (scope === "test"))
+    throw new LessonError("not_in_progress", "This lesson attempt is over");
+
+  // Only exercises served in this attempt can be answered. Older attempts (before snapshots)
+  // fall back to "any approved exercise in the lesson".
+  const served = attempt.exerciseIds.length > 0;
+  if (served && !attempt.exerciseIds.includes(exerciseId))
+    throw new LessonError("not_found", "Exercise not found in this lesson");
+  const row = await tx.exercise.findFirst({
+    where: served ? { id: exerciseId } : { id: exerciseId, lessonId: attempt.lessonId ?? "", status: "APPROVED" },
+  });
+  const parsed = row && safeParseExercise(row.type as ExerciseType, row.payload);
+  if (!row || !parsed) throw new LessonError("not_found", "Exercise not found in this lesson");
+
+  const links = await tx.exercisePattern.findMany({
+    where: { exerciseId },
+    select: { pattern: { select: { id: true, title: true, card: true } } },
+  });
+  const patterns = links.map((l) => l.pattern);
+  const grade = gradeAnswer(parsed, answer);
+  const result =
+    grade.correct && !grade.typo
+      ? grade
+      : gradeAnswer(parsed, answer, await gradeContext(tx, parsed, row.lessonId, patterns));
+  // Only the first real try counts toward pattern strength: retries of a re-queued exercise would
+  // otherwise turn every miss into a hit. A speak skip says nothing about the learner, so neither
+  // it nor earlier skips count. Skips are stored as ordinary answers; re-grading tells them apart.
+  const earlier = await tx.attemptAnswer.findMany({ where: { attemptId, exerciseId }, select: { answer: true } });
+  // A test question is answered once: no second tries, and no re-queue to learn the answer from.
+  const isTest = TEST_KINDS.has(attempt.kind);
+  if (isTest && earlier.length > 0) throw new LessonError("invalid", "That question was already answered");
+  const first = earlier.every((a) => gradeAnswer(parsed, a.answer).skipped === true);
+  await tx.attemptAnswer.create({ data: { attemptId, exerciseId, correct: result.correct, answer: answer ?? {} } });
+  if (first && !result.skipped && !isTest) {
+    await recordPatternAnswer(
+      tx,
+      userId,
+      links.map((l) => l.pattern.id),
+      result.correct,
+      now,
+    );
+  }
+
+  const refill = heartRefillMs();
+  let hearts = liveHearts(attempt.user, now, refill);
+  let outOfHearts = false;
+  // Free exercises (match pairs, speaking) never count as mistakes: trying to speak shouldn't
+  // cost the perfect bonus when skipping doesn't.
+  if (!result.correct && !FREE_MISTAKES.has(parsed.type)) {
+    await tx.lessonAttempt.update({ where: { id: attemptId }, data: { mistakes: { increment: 1 } } });
+    // Practice is the way back from zero hearts, so it never costs any.
+    if (attempt.kind === "LESSON") {
+      const after = loseHeart(attempt.user, now, refill);
+      await tx.user.update({ where: { id: userId }, data: after });
+      hearts = liveHearts(after, now, refill);
+      if (after.hearts === 0) {
+        outOfHearts = true;
+        await tx.lessonAttempt.update({ where: { id: attemptId }, data: { status: "FAILED", completedAt: now } });
+      }
+    }
+  }
+  return {
+    correct: result.correct,
+    correctAnswer: result.correctAnswer,
+    typo: !!result.typo,
+    skipped: !!result.skipped,
+    hearts: hearts.hearts,
+    nextHeartAt: hearts.nextHeartAt?.toISOString() ?? null,
+    outOfHearts,
+    explanation: result.explanation ?? null,
+    wrongCells: result.wrongCells ?? null,
+  };
+}
+
+/** Grade one answer of a lesson or practice attempt. Test attempts are refused (see `GradeScope`). */
 export async function submitAnswer(
   userId: string,
   attemptId: string,
@@ -356,79 +449,7 @@ export async function submitAnswer(
 ): Promise<AnswerFeedback> {
   return db.$transaction(async (tx) => {
     await lockLearner(tx, userId);
-    const attempt = await tx.lessonAttempt.findFirst({ where: { id: attemptId, userId }, include: { user: true } });
-    if (!attempt || attempt.status !== "IN_PROGRESS")
-      throw new LessonError("not_in_progress", "This lesson attempt is over");
-
-    // Only exercises served in this attempt can be answered. Older attempts (before snapshots)
-    // fall back to "any approved exercise in the lesson".
-    const served = attempt.exerciseIds.length > 0;
-    if (served && !attempt.exerciseIds.includes(exerciseId))
-      throw new LessonError("not_found", "Exercise not found in this lesson");
-    const row = await tx.exercise.findFirst({
-      where: served ? { id: exerciseId } : { id: exerciseId, lessonId: attempt.lessonId ?? "", status: "APPROVED" },
-    });
-    const parsed = row && safeParseExercise(row.type as ExerciseType, row.payload);
-    if (!row || !parsed) throw new LessonError("not_found", "Exercise not found in this lesson");
-
-    const links = await tx.exercisePattern.findMany({
-      where: { exerciseId },
-      select: { pattern: { select: { id: true, title: true, card: true } } },
-    });
-    const patterns = links.map((l) => l.pattern);
-    const grade = gradeAnswer(parsed, answer);
-    const result =
-      grade.correct && !grade.typo
-        ? grade
-        : gradeAnswer(parsed, answer, await gradeContext(tx, parsed, row.lessonId, patterns));
-    // Only the first real try counts toward pattern strength: retries of a re-queued exercise would
-    // otherwise turn every miss into a hit. A speak skip says nothing about the learner, so neither
-    // it nor earlier skips count. Skips are stored as ordinary answers; re-grading tells them apart.
-    const earlier = await tx.attemptAnswer.findMany({ where: { attemptId, exerciseId }, select: { answer: true } });
-    // A test question is answered once: no second tries, and no re-queue to learn the answer from.
-    const isTest = TEST_KINDS.has(attempt.kind);
-    if (isTest && earlier.length > 0) throw new LessonError("invalid", "That question was already answered");
-    const first = earlier.every((a) => gradeAnswer(parsed, a.answer).skipped === true);
-    await tx.attemptAnswer.create({ data: { attemptId, exerciseId, correct: result.correct, answer: answer ?? {} } });
-    if (first && !result.skipped && !isTest) {
-      await recordPatternAnswer(
-        tx,
-        userId,
-        links.map((l) => l.pattern.id),
-        result.correct,
-        now,
-      );
-    }
-
-    const refill = heartRefillMs();
-    let hearts = liveHearts(attempt.user, now, refill);
-    let outOfHearts = false;
-    // Free exercises (match pairs, speaking) never count as mistakes: trying to speak shouldn't
-    // cost the perfect bonus when skipping doesn't.
-    if (!result.correct && !FREE_MISTAKES.has(parsed.type)) {
-      await tx.lessonAttempt.update({ where: { id: attemptId }, data: { mistakes: { increment: 1 } } });
-      // Practice is the way back from zero hearts, so it never costs any.
-      if (attempt.kind === "LESSON") {
-        const after = loseHeart(attempt.user, now, refill);
-        await tx.user.update({ where: { id: userId }, data: after });
-        hearts = liveHearts(after, now, refill);
-        if (after.hearts === 0) {
-          outOfHearts = true;
-          await tx.lessonAttempt.update({ where: { id: attemptId }, data: { status: "FAILED", completedAt: now } });
-        }
-      }
-    }
-    return {
-      correct: result.correct,
-      correctAnswer: result.correctAnswer,
-      typo: !!result.typo,
-      skipped: !!result.skipped,
-      hearts: hearts.hearts,
-      nextHeartAt: hearts.nextHeartAt?.toISOString() ?? null,
-      outOfHearts,
-      explanation: result.explanation ?? null,
-      wrongCells: result.wrongCells ?? null,
-    };
+    return gradeInTx(tx, userId, attemptId, exerciseId, answer, now, "lesson");
   });
 }
 
