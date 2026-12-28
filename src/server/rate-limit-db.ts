@@ -5,7 +5,7 @@ import "server-only";
  * guards chat and text-to-speech.
  */
 import { db } from "@/lib/db";
-import type { Decision, Rule } from "@/lib/rate-limit";
+import { shouldPurge, type Decision, type Rule } from "@/lib/rate-limit";
 
 /** A bucket is only deleted this long after its window ended. */
 const PURGE_AFTER_MS = 24 * 3600 * 1000;
@@ -46,7 +46,7 @@ export async function consume(key: string, rule: Rule, now: Date = new Date()): 
   // Every consume sweeps out stale buckets (one indexed DELETE, not awaited so a log-in never waits on it, at most once a minute per process),
   // so no cron job is needed and the privacy policy can state that counters are gone about a day after last use.
   const wall = Date.now();
-  if (wall - lastPurgeAt >= PURGE_MIN_INTERVAL_MS) {
+  if (shouldPurge(lastPurgeAt, wall, PURGE_MIN_INTERVAL_MS)) {
     lastPurgeAt = wall;
     void purgeExpiredBuckets(now).catch((e) => console.error("rate-limit purge failed", e));
   }

@@ -75,3 +75,6 @@ export function retryInMinutes(retryAfterSeconds: number): string {
 /** The copy shown on the log-in and sign-up forms; the same whether or not the email exists. */
 export const limitMessage = (retryAfterSeconds: number) =>
   `Too many attempts. Try again in ${retryInMinutes(retryAfterSeconds)}.`;
+
+/** Purge throttle: true when at least `minIntervalMs` has passed since the last purge (`lastAt`, epoch ms). */
+export const shouldPurge = (lastAt: number, nowMs: number, minIntervalMs: number) => nowMs - lastAt >= minIntervalMs;

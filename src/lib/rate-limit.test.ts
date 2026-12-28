@@ -6,6 +6,7 @@ import {
   limitMessage,
   loginEmailKey,
   retryInMinutes,
+  shouldPurge,
   type Bucket,
   type Rule,
 } from "./rate-limit";
@@ -101,5 +102,14 @@ describe("limitMessage and keys", () => {
     expect(RATE_LIMITS.loginIp).toEqual({ limit: 30, windowSeconds: 900 });
     expect(RATE_LIMITS.signupIp).toEqual({ limit: 5, windowSeconds: 3600 });
     expect(RATE_LIMITS.generateDrafts).toEqual({ limit: 20, windowSeconds: 3600 });
+  });
+});
+
+describe("shouldPurge", () => {
+  it("allows the first purge, then at most one per interval", () => {
+    expect(shouldPurge(0, 1_000_000, 60_000)).toBe(true);
+    expect(shouldPurge(1_000_000, 1_030_000, 60_000)).toBe(false);
+    expect(shouldPurge(1_000_000, 1_059_999, 60_000)).toBe(false);
+    expect(shouldPurge(1_000_000, 1_060_000, 60_000)).toBe(true);
   });
 });
