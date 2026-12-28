@@ -18,9 +18,9 @@ import { isUsernameTaken, pickAvailableUsername } from "@/server/social";
 
 export type AuthFormState = { error?: string; fields?: Record<string, string> } | undefined;
 
-async function signInOrError(email: string, password: string): Promise<AuthFormState> {
+async function signInOrError(email: string, password: string, redirectTo = "/learn"): Promise<AuthFormState> {
   try {
-    await signIn("credentials", { email, password, redirectTo: "/learn" });
+    await signIn("credentials", { email, password, redirectTo });
   } catch (e) {
     // signIn throws a redirect on success; only AuthErrors mean "wrong credentials".
     if (e instanceof AuthError) {
@@ -107,7 +107,8 @@ export async function signupAction(_: AuthFormState, form: FormData): Promise<Au
       throw e;
     }
   }
-  return signInOrError(email, password);
+  // A new learner starts with onboarding (the path would send them there anyway).
+  return signInOrError(email, password, "/onboarding");
 }
 
 export async function logoutAction() {
