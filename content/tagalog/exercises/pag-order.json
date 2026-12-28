@@ -1,0 +1,526 @@
+{
+  "skill": "pag-order",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "What's on the menu?",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "soup",
+            "options": [
+              "sabaw",
+              "panghimagas",
+              "menu",
+              "inumin"
+            ],
+            "promptLang": "en",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "inumin",
+            "options": [
+              "soup",
+              "menu",
+              "drink",
+              "dessert"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "dish eaten with rice",
+                "tl": "ulam"
+              },
+              {
+                "en": "soup",
+                "tl": "sabaw"
+              },
+              {
+                "en": "drink",
+                "tl": "inumin"
+              },
+              {
+                "en": "dessert",
+                "tl": "panghimagas"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "inumin",
+              "sabaw",
+              "panghimagas"
+            ],
+            "sentence": "Mangga ang ___ namin.",
+            "answerIndex": 2,
+            "translation": "We're having mango for dessert."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "With the description first, the noun after it takes ang, not ay.",
+              "Ng marks the thing someone acts on, not who the sentence is about.",
+              null
+            ],
+            "options": [
+              "ay",
+              "ng",
+              "ang"
+            ],
+            "sentence": "Masarap ___ sabaw.",
+            "answerIndex": 2,
+            "translation": "The soup is delicious."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "predicate-first"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "nasa",
+              "mesa",
+              "ang",
+              "menu"
+            ],
+            "prompt": "The menu is on the table.",
+            "promptLang": "en",
+            "distractors": [
+              "nasaan",
+              "sabaw",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "panghimagas",
+            "answers": [
+              "dessert"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What's the dessert today?",
+                "tl": "Ano po ang panghimagas ngayong araw?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Mangga po ang panghimagas ngayon.",
+              "May kanin pa po.",
+              "Masarap po ang sabaw."
+            ],
+            "replyEn": "Today's dessert is mango.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "we're",
+              "having",
+              "fish",
+              "today"
+            ],
+            "prompt": "Isda ang ulam namin ngayon.",
+            "alternates": [
+              [
+                "today",
+                "we're",
+                "having",
+                "fish"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "our",
+              "soup",
+              "is"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Masarap po ang sabaw.",
+            "translation": "The soup is delicious."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Nasa mesa po ang menu.",
+            "options": [
+              "The menu is on the table.",
+              "The soup is on the table.",
+              "Where is the menu?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "beverage",
+            "answers": [
+              "inumin"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "Isda ang ulam ngayon.",
+            "options": [
+              "Today's dish is fish.",
+              "Today's dish is chicken.",
+              "Today's dessert is mango."
+            ],
+            "answerIndex": 0
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Order it your way",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "spicy",
+            "options": [
+              "masarap",
+              "sili",
+              "yelo",
+              "maanghang"
+            ],
+            "promptLang": "en",
+            "answerIndex": 3
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "yelo",
+            "options": [
+              "soup",
+              "ice",
+              "chili pepper",
+              "water"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "may I have some",
+                "tl": "pahingi"
+              },
+              {
+                "en": "spicy",
+                "tl": "maanghang"
+              },
+              {
+                "en": "chili pepper",
+                "tl": "sili"
+              },
+              {
+                "en": "ice",
+                "tl": "yelo"
+              },
+              {
+                "en": "can / may",
+                "tl": "puwede"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "yelo",
+              "sili",
+              "menu"
+            ],
+            "sentence": "Walang ___ ang sabaw.",
+            "answerIndex": 1,
+            "translation": "There's no chili in the soup."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Sa marks a place, not the thing you ask for.",
+              "Ang marks who a sentence is about. The thing you ask for takes ng."
+            ],
+            "options": [
+              "ng",
+              "sa",
+              "ang"
+            ],
+            "sentence": "Pahingi po ___ tubig.",
+            "answerIndex": 0,
+            "translation": "May I have some water, please?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ng-object"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Oo means “yes”; it doesn't add respect.",
+              null,
+              "Opo is a polite “yes” on its own. Inside a request, use po."
+            ],
+            "options": [
+              "oo",
+              "po",
+              "opo"
+            ],
+            "sentence": "Puwede ___ bang walang yelo?",
+            "answerIndex": 1,
+            "translation": "Could I have it without ice, please?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "may",
+              "yelo",
+              "ang",
+              "inumin",
+              "ko"
+            ],
+            "prompt": "My drink has ice.",
+            "promptLang": "en",
+            "distractors": [
+              "walang",
+              "sili",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "puwede",
+            "answers": [
+              "can",
+              "may",
+              "possible",
+              "allowed",
+              "allowed or possible"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Is the soup spicy?",
+                "tl": "Maanghang po ba ang sabaw?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "May yelo po ang tubig.",
+              "Nasa mesa po ang menu.",
+              "Hindi po. Walang sili ang sabaw."
+            ],
+            "replyEn": "No. There's no chili in the soup.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "may",
+              "I",
+              "have",
+              "some",
+              "soup",
+              "please"
+            ],
+            "prompt": "Pahingi po ng sabaw.",
+            "alternates": [
+              [
+                "can",
+                "I",
+                "have",
+                "some",
+                "soup",
+                "please"
+              ],
+              [
+                "may",
+                "I",
+                "have",
+                "some",
+                "soup"
+              ],
+              [
+                "can",
+                "I",
+                "have",
+                "some",
+                "soup"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "can",
+              "the",
+              "is"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Walang sili po.",
+            "translation": "No chili, please."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Puwede po bang walang yelo?",
+            "options": [
+              "Could I have it without ice, please?",
+              "May I have some ice, please?",
+              "Is the soup spicy?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "chili pepper",
+            "answers": [
+              "sili"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

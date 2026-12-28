@@ -1,0 +1,570 @@
+{
+  "skill": "sa-hapag",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Ask for what you need",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "spoon",
+            "options": [
+              "baso",
+              "tinidor",
+              "kutsara",
+              "plato"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "baso",
+            "options": [
+              "plate",
+              "fork",
+              "glass",
+              "spoon"
+            ],
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "spoon",
+                "tl": "kutsara"
+              },
+              {
+                "en": "fork",
+                "tl": "tinidor"
+              },
+              {
+                "en": "plate",
+                "tl": "plato"
+              },
+              {
+                "en": "glass",
+                "tl": "baso"
+              },
+              {
+                "en": "extra",
+                "tl": "dagdag"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "baso",
+              "kutsara",
+              "tinidor"
+            ],
+            "sentence": "Nasa kaliwa ng plato ang ___.",
+            "answerIndex": 2,
+            "translation": "The fork is to the left of the plate."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Ang marks who a sentence is about. The thing you ask for takes ng.",
+              "Sa marks a place, not the thing you ask for."
+            ],
+            "options": [
+              "ng",
+              "ang",
+              "sa"
+            ],
+            "sentence": "Pahingi po ___ dagdag na kanin.",
+            "answerIndex": 0,
+            "translation": "May I have some more rice, please?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ng-object"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Mo goes with commands about a thing marked by ang, like Isara mo ang pinto. Umupo takes ka.",
+              null,
+              "Ako means “I”, but a command speaks to “you”."
+            ],
+            "options": [
+              "mo",
+              "ka",
+              "ako"
+            ],
+            "sentence": "Umupo ___ dito.",
+            "answerIndex": 1,
+            "translation": "Sit here."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "commands-mo-paki"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "may",
+              "tubig",
+              "sa",
+              "baso",
+              "ko"
+            ],
+            "prompt": "There's water in my glass.",
+            "promptLang": "en",
+            "distractors": [
+              "nasa",
+              "ang",
+              "plato"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "tinidor",
+            "answers": [
+              "fork"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Do you have a spoon?",
+                "tl": "May kutsara po ba kayo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Wala pong yelo ang inumin.",
+              "Masarap po ang ulam.",
+              "Opo. Heto po ang kutsara."
+            ],
+            "replyEn": "Yes. Here's the spoon.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "may",
+              "I",
+              "have",
+              "some",
+              "more",
+              "rice",
+              "please"
+            ],
+            "prompt": "Pahingi po ng dagdag na kanin.",
+            "alternates": [
+              [
+                "may",
+                "I",
+                "have",
+                "more",
+                "rice",
+                "please"
+              ],
+              [
+                "may",
+                "I",
+                "have",
+                "some",
+                "more",
+                "rice"
+              ],
+              [
+                "may",
+                "I",
+                "have",
+                "more",
+                "rice"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "fish",
+              "a",
+              "spoon"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Pahingi po ng tinidor.",
+            "translation": "May I have a fork, please?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Nasa plato ang isda.",
+            "options": [
+              "The fish is in the glass.",
+              "The fish is on the plate.",
+              "The plate is on the table."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "plate",
+            "answers": [
+              "plato"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "The bill, please",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "receipt",
+            "options": [
+              "hiwalay",
+              "bill",
+              "resibo",
+              "kasama"
+            ],
+            "promptLang": "en",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "hiwalay",
+            "options": [
+              "separate",
+              "receipt",
+              "pay",
+              "included"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "receipt",
+                "tl": "resibo"
+              },
+              {
+                "en": "pay",
+                "tl": "magbayad"
+              },
+              {
+                "en": "included",
+                "tl": "kasama"
+              },
+              {
+                "en": "separate",
+                "tl": "hiwalay"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "hiwalay",
+              "resibo",
+              "magbayad"
+            ],
+            "sentence": "Saan po puwedeng ___?",
+            "answerIndex": 2,
+            "translation": "Where can I pay?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ang marks who the sentence is about; it doesn't make a question.",
+              "Sa marks a place; it doesn't make a question.",
+              null
+            ],
+            "options": [
+              "ang",
+              "sa",
+              "ba"
+            ],
+            "sentence": "Kasama ___ ang inumin?",
+            "answerIndex": 2,
+            "translation": "Is the drink included?"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Oo is the casual yes. To a customer, use the polite opo.",
+              null,
+              "Po on its own doesn't mean yes, and it never starts a sentence."
+            ],
+            "options": [
+              "Oo",
+              "Opo",
+              "Po"
+            ],
+            "sentence": "___, kasama po ang inumin.",
+            "answerIndex": 1,
+            "translation": "Yes, the drink is included. (to a customer)"
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "po-opo"
+          ]
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "completed",
+            "root": "bayad",
+            "affix": "mag",
+            "answers": [
+              "nagbayad"
+            ],
+            "sentence": "___ na si Tatay.",
+            "translation": "Dad has already paid."
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "kasama",
+              "ba",
+              "ang",
+              "inumin"
+            ],
+            "prompt": "Is the drink included?",
+            "promptLang": "en",
+            "distractors": [
+              "hiwalay",
+              "ka",
+              "ng"
+            ]
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "resibo",
+            "answers": [
+              "receipt"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Could we pay separately, please?",
+                "tl": "Puwede po bang hiwalay ang bayad namin?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Maanghang po ang sabaw.",
+              "Nasa kaliwa po ng plato ang tinidor.",
+              "Opo, puwede po."
+            ],
+            "replyEn": "Yes, you can.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "may",
+              "we",
+              "have",
+              "the",
+              "bill",
+              "please"
+            ],
+            "prompt": "Pahingi na po ng bill.",
+            "alternates": [
+              [
+                "may",
+                "I",
+                "have",
+                "the",
+                "bill",
+                "please"
+              ],
+              [
+                "can",
+                "we",
+                "have",
+                "the",
+                "bill",
+                "please"
+              ],
+              [
+                "can",
+                "I",
+                "have",
+                "the",
+                "bill",
+                "please"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "I",
+              "can",
+              "receipt"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Saan po puwedeng magbayad?",
+            "translation": "Where can I pay?"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Kasama ba ang kanin?",
+            "options": [
+              "Where is the rice?",
+              "Is the rice included?",
+              "Is the rice separate?"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "CLAUDE",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "separate",
+            "answers": [
+              "hiwalay"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
