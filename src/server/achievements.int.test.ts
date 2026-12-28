@@ -289,6 +289,26 @@ describe("claimQuest", () => {
     expect(claimed.achievements.map((a) => `${a.key}:${a.tier}`)).toContain("quest_master:1");
     await expectLedgerConsistent(id);
   });
+
+  it("pays a tier once when a completion and a quest claim cross it together", async () => {
+    const now = new Date("2026-06-15T10:00:00Z");
+    const id = pickUserDrawing(dayKey(now, TZ));
+    await db.user.create({ data: { id, email: `${id}@test.local`, name: "Q", passwordHash: "x", timezone: TZ } });
+    // Four claims already: the fifth, made by either path's sync, crosses Quest Master tier 1.
+    for (let i = 0; i < 4; i++) await grantGems(id, 5);
+    await completed(id, now);
+    const attempt = await inProgressAttempt(id);
+    const [done, claimed] = await Promise.all([
+      completeAttempt(id, attempt.id, now),
+      claimQuest(id, "finish_session", now),
+    ]);
+    const keys = [...done.achievements, ...claimed.achievements].map((a) => `${a.key}:${a.tier}`);
+    expect(keys.filter((k) => k === "quest_master:1")).toHaveLength(1);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(await unlockKeys(id)).toEqual(expect.arrayContaining(["quest_master:1"]));
+    expect((await unlockKeys(id)).filter((k) => k === "quest_master:1")).toHaveLength(1);
+    await expectLedgerConsistent(id);
+  });
 });
 
 /** A user id whose daily quests on `day` include finish_session. */

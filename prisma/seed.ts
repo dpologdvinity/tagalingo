@@ -319,7 +319,7 @@ async function seedDemoRewards(demo: { id: string }, now: Date, timezone: string
 
 /**
  * Achievements for the demo learner: every tier their seeded history has reached, recorded as an unlock
- * and paid through the ledger exactly as `syncAchievements` would on a first visit (same stats code, same
+ * and paid through the ledger exactly as `syncAchievementsInTx` would on a first visit (same stats code, same
  * `achievement:<key>:<tier>` keys). The rows are appended after the existing ledger, a second apart, so
  * ledger order stays write order. Throws if the balance and the ledger drift apart.
  */
