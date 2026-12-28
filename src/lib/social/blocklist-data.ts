@@ -58,6 +58,4 @@ export const WHOLE_WORD: readonly string[] = [
   "puta",
   "puki",
   "titi",
-  "tae",
-  "inutil",
 ];

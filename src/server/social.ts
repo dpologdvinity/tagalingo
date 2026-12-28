@@ -215,7 +215,7 @@ export async function getProfile(
   if (!user?.username) return null;
   const person = toPerson({ ...user, username: user.username });
   const isMe = user.id === viewerId;
-  const [followed] = await Promise.all([followedAmong(viewerId, [user.id])]);
+  const followed = await followedAmong(viewerId, [user.id]);
   const base = { person, isMe, isPrivate: user.profilePrivate, viewerFollows: followed.has(user.id) };
   if (user.profilePrivate && !isMe) return { ...base, stats: null };
 
