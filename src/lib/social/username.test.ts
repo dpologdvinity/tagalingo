@@ -59,6 +59,24 @@ describe("suggestUsername", () => {
     expect(suggestUsername("Putangina", 1234)).toBe("learner1234");
   });
 
+  it("always makes a handle that passes validation, whatever the name and suffix", () => {
+    const names = [
+      "Josh",
+      "Naz",
+      "Ash",
+      "Nazir Ahmed",
+      "Kshitij",
+      "Mishita",
+      "Trish Ito",
+      "Stan Gina",
+      "Maria Clara",
+      "Jose Rizal",
+    ];
+    for (const name of names)
+      for (let suffix = 1000; suffix <= 9999; suffix++)
+        if (!validateUsername(suggestUsername(name, suffix)).ok) throw new Error(`${name} ${suffix}`);
+  });
+
   it("never lands on a reserved word, because it always ends in digits", () => {
     for (const r of RESERVED_USERNAMES) expect(RESERVED_USERNAMES.has(suggestUsername(r, 1000))).toBe(false);
   });

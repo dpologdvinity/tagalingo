@@ -15,6 +15,37 @@ describe("containsBlocked", () => {
     expect(containsBlocked("Bobby")).toBe(false);
   });
 
+  it("does not block real names that contain a blocked string inside or across words", () => {
+    for (const name of [
+      "Nazir Ahmed",
+      "Nazira",
+      "Ignazio Rossi",
+      "Kshitij Rao",
+      "Ashita",
+      "Mishita",
+      "Josh Iturralde",
+      "Trish Ito",
+      "Stan Gina",
+      "The Therapist",
+      "Bu Ratan",
+      "Tamodo",
+      "Scunthorpe",
+      "Hancock",
+      "Cassandra Dickson",
+    ])
+      expect(containsBlocked(name), name).toBe(false);
+  });
+
+  it("does not block generated handles whose digits could be read as letters", () => {
+    for (const handle of ["josh1745", "ash1700", "naz1999", "josh_17ab3c", "kshitij5317", "trish7777"])
+      expect(containsBlocked(handle), handle).toBe(false);
+  });
+
+  it("still catches look-alike spellings and compounds", () => {
+    for (const text of ["sh1t", "bullshit", "shithead", "f_u_c_k", "xX_putangina_Xx", "gago123"])
+      expect(containsBlocked(text), text).toBe(true);
+  });
+
   it("lets ordinary Filipino and English names through", () => {
     for (const name of [
       "Maria Clara",
@@ -26,6 +57,15 @@ describe("containsBlocked", () => {
       "Classic",
       "Analyst",
       "Tae Yang",
+      "Maria Clara",
+      "Jose Rizal",
+      "Andres Bonifacio",
+      "Gabriela Silang",
+      "Lapu-Lapu",
+      "Ma. Theresa Santos",
+      "Mohammed Al-Rashid",
+      "Nguyen Van An",
+      "Anastasia",
     ])
       expect(containsBlocked(name), name).toBe(false);
   });
