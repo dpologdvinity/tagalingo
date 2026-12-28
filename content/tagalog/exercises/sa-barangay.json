@@ -1,0 +1,513 @@
+{
+  "skill": "sa-barangay",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "The barangay hall",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "kalye",
+            "options": [
+              "barangay captain",
+              "street",
+              "notice",
+              "complaint"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "tanod",
+            "options": [
+              "barangay watchman",
+              "street",
+              "barangay captain",
+              "complaint"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "barangay captain",
+                "tl": "kapitan"
+              },
+              {
+                "en": "notice",
+                "tl": "paalala"
+              },
+              {
+                "en": "complaint",
+                "tl": "reklamo"
+              },
+              {
+                "en": "street",
+                "tl": "kalye"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Ng marks an object or an owner, and kapitan already has ang. The question needs ba.",
+              null,
+              "Ay can't go here. In a yes/no question, ba follows the first word and a short pronoun like mo."
+            ],
+            "options": [
+              "ng",
+              "ba",
+              "ay"
+            ],
+            "sentence": "Kilala mo ___ ang kapitan?",
+            "answerIndex": 1,
+            "translation": "Do you know the barangay captain?"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "reklamo",
+              "kalye",
+              "tanod"
+            ],
+            "sentence": "May ___ ang kapitbahay namin. Maingay daw kami.",
+            "answerIndex": 0,
+            "translation": "Our neighbour has a complaint. They say we're noisy."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "may",
+              "tanod",
+              "sa",
+              "kalye",
+              "namin"
+            ],
+            "prompt": "There's a tanod on our street.",
+            "promptLang": "en",
+            "distractors": [
+              "ang",
+              "kapitan",
+              "kami"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "paalala",
+            "answers": [
+              "notice",
+              "reminder",
+              "a notice",
+              "a reminder",
+              "warning"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Where's the barangay captain?",
+                "tl": "Nasaan po ang kapitan?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Igisa mo ang bawang at sibuyas.",
+              "Umupa kami ng maliit na bahay.",
+              "Nasa pulong pa po siya."
+            ],
+            "replyEn": "He's still in a meeting.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "read",
+              "the",
+              "notice",
+              "on",
+              "the",
+              "door"
+            ],
+            "prompt": "Basahin ninyo ang paalala sa pinto.",
+            "promptLang": "tl",
+            "distractors": [
+              "write",
+              "complaint",
+              "window"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Magandang umaga po, Kapitan.",
+            "translation": "Good morning, Captain."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Maingay ang kalye namin.",
+            "options": [
+              "Our neighbours are noisy.",
+              "Our street is noisy.",
+              "Our street is far."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "tanod",
+              "reklamo",
+              "paalala"
+            ],
+            "sentence": "May ___ sa kanto tuwing gabi.",
+            "answerIndex": 0,
+            "translation": "There's a tanod at the corner every night."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "street",
+            "answers": [
+              "kalye",
+              "daan",
+              "kalsada"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Garbage day",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Huwebes",
+            "options": [
+              "Wednesday",
+              "truck",
+              "Thursday",
+              "Tuesday"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "Miyerkules",
+            "options": [
+              "Friday",
+              "Wednesday",
+              "Thursday",
+              "Tuesday"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "Tuesday",
+                "tl": "Martes"
+              },
+              {
+                "en": "Wednesday",
+                "tl": "Miyerkules"
+              },
+              {
+                "en": "truck",
+                "tl": "trak"
+              },
+              {
+                "en": "separate",
+                "tl": "ihiwalay"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "infinitive",
+            "root": "hiwalay",
+            "affix": "i",
+            "answers": [
+              "ihiwalay"
+            ],
+            "mistakes": [
+              {
+                "why": "Inihiwalay is the past (separated). A command uses the plain i- form: ihiwalay.",
+                "answer": "inihiwalay"
+              },
+              {
+                "why": "Ihihiwalay is the future (will separate). A command uses the plain i- form: ihiwalay.",
+                "answer": "ihihiwalay"
+              }
+            ],
+            "sentence": "___ mo ang nabubulok.",
+            "translation": "Separate the biodegradable waste."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "trak",
+              "Martes",
+              "tanod"
+            ],
+            "sentence": "Dumating na ang ___ ng basura.",
+            "answerIndex": 0,
+            "translation": "The garbage truck is here."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "tuwing",
+              "Miyerkules",
+              "kami",
+              "naglilinis",
+              "ng",
+              "kalye"
+            ],
+            "prompt": "We clean the street every Wednesday.",
+            "alternates": [
+              [
+                "naglilinis",
+                "kami",
+                "ng",
+                "kalye",
+                "tuwing",
+                "Miyerkules"
+              ]
+            ],
+            "promptLang": "en",
+            "distractors": [
+              "Martes",
+              "naglinis",
+              "sila"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "nabubulok",
+            "answers": [
+              "biodegradable",
+              "rots",
+              "rotting",
+              "is rotting",
+              "compostable",
+              "decomposes"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "What day does the garbage truck come?",
+                "tl": "Anong araw ang trak ng basura?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Hilaw pa ang manok.",
+              "Barado ang lababo.",
+              "Tuwing Martes at Huwebes po."
+            ],
+            "replyEn": "Every Tuesday and Thursday.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I",
+              "separated",
+              "the",
+              "biodegradable",
+              "waste"
+            ],
+            "prompt": "Inihiwalay ko ang nabubulok.",
+            "promptLang": "tl",
+            "distractors": [
+              "will",
+              "clean",
+              "street"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Ihiwalay po ninyo ang basura.",
+            "translation": "Please separate your garbage."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "object-focus-in-i"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Tuwing Huwebes dumarating ang trak ng basura.",
+            "options": [
+              "The garbage truck comes every Tuesday.",
+              "The garbage truck comes every Thursday.",
+              "The garbage truck came on Thursday."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "kalye",
+              "nabubulok",
+              "reklamo"
+            ],
+            "sentence": "Bawal ang basura sa ___.",
+            "answerIndex": 0,
+            "translation": "Garbage isn't allowed on the street."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "Tuesday",
+            "answers": [
+              "Martes"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
