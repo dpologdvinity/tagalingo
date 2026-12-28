@@ -256,3 +256,29 @@ export async function userIdOf(email: string): Promise<string> {
   const [row] = await query<{ id: string }>(`select id from "User" where email = $1`, [email]);
   return row.id;
 }
+
+/** Marks every lesson of a skill finished for the learner, as if they had played them. */
+export async function finishSkill(email: string, slug: string) {
+  await query(
+    `insert into "LessonProgress" ("userId", "lessonId")
+     select u.id, l.id from "User" u, "Lesson" l join "Skill" s on s.id = l."skillId"
+     where u.email = $1 and s.slug = $2`,
+    [email, slug],
+  );
+}
+
+/** One completed attempt with a wrong first answer to every approved exercise of a skill. */
+export async function failSkill(email: string, slug: string) {
+  await query(
+    `with u as (select id from "User" where email = $1),
+     a as (
+       insert into "LessonAttempt" (id, "userId", kind, status, "exerciseIds")
+       select gen_random_uuid()::text, u.id, 'PRACTICE', 'COMPLETED', '{}' from u returning id
+     )
+     insert into "AttemptAnswer" (id, "attemptId", "exerciseId", correct, answer)
+     select gen_random_uuid()::text, a.id, e.id, false, '{}'::jsonb
+     from a, "Exercise" e join "Lesson" l on l.id = e."lessonId" join "Skill" s on s.id = l."skillId"
+     where s.slug = $2 and e.status = 'APPROVED' and e.type <> 'speak'`,
+    [email, slug],
+  );
+}

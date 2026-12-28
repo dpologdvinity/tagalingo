@@ -3,33 +3,7 @@
  * directly, so nothing depends on the demo seed, the time of day or the league week.
  */
 import { expect, test, type Page } from "@playwright/test";
-import { finishFirstLesson, query, signUpFreshLearner } from "./helpers";
-
-/** Marks every lesson of a skill finished for the learner, as if they had played them. */
-async function finishSkill(email: string, slug: string) {
-  await query(
-    `insert into "LessonProgress" ("userId", "lessonId")
-     select u.id, l.id from "User" u, "Lesson" l join "Skill" s on s.id = l."skillId"
-     where u.email = $1 and s.slug = $2`,
-    [email, slug],
-  );
-}
-
-/** One completed attempt with a wrong first answer to every approved exercise of a skill. */
-async function failSkill(email: string, slug: string) {
-  await query(
-    `with u as (select id from "User" where email = $1),
-     a as (
-       insert into "LessonAttempt" (id, "userId", kind, status, "exerciseIds")
-       select gen_random_uuid()::text, u.id, 'PRACTICE', 'COMPLETED', '{}' from u returning id
-     )
-     insert into "AttemptAnswer" (id, "attemptId", "exerciseId", correct, answer)
-     select gen_random_uuid()::text, a.id, e.id, false, '{}'::jsonb
-     from a, "Exercise" e join "Lesson" l on l.id = e."lessonId" join "Skill" s on s.id = l."skillId"
-     where s.slug = $2 and e.status = 'APPROVED' and e.type <> 'speak'`,
-    [email, slug],
-  );
-}
+import { failSkill, finishFirstLesson, finishSkill, query, signUpFreshLearner } from "./helpers";
 
 const wordCount = async (slug: string) =>
   Number(
@@ -53,7 +27,8 @@ test.describe("words", () => {
 
     await page.goto("/learn");
     await finishFirstLesson(page);
-    const total = await wordCount("pagbati");
+    // Lesson 1 introduces five of Pagbati's ten words; lesson 2's are not learned yet.
+    const total = 5;
     await page.goto("/words");
     await expect(page.getByTestId("words-count")).toContainText(`${total} words learned`);
     await expect(rows(page)).toHaveCount(total);
@@ -63,6 +38,7 @@ test.describe("words", () => {
         .getByRole("button", { name: /^Play: / }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Play: kumusta" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play: paalam" })).toHaveCount(0);
     // Nothing was answered wrongly, so there is nothing weak to practise yet.
     await expect(page.getByRole("button", { name: "Practise weak words" })).toBeDisabled();
   });

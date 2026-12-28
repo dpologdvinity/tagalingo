@@ -57,7 +57,7 @@ test.describe("screenshots", () => {
     await page.goto("/grammar");
     await shoot(page, project, "10-grammar");
     await page.goto("/words");
-    await shoot(page, project, "10-words");
+    await shoot(page, project, "10b-words");
     await page.goto("/chat?scene=market");
     await shoot(page, project, "11-market-role-play");
     await page.goto("/chat?scene=market-listening");
