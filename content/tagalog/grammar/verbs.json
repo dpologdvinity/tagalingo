@@ -1618,6 +1618,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "palakpak",
+      "affix": "um",
+      "en": "clap",
+      "forms": {
+        "infinitive": [
+          "pumalakpak"
+        ],
+        "completed": [
+          "pumalakpak"
+        ],
+        "incompleted": [
+          "pumapalakpak"
+        ],
+        "contemplated": [
+          "papalakpak"
+        ],
+        "recent": [
+          "kapapalakpak",
+          "kakapalakpak"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "palengke",
       "affix": "mang",
       "en": "go to the market",
