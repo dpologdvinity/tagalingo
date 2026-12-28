@@ -37,6 +37,18 @@ describe("parseEnv in development", () => {
     expect(r.ok && r.env.AUTH_SECRET).toBe(DEV_AUTH_SECRET);
     expect(r.ok && r.env.HEART_REFILL_MINUTES).toBe(30);
     expect(r.ok && r.env.CHALLENGE_SECONDS).toBe(60);
+    expect(r.ok && r.env.EXPLAIN_CLAUDE_DAILY_MAX).toBe(500);
+  });
+
+  it("reads EXPLAIN_CLAUDE_DAILY_MAX as a whole number, 0 switching fresh Claude explanations off", () => {
+    const read = (v: string) => parseEnv({ NODE_ENV: "development", EXPLAIN_CLAUDE_DAILY_MAX: v });
+    expect(read("750")).toMatchObject({ ok: true, env: { EXPLAIN_CLAUDE_DAILY_MAX: 750 }, warnings: [] });
+    expect(read("0")).toMatchObject({ ok: true, env: { EXPLAIN_CLAUDE_DAILY_MAX: 0 } });
+    for (const bad of ["lots", "-1", "2.5"]) {
+      const r = read(bad);
+      expect(r).toMatchObject({ ok: true, env: { EXPLAIN_CLAUDE_DAILY_MAX: 500 } });
+      expect(r.warnings.join()).toMatch(/^EXPLAIN_CLAUDE_DAILY_MAX:/);
+    }
   });
 
   it("accepts a short secret", () => {

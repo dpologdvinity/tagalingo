@@ -6,6 +6,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { parseExercise, type ExerciseType, type ParsedExercise } from "@/lib/content/schema";
+import { explainClaudeDailyMax } from "@/lib/env";
 import { RATE_LIMITS, explainClaudeAllKey, explainClaudeKey, explainKey } from "@/lib/rate-limit";
 import type { ExplanationWriter } from "@/lib/explain/claude";
 import { correctAnswer, wrongAnswer } from "@/test/answers";
@@ -188,11 +189,12 @@ describe("explainAnswer", () => {
     expect(write).not.toHaveBeenCalled();
   });
 
-  it("falls back to the rules once the app-wide daily Claude budget is spent", async () => {
+  it("falls back to the rules once the app-wide daily Claude budget (EXPLAIN_CLAUDE_DAILY_MAX) is spent", async () => {
+    expect(explainClaudeDailyMax()).toBe(500); // the default, unset in tests
     await db.rateLimitBucket.upsert({
       where: { key: explainClaudeAllKey },
-      create: { key: explainClaudeAllKey, count: RATE_LIMITS.explainClaudeAll.limit, windowStart: new Date() },
-      update: { count: RATE_LIMITS.explainClaudeAll.limit, windowStart: new Date() },
+      create: { key: explainClaudeAllKey, count: explainClaudeDailyMax(), windowStart: new Date() },
+      update: { count: explainClaudeDailyMax(), windowStart: new Date() },
     });
     try {
       const { writer, write } = fakeWriter();

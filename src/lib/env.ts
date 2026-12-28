@@ -32,6 +32,8 @@ export type Env = z.infer<typeof requiredSchema> & {
   CHAT_TUTOR?: "claude" | "stub";
   /** "Explain my answer": Claude (with a key) or `stub`, the rule-based explainer. */
   EXPLAINER?: "claude" | "stub";
+  /** Fresh Claude explanations app-wide per day (default 500; 0 turns them off). Past it, the rules explain. */
+  EXPLAIN_CLAUDE_DAILY_MAX: number;
   GOOGLE_TTS_API_KEY?: string;
   /** Lets the public demo account use the Studio in production. */
   DEMO_CAN_REVIEW: boolean;
@@ -44,6 +46,9 @@ export type Env = z.infer<typeof requiredSchema> & {
 
 export type EnvResult =
   { ok: true; env: Env; warnings: string[] } | { ok: false; problems: string[]; warnings: string[] };
+
+/** Default app-wide daily ceiling on fresh Claude explanations (`EXPLAIN_CLAUDE_DAILY_MAX`). */
+export const DEFAULT_EXPLAIN_CLAUDE_DAILY_MAX = 500;
 
 /** Smallest AUTH_SECRET accepted in production (`npx auth secret` makes 44). */
 export const MIN_PRODUCTION_SECRET_LENGTH = 32;
@@ -101,6 +106,13 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
     warnings.push(`CHALLENGE_SECONDS: ignored on a deployed app; using ${CHALLENGE.defaultSeconds}`);
   }
   const secondsUsed = secondsValid && !deployed ? seconds : CHALLENGE.defaultSeconds;
+  const dailyMax = Number(present.EXPLAIN_CLAUDE_DAILY_MAX ?? DEFAULT_EXPLAIN_CLAUDE_DAILY_MAX);
+  const dailyMaxOk = Number.isInteger(dailyMax) && dailyMax >= 0;
+  if (!dailyMaxOk) {
+    warnings.push(
+      `EXPLAIN_CLAUDE_DAILY_MAX: expected a whole number, 0 or more; using ${DEFAULT_EXPLAIN_CLAUDE_DAILY_MAX}`,
+    );
+  }
   const demoRaw = present.DEMO_CAN_REVIEW;
   if (demoRaw !== undefined && !["true", "false", "1", "0", "yes", "no", "on", "off"].includes(demoRaw.toLowerCase())) {
     warnings.push("DEMO_CAN_REVIEW: expected true or false; treating it as false");
@@ -119,6 +131,7 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
       CONTENT_GENERATOR: choice("CONTENT_GENERATOR"),
       CHAT_TUTOR: choice("CHAT_TUTOR"),
       EXPLAINER: choice("EXPLAINER"),
+      EXPLAIN_CLAUDE_DAILY_MAX: dailyMaxOk ? dailyMax : DEFAULT_EXPLAIN_CLAUDE_DAILY_MAX,
       GOOGLE_TTS_API_KEY: present.GOOGLE_TTS_API_KEY,
       DEMO_CAN_REVIEW: isTruthyFlag(demoRaw),
       APP_VERSION: present.APP_VERSION,
@@ -183,3 +196,4 @@ export function checkEnvAtBoot(
 
 export const heartRefillMs = () => getEnv().HEART_REFILL_MINUTES * 60_000;
 export const challengeMs = () => getEnv().CHALLENGE_SECONDS * 1000;
+export const explainClaudeDailyMax = () => getEnv().EXPLAIN_CLAUDE_DAILY_MAX;
