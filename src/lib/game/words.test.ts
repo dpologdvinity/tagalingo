@@ -74,7 +74,12 @@ describe("sortWords", () => {
     strength,
     learnedAt: daysAgo(learnedAt),
   });
-  const rows = [row("b", "strong", 0.9, 5), row("c", "new", 0.4, 1), row("a", "weak", 0.2, 9), row("d", "good", 0.6, 3)];
+  const rows = [
+    row("b", "strong", 0.9, 5),
+    row("c", "new", 0.4, 1),
+    row("a", "weak", 0.2, 9),
+    row("d", "good", 0.6, 3),
+  ];
 
   it("weakest first puts weak, then new, then good, then strong", () => {
     expect(sortWords(rows, "weakest").map((r) => r.tagalog)).toEqual(["a", "c", "d", "b"]);
