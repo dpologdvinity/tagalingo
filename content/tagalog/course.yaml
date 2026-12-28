@@ -7837,6 +7837,270 @@ units:
         verbs:
           - { root: palakpak, en: clap, affixes: [um] }
 
+  - slug: pag-ibig-at-damdamin
+    title: Pag-ibig at Damdamin
+    subtitle: Courtship and dating, kilig, tampo and selos, and words for what makes you feel.
+    color: "#A8326E"
+    skills:
+      - slug: ligawan
+        title: Ligawan
+        emoji: "💐"
+        description: Courtship, dating and meeting the family
+        lessons:
+          - title: Courting
+            words: [manligaw, harana, mahal kita, sinagot, nobyo, nobya]
+            uses: [object-focus-in-i]
+          - title: Meeting the family
+            words: [mag-date, seryoso, ipakilala, sweet, magkahawak-kamay]
+            uses: [ba-questions]
+        words:
+          - {
+              tl: manligaw,
+              en: court,
+              accept: [woo, courted, pursue, court someone],
+              pos: verb,
+              note: "From ligaw. A suitor (manliligaw) visits the woman's home and wins over her family too. Not the same as naligaw (got lost).",
+              ex: ["Gusto niyang manligaw kay Ana.", "He wants to court Ana."],
+            }
+          - {
+              tl: harana,
+              en: serenade,
+              accept: [serenading],
+              pos: noun,
+              note: "The old custom of singing under a woman's window at night, with a guitar.",
+              ex: ["Kumanta siya ng harana.", "He sang a serenade."],
+            }
+          - {
+              tl: mahal kita,
+              en: I love you,
+              pos: phrase,
+              note: "Mahal (Unit 4) also means expensive; here it means dear, loved. Mahal ko siya: I love him or her.",
+              ex: ["Mahal kita, Ana.", "I love you, Ana."],
+            }
+          - {
+              tl: sinagot,
+              en: said yes,
+              accept: [accepted, said yes to, answered],
+              pos: verb,
+              note: "From sagot (answer). Sinagot na niya ako! She said yes (to my courtship)!",
+              ex: ["Sinagot na niya ako!", "She said yes to me!"],
+              exAccept: ["He said yes to me!", "She finally said yes!"],
+            }
+          - {
+              tl: nobyo,
+              en: boyfriend,
+              pos: noun,
+              note: "Nobya is a girlfriend. Kasintahan is a formal word for either; many just say boyfriend and girlfriend.",
+              ex: ["Guwapo ang nobyo mo!", "Your boyfriend is handsome!"],
+            }
+          - {
+              tl: nobya,
+              en: girlfriend,
+              pos: noun,
+              ex: ["May nobya na si Kuya.", "Kuya has a girlfriend now."],
+              exAccept: ["Kuya already has a girlfriend."],
+            }
+          - {
+              tl: mag-date,
+              en: go on a date,
+              accept: [date, go out on a date],
+              pos: verb,
+              note: "Taglish, written with a hyphen. Nagde-date sila: they're dating.",
+              ex: ["Gusto mo bang mag-date sa Sabado?", "Do you want to go on a date on Saturday?"],
+              exAccept: ["Do you want to go out on Saturday?"],
+            }
+          - {
+              tl: seryoso,
+              en: serious,
+              accept: [sincere, in earnest],
+              pos: adjective,
+              note: "Seryoso ka ba sa kanya? Are you serious about her?",
+              ex: ["Seryoso ka ba?", "Are you serious?"],
+            }
+          - {
+              tl: ipakilala,
+              en: introduce,
+              accept: [introduce to, present],
+              pos: verb,
+              note: "Introducing someone to your family (ipakilala sa pamilya) is a big step.",
+              ex: ["Ipakilala mo siya kay Nanay.", "Introduce him to Mom."],
+              exAccept: ["Introduce her to Mom."],
+            }
+          - {
+              tl: sweet,
+              en: affectionate,
+              accept: [sweet, loving, caring],
+              pos: adjective,
+              note: "Taglish sweet means affectionate: Ang sweet mo naman! (How sweet of you!)",
+              ex: ["Ang sweet ng nobyo mo.", "Your boyfriend is so sweet."],
+            }
+          - {
+              tl: magkahawak-kamay,
+              en: holding hands,
+              accept: [hand in hand, hold hands],
+              pos: adverb,
+              ex: ["Naglakad sila nang magkahawak-kamay.", "They walked holding hands."],
+              exAccept: ["They walked hand in hand."],
+            }
+        tips:
+          - "Ligaw (courtship) traditionally means visiting the woman's home, bringing pasalubong and winning over her parents. The old harana was a serenade under her window."
+          - "Sinagot na niya ako! (She said yes!) ends the courtship; sagot means answer."
+          - "Mahal kita (I love you) uses mahal, dear; the same word means expensive (Unit 4)."
+          - "Taglish fills dating talk: mag-date, sweet, crush. Ang sweet mo naman! means How sweet of you!"
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "May nanliligaw ba sa iyo?", "Is anyone courting you?"]
+              - [B, "Oo, at kumanta pa siya ng harana!", "Yes, and he even sang me a serenade!"]
+            wrong: [Pumalakpak ang lahat., Bumili si Lolo ng diyaryo.]
+          - lesson: 2
+            lines:
+              - [A, "Ano ang plano ninyo?", "What are your plans?"]
+              - [B, "Gusto kong ipakilala siya sa pamilya ko.", "I want to introduce her to my family."]
+            wrong: [Sikat ang banda nila., Mahaba ang kawayan.]
+        verbs:
+          # Courting, not losing one's way: ligaw/ma (Unit 20) is naligaw, got lost.
+          - { root: ligaw, en: court (someone), affixes: [mang] }
+          - { root: sagot, en: say yes to (a suitor), affixes: [in] }
+
+      - slug: selos-at-tampo
+        title: Selos at Tampo
+        emoji: "💞"
+        description: Kilig, jealousy, sulking and words for what makes you feel
+        lessons:
+          - title: Kilig!
+            words: [kilig, nakakakilig, nakakatuwa, nakakainis, nakakahiya, nakakatakot]
+            teaches: [nakaka-feelings]
+            uses: [predicate-first]
+          - title: Jealous and sulking
+            words: [nagseselos, nagtatampo, maglambing, suyuin, patawad, nakakalungkot]
+            uses: [nakaka-feelings]
+        words:
+          - {
+              tl: kilig,
+              en: kilig,
+              accept: [thrill, butterflies, giddy feeling],
+              pos: noun,
+              note: "The giddy rush of romance, real or on screen. Kinikilig ako! I'm all giddy!",
+              ex: ["Kinikilig ako sa eksenang iyon!", "That scene gives me butterflies!"],
+              exAccept: ["That scene makes me giddy!"],
+            }
+          - {
+              tl: nakakakilig,
+              en: swoon-worthy,
+              accept: [romantic, giddy-making, thrilling],
+              pos: adjective,
+              ex: ["Nakakakilig ang eksena!", "The scene is so romantic!"],
+              exAccept: ["The scene gives me butterflies!", "The scene makes me giddy!"],
+            }
+          - {
+              tl: nakakatuwa,
+              en: delightful,
+              accept: [heartwarming, amusing, pleasing],
+              pos: adjective,
+              note: "From tuwa (joy). Not nakakatawa (funny, Unit 10), from tawa (laugh).",
+              ex: ["Nakakatuwa ang mga bata.", "The children are delightful."],
+              exAccept: ["The kids are a joy.", "The children are a delight."],
+            }
+          - {
+              tl: nakakainis,
+              en: annoying,
+              accept: [irritating, frustrating],
+              pos: adjective,
+              note: "From inis (annoyance).",
+              ex: ["Nakakainis ang trapik!", "The traffic is annoying!"],
+            }
+          - {
+              tl: nakakahiya,
+              en: embarrassing,
+              accept: [shameful, how embarrassing],
+              pos: adjective,
+              note: "From hiya (Unit 26). Nakakahiya naman! is also a polite way to say a kindness is too much.",
+              ex: ["Nakakahiya ang nangyari.", "What happened was embarrassing."],
+            }
+          - {
+              tl: nakakatakot,
+              en: scary,
+              accept: [frightening, terrifying, creepy],
+              pos: adjective,
+              note: "From takot (scared, Unit 10).",
+              ex: ["Nakakatakot ang baha.", "The flood is frightening."],
+              exAccept: ["The flood is scary."],
+            }
+          - {
+              tl: nagseselos,
+              en: is jealous,
+              accept: [jealous, gets jealous, being jealous],
+              pos: verb,
+              note: "From selos (jealousy). A jealous person is seloso or selosa.",
+              ex: ["Nagseselos ka ba?", "Are you jealous?"],
+            }
+          - {
+              tl: nagtatampo,
+              en: is sulking,
+              accept: [sulking, sulks, hurt, upset],
+              pos: verb,
+              note: "Tampo is a quiet sulk when someone close lets you down; it waits to be coaxed away (suyuin).",
+              ex: ["Nagtatampo si Ate kasi hindi ka tumawag.", "Ate is sulking because you didn't call."],
+            }
+          - {
+              tl: maglambing,
+              en: be affectionate,
+              accept: [cuddle, show affection, be sweet],
+              pos: verb,
+              note: "Lambing is tender, playful affection; children and partners maglambing to ask for something, too.",
+              ex: ["Mahilig maglambing ang bunso namin.", "Our youngest loves to cuddle."],
+              exAccept: ["Our youngest is very affectionate."],
+            }
+          - {
+              tl: suyuin,
+              en: coax,
+              accept: [win back, sweet-talk, appease, make up with],
+              pos: verb,
+              note: "From suyo. You suyuin someone who is nagtatampo, with sweet words or a small treat.",
+              ex: ["Suyuin mo na siya.", "Go and win her back."],
+              exAccept: ["Go and win him back.", "Go and sweet-talk her."],
+            }
+          - {
+              tl: patawad,
+              en: forgive me,
+              accept: [sorry, forgiveness, I'm sorry, pardon],
+              pos: phrase,
+              note: "Patawad is heartfelt; for small things people say sorry or pasensya na.",
+              ex: ["Patawad, Ana. Mahal kita.", "Forgive me, Ana. I love you."],
+            }
+          - {
+              tl: nakakalungkot,
+              en: saddening,
+              accept: [sad, depressing, heartbreaking],
+              pos: adjective,
+              note: "From lungkot, as in malungkot (sad, Unit 10): Malungkot ako, but Nakakalungkot ang balita.",
+              ex: ["Nakakalungkot ang balita.", "The news is sad."],
+            }
+        tips:
+          - "Nakaka- plus a feeling root describes what causes the feeling: nakakatuwa (delightful), nakakainis (annoying), nakakahiya (embarrassing). The cause takes ang: Nakakainis ang trapik."
+          - "Watch two near twins: nakakatuwa (delightful, from tuwa, joy) and nakakatawa (funny, from tawa, laugh)."
+          - "Tampo is a quiet sulk with someone close. It's meant to be coaxed away with suyo and lambing, not argued with."
+          - "Kilig, the giddy rush of romance, has no single English word. Kinikilig ako! I'm all giddy!"
+        dialogues:
+          - lesson: 1
+            lines:
+              - [A, "Kumusta ang pelikula?", "How was the movie?"]
+              - [B, "Nakakakilig! Pero medyo nakakahiya, umiyak ako.", "So romantic! But a bit embarrassing: I cried."]
+            wrong: [Tumawag tayo ng tubero., Magdasal tayo bago kumain.]
+          - lesson: 2
+            lines:
+              - [A, "Bakit ka nagtatampo?", "Why are you sulking?"]
+              - [B, "Kasi hindi ka tumawag kahapon.", "Because you didn't call yesterday."]
+            wrong: [Paborito ko ang kantang ito., Luma na ang simbahan.]
+        verbs:
+          - { root: kilig, en: feel kilig, affixes: [in] }
+          - { root: selos, en: be jealous, affixes: [mag] }
+          - { root: tampo, en: sulk, affixes: [mag] }
+          - { root: lambing, en: be affectionate, affixes: [mag] }
+          # suyo ends in a glottal stop, so the suffix adds no h: suyuin.
+          - { root: suyo, en: coax, affixes: [in], glottal: true }
+
 # Grammar patterns, in course order. Each is taught by exactly one lesson (`teaches`) and may be
 # practised again by later lessons (`uses`). Fields:
 #   rule, table, examples ([tl, en], 2-3), notes, mistakes ([wrong, why])   the card learners read
@@ -8906,3 +9170,84 @@ grammar:
           - [ako, ko, ka]
           - 0
           - [null, "Maka- verbs take ako, like -um- verbs: Nakapunta ako.", "Ka means you, but the sentence says I."]
+
+  - id: nakaka-feelings
+    title: "Nakaka-: what makes you feel"
+    rule: "Nakaka- plus a feeling root describes what causes the feeling: nakakatuwa (delightful, from tuwa, joy), nakakainis (annoying), nakakahiya (embarrassing, from hiya). It comes first, and the cause takes ang: Nakakainis ang trapik (The traffic is annoying). For how a person feels, use a feeling word or a verb instead: Natuwa ako (I was glad), Kinikilig ako (I'm all giddy)."
+    table:
+      head: [feeling, what causes it]
+      rows:
+        - [hiya, nakakahiya]
+        - [takot, nakakatakot]
+        - [kilig, nakakakilig]
+        - [pagod, nakakapagod]
+    examples:
+      - [Nakakainis ang trapik., The traffic is annoying.]
+      - [Nakakatuwa ang mga bata., The children are delightful.]
+      - [Nakakahiya ang nangyari., What happened was embarrassing.]
+    notes:
+      - "Formal writing repeats the root's first syllable instead of doubling ka: nakatutuwa, nakaiinis."
+      - "Naman or talaga makes it stronger: Nakakainis naman! Nakakatakot talaga."
+      - "Don't mix up nakakatuwa (delightful, from tuwa) and nakakatawa (funny, from tawa)."
+      - "Nakakahiya (naman) is also a polite way to say a kindness is too much."
+    mistakes:
+      - [
+          Nakakainis ako sa trapik.,
+          "Nakakainis describes the cause, so the traffic takes ang: Nakakainis ang trapik. Nakakainis ako means I'm annoying.",
+        ]
+      - [
+          Nakakatuwa ako sa regalo mo.,
+          "For how you felt, use natuwa: Natuwa ako sa regalo mo. The gift itself is nakakatuwa.",
+        ]
+    requires: [predicate-first]
+    drills:
+      transforms:
+        - [
+            Natuwa ako sa regalo mo.,
+            I was glad about your gift.,
+            "Describe the gift: “Your gift is delightful.”",
+            [Nakakatuwa ang regalo mo.],
+          ]
+        - [
+            Kinikilig ako sa eksena.,
+            "I'm all giddy over the scene.",
+            "Describe the scene: “The scene is so romantic.”",
+            [Nakakakilig ang eksena.],
+          ]
+      choices:
+        - - ___ ang trapik sa EDSA!
+          - The traffic on EDSA is annoying!
+          - [Nakakainis, Nakakatuwa, Nakakakilig]
+          - 0
+          - [
+              null,
+              "Nakakatuwa means delightful, and EDSA traffic is not.",
+              "Nakakakilig is for romance, the giddy kind of feeling.",
+            ]
+        - - Natuwa si Lola. ___ ang regalo mo!
+          - Grandma was glad. Your gift is delightful!
+          - [Nakakatuwa, Natuwa, Nakakatawa]
+          - 0
+          - [
+              null,
+              "Natuwa is how Grandma felt. The gift that caused it is nakakatuwa.",
+              "Nakakatawa means funny, from tawa (laugh). Delightful is nakakatuwa, from tuwa (joy).",
+            ]
+        - - Nakakahiya ___ nangyari.
+          - What happened was embarrassing.
+          - [ang, si, ng]
+          - 0
+          - [
+              null,
+              "Si is for names. What happened is not a name, so it takes ang.",
+              "The cause of the feeling is the subject, so it takes ang, not ng.",
+            ]
+        - - ___ ang multo sa pelikula.
+          - The ghost in the movie is scary.
+          - [Nakakatakot, Takot, Nakakatawa]
+          - 0
+          - [
+              null,
+              "Takot describes the one who is scared: Takot ako. The ghost that scares you is nakakatakot.",
+              "Nakakatawa means funny. Scary is nakakatakot.",
+            ]

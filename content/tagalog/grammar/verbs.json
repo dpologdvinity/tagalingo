@@ -1115,6 +1115,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "kilig",
+      "affix": "in",
+      "en": "feel kilig",
+      "forms": {
+        "infinitive": [
+          "kiligin"
+        ],
+        "completed": [
+          "kinilig"
+        ],
+        "incompleted": [
+          "kinikilig"
+        ],
+        "contemplated": [
+          "kikiligin"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "kita",
       "affix": "mag",
       "en": "meet up",
@@ -1351,6 +1372,31 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "lambing",
+      "affix": "mag",
+      "en": "be affectionate",
+      "forms": {
+        "infinitive": [
+          "maglambing"
+        ],
+        "completed": [
+          "naglambing"
+        ],
+        "incompleted": [
+          "naglalambing"
+        ],
+        "contemplated": [
+          "maglalambing"
+        ],
+        "recent": [
+          "kalalambing",
+          "kakalambing"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "langoy",
       "affix": "um",
       "en": "swim",
@@ -1420,6 +1466,27 @@
         "recent": [
           "kaliligaw",
           "kakaligaw"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "ligaw",
+      "affix": "mang",
+      "en": "court (someone)",
+      "forms": {
+        "infinitive": [
+          "manligaw"
+        ],
+        "completed": [
+          "nanligaw"
+        ],
+        "incompleted": [
+          "nanliligaw"
+        ],
+        "contemplated": [
+          "manliligaw"
         ]
       },
       "irregular": [],
@@ -1990,6 +2057,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "sagot",
+      "affix": "in",
+      "en": "say yes to (a suitor)",
+      "forms": {
+        "infinitive": [
+          "sagutin"
+        ],
+        "completed": [
+          "sinagot"
+        ],
+        "incompleted": [
+          "sinasagot"
+        ],
+        "contemplated": [
+          "sasagutin"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "sakay",
       "affix": "um",
       "en": "ride",
@@ -2101,6 +2189,31 @@
         "recent": [
           "kasasayaw",
           "kakasayaw"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "selos",
+      "affix": "mag",
+      "en": "be jealous",
+      "forms": {
+        "infinitive": [
+          "magselos"
+        ],
+        "completed": [
+          "nagselos"
+        ],
+        "incompleted": [
+          "nagseselos"
+        ],
+        "contemplated": [
+          "magseselos"
+        ],
+        "recent": [
+          "kaseselos",
+          "kakaselos"
         ]
       },
       "irregular": [],
@@ -2279,6 +2392,27 @@
       "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
     },
     {
+      "root": "suyo",
+      "affix": "in",
+      "en": "coax",
+      "forms": {
+        "infinitive": [
+          "suyuin"
+        ],
+        "completed": [
+          "sinuyo"
+        ],
+        "incompleted": [
+          "sinusuyo"
+        ],
+        "contemplated": [
+          "susuyuin"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
       "root": "taas",
       "affix": "um",
       "en": "go up",
@@ -2394,6 +2528,31 @@
         "recent": [
           "katatalon",
           "kakatalon"
+        ]
+      },
+      "irregular": [],
+      "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review."
+    },
+    {
+      "root": "tampo",
+      "affix": "mag",
+      "en": "sulk",
+      "forms": {
+        "infinitive": [
+          "magtampo"
+        ],
+        "completed": [
+          "nagtampo"
+        ],
+        "incompleted": [
+          "nagtatampo"
+        ],
+        "contemplated": [
+          "magtatampo"
+        ],
+        "recent": [
+          "katatampo",
+          "kakatampo"
         ]
       },
       "irregular": [],

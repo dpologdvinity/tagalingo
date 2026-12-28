@@ -1,0 +1,552 @@
+{
+  "skill": "selos-at-tampo",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Kilig!",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "nakakainis",
+            "options": [
+              "scary",
+              "embarrassing",
+              "annoying",
+              "delightful"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "nakakahiya",
+            "options": [
+              "delightful",
+              "embarrassing",
+              "annoying",
+              "scary"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "kilig",
+                "tl": "kilig"
+              },
+              {
+                "en": "swoon-worthy",
+                "tl": "nakakakilig"
+              },
+              {
+                "en": "delightful",
+                "tl": "nakakatuwa"
+              },
+              {
+                "en": "scary",
+                "tl": "nakakatakot"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Nakakatuwa means delightful, and EDSA traffic is not.",
+              "Nakakakilig is for romance, the giddy kind of feeling."
+            ],
+            "options": [
+              "Nakakainis",
+              "Nakakatuwa",
+              "Nakakakilig"
+            ],
+            "sentence": "___ ang trapik sa EDSA!",
+            "answerIndex": 0,
+            "translation": "The traffic on EDSA is annoying!"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nakaka-feelings"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Natuwa is how Grandma felt. The gift that caused it is nakakatuwa.",
+              "Nakakatawa means funny, from tawa (laugh). Delightful is nakakatuwa, from tuwa (joy).",
+              null
+            ],
+            "options": [
+              "Natuwa",
+              "Nakakatawa",
+              "Nakakatuwa"
+            ],
+            "sentence": "Natuwa si Lola. ___ ang regalo mo!",
+            "answerIndex": 2,
+            "translation": "Grandma was glad. Your gift is delightful!"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nakaka-feelings"
+          ]
+        },
+        {
+          "type": "transform",
+          "payload": {
+            "mode": "build",
+            "source": "Natuwa ako sa regalo mo.",
+            "answers": [
+              [
+                "nakakatuwa",
+                "ang",
+                "regalo",
+                "mo"
+              ]
+            ],
+            "sourceEn": "I was glad about your gift.",
+            "distractors": [
+              "natuwa",
+              "ako",
+              "nakakatawa"
+            ],
+            "instruction": "Describe the gift: “Your gift is delightful.”"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nakaka-feelings"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "The cause of the feeling is the subject, so it takes ang, not ng.",
+              null,
+              "Si is for names. The ghost is not a name, so it takes ang."
+            ],
+            "options": [
+              "ng",
+              "ang",
+              "si"
+            ],
+            "sentence": "Nakakatakot ___ multo sa pelikula.",
+            "answerIndex": 1,
+            "translation": "The ghost in the movie is scary."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nakaka-feelings"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Nakakakilig",
+              "Nakakatakot",
+              "Nakakainis"
+            ],
+            "sentence": "___ ang eksena! Kinikilig ako.",
+            "answerIndex": 0,
+            "translation": "The scene is so romantic! I'm all giddy."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "nakakatuwa",
+              "ang",
+              "mga",
+              "bata"
+            ],
+            "prompt": "The children are delightful.",
+            "promptLang": "en",
+            "distractors": [
+              "nakakatawa",
+              "natuwa",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nakaka-feelings"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "nakakahiya",
+            "answers": [
+              "embarrassing",
+              "how embarrassing",
+              "shameful"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "How was the movie?",
+                "tl": "Kumusta ang pelikula?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Tumawag tayo ng tubero.",
+              "Magdasal tayo bago kumain.",
+              "Nakakakilig! Pero medyo nakakahiya, umiyak ako."
+            ],
+            "replyEn": "So romantic! But a bit embarrassing: I cried.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nakaka-feelings"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "the",
+              "traffic",
+              "yesterday",
+              "was",
+              "annoying"
+            ],
+            "prompt": "Nakakainis ang trapik kahapon.",
+            "promptLang": "tl",
+            "distractors": [
+              "delightful",
+              "today",
+              "not"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nakaka-feelings"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Kinikilig ako sa eksenang iyon!",
+            "translation": "That scene gives me butterflies!"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Nakakahiya ang nangyari kahapon.",
+            "options": [
+              "What happened yesterday was delightful.",
+              "What happened yesterday was embarrassing.",
+              "What happened yesterday was scary."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nakaka-feelings"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "annoying",
+            "answers": [
+              "nakakainis",
+              "nakakaasar"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Jealous and sulking",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "patawad",
+            "options": [
+              "is sulking",
+              "is jealous",
+              "forgive me",
+              "coax"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "maglambing",
+            "options": [
+              "saddening",
+              "be affectionate",
+              "coax",
+              "is sulking"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "is jealous",
+                "tl": "nagseselos"
+              },
+              {
+                "en": "is sulking",
+                "tl": "nagtatampo"
+              },
+              {
+                "en": "coax",
+                "tl": "suyuin"
+              },
+              {
+                "en": "saddening",
+                "tl": "nakakalungkot"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "Nakakainis means annoying, and it describes the cause, not the person who feels it.",
+              null,
+              "Nakakalungkot describes what causes sadness, like the news. For how you feel, use malungkot."
+            ],
+            "options": [
+              "Nakakainis",
+              "Malungkot",
+              "Nakakalungkot"
+            ],
+            "sentence": "Umalis na si Kuya papunta sa Dubai. ___ ako.",
+            "answerIndex": 1,
+            "translation": "Kuya has left for Dubai. I'm sad."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nakaka-feelings"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Suyuin",
+              "Patawad",
+              "Nagseselos"
+            ],
+            "sentence": "Nagtatampo si Ate. ___ mo siya.",
+            "answerIndex": 0,
+            "translation": "Ate is sulking. Win her back."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "nagseselos",
+              "ka",
+              "ba"
+            ],
+            "prompt": "Are you jealous?",
+            "promptLang": "en",
+            "distractors": [
+              "ko",
+              "nagtatampo",
+              "ang"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "nagtatampo",
+            "answers": [
+              "is sulking",
+              "sulking",
+              "sulks",
+              "upset",
+              "hurt"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Why are you sulking?",
+                "tl": "Bakit ka nagtatampo?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Paborito ko ang kantang ito.",
+              "Luma na ang simbahan.",
+              "Kasi hindi ka tumawag kahapon."
+            ],
+            "replyEn": "Because you didn't call yesterday.",
+            "answerIndex": 2
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "the",
+              "news",
+              "is",
+              "sad"
+            ],
+            "prompt": "Nakakalungkot ang balita.",
+            "promptLang": "tl",
+            "distractors": [
+              "happy",
+              "letter",
+              "isn't"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nakaka-feelings"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Patawad, Ana. Mahal kita.",
+            "translation": "Forgive me, Ana. I love you."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Mahilig maglambing ang pusa namin.",
+            "options": [
+              "Our cat is sulking.",
+              "Our cat loves to cuddle.",
+              "Our cat is jealous."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Nagseselos",
+              "Patawad",
+              "Suyuin"
+            ],
+            "sentence": "___ ang nobya niya kasi may kasama siyang babae.",
+            "answerIndex": 0,
+            "translation": "His girlfriend is jealous because he's with a woman."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "forgive me",
+            "answers": [
+              "patawad",
+              "patawarin mo ako"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
