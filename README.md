@@ -286,7 +286,8 @@ Run `npm run content:load` against a migrated database. Set `DATABASE_URL` to se
 The command validates the checked-in files and applies the release in one transaction. It
 preserves learner history, the existing path order, approved exercises and Studio rejections.
 Exact matching drafts can be approved in place when this preserves in-progress attempts. The
-command reports any conflicting reviews and how many superseded stub drafts it deleted.
+command prints what it added, approved, restored, retired, reordered, updated and kept, any
+conflicting reviews and warnings, and how many superseded stub drafts it deleted.
 
 After loading a release, run `npm run content:generate -- --empty` with the same `DATABASE_URL`
 to prepare Studio drafts for lessons with no exercises. The command uses the offline generator
@@ -296,8 +297,19 @@ partial run. A fresh seed also fills empty lessons, including those in partially
 New units, skills and exercises append after existing content. Add lessons at the end of a skill.
 Lesson identity uses its position in the skill, so the loader rejects a different title at an
 existing position. New lessons in earlier skills can become prerequisites on the existing path.
-A changed exercise payload is a new exercise and the previous version remains available. Reject
-obsolete exercises in Studio to retire them. Re-running the same release keeps existing IDs.
+After a load, each shipped lesson's approved exercises are exactly the ones in its file, in the
+file's order. Exercise payloads are never edited in place: a changed payload is a new exercise,
+and the previous version is **retired** (status `RETIRED`). A retired exercise is never served,
+reviewed or exported again, but it keeps its answers and review history, and an attempt already
+in progress can still grade and finish it. Reverting the edit restores the original row. Edited
+verb tables in `verbs.json` are updated in place.
+
+The loader only retires or updates rows the release owns: rows whose content is still what a
+release loaded (`releasedHash`, see `src/lib/content/released.ts`). An exercise approved or
+edited in Studio and not exported yet is kept, after the release's exercises, and listed as a
+`warning:` line; export it with `content:export` or reject it in Studio. A verb table edited in
+Studio is a `conflict:` and keeps the Studio edit. Re-running the same release changes nothing
+and keeps existing IDs.
 
 ### Grammar content
 
