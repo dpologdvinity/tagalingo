@@ -145,12 +145,12 @@ test.describe("accessibility", () => {
     await signUpFreshLearner(page, { onboard: true });
     await expect(page.getByRole("heading", { name: "Why are you learning Tagalog?" })).toBeVisible();
     await expectAccessible(page, testInfo, "onboarding-reason");
-    await page.getByRole("radio", { name: "Work" }).click();
+    await page.getByRole("radio", { name: "Work" }).check();
     await expectAccessible(page, testInfo, "onboarding-reason-chosen");
     await page.getByRole("button", { name: "Continue" }).click();
     await expectAccessible(page, testInfo, "onboarding-goal");
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByRole("radio", { name: /Find my level/ }).click();
+    await page.getByRole("radio", { name: /Find my level/ }).check();
     await expectAccessible(page, testInfo, "onboarding-level");
     await page.getByRole("button", { name: "Let’s go" }).click();
     await page.waitForURL("**/placement");

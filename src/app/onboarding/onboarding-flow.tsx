@@ -25,33 +25,35 @@ import {
 
 const STEPS = 3;
 
-/** One choice in a radio group: a big button that reads as a card. */
+/**
+ * One choice in a radio group: a native radio (so arrow keys, grouping and screen readers behave) hidden
+ * visually, inside a label drawn as a card.
+ */
 function Choice({
+  name,
   checked,
   onSelect,
   label,
   hint,
 }: {
+  name: string;
   checked: boolean;
   onSelect: () => void;
   label: string;
   hint?: string;
 }) {
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={checked}
-      onClick={onSelect}
-      className={`flex w-full flex-col rounded-2xl border-2 px-4 py-3.5 text-left transition-[transform,box-shadow] active:translate-y-[2px] ${
+    <label
+      className={`flex w-full cursor-pointer flex-col rounded-2xl border-2 px-4 py-3.5 text-left transition-[transform,box-shadow] active:translate-y-[2px] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-mango ${
         checked
           ? "border-lagoon-bright bg-lagoon-soft text-lagoon shadow-press-lagoon"
           : "border-line bg-surface text-ink shadow-press"
       }`}
     >
+      <input type="radio" name={name} checked={checked} onChange={onSelect} className="sr-only" />
       <span className="text-lg font-bold">{label}</span>
       {hint && <span className={checked ? "text-lagoon" : "text-ink-soft"}>{hint}</span>}
-    </button>
+    </label>
   );
 }
 
@@ -104,7 +106,7 @@ export function OnboardingFlow({ name }: { name: string }) {
         </Button>
       </header>
 
-      <nav aria-label={`Step ${step + 1} of ${STEPS}`} className="mt-6 flex items-center gap-3">
+      <div className="mt-6 flex items-center gap-3">
         <button
           type="button"
           onClick={() => setStep(step - 1)}
@@ -114,13 +116,16 @@ export function OnboardingFlow({ name }: { name: string }) {
         >
           <span aria-hidden>←</span>
         </button>
+        <p className="sr-only">
+          Step {step + 1} of {STEPS}
+        </p>
         <ol className="flex flex-1 justify-center gap-2" aria-hidden>
           {Array.from({ length: STEPS }, (_, i) => (
             <li key={i} className={`h-3 w-10 rounded-full ${i <= step ? "bg-lagoon-bright" : "bg-line"}`} />
           ))}
         </ol>
         <span className="w-9" aria-hidden />
-      </nav>
+      </div>
 
       <div className="flex flex-1 flex-col justify-center py-8">
         <div className="mb-6 flex items-center gap-4">
@@ -135,11 +140,17 @@ export function OnboardingFlow({ name }: { name: string }) {
             <h1 id="q" ref={heading} tabIndex={-1} className="font-display text-3xl outline-none">
               Why are you learning Tagalog?
             </h1>
-            <div role="radiogroup" aria-labelledby="q" className="mt-5 grid gap-3">
+            <fieldset aria-labelledby="q" className="mt-5 grid gap-3 border-0 p-0">
               {LEARNING_REASONS.map((r) => (
-                <Choice key={r.id} checked={reason === r.id} onSelect={() => setReason(r.id)} label={r.label} />
+                <Choice
+                  name="reason"
+                  key={r.id}
+                  checked={reason === r.id}
+                  onSelect={() => setReason(r.id)}
+                  label={r.label}
+                />
               ))}
-            </div>
+            </fieldset>
           </section>
         )}
 
@@ -148,9 +159,10 @@ export function OnboardingFlow({ name }: { name: string }) {
             <h1 id="q" ref={heading} tabIndex={-1} className="font-display text-3xl outline-none">
               How much do you want to learn each day?
             </h1>
-            <div role="radiogroup" aria-labelledby="q" className="mt-5 grid gap-3">
+            <fieldset aria-labelledby="q" className="mt-5 grid gap-3 border-0 p-0">
               {ONBOARDING_GOALS.map((g) => (
                 <Choice
+                  name="goal"
                   key={g.xp}
                   checked={goal === g.xp}
                   onSelect={() => setGoal(g.xp)}
@@ -158,7 +170,7 @@ export function OnboardingFlow({ name }: { name: string }) {
                   hint={g.hint}
                 />
               ))}
-            </div>
+            </fieldset>
           </section>
         )}
 
@@ -167,20 +179,22 @@ export function OnboardingFlow({ name }: { name: string }) {
             <h1 id="q" ref={heading} tabIndex={-1} className="font-display text-3xl outline-none">
               How much Tagalog do you know?
             </h1>
-            <div role="radiogroup" aria-labelledby="q" className="mt-5 grid gap-3">
+            <fieldset aria-labelledby="q" className="mt-5 grid gap-3 border-0 p-0">
               <Choice
+                name="start"
                 checked={start === "new"}
                 onSelect={() => setStart("new")}
                 label="I’m new"
                 hint="Start with Unit 1 and your first lesson."
               />
               <Choice
+                name="start"
                 checked={start === "placement"}
                 onSelect={() => setStart("placement")}
                 label="Find my level"
-                hint="Answer 12 quick questions and we’ll open the units you already know."
+                hint="Answer 15 quick questions and we’ll open the units you already know."
               />
-            </div>
+            </fieldset>
           </section>
         )}
 

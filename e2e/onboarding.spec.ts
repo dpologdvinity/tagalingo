@@ -26,18 +26,18 @@ test.describe("onboarding", () => {
     const email = await signUpFreshLearner(page, { onboard: true });
     await expect(page.getByRole("heading", { name: "Why are you learning Tagalog?" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
-    await page.getByRole("radio", { name: "Travel" }).click();
+    await page.getByRole("radio", { name: "Travel" }).check();
     await page.getByRole("button", { name: "Continue" }).click();
 
     await expect(page.getByRole("heading", { name: /How much do you want to learn/ })).toBeFocused();
     await page.getByRole("button", { name: "Back" }).click();
-    await expect(page.getByRole("radio", { name: "Travel" })).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("radio", { name: "Travel" })).toBeChecked();
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByRole("radio", { name: /Serious/ }).click();
+    await page.getByRole("radio", { name: /Serious/ }).check();
     await page.getByRole("button", { name: "Continue" }).click();
 
     await expect(page.getByRole("heading", { name: "How much Tagalog do you know?" })).toBeVisible();
-    await page.getByRole("radio", { name: /I’m new/ }).click();
+    await page.getByRole("radio", { name: /I’m new/ }).check();
     await page.getByRole("button", { name: "Let’s go" }).click();
     await page.waitForURL("**/lesson/**");
     await expect(page.locator("[data-exercise-id]").or(page.getByRole("button", { name: /Got it/ }))).toBeVisible();
@@ -69,15 +69,15 @@ test.describe("onboarding", () => {
 test.describe("placement", () => {
   test("answering everything right places the learner beyond Unit 1, with no XP or gems", async ({ page }) => {
     const email = await signUpFreshLearner(page, { onboard: true });
-    await page.getByRole("radio", { name: "Family or heritage" }).click();
+    await page.getByRole("radio", { name: "Family or heritage" }).check();
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByRole("radio", { name: /Find my level/ }).click();
+    await page.getByRole("radio", { name: /Find my level/ }).check();
     await page.getByRole("button", { name: "Let’s go" }).click();
     await page.waitForURL("**/placement");
     await page.getByRole("button", { name: "Start the test" }).click();
 
-    expect(await playTest(page)).toBe(12);
+    expect(await playTest(page)).toBe(15);
     const heading = page.getByRole("heading", { name: /You placed into Unit/ });
     await expect(heading).toBeVisible();
     const unit = Number(/Unit (\d+)/.exec((await heading.textContent()) ?? "")?.[1]);
@@ -102,7 +102,7 @@ test.describe("placement", () => {
     const email = await signUpFreshLearner(page);
     await page.goto("/placement");
     await page.getByRole("button", { name: "Start the test" }).click();
-    expect(await playTest(page, { wrongFrom: 0 })).toBe(12);
+    expect(await playTest(page, { wrongFrom: 0 })).toBe(15);
     await expect(page.getByRole("heading", { name: "You placed into Unit 1" })).toBeVisible();
     const [{ n }] = await query<{ n: string }>(
       `select count(*) n from "LessonProgress" p join "User" u on u.id = p."userId" where u.email = $1`,

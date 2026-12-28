@@ -168,8 +168,8 @@ async function seedDemoLearner(now: Date, timezone: string) {
       timesCompleted: 1 + (i % 3),
     })),
   });
-  // Unit 1 is crowned. The lessons the demo hasn't played in it were unlocked by a placement test (source
-  // PLACEMENT: open on the path, but not played), so the unit is complete and its trophy shows.
+  // Unit 1 is crowned. The lessons the demo hasn't played in it are open on the path as if a placement test had
+  // unlocked them (source PLACEMENT; no placement attempt is seeded), so the unit is complete and its trophy shows.
   const unit1 = skills.filter((s) => s.unit.order === 1);
   const done = new Set(finished.map((l) => l.id));
   await prisma.lessonProgress.createMany({

@@ -405,7 +405,7 @@ Speed-round XP counts toward the daily goal and the league but never extends a s
 **Request:** a first-run flow, a placement test, unit checkpoints and a way to jump ahead.
 
 **What shipped:** `/onboarding` (reason, daily goal, new or find-my-level, skippable), `/placement`
-(adaptive, 12 questions), `/checkpoint/<unit>` (15 questions, 80% crowns the unit, 20 gems once),
+(adaptive, 15 questions), `/checkpoint/<unit>` (15 questions, 80% crowns the unit, 20 gems once),
 `/test-out/<unit>` behind "Jump here?" on locked units, trophies on the path, the **Unit Champion**
 achievement (1, 2 and 3 crowned units; 10/20/40 gems; tiers are added as units ship) and a demo with Unit 1 crowned.
 
@@ -416,13 +416,17 @@ achievement (1, 2 and 3 crowned units; 10/20/40 gems; tiers are added as units s
   Wordsmith, no grammar card unlock, no practice or spaced review, no profile lesson count, and no XP,
   gems or quest progress. Playing a placed lesson flips it to `PLAYED` and pays first-time XP.
 - **One test engine.** A test is a `LessonAttempt` of kind `PLACEMENT`, `CHECKPOINT` or `TESTOUT`, graded by
-  `submitAnswer` like a lesson. No hearts, no pattern strength, one answer per question, no verdict sent
+  `gradeInTx` (scope "test") like a lesson, and the lesson path refuses test attempts, so a verdict can't be read
+  through it. Each answer must be for the question served. No hearts, no pattern strength, one answer per question, no verdict sent
   back, only the next question. Placement picks each question from the answers so far, so its
   `exerciseIds` grows as it goes; a checkpoint snapshots 15 spread over the unit's skills.
-- **The staircase** starts in Unit 1, steps up after a right answer and down after a wrong one, and ends after 12
-  questions. A unit is known when more answers were right than wrong in it, and the known units must
+- **The staircase** starts in Unit 1, stays in a unit until it has two right answers, then steps up; a wrong answer steps
+  down. It ends after 15 questions (a perfect run over all eight planned units needs 14). A unit is known with at
+  least two right answers and more right than wrong, so one lucky guess never counts, and the known units must
   be unbroken from Unit 1 (a lucky guess in Unit 6 cannot skip Units 3 to 5). It is capped so the learner always
   starts in a real unit. Units without approved exercises are not levels yet.
+- **Placement is limited.** Free until the learner has played a lesson or finished a placement (the onboarding
+  case); any retake spends one hourly try, like a test-out, so it can't replace that limit or probe the pool.
 - **Pass mark** 80% for checkpoints and test-outs (12 of 15). No hearts at all, so there is no heart rule to decide.
 - **Checkpoints do not gate the next unit** (that would lock existing learners out); they are a reward.
   A checkpoint opens when every lesson of the unit is complete, played or placed.
