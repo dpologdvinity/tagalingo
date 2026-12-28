@@ -44,6 +44,7 @@ import { lockLearner } from "./lock";
 import { canPlayLesson } from "./course";
 import { attemptGrammar, cardOf, weakestPatterns, type LessonCard } from "./grammar";
 import { getDueReviewIds } from "./review";
+import { weakestWords } from "./words";
 import { creditGems, lessonGemsToday, paidKeys } from "./gems";
 import { countQuestsReady } from "./quests";
 import { syncAchievementsInTx, type UnlockedAchievement } from "./achievements";
@@ -117,7 +118,12 @@ export async function startAttempt(user: User, lessonId: string, now = new Date(
 }
 
 export type PracticeScope =
-  { skillId: string } | { unitId: string } | { patternSlug: string } | { weakGrammar: true } | { dueReview: true };
+  | { skillId: string }
+  | { unitId: string }
+  | { patternSlug: string }
+  | { weakGrammar: true }
+  | { weakWords: true }
+  | { dueReview: true };
 
 type Playable = ReturnType<typeof playable<ExerciseRow>>[number];
 type Picked = { picked: Playable[]; scope: Prisma.LessonAttemptUncheckedCreateInput };
@@ -198,6 +204,21 @@ async function grammarPractice(
   };
 }
 
+/** Mixed drills for the learner's weakest vocabulary: one exercise per weak word in turn. */
+async function wordPractice(userId: string, now: Date, random: () => number): Promise<Picked> {
+  const weak = await weakestWords(userId, now);
+  if (weak.length === 0)
+    throw new LessonError("not_found", "No weak words right now. Answer a few more questions, then try again.");
+  const rows = await db.exercise.findMany({
+    where: { id: { in: weak.flatMap((w) => w.exerciseIds) }, status: "APPROVED" },
+    select: { id: true, type: true, payload: true },
+    orderBy: { id: "asc" },
+  });
+  const items = new Map(playable(rows).map((item) => [item.row.id, item]));
+  const lists = weak.map((w) => shuffle(w.exerciseIds, random).flatMap((id) => items.get(id) ?? []));
+  return { picked: interleave(lists, PRACTICE_SIZE), scope: { userId, weakWords: true } };
+}
+
 async function spacedReview(userId: string, now: Date): Promise<Picked> {
   const ids = await getDueReviewIds(userId, now);
   const rows = ids.length
@@ -222,6 +243,7 @@ export async function startPractice(user: User, scope: PracticeScope, now = new 
   const random = rng(hash(`${user.id}:${now.getTime()}`));
   let selection: Picked;
   if ("dueReview" in scope) selection = await spacedReview(user.id, now);
+  else if ("weakWords" in scope) selection = await wordPractice(user.id, now, random);
   else if ("skillId" in scope || "unitId" in scope) selection = await lessonPractice(user.id, scope, random);
   else selection = await grammarPractice(user.id, scope, now, random);
   const { picked, scope: data } = selection;
