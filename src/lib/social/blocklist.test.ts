@@ -41,6 +41,16 @@ describe("containsBlocked", () => {
       expect(containsBlocked(handle), handle).toBe(false);
   });
 
+  it("catches leetspeak symbols between letters and at the start of a word", () => {
+    for (const text of ["b!tch", "sh!t", "$h1t", "a$$hole", "pu+a", "xx_sh!thead"])
+      expect(containsBlocked(text), text).toBe(true);
+  });
+
+  it("does not turn ordinary punctuation into letters", () => {
+    for (const name of ["Maria!", "Hi! Ana", "@maria", "Kai+Lyn", "Wow!!", "Cassandra!"])
+      expect(containsBlocked(name), name).toBe(false);
+  });
+
   it("still catches look-alike spellings and compounds", () => {
     for (const text of ["sh1t", "bullshit", "shithead", "f_u_c_k", "xX_putangina_Xx", "gago123"])
       expect(containsBlocked(text), text).toBe(true);
