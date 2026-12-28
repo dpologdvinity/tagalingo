@@ -9,6 +9,33 @@ import { canonicalJson, syncCourseStructure } from "./persist";
 import { parseExercise, safeParseExercise, type ExerciseType } from "./schema";
 import { checkShippedContent, exportFileSchema, readShippedExerciseFiles, type ExportFile } from "./shipped";
 
+/**
+ * Delete the stub-queue DRAFT exercises that a shipped release has superseded, and report how many went.
+ * Only lessons in `lessonIds` that now hold an APPROVED exercise are touched, and only drafts no human has
+ * edited or reviewed (no reviewer, review time or note) that no learner has answered. APPROVED and REJECTED
+ * rows are never deleted. A GenerationRun left with no exercises goes with its last draft. Idempotent.
+ */
+export async function deleteSupersededDrafts(tx: Prisma.TransactionClient, lessonIds: string[]) {
+  const doomed = await tx.exercise.findMany({
+    where: {
+      lessonId: { in: lessonIds },
+      lesson: { exercises: { some: { status: "APPROVED" } } },
+      status: "DRAFT",
+      source: "STUB",
+      reviewedById: null,
+      reviewedAt: null,
+      reviewNote: null,
+      answers: { none: {} },
+    },
+    select: { id: true, generationRunId: true },
+  });
+  if (!doomed.length) return 0;
+  const { count } = await tx.exercise.deleteMany({ where: { id: { in: doomed.map(({ id }) => id) } } });
+  const runIds = [...new Set(doomed.flatMap(({ generationRunId }) => (generationRunId ? [generationRunId] : [])))];
+  if (runIds.length) await tx.generationRun.deleteMany({ where: { id: { in: runIds }, exercises: { none: {} } } });
+  return count;
+}
+
 const newCounts = () => ({ added: 0, approvedDrafts: 0, kept: 0, conflicts: [] as string[] });
 const verbKey = ({ root, affix }: Pick<VerbFileEntry, "root" | "affix">) => `${root}/${affix}`;
 const exerciseKey = (type: ExerciseType, payload: unknown) => `${type}:${canonicalJson(payload)}`;
@@ -120,7 +147,7 @@ async function mergeVerbTables(
 }
 
 async function mergeExercises(tx: Prisma.TransactionClient, courseId: string, files: ExportFile[], reviewedAt: Date) {
-  const counts = newCounts();
+  const counts = { ...newCounts(), supersededDrafts: 0 };
   const review = { status: "APPROVED" as const, reviewedAt };
   const tables = await loadApprovedVerbTables(tx, courseId, undefined, { skipInvalid: true });
   const patterns = await tx.grammarPattern.findMany({ where: { courseId }, select: { id: true, slug: true } });
@@ -175,6 +202,10 @@ async function mergeExercises(tx: Prisma.TransactionClient, courseId: string, fi
       counts.conflicts.push(...plan.counts.conflicts);
     }
   }
+  counts.supersededDrafts = await deleteSupersededDrafts(
+    tx,
+    lessons.map(({ id }) => id),
+  );
   return counts;
 }
 

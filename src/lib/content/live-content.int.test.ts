@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { conjugate } from "@/lib/grammar/morphology";
 import { completeAttempt } from "@/server/lessons";
 import { parseCourse } from "./course";
-import { loadLiveContent } from "./live-content";
+import { deleteSupersededDrafts, loadLiveContent } from "./live-content";
 import { generateDraftsForEmptyLessons, syncCourseStructure } from "./persist";
 
 const slug = "test-live-loader";
@@ -104,6 +104,56 @@ afterEach(async () => {
 afterAll(async () => db.$disconnect());
 
 describe("loadLiveContent", () => {
+  it("deletes only unreviewed stub drafts (and their emptied runs) in lessons that now ship approved content", async () => {
+    await syncCourseStructure(db, def);
+    const lesson = await db.lesson.findFirstOrThrow({ where: { skill: { slug: skill.slug } } });
+    const run = await db.generationRun.create({
+      data: { skillId: lesson.skillId, provider: "stub", model: "stub", exerciseCount: 2 },
+    });
+    const make = (n: number, extra: Record<string, unknown> = {}) =>
+      db.exercise.create({
+        data: {
+          lessonId: lesson.id,
+          order: n,
+          type: "type_translation",
+          payload: { prompt: `old ${n}`, promptLang: "en", answers: ["x"] },
+          status: "DRAFT",
+          source: "STUB",
+          ...extra,
+        },
+      });
+    const stale = await make(5, { generationRunId: run.id });
+    const staleToo = await make(6, { generationRunId: run.id });
+    const noted = await make(7, { reviewNote: "Needs work" });
+    const human = await make(8, { source: "HUMAN" });
+    const rejected = await make(9, { status: "REJECTED" });
+    writeExercises([translation("rice", "kanin"), drill]);
+
+    expect(await loadLiveContent(db, def, dir)).toMatchObject({ exercises: { supersededDrafts: 2 } });
+    const left = async (ids: string[]) => (await db.exercise.findMany({ where: { id: { in: ids } } })).length;
+    expect(await left([stale.id, staleToo.id])).toBe(0);
+    expect(await left([noted.id, human.id, rejected.id])).toBe(3);
+    expect(await db.generationRun.findUnique({ where: { id: run.id } })).toBeNull();
+    expect(await loadLiveContent(db, def, dir)).toMatchObject({ exercises: { supersededDrafts: 0 } });
+  });
+
+  it("leaves drafts alone in lessons that ship no approved content", async () => {
+    await syncCourseStructure(db, def);
+    const lesson = await db.lesson.findFirstOrThrow({ where: { skill: { slug: skill.slug } } });
+    const draft = await db.exercise.create({
+      data: {
+        lessonId: lesson.id,
+        order: 1,
+        type: "type_translation",
+        payload: { prompt: "a", promptLang: "en", answers: ["b"] },
+        status: "DRAFT",
+        source: "STUB",
+      },
+    });
+    await db.$transaction((tx) => deleteSupersededDrafts(tx, [lesson.id]));
+    expect(await db.exercise.findUnique({ where: { id: draft.id } })).not.toBeNull();
+  });
+
   it("merges approved content into live lessons and preserves review decisions and learner history", async () => {
     const course = await syncCourseStructure(db, def);
     const lesson = await db.lesson.findFirstOrThrow({ where: { skill: { slug: skill.slug } } });
