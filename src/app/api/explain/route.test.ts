@@ -20,8 +20,11 @@ import { ExplainError } from "@/server/explain";
 import { POST } from "./route";
 
 const body = { attemptId: "a1", exerciseId: "e1", requestId: "r1" };
+const JSON_TYPE = { "content-type": "application/json" };
 const post = (payload: unknown) =>
-  POST(new Request("http://localhost/api/explain", { method: "POST", body: JSON.stringify(payload) }));
+  POST(
+    new Request("http://localhost/api/explain", { method: "POST", headers: JSON_TYPE, body: JSON.stringify(payload) }),
+  );
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -38,11 +41,13 @@ describe("POST /api/explain", () => {
   it("answers 400 to a malformed body", async () => {
     expect((await post({ attemptId: "a1" })).status).toBe(400);
     expect((await post({ ...body, requestId: "x".repeat(65) })).status).toBe(400);
-    const notJson = await POST(new Request("http://localhost/api/explain", { method: "POST", body: "{" }));
+    const notJson = await POST(
+      new Request("http://localhost/api/explain", { method: "POST", headers: JSON_TYPE, body: "{" }),
+    );
     expect(notJson.status).toBe(400);
     const huge = new Request("http://localhost/api/explain", {
       method: "POST",
-      headers: { "content-length": "5000" },
+      headers: { ...JSON_TYPE, "content-length": "5000" },
       body: JSON.stringify({ ...body, pad: "x".repeat(4900) }),
     });
     expect((await POST(huge)).status).toBe(413);
@@ -55,11 +60,35 @@ describe("POST /api/explain", () => {
     });
     const chunked = new Request("http://localhost/api/explain", {
       method: "POST",
+      headers: JSON_TYPE,
       body: stream,
       duplex: "half",
     } as RequestInit);
     expect((await POST(chunked)).status).toBe(413);
     expect(explainAnswer).not.toHaveBeenCalled();
+  });
+
+  it("answers 415 to a body that isn't sent as JSON, so a cross-site form can't post one", () =>
+    Promise.all(
+      [undefined, "text/plain", "application/x-www-form-urlencoded"].map(async (type) => {
+        const headers: Record<string, string> = type ? { "content-type": type } : {};
+        const res = await POST(
+          new Request("http://localhost/api/explain", { method: "POST", headers, body: JSON.stringify(body) }),
+        );
+        expect(res.status, String(type)).toBe(415);
+      }),
+    ).then(() => expect(explainAnswer).not.toHaveBeenCalled()));
+
+  it("accepts JSON with a charset", async () => {
+    explainAnswer.mockResolvedValue({ summary: "Because." });
+    const res = await POST(
+      new Request("http://localhost/api/explain", {
+        method: "POST",
+        headers: { "content-type": "application/json; charset=utf-8" },
+        body: JSON.stringify(body),
+      }),
+    );
+    expect(res.status).toBe(200);
   });
 
   it("explains for the session's learner, as a private, non-cacheable response", async () => {

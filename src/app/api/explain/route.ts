@@ -45,6 +45,9 @@ const reply = (body: unknown, status = 200) =>
 export async function POST(request: Request): Promise<Response> {
   const user = await getCurrentUser();
   if (!user) return reply({ error: "Sign in to see explanations." }, 401);
+  // Only JSON: a cross-site form can't send it without a CORS preflight, which this route never grants.
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
+    return reply({ error: "Send the request as JSON." }, 415);
   const text =
     Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES
       ? null
