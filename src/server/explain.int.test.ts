@@ -6,7 +6,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { parseExercise, type ExerciseType, type ParsedExercise } from "@/lib/content/schema";
-import { RATE_LIMITS, explainClaudeKey, explainKey } from "@/lib/rate-limit";
+import { RATE_LIMITS, explainClaudeAllKey, explainClaudeKey, explainKey } from "@/lib/rate-limit";
 import type { ExplanationWriter } from "@/lib/explain/claude";
 import { correctAnswer, wrongAnswer } from "@/test/answers";
 import type { User } from "@/generated/prisma/client";
@@ -20,14 +20,17 @@ async function learner(): Promise<User> {
   });
 }
 
-/** The first lesson of the course and its first exercise that isn't match pairs or speaking. */
-async function firstExercise(): Promise<{ lessonId: string; id: string; ex: ParsedExercise }> {
+/**
+ * The first lesson of the course and its first exercise that isn't match pairs or speaking (or, with
+ * `type`, its first exercise of that type).
+ */
+async function firstExercise(type?: ExerciseType): Promise<{ lessonId: string; id: string; ex: ParsedExercise }> {
   const lesson = await db.lesson.findFirstOrThrow({
-    where: { exercises: { some: { status: "APPROVED" } } },
+    where: { exercises: { some: { status: "APPROVED", ...(type ? { type } : {}) } } },
     orderBy: [{ skill: { unit: { order: "asc" } } }, { skill: { order: "asc" } }, { order: "asc" }],
   });
   const rows = await db.exercise.findMany({
-    where: { lessonId: lesson.id, status: "APPROVED", type: { notIn: ["match_pairs", "speak"] } },
+    where: { lessonId: lesson.id, status: "APPROVED", type: type ?? { notIn: ["match_pairs", "speak"] } },
     orderBy: { order: "asc" },
   });
   const row = rows[0];
@@ -135,6 +138,37 @@ describe("explainAnswer", () => {
     expect(write).toHaveBeenCalledTimes(1);
   });
 
+  it("shares one cached text between spellings of the same answer (capitals, punctuation)", async () => {
+    const { lessonId, id } = await firstExercise("type_translation");
+    const { writer, write } = fakeWriter();
+    const texts: string[] = [];
+    for (const [who, text] of [
+      [user, "Mali Ako."],
+      [await learner(), "mali ako"],
+    ] as const) {
+      const { attemptId } = await startAttempt(who, lessonId);
+      const requestId = `req-${n++}`;
+      await submitAnswer(who.id, attemptId, id, { text }, undefined, requestId);
+      texts.push((await explainAnswer(who.id, { attemptId, exerciseId: id, requestId }, { writer })).summary);
+    }
+    expect(texts).toEqual(["Claude says: look at the marker.", "Claude says: look at the marker."]);
+    expect(write).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays neutral when the exercise changed after grading and no longer agrees with the stored verdict", async () => {
+    const req = await answered(user, "wrong");
+    // As if the content was edited so the stored (wrong) answer would now be accepted.
+    await db.attemptAnswer.updateMany({
+      where: { attemptId: req.attemptId, requestId: req.requestId },
+      data: { correct: true },
+    });
+    const { writer, write } = fakeWriter();
+    const e = await explainAnswer(user.id, req, { writer });
+    expect(e).toMatchObject({ verdict: "correct", source: "rules", details: [] });
+    expect(e.summary).toMatch(/changed since you answered/);
+    expect(write).not.toHaveBeenCalled();
+  });
+
   it("falls back to the rules when Claude fails or the learner's Claude budget is spent", async () => {
     const failing = fakeWriter("fail");
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -152,5 +186,21 @@ describe("explainAnswer", () => {
     const ruled = await explainAnswer(spent.id, await answered(spent, "right"), { writer });
     expect(ruled.source).toBe("rules");
     expect(write).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the rules once the app-wide daily Claude budget is spent", async () => {
+    await db.rateLimitBucket.upsert({
+      where: { key: explainClaudeAllKey },
+      create: { key: explainClaudeAllKey, count: RATE_LIMITS.explainClaudeAll.limit, windowStart: new Date() },
+      update: { count: RATE_LIMITS.explainClaudeAll.limit, windowStart: new Date() },
+    });
+    try {
+      const { writer, write } = fakeWriter();
+      const e = await explainAnswer(user.id, await answered(user, "right"), { writer });
+      expect(e.source).toBe("rules");
+      expect(write).not.toHaveBeenCalled();
+    } finally {
+      await db.rateLimitBucket.deleteMany({ where: { key: explainClaudeAllKey } });
+    }
   });
 });

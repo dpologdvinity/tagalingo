@@ -8,12 +8,16 @@
  * gets explained. Test attempts (placement, checkpoint, test-out) are refused like a missing answer:
  * their screens never say right or wrong.
  *
+ * An answer stays explainable through the attempt it was graded in, even while a later attempt serves
+ * the same exercise unanswered. That reveals nothing new: the first attempt's feedback sheet already
+ * showed the correct answer.
+ *
  * The facts come from the course itself: the exercise, its pattern cards, the approved verb tables and
  * the word list (for meanings).
  *
  * Every request counts against the learner's `explain` bucket. With a writer (Claude), a cached text
  * for the same exercise and normalised answer is reused; otherwise a fresh one spends the learner's
- * `explainClaude` budget. A spent budget, a timeout or any failure falls back to the rule-based text.
+ * `explainClaude` budget and the app-wide daily `explainClaudeAll` one. A spent budget, a timeout or any failure falls back to the rule-based text.
  */
 import "server-only";
 import { createHash } from "node:crypto";
@@ -31,7 +35,7 @@ import {
 } from "@/lib/explain/claude";
 import { answerKey, gatherFacts } from "@/lib/explain/facts";
 import type { Explanation, PatternFact } from "@/lib/explain/types";
-import { RATE_LIMITS, explainClaudeKey, explainKey, retryInMinutes } from "@/lib/rate-limit";
+import { RATE_LIMITS, explainClaudeAllKey, explainClaudeKey, explainKey, retryInMinutes } from "@/lib/rate-limit";
 import { cardOf } from "./grammar";
 import { TEST_KINDS } from "./lessons";
 import { consume } from "./rate-limit-db";
@@ -80,6 +84,7 @@ export async function explainAnswer(
     where: { attemptId, exerciseId, requestId, attempt: { userId } },
     select: {
       answer: true,
+      correct: true,
       attempt: { select: { kind: true } },
       exercise: {
         select: {
@@ -120,6 +125,16 @@ export async function explainAnswer(
   });
   const facts = gatherFacts(parsed, row.answer, grade, { verbTables, patterns, glossary });
   const draft = assembleExplanation(facts);
+  // The exercise was edited since grading and the stored verdict no longer holds: say only that, so the
+  // panel never contradicts the sheet ("wrong" above, "That's right" below).
+  if (row.correct !== grade.correct) {
+    return {
+      ...draft,
+      verdict: row.correct ? "correct" : "wrong",
+      summary: `This exercise has changed since you answered, so there is nothing specific to say. Its answer is now: ${grade.correctAnswer}`,
+      details: [],
+    };
+  }
   if (!writer) return draft;
 
   const where = { exerciseId_answerHash: { exerciseId, answerHash: sha256(answerKey(parsed, row.answer)) } };
@@ -129,6 +144,7 @@ export async function explainAnswer(
 
   // Only fresh text costs quota, so only a cache miss spends the learner's Claude budget.
   if (!(await consume(explainClaudeKey(userId), RATE_LIMITS.explainClaude, now)).allowed) return draft;
+  if (!(await consume(explainClaudeAllKey, RATE_LIMITS.explainClaudeAll, now)).allowed) return draft;
   try {
     // The SDK has its own timeout; this one also bounds a writer that ignores it.
     const text = await within(writer.write(facts, draft), EXPLAIN_TIMEOUT_MS + 1_000);

@@ -36,6 +36,8 @@ export const RATE_LIMITS = {
   explain: { limit: 60, windowSeconds: 10 * 60 },
   /** Fresh Claude explanations per learner (cached ones are free); past it, the rule-based explainer answers. */
   explainClaude: { limit: 30, windowSeconds: 60 * 60 },
+  /** Fresh Claude explanations app-wide per day, a ceiling on spend however many accounts exist; past it, the rules answer. */
+  explainClaudeAll: { limit: 2000, windowSeconds: 24 * 60 * 60 },
 } as const satisfies Record<string, Rule>;
 
 /** Record one attempt against `bucket` (null when none exists) at `now`. */
@@ -96,6 +98,7 @@ export const accountDeleteKey = (userId: string) => `account-delete:user:${userI
 export const dataExportKey = (userId: string) => `export:user:${userId}`;
 export const explainKey = (userId: string) => `explain:user:${userId}`;
 export const explainClaudeKey = (userId: string) => `explain-claude:user:${userId}`;
+export const explainClaudeAllKey = "explain-claude:all";
 
 /** "N minute(s)", rounded up with a one-minute floor. */
 export function retryInMinutes(retryAfterSeconds: number): string {
