@@ -64,6 +64,11 @@ model User {
   onboardedAt     DateTime?
   /// Why they are learning (family, travel, partner, culture, work, other); copy and tips only.
   learningReason  String?
+  /// Daily reminder time, in minutes after local midnight (default 19:00). Reminders are on while the learner
+  /// has at least one PushSubscription; this only says when (see lib/reminders/schedule).
+  reminderMinutes Int       @default(1140)
+  /// When the last daily reminder was claimed; at most one per local day (see lib/reminders/schedule).
+  lastReminderAt  DateTime?
 
   attempts           LessonAttempt[]
   unitCrowns         UnitCrown[]
@@ -87,6 +92,7 @@ model User {
   reportsMade        ProfileReport[]     @relation("Reporter")
   reportsReceived    ProfileReport[]     @relation("Reported")
   answerExplanations AnswerExplanation[]
+  pushSubscriptions  PushSubscription[]
 }
 
 model Course {
@@ -707,4 +713,24 @@ model ChallengeRound {
   xpBonus    Int       @default(0)
 
   @@index([userId, score])
+}
+
+/// One browser's web-push subscription for daily reminders (the PushSubscription the browser hands over when the
+/// learner turns reminders on). `endpoint` is the push service URL to POST to, checked against the allowed push
+/// services before it is stored (lib/reminders/subscription); `p256dh` and `auth` are the browser's keys that
+/// encrypt the payload. Deleted when the push service answers 404 or 410, after repeated failures, when the
+/// learner turns reminders off, or with the account.
+model PushSubscription {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint      String    @unique
+  p256dh        String
+  auth          String
+  createdAt     DateTime  @default(now())
+  lastSuccessAt DateTime?
+  /// Consecutive failed pushes (reset by a success); the subscription is dropped at MAX_PUSH_FAILURES.
+  failureCount  Int       @default(0)
+
+  @@index([userId])
 }
