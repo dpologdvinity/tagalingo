@@ -1,0 +1,517 @@
+{
+  "skill": "mga-gawain",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Paying the bills",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "upa",
+            "options": [
+              "a lot",
+              "rent",
+              "send",
+              "need"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "suweldo",
+            "options": [
+              "go to the market",
+              "salary",
+              "get a haircut",
+              "rent"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "bills",
+                "tl": "bayarin"
+              },
+              {
+                "en": "rent",
+                "tl": "upa"
+              },
+              {
+                "en": "salary",
+                "tl": "suweldo"
+              },
+              {
+                "en": "month",
+                "tl": "buwan"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "conjugate",
+          "payload": {
+            "form": "contemplated",
+            "root": "bayad",
+            "affix": "mag",
+            "answers": [
+              "magbabayad"
+            ],
+            "mistakes": [
+              {
+                "why": "Nagbayad is the past (paid), but this is bukas, tomorrow.",
+                "answer": "nagbayad"
+              },
+              {
+                "why": "Nagbabayad is the present (am paying). Tomorrow needs the future: magbabayad.",
+                "answer": "nagbabayad"
+              }
+            ],
+            "sentence": "___ ako ng upa bukas.",
+            "translation": "I'll pay the rent tomorrow."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "suweldo",
+              "kada",
+              "magpadala"
+            ],
+            "sentence": "Sa Biyernes ang ___ namin.",
+            "answerIndex": 0,
+            "translation": "We get paid on Friday."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "sa",
+              "susunod",
+              "na",
+              "buwan",
+              "ang",
+              "bakasyon",
+              "ko"
+            ],
+            "prompt": "My vacation is next month.",
+            "promptLang": "en",
+            "distractors": [
+              "kada",
+              "bisita",
+              "pista"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "kada",
+            "answers": [
+              "per",
+              "every",
+              "each"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "How much is the rent here?",
+                "tl": "Magkano ang upa dito?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Limang libo kada buwan.",
+              "Burahin mo iyan.",
+              "Takot ako sa paputok."
+            ],
+            "replyEn": "Five thousand a month.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I'll",
+              "pay",
+              "the",
+              "bills",
+              "tomorrow"
+            ],
+            "prompt": "Magbabayad ako ng mga bayarin bukas.",
+            "alternates": [
+              [
+                "I",
+                "will",
+                "pay",
+                "the",
+                "bills",
+                "tomorrow"
+              ],
+              [
+                "I'm",
+                "paying",
+                "the",
+                "bills",
+                "tomorrow"
+              ],
+              [
+                "I'll",
+                "pay",
+                "my",
+                "bills",
+                "tomorrow"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "how",
+              "much",
+              "is"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Nagbabayad ako ng upa kada buwan.",
+            "translation": "I pay rent every month."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "mag-aspect"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Gusto kong magpadala ng pera kay Nanay.",
+            "options": [
+              "I want to get a haircut.",
+              "I want to send money to Mom.",
+              "I need money."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "salary",
+            "answers": [
+              "suweldo",
+              "sweldo",
+              "sahod"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Errands",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "kailangan",
+            "options": [
+              "need",
+              "do the laundry",
+              "send",
+              "a lot"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "mamalengke",
+            "options": [
+              "do the laundry",
+              "go to the market",
+              "need",
+              "get a haircut"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "a lot",
+                "tl": "marami"
+              },
+              {
+                "en": "need",
+                "tl": "kailangan"
+              },
+              {
+                "en": "go to the market",
+                "tl": "mamalengke"
+              },
+              {
+                "en": "do the laundry",
+                "tl": "maglaba"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Ay can't go here. In a yes/no question, ba comes right after the first word or phrase.",
+              "The bank already has ang. The question needs ba."
+            ],
+            "options": [
+              "ba",
+              "ay",
+              "ang"
+            ],
+            "sentence": "Sarado na ___ ang bangko?",
+            "answerIndex": 0,
+            "translation": "Is the bank closed already?"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "buwan",
+              "kada",
+              "maglaba"
+            ],
+            "sentence": "Kailangan kong ___ ngayon.",
+            "answerIndex": 2,
+            "translation": "I need to do the laundry today."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "gusto",
+              "kong",
+              "magpagupit"
+            ],
+            "prompt": "I want to get a haircut.",
+            "promptLang": "en",
+            "distractors": [
+              "kailangan",
+              "maglaba",
+              "ng"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "magpagupit",
+            "answers": [
+              "get a haircut",
+              "have a haircut",
+              "got a haircut",
+              "have my hair cut"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Are you coming to the market?",
+                "tl": "Sasama ka bang mamalengke?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Hindi ako puwede. Magpapagupit ako.",
+              "Bumili ka ng kandila.",
+              "Mabilis ang Wi-Fi sa opisina."
+            ],
+            "replyEn": "I can't. I'm getting a haircut.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "ba-questions"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "there",
+              "are",
+              "a",
+              "lot",
+              "of",
+              "guests",
+              "at",
+              "the",
+              "fiesta"
+            ],
+            "prompt": "Maraming bisita sa pista.",
+            "alternates": [
+              [
+                "there",
+                "are",
+                "many",
+                "guests",
+                "at",
+                "the",
+                "fiesta"
+              ],
+              [
+                "there",
+                "are",
+                "lots",
+                "of",
+                "guests",
+                "at",
+                "the",
+                "fiesta"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "how",
+              "much",
+              "is"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Kailangan ko ng pera.",
+            "translation": "I need money."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Sarado na ang bangko.",
+            "options": [
+              "The bank is already closed.",
+              "We get paid on Friday.",
+              "I want to send money to Mom."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "go to the market",
+            "answers": [
+              "mamalengke",
+              "pumunta sa palengke"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}

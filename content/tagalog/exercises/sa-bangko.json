@@ -1,0 +1,499 @@
+{
+  "skill": "sa-bangko",
+  "lessons": [
+    {
+      "order": 1,
+      "title": "At the bank",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "kumuha",
+            "options": [
+              "take",
+              "fifty",
+              "wallet",
+              "twenty"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "pitaka",
+            "options": [
+              "wallet",
+              "save",
+              "thousand",
+              "take"
+            ],
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "bank",
+                "tl": "bangko"
+              },
+              {
+                "en": "take",
+                "tl": "kumuha"
+              },
+              {
+                "en": "wallet",
+                "tl": "pitaka"
+              },
+              {
+                "en": "coins",
+                "tl": "barya"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              null,
+              "Nasaan asks where someone or something is, with no verb after it. With kumuha, use saan.",
+              "Nasa answers with a place (nasa bangko). It can't ask a question."
+            ],
+            "options": [
+              "Saan",
+              "Nasaan",
+              "Nasa"
+            ],
+            "sentence": "___ ka kumuha ng pera?",
+            "answerIndex": 0,
+            "translation": "Where did you get the money?"
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nasa-nasaan-saan"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "barya",
+              "kumuha",
+              "mag-ipon"
+            ],
+            "sentence": "Wala po akong ___.",
+            "answerIndex": 0,
+            "translation": "I don't have any coins."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "mag-ipon",
+              "ka",
+              "ng",
+              "pera"
+            ],
+            "prompt": "Save some money.",
+            "promptLang": "en",
+            "distractors": [
+              "kumuha",
+              "ako",
+              "sa"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "mag-ipon",
+            "answers": [
+              "save",
+              "save money",
+              "save up",
+              "saved"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "Where's my wallet?",
+                "tl": "Nasaan ang pitaka ko?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Maligayang Pasko po!",
+              "Nasa mesa sa kusina.",
+              "Malakas ang alon ngayon."
+            ],
+            "replyEn": "On the table in the kitchen.",
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "nasa-nasaan-saan"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "I'm",
+              "going",
+              "to",
+              "the",
+              "bank",
+              "later"
+            ],
+            "prompt": "Pupunta ako sa bangko mamaya.",
+            "alternates": [
+              [
+                "I'll",
+                "go",
+                "to",
+                "the",
+                "bank",
+                "later"
+              ],
+              [
+                "I",
+                "will",
+                "go",
+                "to",
+                "the",
+                "bank",
+                "later"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "just",
+              "fifty",
+              "pesos"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Kumuha ako ng pera sa ATM.",
+            "translation": "I got money from the ATM."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "May utang ako sa iyo.",
+            "options": [
+              "I owe you.",
+              "How much for everything?",
+              "I don't have enough money."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "wallet",
+            "answers": [
+              "pitaka"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Bigger numbers",
+      "exercises": [
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "limampu",
+            "options": [
+              "fifty",
+              "all",
+              "one hundred",
+              "coins"
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "listen_select",
+          "payload": {
+            "audio": "isandaan",
+            "options": [
+              "coins",
+              "one hundred",
+              "all",
+              "wallet"
+            ],
+            "answerIndex": 1
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "match_pairs",
+          "payload": {
+            "pairs": [
+              {
+                "en": "twenty",
+                "tl": "dalawampu"
+              },
+              {
+                "en": "fifty",
+                "tl": "limampu"
+              },
+              {
+                "en": "one hundred",
+                "tl": "isandaan"
+              },
+              {
+                "en": "thousand",
+                "tl": "libo"
+              }
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "why": [
+              "A number needs a linker before a noun. Limampu ends in a vowel, so add -ng.",
+              "Na follows words that end in a consonant. Limampu ends in a vowel, so it takes -ng.",
+              null
+            ],
+            "options": [
+              "Limampu",
+              "Limampu na",
+              "Limampung"
+            ],
+            "sentence": "___ piso ang sukli mo.",
+            "answerIndex": 2,
+            "translation": "Your change is fifty pesos."
+          },
+          "source": "HUMAN",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers"
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "payload": {
+            "options": [
+              "Bangko",
+              "Kulang",
+              "Pitaka"
+            ],
+            "sentence": "___ ang pera ko.",
+            "answerIndex": 1,
+            "translation": "I don't have enough money."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "mahal",
+              "Isang",
+              "libong",
+              "piso"
+            ],
+            "prompt": "So expensive! A thousand pesos?",
+            "promptLang": "en",
+            "distractors": [
+              "kulang",
+              "ang",
+              "pera"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "lahat",
+            "answers": [
+              "all",
+              "everything",
+              "everyone",
+              "altogether",
+              "in total"
+            ],
+            "promptLang": "tl"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "dialogue",
+          "payload": {
+            "lines": [
+              {
+                "en": "How much for everything?",
+                "tl": "Magkano lahat?",
+                "speaker": "A"
+              }
+            ],
+            "options": [
+              "Isandaan at limampung piso po.",
+              "Lumikas kami sa paaralan.",
+              "May aso kami."
+            ],
+            "replyEn": "A hundred and fifty pesos.",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers"
+          ]
+        },
+        {
+          "type": "word_bank",
+          "payload": {
+            "answer": [
+              "we",
+              "have",
+              "twenty",
+              "guests"
+            ],
+            "prompt": "Dalawampu ang bisita namin.",
+            "alternates": [
+              [
+                "we've",
+                "got",
+                "twenty",
+                "guests"
+              ],
+              [
+                "our",
+                "guests",
+                "number",
+                "twenty"
+              ]
+            ],
+            "promptLang": "tl",
+            "distractors": [
+              "I'm",
+              "going",
+              "to"
+            ]
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        },
+        {
+          "type": "speak",
+          "payload": {
+            "text": "Limampung piso lang po.",
+            "translation": "Just fifty pesos."
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers"
+          ]
+        },
+        {
+          "type": "select_translation",
+          "payload": {
+            "prompt": "Isandaang piso ang tiket.",
+            "options": [
+              "The ticket is a hundred pesos.",
+              "I don't have any coins.",
+              "Save some money."
+            ],
+            "promptLang": "tl",
+            "answerIndex": 0
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": [
+            "linkers"
+          ]
+        },
+        {
+          "type": "type_translation",
+          "payload": {
+            "prompt": "one hundred",
+            "answers": [
+              "isandaan",
+              "sandaan",
+              "isang daan"
+            ],
+            "promptLang": "en"
+          },
+          "source": "STUB",
+          "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+          "patterns": []
+        }
+      ]
+    }
+  ]
+}
