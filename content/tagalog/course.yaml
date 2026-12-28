@@ -6679,7 +6679,7 @@ units:
               en: because,
               accept: [since, due to],
               pos: particle,
-              note: "Means the same as kasi and sounds more formal, so it's the because of the news. Dahil sa means because of.",
+              note: "Means the same as kasi but sounds more formal, so you hear it often in the news. Dahil sa means because of.",
               ex: ["Sarado ang paaralan dahil sa bagyo.", "The school is closed because of the typhoon."],
               exAccept: ["School is closed because of the typhoon."],
             }
@@ -6882,9 +6882,9 @@ units:
           - {
               tl: kinabukasan,
               en: future,
-              accept: [the future, one's future],
+              accept: [the future, one's future, the next day, the following day],
               pos: noun,
-              note: "From bukas (tomorrow): someone's future. Hinaharap also means the future and sounds more formal.",
+              note: "From bukas (tomorrow). In stories it usually means the next day: Kinabukasan, umalis kami (The next day, we left). With an owner it means someone's future: ang kinabukasan mo. Hinaharap also means the future.",
               ex: ["Maganda ang kinabukasan mo.", "You have a bright future."],
               exAccept: ["Your future is bright.", "Your future looks good."],
             }

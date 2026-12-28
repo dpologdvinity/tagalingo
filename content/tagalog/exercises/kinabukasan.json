@@ -148,7 +148,9 @@
             "answers": [
               "future",
               "the future",
-              "one's future"
+              "one's future",
+              "the next day",
+              "the following day"
             ],
             "promptLang": "tl"
           },
@@ -206,8 +208,8 @@
         {
           "type": "speak",
           "payload": {
-            "text": "Ano ang plano mo sa kinabukasan?",
-            "translation": "What are your plans for the future?"
+            "text": "Maganda ang kinabukasan ng bansa natin.",
+            "translation": "Our country's future is bright."
           },
           "source": "STUB",
           "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
