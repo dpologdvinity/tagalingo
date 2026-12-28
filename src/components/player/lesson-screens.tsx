@@ -82,7 +82,7 @@ function GemRows({ result }: { result: LessonResult }) {
 const SPARKLE_DELAY_MS = 900;
 
 /** Unlock cards: one per achievement tier this completion reached, with its gems. */
-function AchievementUnlocks({ unlocked }: { unlocked: LessonResult["achievements"] }) {
+export function AchievementUnlocks({ unlocked }: { unlocked: LessonResult["achievements"] }) {
   if (unlocked.length === 0) return null;
   return (
     // A live region, so the unlock is read out along with the rest of the results.

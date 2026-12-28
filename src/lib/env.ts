@@ -87,7 +87,9 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
   const seconds = Number(present.CHALLENGE_SECONDS ?? CHALLENGE.defaultSeconds);
   const secondsOk = Number.isInteger(seconds) && seconds >= 5 && seconds <= 300;
   if (!secondsOk) {
-    warnings.push(`CHALLENGE_SECONDS: expected a whole number of seconds from 5 to 300; using ${CHALLENGE.defaultSeconds}`);
+    warnings.push(
+      `CHALLENGE_SECONDS: expected a whole number of seconds from 5 to 300; using ${CHALLENGE.defaultSeconds}`,
+    );
   }
   const demoRaw = present.DEMO_CAN_REVIEW;
   if (demoRaw !== undefined && !["true", "false", "1", "0", "yes", "no", "on", "off"].includes(demoRaw.toLowerCase())) {
