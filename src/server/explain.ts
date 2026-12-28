@@ -150,7 +150,8 @@ export async function explainAnswer(
   try {
     // The SDK has its own timeout; this one also bounds a writer that ignores it.
     const text = await within(writer.write(facts, draft), EXPLAIN_TIMEOUT_MS + 1_000);
-    const data = { text, factsHash, model: writer.model };
+    // The text can quote this learner's answer, so it is theirs: in their export, gone with their account.
+    const data = { text, factsHash, model: writer.model, userId };
     await db.answerExplanation.upsert({ where, create: { ...where.exerciseId_answerHash, ...data }, update: data });
     return withWrittenText(draft, text);
   } catch (e) {

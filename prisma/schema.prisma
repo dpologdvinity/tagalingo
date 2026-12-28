@@ -86,6 +86,7 @@ model User {
   followers          Follow[]            @relation("Followee")
   reportsMade        ProfileReport[]     @relation("Reporter")
   reportsReceived    ProfileReport[]     @relation("Reported")
+  answerExplanations AnswerExplanation[]
 }
 
 model Course {
@@ -218,23 +219,23 @@ enum ExerciseSource {
 }
 
 model Exercise {
-  id              String            @id @default(cuid())
+  id              String              @id @default(cuid())
   lessonId        String
-  lesson          Lesson            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lesson          Lesson              @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   order           Int
   type            ExerciseType
   /// Type-specific JSON, validated by `exercisePayloadSchema` in lib/content/schema.ts.
   payload         Json
-  status          ExerciseStatus    @default(DRAFT)
+  status          ExerciseStatus      @default(DRAFT)
   source          ExerciseSource
   generationRunId String?
-  generationRun   GenerationRun?    @relation(fields: [generationRunId], references: [id], onDelete: SetNull)
+  generationRun   GenerationRun?      @relation(fields: [generationRunId], references: [id], onDelete: SetNull)
   reviewedById    String?
-  reviewedBy      User?             @relation("ReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedBy      User?               @relation("ReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
   reviewedAt      DateTime?
   reviewNote      String?
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
   answers         AttemptAnswer[]
   patterns        ExercisePattern[]
   explanations    AnswerExplanation[]
@@ -243,9 +244,10 @@ model Exercise {
 }
 
 /// A Claude-written "Explain my answer" text for one (normalised) answer to one exercise, so the same answer
-/// explained again doesn't spend the API quota twice. Not tied to any learner. `factsHash` fingerprints the
-/// facts the text was written from: when the exercise or its pattern cards change, it no longer matches and
-/// the text is written afresh.
+/// explained again doesn't spend the API quota twice. `factsHash` fingerprints the facts the text was written
+/// from: when the exercise or its pattern cards change, it no longer matches and the text is written afresh.
+/// The text can quote the learner's answer, so it belongs to the learner it was written for (`userId`): their
+/// data export lists it and deleting their account deletes it. Rows are purged 90 days after they were written.
 model AnswerExplanation {
   exerciseId String
   exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
@@ -254,10 +256,15 @@ model AnswerExplanation {
   factsHash  String
   text       String
   model      String
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
   @@id([exerciseId, answerHash])
+  @@index([userId])
+  /// Lets the purge find stale rows without scanning the table.
+  @@index([updatedAt])
 }
 
 model GenerationRun {

@@ -11,7 +11,11 @@ import { RATE_LIMITS, explainClaudeAllKey, explainClaudeKey, explainKey } from "
 import type { ExplanationWriter } from "@/lib/explain/claude";
 import { correctAnswer, wrongAnswer } from "@/test/answers";
 import type { User } from "@/generated/prisma/client";
+import { deleteAccount } from "./account";
 import { ExplainError, explainAnswer } from "./explain";
+import { EXPLANATION_TTL_DAYS, purgeStaleExplanations } from "./explanation-cache";
+import { buildExport } from "./export";
+import { maybePurge, resetPurgeThrottle } from "./rate-limit-db";
 import { startAttempt, submitAnswer } from "./lessons";
 
 let n = 0;
@@ -204,5 +208,31 @@ describe("explainAnswer", () => {
     } finally {
       await db.rateLimitBucket.deleteMany({ where: { key: explainClaudeAllKey } });
     }
+  });
+
+  it("lists a learner's cached explanations in their data export, and deletes them with the account", async () => {
+    const { writer } = fakeWriter();
+    await explainAnswer(user.id, await answered(user, "wrong"), { writer });
+    const exported = await buildExport(user.id);
+    expect(exported.answerExplanations).toHaveLength(1);
+    expect(exported.answerExplanations[0]).toMatchObject({ text: "Claude says: look at the marker." });
+    await deleteAccount(user);
+    expect(await db.answerExplanation.count({ where: { userId: user.id } })).toBe(0);
+  });
+
+  it("purges cached explanations written more than EXPLANATION_TTL_DAYS ago, also from the rate-limit purge", async () => {
+    const { writer } = fakeWriter();
+    await explainAnswer(user.id, await answered(user, "wrong"), { writer });
+    const other = await learner();
+    await explainAnswer(other.id, await answered(other, "right"), { writer });
+    const old = new Date(Date.now() - (EXPLANATION_TTL_DAYS + 1) * 24 * 3600 * 1000);
+    await db.answerExplanation.updateMany({ where: { userId: user.id }, data: { updatedAt: old } });
+    expect(await purgeStaleExplanations()).toBe(1);
+    expect(await db.answerExplanation.count({ where: { userId: other.id } })).toBe(1);
+
+    await db.answerExplanation.updateMany({ where: { userId: other.id }, data: { updatedAt: old } });
+    resetPurgeThrottle();
+    await maybePurge(Date.now(), new Date());
+    expect(await db.answerExplanation.count({ where: { userId: other.id } })).toBe(0);
   });
 });

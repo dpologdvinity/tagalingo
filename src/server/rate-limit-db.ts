@@ -6,6 +6,7 @@ import "server-only";
  */
 import { db } from "@/lib/db";
 import { shouldPurge, type Decision, type Rule } from "@/lib/rate-limit";
+import { purgeStaleExplanations } from "./explanation-cache";
 
 /** A bucket is only deleted this long after its window ended. */
 const PURGE_AFTER_MS = 24 * 3600 * 1000;
@@ -21,13 +22,14 @@ export function resetPurgeThrottle(): void {
 
 /**
  * Start a purge if this process has not purged within `PURGE_MIN_INTERVAL_MS` of `wall` (epoch ms), and
- * return its promise; return null when the throttle says to skip. Taking the clock as an argument lets
+ * return its promise (the number of buckets deleted); return null when the throttle says to skip. The same
+ * sweep drops stale cached explanations (`explanation-cache.ts`). Taking the clock as an argument lets
  * tests drive the throttle without sleeping.
  */
 export function maybePurge(wall: number, now: Date): Promise<number> | null {
   if (!shouldPurge(lastPurgeAt, wall, PURGE_MIN_INTERVAL_MS)) return null;
   lastPurgeAt = wall;
-  return purgeExpiredBuckets(now);
+  return Promise.all([purgeExpiredBuckets(now), purgeStaleExplanations(now)]).then(([buckets]) => buckets);
 }
 
 type Row = { count: number; windowStart: Date };
