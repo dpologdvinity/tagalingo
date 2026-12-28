@@ -144,11 +144,11 @@ The layout has a left sidebar on desktop and a bottom tab bar on mobile.
 
 ## Third-party services
 
-| Service                    | Used for                   | Without an account           |
-| -------------------------- | -------------------------- | ---------------------------- |
-| Postgres                   | everything                 | `docker compose up -d db`    |
-| Anthropic API              | generating draft exercises | `StubGenerator`              |
-| Hosting (Vercel suggested) | deploy                     | `npm run build && npm start` |
+| Service                    | Used for                   | Without an account                                 |
+| -------------------------- | -------------------------- | -------------------------------------------------- |
+| Postgres                   | everything                 | `docker compose up -d db`                          |
+| Anthropic API              | drafts, chat, explanations | stub generator, tutor and the rule-based explainer |
+| Hosting (Vercel suggested) | deploy                     | `npm run build && npm start`                       |
 
 ## Out of scope for v1
 
@@ -490,3 +490,21 @@ first 5 rounds each local day, and the score is capped at one pair per 400 ms. O
 **Left out:** a "finish a speed round" daily quest (quest metrics are derived from existing rows),
 number-key shortcuts on the board (the tiles are buttons: Tab, Enter and Space work), and a stackable
 or purchasable-in-bulk boost.
+
+## Explain my answer (done)
+
+**Request:** roadmap #10, Duolingo Max's "Explain my answer", free for everyone and working without
+an API key. The owner delegated the design.
+
+**Decisions:** an **Explain** button on the feedback sheet after any checked answer (not after a
+speaking skip or match pairs, which have nothing to explain). Two explainers behind one call: the
+rule-based one (word diff, verb tables, function-word glosses, pattern cards, course meanings) is the
+default, and with `ANTHROPIC_API_KEY` Claude (`claude-haiku-5-5`, at most 80 words, 8 s timeout) rewrites
+it from the same facts, cached per exercise and normalised answer (`AnswerExplanation`, migration
+`20270102000000_answer_explanation`). The request names the graded Check by its request id, so the server
+only explains answers it has graded, never in tests. Limits: 60 explanations per 10 minutes and 30 fresh
+Claude texts per hour per learner (past that, the rules answer). Pattern links open `/grammar#<slug>` in a
+new tab so the lesson keeps its place.
+
+**Left out:** explanations on the placement, checkpoint and test-out screens (they never say right or
+wrong), and in the speed round.

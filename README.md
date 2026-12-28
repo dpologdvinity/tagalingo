@@ -178,6 +178,18 @@ exercises that use your weak words. Strength comes from your first answers to th
 test each word (not ones where it is only a wrong option), and fades with time like grammar strength. Reach the page from the side rail, the
 Grammar page or your profile.
 
+### Explain my answer
+
+After any checked answer, right or wrong, the feedback sheet has an **Explain** button. It says what
+differs from the accepted answer: a verb's affix or aspect (from the reviewed verb tables), a missing,
+extra or swapped marker such as ang, ng or sa, a linker, the word order, or a misspelt word, with the
+course meanings of the words involved. It names the grammar pattern the exercise drills, links to its
+card on the Grammar page (in a new tab, so the lesson keeps its place) and shows one more example.
+It works without any API key, built from the course itself. With `ANTHROPIC_API_KEY` set, Claude
+rewrites it as one short paragraph grounded in the same facts; repeats of the same answer are cached,
+and a timeout or error falls back to the built-in explanation. An explanation is only given for an
+answer the server has already graded.
+
 ### Market role-play
 
 Open **Chat with Tala** and choose **Try the market role-play**. Ask for fruit, handle a sold-out
@@ -230,6 +242,7 @@ override, create `.env` (it's git-ignored) with any of:
 | `ANTHROPIC_MODEL`      | no                     | `claude-sonnet-5-5`                                         | Model used for drafts                                                                              |
 | `GOOGLE_TTS_API_KEY`   | no                     | unset (browser voices)                                      | Server-side Tagalog audio via Google Cloud TTS                                                     |
 | `CHAT_TUTOR`           | no                     | `claude` if a key is set, else `stub`                       | Force the Chat with Tala tutor                                                                     |
+| `EXPLAINER`            | no                     | `claude` if a key is set, else `stub`                       | Force "Explain my answer": `stub` is the built-in explainer; `claude` uses `claude-haiku-5-5`      |
 | `HEART_REFILL_MINUTES` | no                     | `30`                                                        | Minutes per heart                                                                                  |
 | `CHALLENGE_SECONDS`    | no                     | `60`                                                        | Length of a speed round, 10 to 300; ignored on Fly (CI uses 10 so the end-to-end specs stay quick) |
 | `APP_VERSION`          | no                     | package version                                             | Build id returned by `/api/health` (falls back to `VERCEL_GIT_COMMIT_SHA`)                         |
