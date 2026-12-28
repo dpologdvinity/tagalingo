@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   COHORT_SIZE,
@@ -175,5 +176,12 @@ describe("rewardFor", () => {
 describe("leagueSourceKey", () => {
   it("is unique per week and rank", () => {
     expect(leagueSourceKey("2026-11-02", 2)).toBe("league:2026-11-02:2");
+  });
+});
+
+describe("the database cap", () => {
+  it("matches COHORT_SIZE, so retuning one cannot silently diverge from the other", () => {
+    const sql = readFileSync("prisma/migrations/20261228120000_leagues/migration.sql", "utf8");
+    expect(sql).toContain(`CHECK ("size" >= 0 AND "size" <= ${COHORT_SIZE})`);
   });
 });
