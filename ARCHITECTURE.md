@@ -130,7 +130,9 @@ VerbTable (APPROVED) ──► stub generator (--grammar-only or Generate drafts
   verbs and exercises in one transaction. Existing unit and skill positions and missing patterns are
   retained. The loader matches exercises by lesson, type and parsed payload. It promotes exact
   drafts, preserves existing approvals and rejections, and checks new verb drills against the
-  database’s approved tables before making them available.
+  database’s approved tables before making them available. Afterwards it deletes the stub-queue
+  drafts that the release superseded: only in lessons that now have an approved exercise, only
+  unreviewed `STUB` drafts nobody has answered, and the generation runs they leave empty.
 - **Drills come only from approved tables.** `generateDraftsForLesson` loads the course's
   `APPROVED` tables and hands them to the stub, which skips a drill whose verb has none. Claude
   produces vocabulary drills only. `--grammar-only` adds just the tagged drills after the lesson's

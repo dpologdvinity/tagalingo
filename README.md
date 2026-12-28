@@ -270,7 +270,7 @@ Run `npm run content:load` against a migrated database. Set `DATABASE_URL` to se
 The command validates the checked-in files and applies the release in one transaction. It
 preserves learner history, the existing path order, approved exercises and Studio rejections.
 Exact matching drafts can be approved in place when this preserves in-progress attempts. The
-command reports any conflicting reviews.
+command reports any conflicting reviews and how many superseded stub drafts it deleted.
 
 After loading a release, run `npm run content:generate -- --empty` with the same `DATABASE_URL`
 to prepare Studio drafts for lessons with no exercises. The command uses the offline generator
