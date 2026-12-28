@@ -44,13 +44,19 @@ function Choice({
 }) {
   return (
     <label
-      className={`flex w-full cursor-pointer flex-col rounded-2xl border-2 px-4 py-3.5 text-left transition-[transform,box-shadow] active:translate-y-[2px] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-mango ${
+      className={`relative flex w-full cursor-pointer flex-col rounded-2xl border-2 px-4 py-3.5 text-left transition-[transform,box-shadow] active:translate-y-[2px] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-mango ${
         checked
           ? "border-lagoon-bright bg-lagoon-soft text-lagoon shadow-press-lagoon"
           : "border-line bg-surface text-ink shadow-press"
       }`}
     >
-      <input type="radio" name={name} checked={checked} onChange={onSelect} className="sr-only" />
+      <input
+        type="radio"
+        name={name}
+        checked={checked}
+        onChange={onSelect}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+      />
       <span className="text-lg font-bold">{label}</span>
       {hint && <span className={checked ? "text-lagoon" : "text-ink-soft"}>{hint}</span>}
     </label>
