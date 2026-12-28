@@ -739,6 +739,21 @@ example `Hiwain mo ang mga patatas.` ([#13882847](https://tatoeba.org/en/sentenc
 - mga-pangarap / sana: `Sana manalo tayo.` = I hope we win. — **attested** ([#11786645](https://tatoeba.org/en/sentences/show/11786645))
 - kinabukasan / pangako: `Babalik ako. Pangako!` = I'll come back. I promise! — **attested** ([#11755881](https://tatoeba.org/en/sentences/show/11755881))
 
+## Units 25–28 (added 2026-12-28)
+
+Every example sentence and dialogue line of Units 25–28 was searched on Tatoeba (the API, exact phrase).
+Five match a Tatoeba sentence verbatim. The rest are original, built on patterns Tatoeba attests, for
+example `Nakapunta ka na ba sa Shanghai?` ([#11403222](https://tatoeba.org/en/sentences/show/11403222)), `Hindi ko mabasa ang numerong iyan.` ([#11594368](https://tatoeba.org/en/sentences/show/11594368)),
+`Naniniwala ka ba roon?` ([#11569961](https://tatoeba.org/en/sentences/show/11569961)), `Nakakatuwa ang panda.` ([#10818014](https://tatoeba.org/en/sentences/show/10818014)), `Nakakainis talaga.` ([#8635425](https://tatoeba.org/en/sentences/show/8635425)),
+`Marunong ka bang lumangoy?` ([#8665733](https://tatoeba.org/en/sentences/show/8665733)), `Mahal kita.` ([#4639421](https://tatoeba.org/en/sentences/show/4639421)) and
+`Naging pambansang bayani siya.` ([#11395046](https://tatoeba.org/en/sentences/show/11395046)).
+
+- mga-paniniwala / Diyos: `Salamat sa Diyos!` = Thank God! — **attested** ([#8635238](https://tatoeba.org/en/sentences/show/8635238))
+- sining / entablado: `Umakyat siya sa entablado.` = She went up on stage. — **attested** ([#11463460](https://tatoeba.org/en/sentences/show/11463460))
+- sining / magaling: `Magaling siyang kumanta.` = She sings well. — **attested** ([#1122285](https://tatoeba.org/en/sentences/show/1122285))
+- ligawan / seryoso: `Seryoso ka ba?` = Are you serious? — **attested** ([#1797184](https://tatoeba.org/en/sentences/show/1797184))
+- selos-at-tampo / nagseselos: `Nagseselos ka ba?` = Are you jealous? — **attested** ([#11447914](https://tatoeba.org/en/sentences/show/11447914))
+
 ## Excluded sentences
 
 - #11731457: kape: mistranslated as cola
