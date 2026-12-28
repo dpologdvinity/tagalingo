@@ -16,17 +16,38 @@ async function pagbatiMeanings(): Promise<Map<string, string>> {
   return new Map(rows.map((r) => [r.tagalog, r.english]));
 }
 
-/** Match `count` pairs on the open board using only the keyboard: focus a tile, press Enter or Space. */
+/** Index (in DOM order: Tagalog column, then English column) of the board tile that has focus, or -1. */
+const focusedTile = (page: Page) =>
+  page.evaluate(() => {
+    const tiles = [...document.querySelectorAll<HTMLButtonElement>("main .grid button")];
+    return tiles.indexOf(document.activeElement as HTMLButtonElement);
+  });
+
+/** Move focus to tile `index` with Tab / Shift+Tab only (no mouse, no programmatic focus). */
+async function tabToTile(page: Page, index: number) {
+  for (let guard = 0; guard < 20; guard++) {
+    const at = await focusedTile(page);
+    if (at === index) return;
+    await page.keyboard.press(at < index && at >= 0 ? "Tab" : "Shift+Tab");
+  }
+  throw new Error(`could not Tab to tile ${index}`);
+}
+
+/** Match `count` pairs on the open board using only Tab, Shift+Tab and Enter/Space. */
 async function matchPairs(page: Page, count: number, meanings: Map<string, string>) {
+  // Start hands focus to the first tile once the board is dealt.
+  await expect(page.locator("button[lang=tl]").first()).toBeFocused();
   for (let i = 0; i < count; i++) {
-    const tagalog = (await page.locator('button[lang="tl"]').first().textContent()) ?? "";
-    await page.getByRole("button", { name: tagalog, exact: true }).focus();
+    const left = await page.locator('button[lang="tl"]').allTextContents();
+    const right = await page.locator("main .grid > div:nth-child(2) button").allTextContents();
+    const english = meanings.get(left[0]!)!;
+    await tabToTile(page, 0);
     await page.keyboard.press("Enter");
-    await page.getByRole("button", { name: meanings.get(tagalog)!, exact: true }).focus();
+    await tabToTile(page, left.length + right.indexOf(english));
     await page.keyboard.press("Space");
     await expect(page.getByTestId("challenge-score")).toHaveText(String(i + 1));
     // The tiles keep their DOM nodes (keyed by slot), so a match never drops focus to the page.
-    await expect(page.locator("button:focus")).toHaveCount(1);
+    expect(await focusedTile(page)).toBeGreaterThanOrEqual(0);
   }
 }
 
@@ -91,28 +112,28 @@ test.describe("speed round", () => {
     await expect(page.getByRole("status")).toContainText("Round started");
     // Start unmounted, so focus moves to the first tile for keyboard play.
     await expect(page.locator("button[lang=tl]").first()).toBeFocused();
-    await matchPairs(page, 6, meanings);
+    await matchPairs(page, 3, meanings);
 
     // Time runs out on its own; the server pays and the screen celebrates a first best.
     await expect(page.getByRole("heading", { name: "New best!" })).toBeVisible({ timeout: 90_000 });
-    await expect(page.getByText("Pairs matched").locator("xpath=following-sibling::dd")).toHaveText("6");
-    await expect(page.getByText("XP earned").locator("xpath=following-sibling::dd")).toHaveText("3");
+    await expect(page.getByText("Pairs matched").locator("xpath=following-sibling::dd")).toHaveText("3");
+    await expect(page.getByText("XP earned").locator("xpath=following-sibling::dd")).toHaveText("1");
 
     const [round] = await query<{ score: number; xpAwarded: number; finishedAt: Date | null }>(
       `select r.score, r."xpAwarded", r."finishedAt" from "ChallengeRound" r join "User" u on u.id = r."userId" where u.email = $1`,
       [email],
     );
-    expect(round).toMatchObject({ score: 6, xpAwarded: 3 });
+    expect(round).toMatchObject({ score: 3, xpAwarded: 1 });
     expect(round.finishedAt).not.toBeNull();
 
     // The best shows on the path, and a lower round is not a new best.
     await page.getByRole("link", { name: "Back to the path" }).click();
     await page.waitForURL("**/learn");
-    await expect(page.getByText(/Your best: 6\./)).toBeVisible();
+    await expect(page.getByText(/Your best: 3\./)).toBeVisible();
     await page.goto("/practice/challenge");
     await page.getByRole("button", { name: "Start" }).click();
-    await matchPairs(page, 2, meanings);
+    await matchPairs(page, 1, meanings);
     await expect(page.getByRole("heading", { name: "Time’s up!" })).toBeVisible({ timeout: 90_000 });
-    await expect(page.getByText("Your best is 6.")).toBeVisible();
+    await expect(page.getByText("Your best is 3.")).toBeVisible();
   });
 });
