@@ -112,6 +112,17 @@ The Learn page brings back exercises from lessons you’ve finished. A missed fi
 after one day and a correct first answer after a week. Only completed sessions update the queue.
 Reviews work without a microphone and start with the oldest items due.
 
+### Words
+
+`/words` lists every word from the skills you have started (finished at least one lesson of), with its
+English, part of speech, an audio button and a strength chip: **New**, **Weak**, **Good** or
+**Strong**. Search matches Tagalog or English, a menu filters by skill, and the list sorts weakest
+first (the default), A to Z or most recently learned. Verbs with a reviewed table get a **Verb table**
+button that opens the same sheet as the grammar page. **Practise weak words** starts a session over
+exercises that use your weak words. Strength comes from your first answers to the exercises that
+mention each word, and fades with time like grammar strength. Reach the page from the side rail, the
+Grammar page or your profile.
+
 ### Market role-play
 
 Open **Chat with Tala** and choose **Try the market role-play**. Ask for fruit, handle a sold-out
