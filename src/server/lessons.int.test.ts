@@ -206,6 +206,7 @@ describe("lesson loop", () => {
     const { attemptId, result } = await playPerfect(first.id);
     // A retry after a dropped response gets the stored result back instead of an error or a second award.
     expect(await completeAttempt(user.id, attemptId)).toEqual(result);
+    await expectLedgerConsistent(user.id);
     expect((await db.user.findUniqueOrThrow({ where: { id: user.id } })).totalXp).toBe(20);
     expect(await db.xpEvent.count({ where: { userId: user.id } })).toBe(1);
   });
@@ -234,6 +235,17 @@ describe("lesson loop", () => {
     // A new request id is a new try and is graded again.
     await submitAnswer(user.id, attemptId, target.id, wrong, new Date(), "req-2");
     expect(await db.attemptAnswer.count({ where: { attemptId } })).toBe(2);
+  });
+
+  it("refuses a request id reused for a different exercise with a typed error", async () => {
+    const [first] = await firstLessons();
+    const { attemptId } = await startAttempt(user, first.id);
+    const [one, two] = (await lessonExercises(first.id)).filter((e) => e.ex.type !== "match_pairs");
+    await submitAnswer(user.id, attemptId, one.id, correctAnswer(one.ex), new Date(), "req-1");
+    await expect(
+      submitAnswer(user.id, attemptId, two.id, correctAnswer(two.ex), new Date(), "req-1"),
+    ).rejects.toMatchObject({ code: "invalid" });
+    expect(await db.attemptAnswer.count({ where: { attemptId } })).toBe(1);
   });
 
   it("replays the feedback of the answer that failed the attempt", async () => {

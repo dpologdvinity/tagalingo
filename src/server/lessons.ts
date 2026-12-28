@@ -464,9 +464,11 @@ export async function submitAnswer(
     await lockLearner(tx, userId);
     if (requestId) {
       const seen = await tx.attemptAnswer.findFirst({
-        where: { attemptId, requestId, exerciseId, attempt: { userId } },
-        select: { feedback: true },
+        where: { attemptId, requestId, attempt: { userId } },
+        select: { exerciseId: true, feedback: true },
       });
+      if (seen && seen.exerciseId !== exerciseId)
+        throw new LessonError("invalid", "That request was already used for another exercise");
       if (seen?.feedback) return seen.feedback as AnswerFeedback;
     }
     return gradeInTx(tx, userId, attemptId, exerciseId, answer, now, "lesson", requestId);
@@ -503,12 +505,11 @@ export type LessonResult = {
 };
 
 export async function completeAttempt(userId: string, attemptId: string, now = new Date()): Promise<LessonResult> {
-  const { value: result } = await db.$transaction(async (tx): Promise<{ replayed: boolean; value: LessonResult }> => {
+  const result = await db.$transaction(async (tx): Promise<LessonResult> => {
     await lockLearner(tx, userId);
     const attempt = await tx.lessonAttempt.findFirst({ where: { id: attemptId, userId }, include: { user: true } });
     // A retry after a lost response: hand back the result stored when it first completed (no second award).
-    if (attempt?.status === "COMPLETED" && attempt.result)
-      return { replayed: true, value: attempt.result as LessonResult };
+    if (attempt?.status === "COMPLETED" && attempt.result) return attempt.result as LessonResult;
     if (!attempt || attempt.status !== "IN_PROGRESS")
       throw new LessonError("not_in_progress", "This lesson attempt is over");
     if (TEST_KINDS.has(attempt.kind)) throw new LessonError("invalid", "Tests are finished from the test screen");
@@ -658,7 +659,7 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
     };
     // Stored so a retry whose response was lost replays this result instead of awarding again.
     await tx.lessonAttempt.update({ where: { id: attemptId }, data: { result: fresh } });
-    return { replayed: false, value: fresh };
+    return fresh;
   });
   // The first XP of a league week seats the learner in a cohort. It is its own transaction after the
   // lesson committed, so a failure here never loses the lesson; the next page load joins instead.
