@@ -87,29 +87,36 @@ function Tabs({ board }: { board: "league" | "friends" | "all" }) {
   const link = (active: boolean) =>
     `rounded-2xl px-4 py-2 font-bold ${active ? "bg-lagoon-soft text-lagoon" : "text-ink-soft hover:bg-seaglass"}`;
   return (
-    <nav aria-label="League boards" className="flex gap-2">
-      <Link
-        href="/leaderboard"
-        className={link(board === "league")}
-        aria-current={board === "league" ? "page" : undefined}
-      >
-        My league
-      </Link>
-      <Link
-        href="/leaderboard?board=friends"
-        className={link(board === "friends")}
-        aria-current={board === "friends" ? "page" : undefined}
-      >
-        Friends
-      </Link>
-      <Link
-        href="/leaderboard?board=all"
-        className={link(board === "all")}
-        aria-current={board === "all" ? "page" : undefined}
-      >
-        All learners
-      </Link>
-    </nav>
+    <div className="space-y-2">
+      <nav aria-label="League boards" className="flex flex-wrap items-center gap-2">
+        <Link
+          href="/leaderboard"
+          className={link(board === "league")}
+          aria-current={board === "league" ? "page" : undefined}
+        >
+          My league
+        </Link>
+        <Link
+          href="/leaderboard?board=friends"
+          className={link(board === "friends")}
+          aria-current={board === "friends" ? "page" : undefined}
+        >
+          Friends
+        </Link>
+        <Link
+          href="/leaderboard?board=all"
+          className={link(board === "all")}
+          aria-current={board === "all" ? "page" : undefined}
+        >
+          All learners
+        </Link>
+      </nav>
+      <p className="px-1">
+        <Link href="/friends" className="font-bold text-lagoon hover:underline">
+          Find friends
+        </Link>
+      </p>
+    </div>
   );
 }
 

@@ -62,8 +62,9 @@ export function SettingsForm(props: {
         <span>
           <span className="block font-bold">Private profile</span>
           <span className="text-sm text-ink-soft">
-            Others see only your name and username. You are left out of search, follower lists, friends leagues and
-            activity feeds, and nobody can follow you.
+            Your profile page shows only your name and username. You are left out of search, follower lists, friends
+            leagues and activity feeds, and nobody can follow you. Your name and weekly XP still appear in the weekly
+            league you are in, which is a shared competition.
           </span>
         </span>
       </label>

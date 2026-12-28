@@ -41,10 +41,12 @@ export default function PrivacyPage() {
             <strong>Username and public profile:</strong> every account has a username (made from your name when you
             sign up; you can change it). Any signed-in learner can open your profile and see your name, username, the
             month you joined, your streak, total XP, league tier, a few achievements, and who follows you and whom you
-            follow. Your email, timezone and settings are never shown. Turn on <strong>Private profile</strong> in your
-            settings to show only your name and username, and to be left out of search, follower lists, friends leagues
-            and activity feeds. We keep who follows whom, and any report a learner sends about a profile (who sent it,
-            which profile and the reason they chose), so we can look into abuse.
+            follow. Followers also see in their activity feed when you unlock an achievement or are promoted in the
+            league. Your email, timezone and settings are never shown. Turn on <strong>Private profile</strong> in your
+            settings to show only your name and username on your profile, and to be left out of search, follower lists,
+            friends leagues and activity feeds. Your name and weekly XP still appear in the weekly league you are in. We
+            keep who follows whom, and any report a learner sends about a profile (who sent it, which profile and the
+            reason they chose), so we can look into abuse.
           </li>
           <li>
             <strong>Chat with Tala:</strong> the conversation stays in your browser. We do not save it. Each message is
