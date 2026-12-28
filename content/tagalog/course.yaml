@@ -6790,7 +6790,7 @@ units:
               en: I hope,
               accept: [hopefully, I wish, hope, if only],
               pos: particle,
-              note: "Sana before a sentence makes it a hope: Sana manalo tayo. Right after the verb of a result it means would: bibili sana ako (I would buy).",
+              note: "Sana before a sentence makes it a hope: Sana manalo tayo. After the verb of a result it means would: bibili sana ako (I would buy), bibili ka sana (you would buy).",
               ex: ["Sana manalo tayo.", "I hope we win."],
               exAccept: ["Hopefully we'll win.", "I hope we'll win.", "Hopefully we win."],
             }
@@ -7926,7 +7926,7 @@ grammar:
 
   - id: kung-sana
     title: "Kung and sana: if, hopes and wishes"
-    rule: "Kung (if) opens a condition, and the result usually takes the future form: Kung may pera ako, bibili ako ng bahay (If I have money, I'll buy a house). Sana at the start makes a hope: Sana manalo tayo (I hope we win). For something you don't expect, put sana right after the verb of the result: Kung mayaman ako, bibili sana ako ng bahay (If I were rich, I would buy a house)."
+    rule: "Kung (if) opens a condition, and the result usually takes the future form: Kung may pera ako, bibili ako ng bahay (If I have money, I'll buy a house). Sana at the start makes a hope: Sana manalo tayo (I hope we win). For something you don't expect, put sana after the verb of the result: Kung mayaman ako, bibili sana ako ng bahay (If I were rich, I would buy a house). The short pronouns ko, mo and ka still come first: bibili ka sana."
     table:
       head: [if (kung), hope (sana)]
       rows:
