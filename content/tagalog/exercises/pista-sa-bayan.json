@@ -521,7 +521,7 @@
             "prompt": "May pasalubong ako sa iyo.",
             "options": [
               "Our fiesta is on Sunday.",
-              "I brought you a gift.",
+              "I have a gift for you.",
               "Grandma's party food is delicious."
             ],
             "promptLang": "tl",
@@ -534,7 +534,7 @@
         {
           "type": "type_translation",
           "payload": {
-            "prompt": "old",
+            "prompt": "old (of a person)",
             "answers": [
               "matanda"
             ],
