@@ -128,10 +128,23 @@ VerbTable (APPROVED) ──► stub generator (--grammar-only or Generate drafts
   The seed then runs `importVerbTables`, which rejects any cell that differs from the rules unless
   the row lists it as `irregular`, so an unreviewed typo can't ship.
 - **Live content loads.** `content:load` validates the release files, then merges course metadata,
-  verbs and exercises in one transaction. Existing unit and skill positions and missing patterns are
-  retained. The loader matches exercises by lesson, type and parsed payload. It promotes exact
-  drafts, preserves existing approvals and rejections, and checks new verb drills against the
-  database’s approved tables before making them available. Afterwards it deletes the stub-queue
+  verbs and exercises in one Serializable transaction. Existing unit and skill positions and missing
+  patterns are retained; grammar cards are upserted from `course.yaml`. The loader matches exercises
+  by lesson, type and parsed payload, and makes each shipped lesson's `APPROVED` rows the file's
+  list in the file's order (`planLessonLoad`, pure and unit-tested). It promotes exact drafts,
+  restores exact `RETIRED` rows (reverting an edit), preserves rejections, and checks new verb
+  drills against the database’s approved tables before making them available. An approved row
+  the file no longer lists is retired (`RETIRED`), never deleted, because answers, review history
+  and attempt snapshots (`LessonAttempt.exerciseIds`, which has no foreign key) point at it;
+  grading by snapshot doesn't filter by status, so an in-progress attempt still finishes. Verb
+  tables are unique per root and affix, so an edited one is updated in place.
+- **Release ownership.** Only rows the release owns are retired or updated: `releasedHash` is an
+  md5 of the content `content:load` (or the seed) last loaded into the row, computed in SQL
+  (`released.ts`), and the row is owned while its content still matches. A Studio edit changes the
+  content and a Studio approval never had a hash, so neither is touched; the loader keeps them and
+  reports a warning (exercises) or conflict (verb tables). The migration backfilled the hash for
+  approved rows with no reviewer, which only the loader and the seed produced. Studio hides
+  retired exercises and refuses to review, edit or re-tag them. Afterwards it deletes the stub-queue
   drafts that the release superseded: only in lessons that now have an approved exercise, only
   unreviewed `STUB` drafts nobody has answered, and the generation runs they leave empty.
 - **Drills come only from approved tables.** `generateDraftsForLesson` loads the course's
@@ -428,6 +441,7 @@ content/tagalog/course.yaml ─► ExerciseGenerator ─► DRAFT rows ─► /s
   as `rejected`, never saved.
 - `selectGenerator()` picks Claude when `ANTHROPIC_API_KEY` is set, otherwise the stub.
 - Only `APPROVED` exercises are ever served. A lesson with none blocks the path ("in review").
+  `RETIRED` exercises (replaced by a later release) are history: never served, reviewed or exported.
 
 ## Verification
 
