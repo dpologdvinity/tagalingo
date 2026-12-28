@@ -9,7 +9,7 @@
  *   - perfectLessons   the same with mistakes = 0
  *   - quests           GemTransaction rows with reason QUEST (one per claim)
  *   - grammarMastered  PatternProgress whose decayed strength currently labels "mastered"
- *   - words            Word rows of every skill whose lessons are all finished
+ *   - words            words whose introducing lesson is finished (`learnedWords`, as on the Words page)
  *   - nightLessons     lessons completed 22:00-03:59 in the learner's timezone
  *   - morningLessons   lessons completed 05:00-07:59 in the learner's timezone
  *   - practices        LessonAttempt, COMPLETED, kind PRACTICE
@@ -167,7 +167,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     title: "Wordsmith",
     tagalog: "Mayaman sa salita",
     stat: "words",
-    goal: (n) => `Learn ${plural(n, "word")} from finished skills`,
+    goal: (n) => `Learn ${plural(n, "word")} by finishing their lessons`,
     tiers: [
       { at: 25, gems: 5 },
       { at: 75, gems: 15 },

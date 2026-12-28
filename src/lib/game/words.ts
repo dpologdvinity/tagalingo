@@ -3,11 +3,12 @@
  * "Practise weak words" session.
  *
  * Words have no answers of their own: an answer counts toward a word when the exercise it was
- * given for mentions that word (`exerciseMentions`). The answers are folded in time order into a
+ * given for tests that word (`testedText`, `exerciseMentions`). The answers are folded in time order into a
  * strength in [0, 1] with the same kind of moving average and decay as grammar
  * patterns (`@/lib/game/strength`, different constants), then labelled new / weak / good / strong. Everything here is pure; callers
  * pass `now` explicitly.
  */
+import type { ParsedExercise } from "@/lib/content/schema";
 import { normalizeAnswer } from "@/lib/normalize";
 
 export type WordLabel = "new" | "weak" | "good" | "strong";
@@ -62,12 +63,58 @@ export function wordStanding(answers: readonly WordAnswer[], now: Date): WordSta
   return { label, strength, attempts: seen.length };
 }
 
-/** Every string anywhere in an exercise payload (prompts, options, sentences, pairs...). */
-export function payloadStrings(payload: unknown): string[] {
-  if (typeof payload === "string") return [payload];
-  if (Array.isArray(payload)) return payload.flatMap(payloadStrings);
-  if (payload !== null && typeof payload === "object") return Object.values(payload).flatMap(payloadStrings);
-  return [];
+/**
+ * The Tagalog an exercise tests: what the learner reads or produces in Tagalog, with the correct
+ * answer filled in. Distractors, wrong options, English text, hints and explanations are never
+ * included, so a word is only credited by an exercise that is really about it. The `switch` is
+ * exhaustive: a new exercise type does not compile until it says what it tests.
+ */
+export function testedText(ex: ParsedExercise): string[] {
+  switch (ex.type) {
+    case "select_translation": {
+      const p = ex.payload;
+      return [p.promptLang === "tl" ? p.prompt : p.options[p.answerIndex]];
+    }
+    case "type_translation": {
+      const p = ex.payload;
+      return p.promptLang === "tl" ? [p.prompt] : p.answers;
+    }
+    case "word_bank": {
+      const p = ex.payload;
+      return p.promptLang === "tl" ? [p.prompt] : [p.answer, ...(p.alternates ?? [])].map((t) => t.join(" "));
+    }
+    case "match_pairs":
+      return ex.payload.pairs.map((pair) => pair.tl);
+    case "fill_blank":
+      return [ex.payload.sentence.replace("___", ex.payload.options[ex.payload.answerIndex])];
+    case "listen_select":
+      return [ex.payload.audio];
+    case "speak":
+      return [ex.payload.text];
+    case "dialogue":
+      return [...ex.payload.lines.map((l) => l.tl), ex.payload.options[ex.payload.answerIndex]];
+    case "conjugate":
+      return [ex.payload.sentence.replace("___", ex.payload.answers[0]), ex.payload.root];
+    case "find_root":
+      return [ex.payload.word, ex.payload.root];
+    case "transform":
+      return [ex.payload.source, ...ex.payload.answers.map((a) => a.join(" "))];
+    case "paradigm":
+      return [ex.payload.root, ...ex.payload.cells.map((c) => c.value)];
+  }
+}
+
+/**
+ * Normalised `strings` joined into one searchable haystack, built once per exercise. Entries are
+ * separated by " | ", which normalisation never produces, so a phrase cannot match across two strings.
+ */
+export function haystack(strings: readonly string[]): string {
+  return ` ${strings.map(normalizeAnswer).join(" | ")} `;
+}
+
+/** Whether `needle` (an already normalised word or phrase) is a whole word or phrase of `hay`. */
+export function inHaystack(needle: string, hay: string): boolean {
+  return needle !== "" && hay.includes(` ${needle} `);
 }
 
 /**
@@ -75,10 +122,24 @@ export function payloadStrings(payload: unknown): string[] {
  * and punctuation ignored, so "Salamat, Ana!" mentions "salamat" but "sala" is not in it).
  */
 export function exerciseMentions(tagalog: string, strings: readonly string[]): boolean {
-  const word = normalizeAnswer(tagalog);
-  if (word === "") return false;
-  const needle = ` ${word} `;
-  return strings.some((s) => ` ${normalizeAnswer(s)} `.includes(needle));
+  return inHaystack(normalizeAnswer(tagalog), haystack(strings));
+}
+
+/**
+ * A word is learned when the lesson that introduces it (`lessonOrder` within its skill) is finished.
+ * Returns those words, each with `learnedAt` = when that lesson was first finished. Words taught in
+ * no lesson (`lessonOrder` null) are not learned. The one definition behind the Words page and the
+ * Wordsmith achievement.
+ */
+export function learnedWords<T extends { skillId: string; lessonOrder: number | null }>(
+  words: readonly T[],
+  finished: readonly { skillId: string; order: number; firstCompletedAt: Date }[],
+): (T & { learnedAt: Date })[] {
+  const when = new Map(finished.map((f) => [`${f.skillId}:${f.order}`, f.firstCompletedAt]));
+  return words.flatMap((w) => {
+    const learnedAt = w.lessonOrder === null ? undefined : when.get(`${w.skillId}:${w.lessonOrder}`);
+    return learnedAt ? [{ ...w, learnedAt }] : [];
+  });
 }
 
 export type WordRow = { tagalog: string; label: WordLabel; strength: number; learnedAt: Date };
