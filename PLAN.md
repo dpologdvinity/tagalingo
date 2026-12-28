@@ -379,3 +379,18 @@ promoted). Two achievements: **Barkada Champion** (wins, 1/3/10) and **Climber**
 - The seeded demo learner is in a Silver cohort with 20 rivals, and last week's result is already seen so the card does not interrupt tests.
 
 **Data model changes:** `User.leagueTier`, `LeagueCohort`, `LeagueMembership`, `LeagueResult`, `LeagueOutcome`, a `LEAGUE` `GemReason` and a `size <= 30` CHECK (migration `20261228120000_leagues`).
+
+## Words page (done)
+
+**Request:** a place to see every word learned and how well it is known, and to practise the weak
+ones. The owner delegated the design.
+
+**Decisions:** "learned" means the words of any skill with a finished lesson, because words belong to
+skills rather than lessons (this is broader than the Wordsmith achievement, which needs whole skills).
+Strength is derived from existing answers, not stored: no new table, one column
+(`LessonAttempt.weakWords`, migration `20261227140000_weak_words_practice`). Sorting and search run in
+the browser over the whole list, shown 50 rows at a time. Words is a side-rail item and a link from
+Grammar and Profile, not a sixth bottom tab, because six tabs crowd a 390px bar. Weak-word practice
+needs at least one weak word with an exercise; otherwise the button is disabled with a reason.
+
+**Left out:** per-word spaced-repetition scheduling, and a manual "mark as known".
