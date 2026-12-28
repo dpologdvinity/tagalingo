@@ -23,13 +23,13 @@ export type LearnedWord = {
 
 export type FinishedLesson = { lessonId: string; skillId: string; order: number; firstCompletedAt: Date };
 
-/** The learner's finished lessons and the words those lessons introduce, in no particular order. */
+/** The learner's played lessons (placement-unlocked ones teach nothing) and the words those lessons introduce, in no particular order. */
 export async function learnedWordRows(
   client: Client,
   userId: string,
 ): Promise<{ words: LearnedWord[]; finished: FinishedLesson[] }> {
   const progress = await client.lessonProgress.findMany({
-    where: { userId },
+    where: { userId, source: "PLAYED" },
     select: { lessonId: true, firstCompletedAt: true, lesson: { select: { skillId: true, order: true } } },
   });
   const finished = progress.map((p) => ({

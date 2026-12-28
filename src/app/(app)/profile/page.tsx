@@ -100,7 +100,7 @@ export default async function ProfilePage() {
       where: { userId: user.id, day: { gte: addDays(today, -WEEKS * 7) } },
       select: { day: true },
     }),
-    db.lessonProgress.count({ where: { userId: user.id } }),
+    db.lessonProgress.count({ where: { userId: user.id, source: "PLAYED" } }),
     getAchievements(user.id),
   ]);
   const timezones = Intl.supportedValuesOf("timeZone");

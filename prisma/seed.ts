@@ -354,14 +354,14 @@ async function assertDemoRewards(userId: string, now: Date, timezone: string) {
   const [xpEvents, attempts, answers, claimed] = await Promise.all([
     prisma.xpEvent.findMany({ where: { userId, createdAt: window }, select: { amount: true, createdAt: true } }),
     prisma.lessonAttempt.findMany({
-      where: { userId, status: "COMPLETED", completedAt: window },
+      where: { userId, kind: { in: ["LESSON", "PRACTICE"] }, status: "COMPLETED", completedAt: window },
       select: { kind: true, mistakes: true, completedAt: true },
     }),
     prisma.attemptAnswer.findMany({
       where: {
         correct: true,
         createdAt: window,
-        attempt: { userId },
+        attempt: { userId, kind: { in: ["LESSON", "PRACTICE"] } },
         OR: [{ exercise: { type: "listen_select" } }, { exercise: { patterns: { some: {} } } }],
       },
       select: {
@@ -376,7 +376,12 @@ async function assertDemoRewards(userId: string, now: Date, timezone: string) {
   const activity = tallyDayActivity(
     {
       xpEvents,
-      attempts: attempts.flatMap((a) => (a.completedAt ? [{ ...a, completedAt: a.completedAt }] : [])),
+      // Only lessons and practice are learning activity; the filter above leaves nothing else, which narrows the type.
+      attempts: attempts.flatMap((a) =>
+        a.completedAt && (a.kind === "LESSON" || a.kind === "PRACTICE")
+          ? [{ ...a, kind: a.kind, completedAt: a.completedAt }]
+          : [],
+      ),
       answers: answers.map((a) => ({
         attemptId: a.attemptId,
         exerciseId: a.exerciseId,

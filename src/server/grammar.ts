@@ -68,7 +68,7 @@ export async function attemptGrammar(
     include: { pattern: { include: { progress: { where: { userId } } } } },
     orderBy: [{ pattern: { order: "asc" } }, { pattern: { slug: "asc" } }],
   });
-  const lessonDone = lessonId !== null && (await db.lessonProgress.count({ where: { userId, lessonId } })) > 0;
+  const lessonDone = lessonId !== null && (await db.lessonProgress.count({ where: { userId, lessonId, source: "PLAYED" } })) > 0;
 
   const exercisePatterns: Record<string, string[]> = {};
   const cards = new Map<string, LessonCard>();
@@ -90,7 +90,7 @@ async function patternStates(userId: string, now: Date) {
     include: { progress: { where: { userId } }, lesson: { select: { skill: { select: { id: true, title: true } } } } },
   });
   const finished = await db.lessonProgress.findMany({
-    where: { userId, lessonId: { in: patterns.map((p) => p.lessonId) } },
+    where: { userId, source: "PLAYED", lessonId: { in: patterns.map((p) => p.lessonId) } },
     select: { lessonId: true },
   });
   const done = new Set(finished.map((f) => f.lessonId));
