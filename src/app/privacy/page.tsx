@@ -42,13 +42,21 @@ export default function PrivacyPage() {
           <li>
             <strong>Username and public profile:</strong> every account has a username (made from your name when you
             sign up; you can change it). Any signed-in learner can open your profile and see your name, username, the
-            month you joined, your streak, total XP, league tier, a few achievements, and who follows you and whom you
-            follow. Followers also see in their activity feed when you unlock an achievement or are promoted in the
-            league. Your email, timezone and settings are never shown. Turn on <strong>Private profile</strong> in your
-            settings to show only your name and username on your profile, and to be left out of search, follower lists,
-            friends leagues and activity feeds. Your name and weekly XP still appear in the weekly league you are in. We
-            keep who follows whom, and any report a learner sends about a profile (who sent it, which profile and the
-            reason they chose), so we can look into abuse.
+            month you joined, your streak, total XP, league tier, a few achievements, your monthly challenge badges,
+            your friend streaks (each friend’s name and avatar and the count, leaving out friends whose own profile is
+            private), and who follows you and whom you follow. Followers also see in their activity feed when you unlock
+            an achievement or are promoted in the league. Your email, timezone and settings are never shown. Turn on{" "}
+            <strong>Private profile</strong> in your settings to show only your name and username on your profile, and
+            to be left out of search, follower lists, friends leagues and activity feeds. Your name and weekly XP still
+            appear in the weekly league you are in. We keep who follows whom, and any report a learner sends about a
+            profile (who sent it, which profile and the reason they chose), so we can look into abuse.
+          </li>
+          <li>
+            <strong>Friend streaks:</strong> you can start one only with someone you follow who follows you back, and
+            only once one of you invites and the other accepts. While it runs, each of you sees the shared count and
+            whether the other has reached their daily goal on the day it is waiting for. We keep who is in it, who
+            invited whom, when it started and the count. Ending it, declining an invite, or either of you unfollowing
+            the other deletes it.
           </li>
           <li>
             <strong>Daily reminders:</strong> every account has a reminder time setting (19:00 unless you change it).
@@ -155,19 +163,20 @@ export default function PrivacyPage() {
           <strong>Delete it yourself:</strong> on your profile page, open “Delete account” under “Your data”, type
           DELETE (or your email) and confirm. We then permanently delete your account and everything linked to it: your
           name, email, password hash, settings, learning record, answers, XP, gems, achievements, streaks, league
-          places, who you follow and who follows you, saved explanations of your answers, your reminder settings and
-          subscriptions, and the rate-limit counters kept for your email address. It cannot be undone and you are signed
-          out straight away. Two things stay, without your name: a report you sent about another profile (we keep the
-          report so we can act on it, but it no longer says who sent it), and the course content you reviewed or
-          generated. Counters kept per IP address expire by themselves about a day after last use, and our hosting
-          provider’s own server logs follow its retention.
+          places, monthly badges, friend streaks and invites, who you follow and who follows you, saved explanations of
+          your answers, your reminder settings and subscriptions, and the rate-limit counters kept for your email
+          address. It cannot be undone and you are signed out straight away. Two things stay, without your name: a
+          report you sent about another profile (we keep the report so we can act on it, but it no longer says who sent
+          it), and the course content you reviewed or generated. Counters kept per IP address expire by themselves about
+          a day after last use, and our hosting provider’s own server logs follow its retention.
         </p>
         <p>
           <strong>Get a copy:</strong> on the same page, “Download my data” gives you one JSON file with your profile,
           settings, learning record, answers, saved explanations of your answers, XP and gem history, achievements,
-          league history, your reminder time and devices (push addresses and dates; the browsers’ encryption keys are
-          left out), the reports you sent and the public profiles you follow and who follow you. Followers and people
-          you follow who have private profiles are counted but not named.
+          monthly badges, your friend streaks and invites, league history, your reminder time and devices (push
+          addresses and dates; the browsers’ encryption keys are left out), the reports you sent and the public profiles
+          you follow and who follow you. Followers and people you follow who have private profiles are counted but not
+          named, and a friend streak with someone whose profile is private doesn’t name them.
         </p>
         <p>
           You can also edit your name, username, goal, timezone and theme yourself on your profile page. To ask for a
