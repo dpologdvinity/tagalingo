@@ -11,7 +11,9 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { createGrammarFixture, FIXTURE, removeGrammarFixture } from "./grammar-fixture";
 import {
   answerCurrent,
+  clearIpBuckets,
   dismissGrammarCard,
+  emailedLink,
   finishFirstLesson,
   finishSkill,
   finishUnit,
@@ -65,13 +67,42 @@ test.describe("accessibility", () => {
   for (const theme of THEMES) {
     test(`public pages (${theme})`, async ({ page }, testInfo) => {
       await page.emulateMedia({ colorScheme: theme });
-      for (const path of ["/", "/login", "/signup", "/privacy", "/terms", "/offline"] as const) {
+      for (const path of ["/", "/login", "/signup", "/forgot-password", "/privacy", "/terms", "/offline"] as const) {
         await page.goto(path);
         await page.waitForLoadState("networkidle");
         await expectAccessible(page, testInfo, `${path} (${theme})`);
       }
     });
   }
+
+  for (const theme of THEMES)
+    test(`account email screens and the verify banner (${theme})`, async ({ page }, testInfo) => {
+      const email = await signUpWithTheme(page, theme);
+      await expect(page.getByRole("region", { name: "Confirm your email" })).toBeVisible();
+      await expectAccessible(page, testInfo, `/learn with the verify banner (${theme})`);
+      const verify = await emailedLink(email, "/verify-email");
+
+      await page.context().clearCookies();
+      await page.emulateMedia({ colorScheme: theme });
+      await clearIpBuckets();
+      await page.goto("/forgot-password");
+      await page.getByLabel("Email").fill(email);
+      await page.getByRole("button", { name: "Send me a link" }).click();
+      await expect(page.getByRole("status")).toBeVisible();
+      await expectAccessible(page, testInfo, `/forgot-password, sent (${theme})`);
+
+      await page.goto(await emailedLink(email, "/reset-password"));
+      await expect(page.getByLabel("New password")).toBeVisible();
+      await expectAccessible(page, testInfo, `/reset-password (${theme})`);
+      await page.goto(verify);
+      await expect(page.getByRole("button", { name: "Confirm my email" })).toBeVisible();
+      await expectAccessible(page, testInfo, `/verify-email (${theme})`);
+      await page.getByRole("button", { name: "Confirm my email" }).click();
+      await expect(page.getByRole("status")).toBeVisible();
+      await expectAccessible(page, testInfo, `/verify-email, confirmed (${theme})`);
+      await page.goto("/reset-password?token=expired");
+      await expectAccessible(page, testInfo, `/reset-password, expired link (${theme})`);
+    });
 
   for (const theme of THEMES)
     test(`signed-in pages (${theme})`, async ({ page }, testInfo) => {

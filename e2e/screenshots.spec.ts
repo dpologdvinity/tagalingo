@@ -10,6 +10,8 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import {
   answerCurrent,
+  clearIpBuckets,
+  emailedLink,
   finishUnit,
   logInAsDemo,
   playTest,
@@ -158,6 +160,33 @@ test.describe("screenshots", () => {
     await expect(page.getByText("Reminders are on.")).toBeVisible();
     await page.getByRole("heading", { name: "Reminders" }).scrollIntoViewIfNeeded();
     await shoot(page, testInfo.project.name, "19-reminders");
+  });
+
+  test("account email: verify banner, email card, forgot and reset password, confirm email", async ({
+    page,
+  }, testInfo) => {
+    const project = testInfo.project.name;
+    const email = await signUpFreshLearner(page);
+    await expect(page.getByRole("region", { name: "Confirm your email" })).toBeVisible();
+    await shoot(page, project, "20-verify-banner");
+    await page.goto("/profile");
+    await page.getByRole("heading", { name: "Email" }).scrollIntoViewIfNeeded();
+    await page.getByText("Change email").click();
+    await shoot(page, project, "20-email-card");
+    const verify = await emailedLink(email, "/verify-email");
+
+    await page.context().clearCookies();
+    await clearIpBuckets();
+    await page.goto("/forgot-password");
+    await shoot(page, project, "21-forgot-password");
+    await page.getByLabel("Email").fill(email);
+    await page.getByRole("button", { name: "Send me a link" }).click();
+    await expect(page.getByRole("status")).toBeVisible();
+    await shoot(page, project, "21-forgot-password-sent");
+    await page.goto(await emailedLink(email, "/reset-password"));
+    await shoot(page, project, "22-reset-password");
+    await page.goto(verify);
+    await shoot(page, project, "23-verify-email");
   });
 
   test("league result card", async ({ page }, testInfo) => {
