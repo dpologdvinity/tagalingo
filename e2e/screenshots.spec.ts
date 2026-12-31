@@ -10,6 +10,7 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import {
   answerCurrent,
+  answerStoryQuestion,
   clearIpBuckets,
   emailedLink,
   finishUnit,
@@ -18,6 +19,8 @@ import {
   query,
   seedLeagueWeek,
   signUpFreshLearner,
+  storyPayload,
+  unlockStories,
   userIdOf,
 } from "./helpers";
 import { stubPushApi } from "./push-stub";
@@ -110,6 +113,25 @@ test.describe("screenshots", () => {
     await answerCurrent(page, { wrong: true });
     await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
     await shoot(page, project, "08-feedback");
+  });
+
+  test("stories", async ({ page }, testInfo) => {
+    const project = testInfo.project.name;
+    const slug = "sa-bahay-ni-lola";
+    const email = await signUpFreshLearner(page);
+    await unlockStories(email, "unang-hakbang");
+    await page.goto("/stories");
+    await shoot(page, project, "16-stories");
+    await page.goto(`/stories/${slug}`);
+    const first = page.getByRole("listitem").first();
+    await first.getByRole("button", { name: "bahay", exact: true }).click();
+    await first.getByRole("button", { name: "Show translation" }).click();
+    await shoot(page, project, "16-story-line");
+    const question = page.locator("[data-story-step]");
+    while (!(await question.isVisible())) await page.getByRole("button", { name: "Continue" }).click();
+    await shoot(page, project, "16-story-question");
+    await answerStoryQuestion(page, await storyPayload(slug), { wrong: true });
+    await shoot(page, project, "16-story-feedback");
   });
 
   test("onboarding, placement, checkpoint and jump ahead", async ({ page }, testInfo) => {
@@ -212,6 +234,7 @@ test.describe("screenshots", () => {
         ["34-dark-shop", "/shop"],
         ["35-dark-achievements", "/achievements"],
         ["36-dark-chat", "/chat"],
+        ["37-dark-story", "/stories/sa-bahay-ni-lola"],
       ] as const) {
         await page.goto(path);
         await shoot(page, project, name);
