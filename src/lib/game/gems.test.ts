@@ -9,6 +9,7 @@ import {
   perfectKey,
   purchaseKey,
   questKey,
+  monthlyKey,
 } from "./gems";
 
 const none = new Set<string>();
@@ -31,6 +32,7 @@ describe("gem constants", () => {
     expect(questKey(DAY, "earn_xp_15")).toBe("quest:2026-12-08:earn_xp_15");
     expect(milestoneKey(7)).toBe("streak:7");
     expect(purchaseKey("req-1")).toBe("purchase:req-1");
+    expect(monthlyKey("2026-12")).toBe("monthly:2026-12");
   });
 });
 

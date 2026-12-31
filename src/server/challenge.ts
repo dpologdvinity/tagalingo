@@ -18,6 +18,7 @@ import { syncAchievementsInTx, type UnlockedAchievement } from "./achievements";
 import { recordXpEvents } from "./boost";
 import { learnedWordRows } from "./learned-words";
 import { joinLeagueIfEarned } from "./league";
+import { recordDailyActivity } from "./activity";
 import { lockLearner } from "./lock";
 import { consume } from "./rate-limit-db";
 import { settleStreakInTx } from "./streak";
@@ -189,11 +190,7 @@ export async function finishRound(
     let activityXp = todayXp;
     if (earned > 0) {
       await tx.user.update({ where: { id: userId }, data: { totalXp: { increment: earned } } });
-      const row = await tx.dailyActivity.upsert({
-        where: { userId_day: { userId, day: today } },
-        create: { userId, day: today, xp: earned, lessons: 0 },
-        update: { xp: { increment: earned } },
-      });
+      const row = await recordDailyActivity(tx, user, today, { xp: earned, lessons: 0 });
       activityXp = row.xp;
     }
     const unlocks = await syncAchievementsInTx(tx, { id: userId, gems: user.gems, timezone: user.timezone }, now);

@@ -155,7 +155,7 @@ async function seedDemoLearner(now: Date, timezone: string) {
         : instantOnDayAgo(now, daysAgo, timezone, between(1, 600));
     await prisma.xpEvent.create({ data: { userId: demo.id, amount: xp, reason: "lesson", createdAt } });
     await prisma.dailyActivity.create({
-      data: { userId: demo.id, day, xp, lessons: Math.max(1, Math.round(xp / 15)) },
+      data: { userId: demo.id, day, xp, lessons: Math.max(1, Math.round(xp / 15)), goalMet: xp >= demo.dailyGoalXp },
     });
     totalXp += xp;
   }

@@ -21,7 +21,8 @@ export type GemReason =
   | "ACHIEVEMENT"
   | "LEAGUE"
   | "XP_BOOST"
-  | "CHECKPOINT";
+  | "CHECKPOINT"
+  | "MONTHLY_CHALLENGE";
 
 /** Learner-facing label for each ledger reason (the shop's "Recent gems" list). */
 export const GEM_REASON_LABEL: Record<GemReason, string> = {
@@ -35,6 +36,7 @@ export const GEM_REASON_LABEL: Record<GemReason, string> = {
   LEAGUE: "League podium",
   XP_BOOST: "Bought Double XP",
   CHECKPOINT: "Unit checkpoint",
+  MONTHLY_CHALLENGE: "Monthly challenge",
 };
 
 /** Tunable earning numbers. Pinned by a test so a change is deliberate. */
@@ -62,6 +64,8 @@ export const perfectKey = (lessonId: string, day: string): string => `perfect:${
 export const checkpointKey = (unitId: string): string => `checkpoint:${unitId}`;
 /** Key for claiming quest `key` on local `day`. */
 export const questKey = (day: string, key: string): string => `quest:${day}:${key}`;
+/** Key for completing the challenge of local `month` ("YYYY-MM"), once per month. */
+export const monthlyKey = (month: string): string => `monthly:${month}`;
 /** Key for the streak milestone at `days` (once ever). */
 export const milestoneKey = (days: number): string => `streak:${days}`;
 /** Key for a shop purchase, unique per client request so a double submit charges once. */
