@@ -69,6 +69,10 @@ model User {
   reminderMinutes Int       @default(1140)
   /// When the last daily reminder was claimed; at most one per local day (see lib/reminders/schedule).
   lastReminderAt  DateTime?
+  /// When the learner proved they receive mail at `email` (a verification, reset or email-change link); null until then.
+  emailVerified   DateTime?
+  /// Bumped by a password reset. Sessions carry the value they signed in with, and an older one counts as signed out.
+  sessionVersion  Int       @default(0)
 
   attempts           LessonAttempt[]
   unitCrowns         UnitCrown[]
@@ -96,6 +100,7 @@ model User {
   monthlyBadges      MonthlyBadge[]
   friendStreaksA     FriendStreak[]      @relation("FriendStreakA")
   friendStreaksB     FriendStreak[]      @relation("FriendStreakB")
+  accountTokens      AccountToken[]
 }
 
 model Course {
@@ -785,4 +790,29 @@ model FriendStreak {
 
   @@unique([userAId, userBId])
   @@index([userBId])
+}
+
+enum AccountTokenKind {
+  PASSWORD_RESET
+  EMAIL_VERIFY
+  EMAIL_CHANGE
+}
+
+/// A one-time link from an account email (rules in lib/account-token, storage in server/account-tokens). The id is
+/// the link's public selector; only the SHA-256 of its secret half is kept. A token is deleted when used, replaced by
+/// the next one of its kind for the same learner, and deleted with the account.
+model AccountToken {
+  id           String           @id
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind         AccountTokenKind
+  verifierHash String
+  /// The address the link was sent to: the account email, or for EMAIL_CHANGE the address it will become.
+  email        String
+  expiresAt    DateTime
+  createdAt    DateTime         @default(now())
+
+  @@index([userId, kind])
+  /// Lets the purge of expired links find them without scanning the table.
+  @@index([expiresAt])
 }
