@@ -8,6 +8,8 @@
  * learner's answers (`AnswerExplanation`) are listed, since they can quote what the learner typed. Friend streaks
  * are listed from the learner's side, naming the friend under the same public-profile rule. Reminder devices
  * are listed by push address and dates; the browser's encryption keys for them are left out, like the password hash.
+ * Email verification is listed (when, and any address a pending change would move to); emailed link tokens and the
+ * session version are not, since they are keys rather than data about the learner.
  */
 import "server-only";
 import { db } from "@/lib/db";
@@ -61,8 +63,9 @@ export async function buildExport(userId: string) {
     pushSubscriptions,
     monthlyBadges,
     friendStreaks,
+    pendingEmailChange,
   ] = await Promise.all([
-    db.user.findUniqueOrThrow({ where: { id: userId }, omit: { passwordHash: true } }),
+    db.user.findUniqueOrThrow({ where: { id: userId }, omit: { passwordHash: true, sessionVersion: true } }),
     db.lessonAttempt.findMany({
       ...byUser,
       orderBy: { startedAt: "asc" },
@@ -120,6 +123,11 @@ export async function buildExport(userId: string) {
       orderBy: { createdAt: "asc" },
       include: { userA: person, userB: person },
     }),
+    // Issuing a change token replaces the previous one, so there is at most one.
+    db.accountToken.findFirst({
+      where: { userId, kind: "EMAIL_CHANGE", expiresAt: { gt: new Date() } },
+      select: { email: true, expiresAt: true },
+    }),
   ]);
 
   const { id, email, name, username, createdAt, timezone, dailyGoalXp, soundEffects, theme, profilePrivate, ...rest } =
@@ -151,6 +159,8 @@ export async function buildExport(userId: string) {
       isReviewer: rest.isReviewer,
       onboardedAt: rest.onboardedAt,
       learningReason: rest.learningReason,
+      emailVerified: rest.emailVerified,
+      pendingEmailChange,
     },
     settings: {
       dailyGoalXp,

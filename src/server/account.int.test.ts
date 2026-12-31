@@ -5,7 +5,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { DEMO_ACCOUNT } from "@/lib/demo";
-import { loginEmailKey, remindersKey } from "@/lib/rate-limit";
+import { forgotEmailKey, loginEmailKey, remindersKey } from "@/lib/rate-limit";
 import { deleteAccount } from "./account";
 
 let n = 0;
@@ -81,6 +81,7 @@ async function populate(userId: string, email: string, other: string) {
   await db.rateLimitBucket.createMany({
     data: [
       loginEmailKey(email),
+      forgotEmailKey(email),
       `generate:user:${userId}`,
       `challenge:start:${userId}`,
       `username:user:${userId}`,
@@ -89,6 +90,9 @@ async function populate(userId: string, email: string, other: string) {
       remindersKey(userId),
       `login:email:someone-else-${userId}@test.local`,
     ].map((key) => ({ key, count: 1, windowStart: new Date() })),
+  });
+  await db.accountToken.create({
+    data: { id: `tok-${uniq()}`, userId, kind: "EMAIL_VERIFY", verifierHash: "h", email, expiresAt: new Date() },
   });
   return cohort.id;
 }
@@ -118,10 +122,13 @@ describe("deleteAccount", () => {
       db.leagueMembership.count(byUser),
       db.leagueResult.count(byUser),
       db.pushSubscription.count(byUser),
+      db.accountToken.count(byUser),
       db.follow.count({ where: { OR: [{ followerId: me.id }, { followeeId: me.id }] } }),
       db.profileReport.count({ where: { reportedId: me.id } }),
       db.rateLimitBucket.count({
-        where: { OR: [{ key: loginEmailKey(me.email) }, { key: { endsWith: `:${me.id}` } }] },
+        where: {
+          OR: [{ key: loginEmailKey(me.email) }, { key: forgotEmailKey(me.email) }, { key: { endsWith: `:${me.id}` } }],
+        },
       }),
     ]);
     expect(counts).toEqual(counts.map(() => 0));

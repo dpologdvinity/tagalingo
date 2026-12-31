@@ -29,7 +29,18 @@ describe("buildExport", () => {
     const sentAt = new Date("2026-12-27T11:00:00Z");
     await db.user.update({
       where: { id: me.id },
-      data: { theme: "dark", reminderMinutes: 7 * 60 + 30, lastReminderAt: sentAt },
+      data: { theme: "dark", reminderMinutes: 7 * 60 + 30, lastReminderAt: sentAt, emailVerified: sentAt },
+    });
+    const pendingUntil = new Date("2027-01-02T00:00:00Z");
+    await db.accountToken.create({
+      data: {
+        id: `tok-${uniq()}`,
+        userId: me.id,
+        kind: "EMAIL_CHANGE",
+        verifierHash: "stored-verifier-hash",
+        email: "pending@test.local",
+        expiresAt: pendingUntil,
+      },
     });
     const endpoint = `https://fcm.googleapis.com/fcm/send/${uniq()}`;
     await db.pushSubscription.create({
@@ -56,7 +67,10 @@ describe("buildExport", () => {
     const data = await buildExport(me.id);
     const text = JSON.stringify(data);
 
-    expect(data.profile).toMatchObject({ email: me.email, username: me.username, name: "me" });
+    expect(data.profile).toMatchObject({ email: me.email, username: me.username, name: "me", emailVerified: sentAt });
+    // The address a pending change would move to is the learner's data; the link token is not.
+    expect(data.profile.pendingEmailChange).toEqual({ email: "pending@test.local", expiresAt: pendingUntil });
+    expect(text).not.toMatch(/stored-verifier-hash|sessionVersion/);
     expect(data.settings).toMatchObject({ theme: "dark", dailyGoalXp: 20, soundEffects: true, reminderTime: "07:30" });
     expect(data.reminders.lastReminderAt).toEqual(sentAt);
     expect(data.reminders.devices).toEqual([
