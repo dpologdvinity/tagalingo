@@ -107,16 +107,23 @@
           "type": "word_bank",
           "payload": {
             "answer": [
-              "pagod",
+              "gutom",
               "ako",
               "ngayon"
             ],
-            "prompt": "I'm tired today.",
+            "alternates": [
+              [
+                "ngayon",
+                "gutom",
+                "ako"
+              ]
+            ],
+            "prompt": "I'm hungry today.",
             "promptLang": "en",
             "distractors": [
               "bukas",
               "oras",
-              "na"
+              "gabi"
             ]
           },
           "source": "STUB",
