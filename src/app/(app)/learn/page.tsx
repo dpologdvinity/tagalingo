@@ -8,6 +8,7 @@ import { getLearnerStats } from "@/server/learner";
 import { getDueReviewIds } from "@/server/review";
 import { getMonthlyChallenge } from "@/server/monthly";
 import { getDailyQuests } from "@/server/quests";
+import { listStories, unreadOpenStories } from "@/server/stories";
 import { requireUser } from "@/server/session";
 import { MonthlyChallenge } from "./monthly-challenge";
 import { QuestsPanel } from "./quests-panel";
@@ -20,14 +21,17 @@ export default async function LearnPage() {
   const user = await requireUser();
   // First run after sign-up (or a closed tab): the onboarding questions come before the path.
   if (!user.onboardedAt) redirect("/onboarding");
-  const [path, stats, due, quests, challenge, monthly] = await Promise.all([
+  const [path, stats, due, quests, challenge, monthly, stories] = await Promise.all([
     getPathForUser(user.id),
     getLearnerStats(user),
     getDueReviewIds(user.id),
     getDailyQuests(user),
     getChallengeCard(user.id),
     getMonthlyChallenge(user),
+    listStories(user.id),
   ]);
+  const unread = unreadOpenStories(stories);
+  const readable = stories.some((u) => u.stories.some((s) => s.state !== "locked"));
   if (!path) {
     return (
       <div className="rounded-3xl border-2 border-dashed border-line p-8 text-center">
@@ -88,6 +92,26 @@ export default async function LearnPage() {
           </p>
         </div>
         {challenge.canPlay && <ButtonLink href="/practice/challenge">Play</ButtonLink>}
+      </section>
+      <section
+        aria-labelledby="stories"
+        className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-line bg-surface p-4"
+      >
+        <div>
+          <h2 id="stories" className="font-display text-xl">
+            Stories
+          </h2>
+          <p className="text-ink-soft">
+            {unread > 0
+              ? `${unread} new ${unread === 1 ? "story" : "stories"} to read.`
+              : readable
+                ? "Read a story again, or finish a unit’s first lesson for the next one."
+                : "Finish your first lesson to open the first story."}
+          </p>
+        </div>
+        <ButtonLink href="/stories" variant={unread > 0 ? "primary" : "secondary"}>
+          {unread > 0 ? "Read" : "See stories"}
+        </ButtonLink>
       </section>
       <SkillPath path={path} />
     </>

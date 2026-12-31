@@ -132,6 +132,17 @@ export const BookIcon = (p: IconProps) => (
   </Svg>
 );
 
+/** Stories: an open book with a speech mark on its right page. */
+export const StoryIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path
+      fill="currentColor"
+      d="M2 5.5C4.5 4 8 4 11 5.5V20c-3-1.5-6.5-1.5-9 0V5.5zm11 0c3-1.5 6.5-1.5 9 0V20c-2.5-1.5-6-1.5-9 0V5.5z"
+    />
+    <path d="M15.5 9.5h4M15.5 12.5h3" stroke="var(--color-surface)" strokeWidth="1.5" strokeLinecap="round" />
+  </Svg>
+);
+
 /** Gems: a cut stone. */
 export const GemIcon = (p: IconProps) => (
   <Svg {...p}>
