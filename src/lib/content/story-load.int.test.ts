@@ -3,7 +3,7 @@
  * adds the new one, a revert restores the original row, a dropped story keeps its row and progress, and a
  * version changed outside a release is left alone. Uses a course of its own so shipped content is untouched.
  */
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { storyFixture } from "@/test/story-fixture";
 import { parseCourse } from "./course";
@@ -52,6 +52,11 @@ const versions = (storySlug: string) =>
 
 beforeAll(async () => {
   courseId = (await db.$transaction((tx) => syncCourseStructure(tx, def, { live: true }))).id;
+});
+
+// The fixture course goes with its stories, so other suites that list stories only see the shipped ones.
+afterAll(async () => {
+  await db.course.delete({ where: { id: courseId } });
 });
 
 describe("mergeStories", () => {
