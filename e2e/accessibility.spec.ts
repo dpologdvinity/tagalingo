@@ -94,6 +94,11 @@ test.describe("accessibility", () => {
       `select u.username from "Follow" f join "User" u on u.id = f."followeeId" join "User" d on d.id = f."followerId"
        where d.email = 'demo@tagalingo.app' order by f."createdAt" desc limit 1`,
     );
+    const [partner] = await query<{ username: string }>(
+      `select u.username from "FriendStreak" s join "User" u on u.id in (s."userAId", s."userBId")
+       join "User" d on d.id in (s."userAId", s."userBId")
+       where d.email = 'demo@tagalingo.app' and u.id <> d.id and s.status = 'ACTIVE' limit 1`,
+    );
     const paths = [
       "/learn",
       // The 404 as signed-in learners see it: unknown URL (root) and unknown skill (inside the app frame).
@@ -107,6 +112,8 @@ test.describe("accessibility", () => {
       "/friends?q=li",
       `/u/${friend.username}`,
       `/u/${friend.username}/followers`,
+      // The rival the demo shares a friend streak with (seeded): its friend streaks and monthly badges.
+      `/u/${partner.username}`,
       "/u/demo_learner",
       "/u/demo_learner/following",
       "/profile",
@@ -133,6 +140,24 @@ test.describe("accessibility", () => {
       await expectAccessible(page, testInfo, `${path} (${theme})`);
     }
   }
+
+  for (const theme of THEMES)
+    test(`ending a friend streak asks first (${theme})`, async ({ page }, testInfo) => {
+      // The demo's seeded friend streak; "Keep it" leaves it as it was, so the shared account is unchanged.
+      await setTheme(DEMO_EMAIL, theme);
+      try {
+        await logInAsDemo(page);
+        await page.goto("/friends");
+        const streaks = page.getByRole("list", { name: "Your friend streaks" });
+        await streaks.getByRole("button", { name: /^End the friend streak with/ }).click();
+        await expect(streaks.getByRole("button", { name: "Yes, end it" })).toBeVisible();
+        await expectAccessible(page, testInfo, `/friends ending a friend streak (${theme})`);
+        await streaks.getByRole("button", { name: "Keep it" }).click();
+        await expect(streaks.getByRole("button", { name: /^End the friend streak with/ })).toBeVisible();
+      } finally {
+        await setTheme(DEMO_EMAIL, "system");
+      }
+    });
 
   for (const theme of THEMES)
     test(`the results screen with an achievement unlocked (${theme})`, async ({ page }, testInfo) => {

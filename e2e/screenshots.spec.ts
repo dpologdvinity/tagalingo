@@ -49,6 +49,8 @@ test.describe("screenshots", () => {
 
     await logInAsDemo(page);
     await shoot(page, project, "02-learn");
+    await page.getByRole("heading", { name: /challenge$/ }).scrollIntoViewIfNeeded();
+    await shoot(page, project, "02-monthly-challenge");
     await page.goto("/skills/pagbati");
     await shoot(page, project, "03-skill");
     await page.goto("/leaderboard");
@@ -59,6 +61,15 @@ test.describe("screenshots", () => {
     await shoot(page, project, "04-friends");
     await page.goto("/u/demo_learner");
     await shoot(page, project, "04-public-profile");
+    // The rival the demo shares a friend streak with: its friend streaks and monthly badges (seeded).
+    const [partner] = await query<{ username: string }>(
+      `select u.username from "FriendStreak" s join "User" u on u.id in (s."userAId", s."userBId")
+       join "User" d on d.id in (s."userAId", s."userBId")
+       where d.email = 'demo@tagalingo.app' and u.id <> d.id and s.status = 'ACTIVE' limit 1`,
+    );
+    await page.goto(`/u/${partner.username}`);
+    await page.getByRole("heading", { name: "Friend streaks" }).scrollIntoViewIfNeeded();
+    await shoot(page, project, "04-friend-streaks-and-badges");
     await page.goto("/profile");
     await shoot(page, project, "05-profile");
     await page.goto("/shop");
