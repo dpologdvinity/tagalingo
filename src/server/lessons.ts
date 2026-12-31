@@ -44,6 +44,7 @@ import type { VerbForm } from "@/lib/grammar/types";
 import { hash, rng, shuffle } from "@/lib/random";
 import type { Prisma, User } from "@/generated/prisma/client";
 import { joinLeagueIfEarned } from "./league";
+import { recordDailyActivity } from "./activity";
 import { lockLearner } from "./lock";
 import { canPlayLesson } from "./course";
 import { attemptGrammar, cardOf, weakestPatterns, type LessonCard } from "./grammar";
@@ -600,11 +601,7 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
         ...heartData,
       },
     });
-    const activity = await tx.dailyActivity.upsert({
-      where: { userId_day: { userId, day: today } },
-      create: { userId, day: today, xp: earned, lessons: 1 },
-      update: { xp: { increment: earned }, lessons: { increment: 1 } },
-    });
+    const activity = await recordDailyActivity(tx, user, today, { xp: earned, lessons: 1 });
     if (isLesson) {
       const where = { userId_lessonId: { userId, lessonId: attempt.lessonId! } };
       if (prior?.source === "PLACEMENT") {

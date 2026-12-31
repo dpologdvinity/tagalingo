@@ -93,6 +93,9 @@ model User {
   reportsReceived    ProfileReport[]     @relation("Reported")
   answerExplanations AnswerExplanation[]
   pushSubscriptions  PushSubscription[]
+  monthlyBadges      MonthlyBadge[]
+  friendStreaksA     FriendStreak[]      @relation("FriendStreakA")
+  friendStreaksB     FriendStreak[]      @relation("FriendStreakB")
 }
 
 model Course {
@@ -418,11 +421,14 @@ model XpEvent {
 
 model DailyActivity {
   userId  String
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// YYYY-MM-DD in the user's timezone at the time of activity.
   day     String
-  xp      Int    @default(0)
-  lessons Int    @default(0)
+  xp      Int     @default(0)
+  lessons Int     @default(0)
+  /// The learner reached their daily goal on this day. Stamped when it happened (server/activity), so a goal
+  /// changed later never rewrites a past day; friend streaks and the monthly challenge read it.
+  goalMet Boolean @default(false)
 
   @@id([userId, day])
 }
@@ -533,6 +539,8 @@ enum GemReason {
   XP_BOOST
   /// First pass of a unit checkpoint (positive amount).
   CHECKPOINT
+  /// The month's challenge completed (positive amount), once per month.
+  MONTHLY_CHALLENGE
 }
 
 /// Append-only gem ledger. Rows are never updated or deleted (except by cascade with the user).
@@ -544,7 +552,7 @@ model GemTransaction {
   amount       Int
   reason       GemReason
   /// Idempotency key, unique per learner: lesson:<lessonId>:<day>, perfect:<lessonId>:<day>,
-  /// quest:<day>:<questKey>, streak:<days>, purchase:<requestId>.
+  /// quest:<day>:<questKey>, streak:<days>, purchase:<requestId>, monthly:<yyyy-mm>.
   sourceKey    String
   /// Learner's local day (YYYY-MM-DD) when the row was written; used for the daily lesson cap.
   day          String
@@ -733,4 +741,48 @@ model PushSubscription {
   failureCount  Int       @default(0)
 
   @@index([userId])
+}
+
+/// A month's challenge the learner completed (see lib/game/monthly). Written once, with its gem credit
+/// (`monthly:<yyyy-mm>` in the ledger), under the learner lock; never updated, so past months' badges stay.
+model MonthlyBadge {
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The learner's local month, "YYYY-MM".
+  month        String
+  /// Which challenge of the rotation it was (`MONTHLY_CHALLENGES` key), so the badge keeps its title.
+  challengeKey String
+  earnedAt     DateTime @default(now())
+
+  @@id([userId, month])
+}
+
+enum FriendStreakStatus {
+  /// Sent by `invitedById`, waiting for the other friend to accept.
+  PENDING
+  ACTIVE
+}
+
+/// A shared streak between two mutual friends (see lib/game/friend-streak). One row per pair, stored in id
+/// order (`userAId` < `userBId`, CHECK in the migration), so a pair can't hold two. A declined invite, an
+/// ended streak, an unfollow either way, or either account's deletion deletes the row: nothing lingers.
+model FriendStreak {
+  id          String             @id @default(cuid())
+  userAId     String
+  userA       User               @relation("FriendStreakA", fields: [userAId], references: [id], onDelete: Cascade)
+  userBId     String
+  userB       User               @relation("FriendStreakB", fields: [userBId], references: [id], onDelete: Cascade)
+  /// Which of the two sent the invite (CHECK: one of the pair).
+  invitedById String
+  status      FriendStreakStatus @default(PENDING)
+  createdAt   DateTime           @default(now())
+  acceptedAt  DateTime?
+  /// First local day ("YYYY-MM-DD") that may count; set on accept, moved on while nothing has counted yet.
+  startDay    String?
+  /// Days counted so far (both friends reached their goal), the last of them `lastDay`.
+  length      Int                @default(0)
+  lastDay     String?
+
+  @@unique([userAId, userBId])
+  @@index([userBId])
 }
