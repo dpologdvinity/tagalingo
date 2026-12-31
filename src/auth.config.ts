@@ -7,8 +7,18 @@
 import type { NextAuthConfig } from "next-auth";
 import { DEV_AUTH_SECRET } from "@/lib/env-defaults";
 
-/** Routes anyone may see. Everything else requires a session. */
-const PUBLIC_PATHS = ["/", "/login", "/signup", "/privacy", "/terms", "/offline"];
+/** Routes anyone may see. Everything else requires a session. Emailed links work signed out, on any device. */
+const PUBLIC_PATHS = [
+  "/",
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+  "/privacy",
+  "/terms",
+  "/offline",
+];
 
 export const authConfig = {
   secret: process.env.AUTH_SECRET || (process.env.NODE_ENV === "production" ? undefined : DEV_AUTH_SECRET),

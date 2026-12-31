@@ -6,13 +6,19 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { demoLoginAction, loginAction, signupAction, type AuthFormState } from "@/app/actions/auth";
+import { demoLoginAction, loginAction, signupAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui";
 
-const input =
+export const input =
   "w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-base outline-none focus:border-lagoon-bright";
 
-function Submit({ children, variant = "primary" }: { children: React.ReactNode; variant?: "primary" | "secondary" }) {
+export function Submit({
+  children,
+  variant = "primary",
+}: {
+  children: React.ReactNode;
+  variant?: "primary" | "secondary";
+}) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" variant={variant} disabled={pending} className="w-full">
@@ -21,7 +27,7 @@ function Submit({ children, variant = "primary" }: { children: React.ReactNode; 
   );
 }
 
-function ErrorBanner({ state }: { state: AuthFormState }) {
+export function ErrorBanner({ state }: { state: { error?: string } | undefined }) {
   if (!state?.error) return null;
   return (
     <p role="alert" className="rounded-2xl bg-gumamela-soft px-4 py-3 font-bold text-gumamela-fg">
@@ -64,6 +70,11 @@ export function LoginForm() {
         <span className="mb-1 block font-bold">Password</span>
         <input name="password" type="password" autoComplete="current-password" required className={input} />
       </label>
+      <p className="text-right">
+        <Link href="/forgot-password" className="font-bold text-lagoon-fg underline-offset-4 hover:underline">
+          Forgot your password?
+        </Link>
+      </p>
       <Submit>Log in</Submit>
     </form>
   );
