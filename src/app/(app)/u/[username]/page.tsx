@@ -1,14 +1,19 @@
 /**
  * A learner's public profile. Every signed-in learner can see it; a private profile shows only the name
- * and username (and everything to its owner). Never shows an email, timezone or any setting.
+ * and username (and everything to its owner). Never shows an email, timezone or any setting. A visible
+ * profile also shows its friend streaks (leaving out friends whose own profile is private) and monthly
+ * badges, and a mutual friend gets the button to start a friend streak.
  */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TierBadge } from "@/components/league";
 import { FollowButton } from "@/components/follow-button";
+import { FriendStreakButton, InviteFriendStreakButton } from "@/components/friend-streak-buttons";
 import { BoltIcon, StarIcon, SunIcon } from "@/components/icons";
 import { Avatar, Card } from "@/components/ui";
+import { friendStreakWith, getProfileFriendStreaks } from "@/server/friend-streaks";
+import { getMonthlyBadges } from "@/server/monthly";
 import { getProfile } from "@/server/social";
 import { requireUser } from "@/server/session";
 import { ReportForm } from "./report-form";
@@ -22,6 +27,14 @@ export default async function PublicProfilePage({ params }: PageProps<"/u/[usern
   if (!profile) notFound();
   const { person, stats, isMe } = profile;
   const base = `/u/${person.username}` as const;
+  const [friendStreaks, badges, together] = stats
+    ? await Promise.all([
+        getProfileFriendStreaks(viewer.id, person.userId),
+        getMonthlyBadges(person.userId),
+        isMe ? null : friendStreakWith(viewer.id, person.userId),
+      ])
+    : [[], [], null];
+  const shared = together?.streak ?? null;
 
   return (
     <div className="space-y-6">
@@ -37,6 +50,30 @@ export default async function PublicProfilePage({ params }: PageProps<"/u/[usern
           <FollowButton username={person.username} name={person.name} following={profile.viewerFollows} />
         )}
       </header>
+
+      {together?.mutual && (
+        <section aria-label="Friend streak together" className="flex flex-wrap items-center justify-end gap-3">
+          {!shared && !profile.isPrivate && <InviteFriendStreakButton username={person.username} name={person.name} />}
+          {shared?.status === "PENDING" && shared.invitedByMe && (
+            <>
+              <p className="text-ink-soft">Friend streak invite sent.</p>
+              <FriendStreakButton streakId={shared.id} kind="cancel" name={person.name} username={person.username} />
+            </>
+          )}
+          {shared?.status === "PENDING" && !shared.invitedByMe && (
+            <>
+              <p className="font-bold">{person.name} invited you to a friend streak.</p>
+              <FriendStreakButton streakId={shared.id} kind="accept" name={person.name} username={person.username} />
+              <FriendStreakButton streakId={shared.id} kind="decline" name={person.name} username={person.username} />
+            </>
+          )}
+          {shared?.status === "ACTIVE" && (
+            <Link href="/friends" className="font-bold text-lagoon-fg hover:underline">
+              You have a friend streak together
+            </Link>
+          )}
+        </section>
+      )}
 
       {!stats ? (
         <Card>
@@ -94,6 +131,53 @@ export default async function PublicProfilePage({ params }: PageProps<"/u/[usern
               <span className="text-sm text-ink-soft">Following</span>
             </Link>
           </nav>
+
+          <Card label="Friend streaks">
+            <h2 className="mb-3 font-display text-2xl">Friend streaks</h2>
+            {friendStreaks.length === 0 ? (
+              <p className="text-ink-soft">No friend streaks yet.</p>
+            ) : (
+              <ul aria-label={`${person.name}’s friend streaks`} className="grid gap-2">
+                {friendStreaks.map((s) => (
+                  <li key={s.friend.userId} className="flex items-center gap-3 rounded-2xl border-2 border-line p-3">
+                    <Avatar name={s.friend.name} hue={s.friend.avatarHue} size={36} />
+                    <Link
+                      href={`/u/${s.friend.username}`}
+                      className="min-w-0 flex-1 truncate font-bold hover:underline"
+                    >
+                      {s.friend.name}
+                    </Link>
+                    <span className="flex items-center gap-1 font-display text-xl leading-none">
+                      <SunIcon size={22} className="text-mango" />
+                      {s.length}
+                      <span className="sr-only">{s.length === 1 ? " day" : " days"}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card label="Monthly badges">
+            <h2 className="mb-3 font-display text-2xl">Monthly badges</h2>
+            {badges.length === 0 ? (
+              <p className="text-ink-soft">No monthly badges yet. Complete a month’s challenge to earn one.</p>
+            ) : (
+              <ul aria-label={`${person.name}’s monthly badges`} className="flex flex-wrap gap-3">
+                {badges.map((b) => (
+                  <li
+                    key={b.month}
+                    title={b.title}
+                    className="flex w-20 flex-col items-center rounded-2xl border-2 border-mango bg-mango-soft px-2 py-3 text-center"
+                  >
+                    <StarIcon size={28} className="text-mango-fg" />
+                    <span className="mt-1 text-sm font-bold leading-tight">{b.label}</span>
+                    <span className="sr-only">: {b.title}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
 
           <Card>
             <h2 className="mb-3 font-display text-2xl">Achievements</h2>
