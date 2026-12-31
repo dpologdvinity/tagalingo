@@ -10,6 +10,7 @@
 import { z } from "zod";
 import { CHALLENGE } from "./game/challenge";
 import { DEV_AUTH_SECRET, LOCAL_DATABASE_URL } from "./env-defaults";
+import { emailFromEnv, type EmailConfig } from "./email/config";
 import { vapidFromEnv, type VapidConfig } from "./reminders/config";
 
 /** The usual spellings of "on" for a boolean flag; anything else is off. */
@@ -47,6 +48,8 @@ export type Env = z.infer<typeof requiredSchema> & {
   VAPID: VapidConfig | null;
   /** Bearer token for `POST /api/cron/reminders`; unset (route answers 404) unless at least 32 characters. */
   CRON_SECRET?: string;
+  /** Account emails (reset, verification, email change); provider "none" (forms answer, nothing sent) unless configured. */
+  EMAIL: EmailConfig;
 };
 
 export type EnvResult =
@@ -128,6 +131,8 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
 
   const vapid = vapidFromEnv(present);
   warnings.push(...vapid.warnings);
+  const email = emailFromEnv(present, isProd);
+  warnings.push(...email.warnings);
   const cronSecretOk = present.CRON_SECRET !== undefined && present.CRON_SECRET.length >= MIN_CRON_SECRET_LENGTH;
   if (present.CRON_SECRET !== undefined && !cronSecretOk) {
     warnings.push(`CRON_SECRET: must be at least ${MIN_CRON_SECRET_LENGTH} characters; the cron route stays closed`);
@@ -154,6 +159,7 @@ export function parseEnv(source: Record<string, string | undefined>, nodeEnv = s
       FLY_APP_NAME: present.FLY_APP_NAME,
       VAPID: vapid.config,
       CRON_SECRET: cronSecretOk ? present.CRON_SECRET : undefined,
+      EMAIL: email.config,
     },
   };
 }
