@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { securityHeaders } from "./src/lib/security-headers";
+import { TOKEN_PAGES, securityHeaders, tokenPageHeaders } from "./src/lib/security-headers";
 
 /**
  * Every Tagalingo screen is per-learner and read fresh from Postgres, so the Cache Components
@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders(process.env.NODE_ENV === "production") },
+      // Later rules override earlier ones for the same header, so these pages send `no-referrer`.
+      ...TOKEN_PAGES.map((source) => ({ source, headers: tokenPageHeaders() })),
       // The worker must be re-checked on every visit so a fix reaches installed copies quickly.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }] },
     ];

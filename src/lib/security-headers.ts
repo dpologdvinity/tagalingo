@@ -27,3 +27,17 @@ export function securityHeaders(production: boolean): HeaderEntry[] {
   if (production) headers.push({ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" });
   return headers;
 }
+
+/** Pages whose URL carries an emailed one-time token (`?token=…`). */
+export const TOKEN_PAGES = ["/reset-password", "/verify-email"] as const;
+
+/**
+ * Extra headers for `TOKEN_PAGES`, listed after `securityHeaders` in `next.config.ts` so this Referrer-Policy wins:
+ * no request from the page (a link, a font) may carry the token in its Referer, and nothing may cache the page.
+ */
+export function tokenPageHeaders(): HeaderEntry[] {
+  return [
+    { key: "Referrer-Policy", value: "no-referrer" },
+    { key: "Cache-Control", value: "no-store" },
+  ];
+}
