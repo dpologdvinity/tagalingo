@@ -120,40 +120,43 @@ content/tagalog/exercises/*.json  (approved, version-controlled, loaded by the s
 
 ## Screens
 
-| Route                      | Purpose                                                                                                               |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `/`                        | Landing page with the mascot, pitch and sign-up/demo CTAs (signed-in users go to `/learn`)                            |
-| `/login`, `/signup`        | Credentials auth and a "Try the demo" button                                                                          |
-| `/privacy`, `/terms`       | Public draft legal pages (banner until the owner has them reviewed); linked from sign-up, landing and profile         |
-| `/offline`                 | Public offline fallback the service worker shows when a page can't load; the app is installable (`manifest.ts`)       |
-| `not-found`, `error`       | Friendly 404 and error screens (`global-error` is the last resort); the error screen shows only a digest reference    |
-| `/learn`                   | Winding skill path grouped by unit, with stats (streak, hearts, XP), daily-goal ring and leaderboard teaser           |
-| `/lesson/[lessonId]`       | Full-screen lesson player: progress bar, hearts, check/continue footer, mistakes re-queued at the end, results screen |
-| `/leaderboard`             | The learner's weekly league cohort (zones, tier badge, countdown) and an "All learners" board                         |
-| `/friends`                 | Friend streaks and invites, your profile link, search, who you follow and their recent activity (1.6)                 |
-| `/u/[username]`            | A learner's public profile, with `/followers` and `/following` lists and a report link (1.6)                          |
-| `/profile`                 | Stats, 12-week streak calendar, daily goal and timezone settings, sign-out                                            |
-| `/studio`                  | Reviewer dashboard: per-skill counts of draft, approved and rejected exercises                                        |
-| `/studio/skills/[skillId]` | Word list, "Generate drafts", and a review queue with a live preview, an editor and approve/reject                    |
-| `/grammar`                 | Every grammar pattern with its card and strength; locked ones by title only (1.2)                                     |
-| `/practice?pattern=…`      | Practice one pattern's drills; `?weak=grammar` mixes the learner's weakest three (1.2)                                |
-| `/studio/verbs`            | Review drafted verb tables: edit cells, approve or reject (1.2)                                                       |
-| `/studio/grammar`          | Every grammar card as learners read it, with flags (1.2)                                                              |
+| Route                              | Purpose                                                                                                               |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `/`                                | Landing page with the mascot, pitch and sign-up/demo CTAs (signed-in users go to `/learn`)                            |
+| `/login`, `/signup`                | Credentials auth and a "Try the demo" button                                                                          |
+| `/forgot-password`                 | Ask for a password-reset link; the same answer whether or not the address has an account                              |
+| `/reset-password`, `/verify-email` | Emailed links: choose a new password; confirm an address or an email change (public, `no-referrer`)                   |
+| `/privacy`, `/terms`               | Public draft legal pages (banner until the owner has them reviewed); linked from sign-up, landing and profile         |
+| `/offline`                         | Public offline fallback the service worker shows when a page can't load; the app is installable (`manifest.ts`)       |
+| `not-found`, `error`               | Friendly 404 and error screens (`global-error` is the last resort); the error screen shows only a digest reference    |
+| `/learn`                           | Winding skill path grouped by unit, with stats (streak, hearts, XP), daily-goal ring and leaderboard teaser           |
+| `/lesson/[lessonId]`               | Full-screen lesson player: progress bar, hearts, check/continue footer, mistakes re-queued at the end, results screen |
+| `/leaderboard`                     | The learner's weekly league cohort (zones, tier badge, countdown) and an "All learners" board                         |
+| `/friends`                         | Friend streaks and invites, your profile link, search, who you follow and their recent activity (1.6)                 |
+| `/u/[username]`                    | A learner's public profile, with `/followers` and `/following` lists and a report link (1.6)                          |
+| `/profile`                         | Stats, 12-week streak calendar, daily goal and timezone settings, sign-out                                            |
+| `/studio`                          | Reviewer dashboard: per-skill counts of draft, approved and rejected exercises                                        |
+| `/studio/skills/[skillId]`         | Word list, "Generate drafts", and a review queue with a live preview, an editor and approve/reject                    |
+| `/grammar`                         | Every grammar pattern with its card and strength; locked ones by title only (1.2)                                     |
+| `/practice?pattern=…`              | Practice one pattern's drills; `?weak=grammar` mixes the learner's weakest three (1.2)                                |
+| `/studio/verbs`                    | Review drafted verb tables: edit cells, approve or reject (1.2)                                                       |
+| `/studio/grammar`                  | Every grammar card as learners read it, with flags (1.2)                                                              |
 
 The layout has a left sidebar on desktop and a bottom tab bar on mobile.
 
 ## Third-party services
 
-| Service                    | Used for                   | Without an account                                 |
-| -------------------------- | -------------------------- | -------------------------------------------------- |
-| Postgres                   | everything                 | `docker compose up -d db`                          |
-| Anthropic API              | drafts, chat, explanations | stub generator, tutor and the rule-based explainer |
-| Hosting (Vercel suggested) | deploy                     | `npm run build && npm start`                       |
+| Service                    | Used for                                           | Without an account                                                    |
+| -------------------------- | -------------------------------------------------- | --------------------------------------------------------------------- |
+| Postgres                   | everything                                         | `docker compose up -d db`                                             |
+| Anthropic API              | drafts, chat, explanations                         | stub generator, tutor and the rule-based explainer                    |
+| Hosting (Vercel suggested) | deploy                                             | `npm run build && npm start`                                          |
+| Resend                     | account emails (reset, confirmation, email change) | console transport in dev; off in production (no banner, nothing sent) |
 
 ## Out of scope for v1
 
 - Direct messages, friend requests and blocking. (Following and public profiles shipped in [version 1.6](#version-16-friends-and-public-profiles-done); tiered leagues in [version 1.5](#version-15-tiered-leagues-done).)
-- OAuth providers, email verification, password reset and transactional email.
+- OAuth providers. (Email verification, password reset and account email shipped in [Password reset and email verification](#password-reset-and-email-verification-done).)
 - Friends and following. (Tiered leagues shipped in [version 1.5](#version-15-tiered-leagues-done).)
 - Paid subscriptions and ads. (Streak freezes, gems and a shop shipped in [version 1.3](#version-13-rewards-done).)
 - Push or email reminders.
@@ -549,3 +552,25 @@ demo's run of goal days), has an invite from another, and that rival has two pas
 **Left out:** a "monthly champion" achievement, friend-streak milestones or gems, notifications about invites
 or a friend's progress, a history of ended streaks, and celebrating the monthly badge on the results screen
 (the `/learn` card says it is done).
+
+## Password reset and email verification (done)
+
+**Request:** roadmap #12: learners who forget their password had no way back in. The owner delegated the
+design.
+
+**Decisions:** "Forgot your password?" on the log-in page leads to `/forgot-password`, which always answers "If
+an account uses that address, we've sent it a link" and does the lookup and send after the response, so neither
+copy nor timing reveals an account. The link (`/reset-password?token=…`, 1 hour, single use) sets a password
+under the sign-up rule (`lib/password`), increments `User.sessionVersion` so every JWT session from before ends,
+and sends the learner to `/login?reset=1` to log in with it (so the password manager saves it). After sign-up a
+confirmation email goes out; learning is never blocked, but an unverified learner sees a dismissible banner
+(hidden for a week) with "Resend". Only changing the account email needs a confirmed address: the new one,
+confirmed by its link, plus the current password; the old address is told. A reset or confirmation link also
+marks the address confirmed. Tokens: 32 random bytes, SHA-256 at rest, constant-time compare, newest of its kind
+wins (`AccountToken`, migration `20270106120000_account_email`). Limits: forgot-password 3/hour per address and
+20/hour per IP, resend 5/hour per learner and 20/hour per IP, email change 5/day per learner. Transports:
+`console` (dev default), `test` (outbox for the suites) and Resend, chosen by `EMAIL_PROVIDER`; production with
+none configured answers as usual, sends nothing, hides the banner and logs a warning without the token.
+
+**Left out:** a "change password" form for signed-in learners (reset covers it), signing in by emailed link,
+notifying learners when their password changes, and blocking learning until the address is confirmed.
