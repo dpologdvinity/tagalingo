@@ -3,7 +3,18 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadCourseFile, parseCourse } from "./course";
-import { checkShippedContent, exportFileSchema, formatContentReport, loadShippedContent } from "./shipped";
+import { loadApprovedVerbs } from "../grammar/verbs-file";
+import { storyFixture } from "@/test/story-fixture";
+import {
+  checkShippedContent,
+  checkShippedStories,
+  exportFileSchema,
+  formatContentReport,
+  loadShippedContent,
+  readShippedStories,
+} from "./shipped";
+import { glossFor } from "./story-glosses";
+import { lineWords } from "./story-schema";
 
 const course = parseCourse({
   course: { slug: "tl-en", title: "T", fromLang: "en", toLang: "tl" },
@@ -180,6 +191,52 @@ describe("grammar pattern tags and verb tables", () => {
   });
 });
 
+describe("checkShippedStories", () => {
+  const real = loadCourseFile(path.join(process.cwd(), "content/tagalog/course.yaml"));
+  const tables = loadApprovedVerbs();
+  const named = (raw: unknown, name = "sa-bahay.json") => ({ name, raw });
+
+  it("accepts a valid story and counts its lines and questions", () => {
+    const { errors, stories } = checkShippedStories(real, [named(storyFixture())], tables);
+    expect(errors).toEqual([]);
+    expect(stories).toEqual([
+      { slug: "sa-bahay", unit: "unang-hakbang", order: 1, title: "Sa Bahay", lines: 8, questions: 4 },
+    ]);
+  });
+
+  it("names the file of an invalid story", () => {
+    const { errors } = checkShippedStories(real, [named({ ...storyFixture(), steps: [] })], tables);
+    expect(errors).toEqual([expect.stringMatching(/^sa-bahay\.json: Invalid story/)]);
+  });
+
+  it("wants the file named after the slug", () => {
+    expect(checkShippedStories(real, [named(storyFixture(), "bahay.json")], tables).errors).toEqual([
+      'bahay.json: the file of story "sa-bahay" must be named sa-bahay.json',
+    ]);
+  });
+
+  it("rejects a repeated slug or unit position", () => {
+    const other = { ...storyFixture(), slug: "sa-bahay-2" };
+    const { errors } = checkShippedStories(
+      real,
+      [named(storyFixture()), named(storyFixture()), named(other, "sa-bahay-2.json")],
+      tables,
+    );
+    expect(errors).toEqual([
+      'sa-bahay.json: story "sa-bahay" is shipped twice',
+      "sa-bahay-2.json: unang-hakbang already has a story at position 1 (sa-bahay)",
+    ]);
+  });
+
+  it("reports words the story's unit hasn't taught", () => {
+    const story = storyFixture();
+    story.steps[0] = { type: "line", tl: "Umaga sa palengke.", en: "Morning at the market." };
+    expect(checkShippedStories(real, [named(story)], tables).errors).toEqual([
+      'sa-bahay.json: story sa-bahay step 1: "Umaga sa palengke." uses unknown "palengke"',
+    ]);
+  });
+});
+
 describe("formatContentReport", () => {
   it("renders a markdown table with a totals row", () => {
     const report = checkShippedContent(course, [file([{ order: 1, title: "L1", exercises: [select, typed] }])]);
@@ -188,6 +245,12 @@ describe("formatContentReport", () => {
     expect(md).toContain("| **Total** | **1 / 2** | **2** |");
     expect(md).toMatch(/select_translation\s*\|\s*1/);
   });
+
+  it("lists the stories with their unit, lines and questions", () => {
+    const report = checkShippedContent(course, []);
+    report.stories = [{ slug: "s", unit: "u1", order: 1, title: "Sa Bahay", lines: 9, questions: 4 }];
+    expect(formatContentReport(report)).toContain("| Sa Bahay | u1 | 9 | 4 |");
+  });
 });
 
 describe("the shipped Tagalog exercises", () => {
@@ -195,5 +258,37 @@ describe("the shipped Tagalog exercises", () => {
     const report = loadShippedContent(path.join(process.cwd(), "content/tagalog"));
     expect(report.errors).toEqual([]);
     expect(report.totals.exercises).toBeGreaterThan(0);
+  });
+});
+
+describe("the shipped Tagalog stories", () => {
+  const contentDir = path.join(process.cwd(), "content/tagalog");
+  const stories = readShippedStories(loadCourseFile(path.join(contentDir, "course.yaml")), contentDir);
+
+  it("ship one story for each of the first four units, with the native-review note", () => {
+    expect(stories.map((s) => s.unit)).toEqual(["unang-hakbang", "sa-bayan", "araw-araw", "sa-palengke"]);
+    for (const s of stories)
+      expect(s.reviewNote).toBe("AI-reviewed during build (Claude); awaiting native-speaker review.");
+  });
+
+  it("gloss every word a learner can tap, except names", () => {
+    const course = loadCourseFile(path.join(contentDir, "course.yaml"));
+    const words = course.units.flatMap((u) => u.skills.flatMap((s) => s.words));
+    const sources = { words, tables: loadApprovedVerbs(contentDir) };
+    const names = new Set(stories.flatMap((s) => s.payload.speakers.flatMap((p) => lineWords(p.name))));
+    const unglossed = stories.flatMap((story) =>
+      story.payload.steps
+        .flatMap((step) => ("tl" in step ? [step.tl] : []))
+        .flatMap((tl) =>
+          tl.split(/\s+/).map((raw, i) => ({ raw, i, word: raw.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "") })),
+        )
+        .filter(({ word }) => word && !glossFor(word, sources) && !names.has(word.toLocaleLowerCase("en")))
+        .map(({ word }) => `${story.slug}: ${word}`),
+    );
+    // What is left are the other people a line mentions, all capitalised mid-sentence.
+    expect(
+      unglossed.every((w) => /: \p{Lu}/u.test(w)),
+      unglossed.join(", "),
+    ).toBe(true);
   });
 });
