@@ -9,7 +9,9 @@
  *  4. A demo account (also a reviewer) with a 7-day streak (one day covered by a streak freeze) and
  *     partial progress, plus 24 other learners so the weekly leaderboard looks alive. The demo also
  *     has a gem ledger (107 gems from rewards, one freeze held, plus the gems of the achievement tiers
- *     its history has reached) and a part-done quest day (rewards design §7).
+ *     its history has reached) and a part-done quest day (rewards design §7). The demo shares a friend
+ *     streak with one rival, has a friend streak invite from another, and that first rival has two past
+ *     monthly badges.
  *
  * Demo login: demo@tagalingo.app / tagalingo-demo
  *
@@ -39,7 +41,9 @@ import {
   perfectKey,
   questKey,
   lessonKey,
+  monthlyKey,
 } from "../src/lib/game/gems";
+import { MONTHLY_GEMS, monthlyChallenge } from "../src/lib/game/monthly";
 import type { GemReason } from "../src/lib/game/gems";
 import { weekKey, weekStartUtc } from "../src/lib/game/league";
 import { QUEST_GEMS, QUEST_WINDOW_MS, dailyQuests, questProgress, tallyDayActivity } from "../src/lib/game/quests";
@@ -549,8 +553,8 @@ async function seedLeague(demo: { id: string }, rivalIds: string[], now: Date) {
 }
 
 /**
- * Friends: the demo follows four league rivals (so the Friends board and feed have people) and one rival
- * follows the demo back. Two followed rivals have recent achievements to show in the feed; the league
+ * Friends: the demo follows four league rivals (so the Friends board and feed have people), two of them
+ * follow the demo back (for friend streaks), and one rival the demo doesn't follow follows the demo. Two followed rivals have recent achievements to show in the feed; the league
  * promotion of the first one comes from `seedLeague`. Their unlock rows carry no gems: rivals never sign in.
  */
 async function seedFriends(demo: { id: string }, rivalIds: string[], now: Date) {
@@ -563,6 +567,11 @@ async function seedFriends(demo: { id: string }, rivalIds: string[], now: Date) 
         createdAt: new Date(now.getTime() - (i + 1) * DAY),
       })),
       { followerId: rivalIds[4], followeeId: demo.id, createdAt: new Date(now.getTime() - 2 * DAY) },
+      ...followed.slice(0, 2).map((followerId) => ({
+        followerId,
+        followeeId: demo.id,
+        createdAt: new Date(now.getTime() - 2 * DAY),
+      })),
     ],
   });
   await prisma.achievementUnlock.createMany({
@@ -571,6 +580,74 @@ async function seedFriends(demo: { id: string }, rivalIds: string[], now: Date) 
       { userId: followed[1], achievementKey: "sage", tier: 2, unlockedAt: new Date(now.getTime() - 3 * DAY) },
     ],
   });
+}
+
+/**
+ * Friend streaks: the demo and the first rival it follows share one, the second invites the demo to another.
+ * The shared one is as long as the demo's run of goal days ending yesterday (the rival reached their goal on
+ * those days and today too), so settling it on the first page view changes nothing: it waits on the demo's
+ * today, the rival's half already done. That rival also earned the last two months' challenges, each paid
+ * through its own ledger like `syncMonthlyChallengeInTx` does.
+ */
+async function seedFriendStreaks(demo: { id: string }, rivalIds: string[], now: Date, timezone: string) {
+  const [partner, inviter] = rivalIds;
+  const goalDays = new Set(
+    (await prisma.dailyActivity.findMany({ where: { userId: demo.id, goalMet: true }, select: { day: true } })).map(
+      (d) => d.day,
+    ),
+  );
+  const today = dayKey(now, timezone);
+  let length = 0;
+  while (goalDays.has(addDays(today, -(length + 1)))) length++;
+  const shared = Array.from({ length: length + 1 }, (_, i) => addDays(today, -i));
+  const rival = await prisma.user.findUniqueOrThrow({ where: { id: partner }, select: { dailyGoalXp: true } });
+  for (const day of shared) {
+    await prisma.dailyActivity.upsert({
+      where: { userId_day: { userId: partner, day } },
+      create: { userId: partner, day, xp: rival.dailyGoalXp, lessons: 1, goalMet: true },
+      update: { goalMet: true },
+    });
+  }
+  const pair = (a: string, b: string) => (a < b ? { userAId: a, userBId: b } : { userAId: b, userBId: a });
+  await prisma.friendStreak.createMany({
+    data: [
+      {
+        ...pair(demo.id, partner),
+        invitedById: partner,
+        status: "ACTIVE",
+        createdAt: new Date(now.getTime() - (length + 1) * DAY),
+        acceptedAt: new Date(now.getTime() - (length + 1) * DAY),
+        startDay: addDays(today, -length),
+        length,
+        lastDay: length > 0 ? addDays(today, -1) : null,
+      },
+      { ...pair(demo.id, inviter), invitedById: inviter, createdAt: new Date(now.getTime() - 3_600_000) },
+    ],
+  });
+
+  const thisMonth = today.slice(0, 7);
+  const lastMonth = addDays(`${thisMonth}-01`, -1).slice(0, 7);
+  const months = [addDays(`${lastMonth}-01`, -1).slice(0, 7), lastMonth];
+  await prisma.monthlyBadge.createMany({
+    data: months.map((month) => ({
+      userId: partner,
+      month,
+      challengeKey: monthlyChallenge(month).key,
+      earnedAt: new Date(`${month}-25T12:00:00Z`),
+    })),
+  });
+  await prisma.gemTransaction.createMany({
+    data: months.map((month, i) => ({
+      userId: partner,
+      amount: MONTHLY_GEMS,
+      reason: "MONTHLY_CHALLENGE" as const,
+      sourceKey: monthlyKey(month),
+      day: `${month}-25`,
+      balanceAfter: MONTHLY_GEMS * (i + 1),
+      createdAt: new Date(`${month}-25T12:00:00Z`),
+    })),
+  });
+  await prisma.user.update({ where: { id: partner }, data: { gems: MONTHLY_GEMS * months.length } });
 }
 
 /** Refuse to wipe a database that holds real learners, unless explicitly forced. */
@@ -607,6 +684,7 @@ async function main() {
   // Rivals and the demo's follows come before its achievements, which count what it follows (Friendly).
   const rivalIds = withDemo ? await seedRivals(now) : [];
   if (demo) await seedFriends(demo, rivalIds, now);
+  if (demo) await seedFriendStreaks(demo, rivalIds, now, timezone);
   if (demo) await seedDemoAchievements(demo, now, timezone);
 
   // Anything without reviewed content starts life as stub drafts in the Studio review queue.
