@@ -36,11 +36,13 @@ export function VerifyEmailBanner({ email }: { email: string }) {
       className="mb-4 flex items-start gap-3 rounded-2xl border-2 border-mango bg-mango-soft px-4 py-3 text-ink"
     >
       <div className="min-w-0 flex-1 space-y-1">
+        {/* Not "we sent you a link": learners who signed up before confirmation existed never got one. */}
         <p>
-          <strong>Confirm your email.</strong> We sent a link to <span className="break-all">{email}</span>, so you can
-          get back in if you ever forget your password.
+          <strong>Confirm your email.</strong> Open our confirmation link for <span className="break-all">{email}</span>{" "}
+          so you can get back in if you ever forget your password.
         </p>
         <form action={action} className="flex flex-wrap items-center gap-x-3">
+          <span>Not in your inbox?</span>
           <ResendButton />
           <span role="status" className={state?.ok === false ? "font-bold text-gumamela-fg" : ""}>
             {state?.message}
