@@ -80,6 +80,7 @@ test.describe("page weight", () => {
       { label: "Offline page", path: "/offline", budgetKb: 165 },
       // Measured 151 KB (settings PR, demo learner); budget is that plus 15%.
       { label: "Profile", path: "/profile", budgetKb: 174, prepare: logInAsDemo },
+      // 153 KB with the monthly challenge card (server-rendered, no new client code).
       { label: "Skill path", path: "/learn", budgetKb: 165, prepare: logInAsDemo },
       { label: "Lesson", path: `/lesson/${lesson.id}`, budgetKb: 170, prepare: logInAsDemo },
       // Measured 140 KB (rewards PR); budget is that plus 15%.
@@ -89,6 +90,7 @@ test.describe("page weight", () => {
       { label: "Skill page", path: "/skills/pagbati", budgetKb: 165, prepare: logInAsDemo },
       { label: "Leaderboard", path: "/leaderboard", budgetKb: 160, prepare: logInAsDemo },
       // Measured 147 KB each (friends PR: the shared shell plus the follow and copy buttons); budget is that plus 15%.
+      // The friend streak sections (their buttons) and the monthly badges brought them to 150 and 151 KB: still inside.
       { label: "Friends", path: "/friends", budgetKb: 169, prepare: logInAsDemo },
       { label: "Public profile", path: "/u/demo_learner", budgetKb: 169, prepare: logInAsDemo },
       { label: "Studio", path: "/studio", budgetKb: 160, prepare: logInAsDemo },
