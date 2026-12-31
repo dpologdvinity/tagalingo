@@ -1,6 +1,6 @@
 /**
- * Friends: your profile link, a search for learners to follow, and what the people you follow have done
- * lately. The search is a plain GET form (`?q=`, `?page=`), so it works without JavaScript and results can
+ * Friends: your friend streaks and invites, your profile link, a search for learners to follow, and what the
+ * people you follow have done lately. The search is a plain GET form (`?q=`, `?page=`), so it works without JavaScript and results can
  * be linked; each search counts against the per-learner rate limit.
  */
 import type { Metadata } from "next";
@@ -8,8 +8,10 @@ import Link from "next/link";
 import { CopyLink } from "@/components/copy-link";
 import { PersonList } from "@/components/person-row";
 import { Avatar, Button, Card } from "@/components/ui";
+import { getFriendStreaks } from "@/server/friend-streaks";
 import { MIN_SEARCH_CHARS, clampPage, countFollowing, getFeed, searchLearners, searchTerm } from "@/server/social";
 import { requireUser } from "@/server/session";
+import { FriendStreaksCard } from "./friend-streaks-card";
 
 export const metadata: Metadata = { title: "Friends" };
 
@@ -21,10 +23,11 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
   const q = typeof qParam === "string" ? qParam : "";
   const page = clampPage(Number.parseInt(String(pageParam ?? "0"), 10));
   const searching = searchTerm(q) !== null;
-  const [search, feed, following] = await Promise.all([
+  const [search, feed, following, streaks] = await Promise.all([
     searching ? searchLearners(user.id, q, page) : null,
     getFeed(user.id),
     countFollowing(user.id),
+    getFriendStreaks(user.id),
   ]);
   const query = `q=${encodeURIComponent(q.trim())}`;
 
@@ -36,6 +39,8 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
           Follow other learners to see them on your Friends league and in your activity feed.
         </p>
       </header>
+
+      <FriendStreaksCard streaks={streaks} />
 
       <Card label="Your profile link">
         <h2 className="mb-2 font-display text-2xl">Share your profile</h2>
