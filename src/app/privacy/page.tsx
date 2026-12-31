@@ -23,7 +23,15 @@ export default function PrivacyPage() {
         <ul className={list}>
           <li>
             <strong>Account:</strong> your name (whatever you enter, up to 40 characters), your email address and a
-            password. We store only a salted bcrypt hash of the password, never the password itself.
+            password. We store only a salted bcrypt hash of the password, never the password itself. We also note
+            whether and when you confirmed your email address.
+          </li>
+          <li>
+            <strong>Account emails (only if account emails are switched on):</strong> we email you only about your
+            account: a link to confirm your address after you sign up, a link to choose a new password when you ask for
+            one, a link to confirm a new address when you change it, and a note to your old address once it has changed.
+            No newsletters or marketing, and no tracking pixels or tracked links. Each link works once, for 1 hour
+            (password reset) or 24 hours, and we keep only a scrambled hash of it, deleted once used or replaced.
           </li>
           <li>
             <strong>Settings:</strong> your daily XP goal, your timezone, whether sound effects play, your colour theme
@@ -72,9 +80,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Technical data:</strong> to slow down password guessing and sign-up abuse we keep counters per IP
-            address (log-in and sign-up attempts) and per email address (log-in attempts, including emails typed by
-            someone else). Each counter is deleted automatically about a day after its last use. Our hosting provider’s
-            ordinary server logs may also include IP addresses.
+            address (log-in, sign-up, forgot-password and email-resend requests) and per email address (log-in attempts
+            and password-reset requests, including emails typed by someone else). Each counter is deleted automatically
+            about a day after its last use. Our hosting provider’s ordinary server logs may also include IP addresses.
           </li>
         </ul>
         <p>
@@ -110,7 +118,7 @@ export default function PrivacyPage() {
         <ul className={list}>
           <li>
             <strong>Our hosting and database provider (Fly.io)</strong> runs the app and stores the database. These
-            providers, Anthropic and Google may process data in countries other than your own.
+            providers, Anthropic, Resend and Google may process data in countries other than your own.
           </li>
           <li>
             <strong>Anthropic (only if the Tala chat tutor or Claude explanations are switched on):</strong> your chat
@@ -118,6 +126,12 @@ export default function PrivacyPage() {
             and your answer (never your name or email) are sent to write the explanation. The explanation is saved, so
             the same answer isn’t sent again; it may quote your answer, and anyone who gives that same answer can be
             shown it. Don’t share anything private in chat.
+          </li>
+          <li>
+            <strong>Resend (only if account emails are switched on):</strong> our email delivery provider. To send an
+            account email it receives your email address, your name (in the greeting) and the message, including its
+            one-time link. It keeps delivery records as its own policy describes; we don’t use its open or click
+            tracking.
           </li>
           <li>
             <strong>Google Cloud Text-to-Speech (only if server audio is switched on):</strong> the text to be spoken is
@@ -164,11 +178,12 @@ export default function PrivacyPage() {
           DELETE (or your email) and confirm. We then permanently delete your account and everything linked to it: your
           name, email, password hash, settings, learning record, answers, XP, gems, achievements, streaks, league
           places, monthly badges, friend streaks and invites, who you follow and who follows you, saved explanations of
-          your answers, your reminder settings and subscriptions, and the rate-limit counters kept for your email
-          address. It cannot be undone and you are signed out straight away. Two things stay, without your name: a
-          report you sent about another profile (we keep the report so we can act on it, but it no longer says who sent
-          it), and the course content you reviewed or generated. Counters kept per IP address expire by themselves about
-          a day after last use, and our hosting provider’s own server logs follow its retention.
+          your answers, your reminder settings and subscriptions, any unused emailed links, and the rate-limit counters
+          kept for your email address. It cannot be undone and you are signed out straight away. Two things stay,
+          without your name: a report you sent about another profile (we keep the report so we can act on it, but it no
+          longer says who sent it), and the course content you reviewed or generated. Counters kept per IP address
+          expire by themselves about a day after last use, and our hosting provider’s own server logs follow its
+          retention.
         </p>
         <p>
           <strong>Get a copy:</strong> on the same page, “Download my data” gives you one JSON file with your profile,
