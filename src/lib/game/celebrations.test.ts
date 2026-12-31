@@ -22,6 +22,11 @@ describe("celebrationFor", () => {
     expect(celebrationFor({ ...plain, kind: "PRACTICE", mistakes: 0 }).confetti).toBe(false);
   });
 
+  it("bursts confetti for a story read without a mistake", () => {
+    expect(celebrationFor({ ...plain, kind: "STORY", mistakes: 0 }).confetti).toBe(true);
+    expect(celebrationFor({ ...plain, kind: "STORY", mistakes: 1 }).confetti).toBe(false);
+  });
+
   it("bursts confetti when the streak grew or the daily goal was reached", () => {
     expect(celebrationFor({ ...plain, streakExtended: true }).confetti).toBe(true);
     expect(celebrationFor({ ...plain, goalJustReached: true }).confetti).toBe(true);
