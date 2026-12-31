@@ -1,6 +1,8 @@
 /**
  * Server-side session helpers. Pages and server actions call these instead of trusting the
- * JWT alone, so a deleted user (e.g. after `db:reset`) is treated as signed out.
+ * JWT alone, so a deleted user (e.g. after `db:reset`) is treated as signed out, and so is a session
+ * from before a password reset: the JWT carries the `sessionVersion` it signed in with (`sv`), and a
+ * reset bumps the stored one. Sessions issued before versions existed carry none, which counts as 0.
  */
 import "server-only";
 import { cache } from "react";
@@ -22,7 +24,8 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
   const id = session?.user?.id;
   if (!id) return null;
   const user = await db.user.findUnique({ where: { id } });
-  return user ? settleStreakFreezesOrKeep(user) : null;
+  if (!user || user.sessionVersion !== (session.sv ?? 0)) return null;
+  return settleStreakFreezesOrKeep(user);
 });
 
 export async function requireUser(): Promise<User> {
