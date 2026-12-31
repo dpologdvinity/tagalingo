@@ -5,7 +5,8 @@
  * out the password hash. Other people appear only as a username and name, and only when their profile is
  * public: a private profile is not shown in follower lists in the app, so it is counted here but not named.
  * Chat with the tutor is not stored on the server, so it has no section. Claude-written explanations of the
- * learner's answers (`AnswerExplanation`) are listed, since they can quote what the learner typed. Reminder devices
+ * learner's answers (`AnswerExplanation`) are listed, since they can quote what the learner typed. Friend streaks
+ * are listed from the learner's side, naming the friend under the same public-profile rule. Reminder devices
  * are listed by push address and dates; the browser's encryption keys for them are left out, like the password hash.
  */
 import "server-only";
@@ -58,6 +59,8 @@ export async function buildExport(userId: string) {
     generationRuns,
     answerExplanations,
     pushSubscriptions,
+    monthlyBadges,
+    friendStreaks,
   ] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: userId }, omit: { passwordHash: true } }),
     db.lessonAttempt.findMany({
@@ -110,6 +113,12 @@ export async function buildExport(userId: string) {
       ...byUser,
       orderBy: { createdAt: "asc" },
       select: { endpoint: true, createdAt: true, lastSuccessAt: true, failureCount: true },
+    }),
+    db.monthlyBadge.findMany({ ...byUser, orderBy: { month: "asc" } }),
+    db.friendStreak.findMany({
+      where: { OR: [{ userAId: userId }, { userBId: userId }] },
+      orderBy: { createdAt: "asc" },
+      include: { userA: person, userB: person },
     }),
   ]);
 
@@ -173,6 +182,21 @@ export async function buildExport(userId: string) {
     reviewedVerbTables,
     generationRuns,
     answerExplanations,
+    monthlyBadges,
+    // A friend streak is shared: the friend is named only while their profile is public, like the follow lists.
+    friendStreaks: friendStreaks.map((f) => {
+      const friend = f.userAId === userId ? f.userB : f.userA;
+      return {
+        friend: friend.profilePrivate ? null : { username: friend.username, name: friend.name },
+        status: f.status,
+        invitedByMe: f.invitedById === userId,
+        createdAt: f.createdAt,
+        acceptedAt: f.acceptedAt,
+        startDay: f.startDay,
+        length: f.length,
+        lastDay: f.lastDay,
+      };
+    }),
     reportsMade: reportsMade.map((r) => ({
       reportedUsername: r.reported.username,
       reason: r.reason,

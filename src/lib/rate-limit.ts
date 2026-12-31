@@ -18,6 +18,8 @@ export const RATE_LIMITS = {
   generateDrafts: { limit: 20, windowSeconds: 60 * 60 },
   // Social actions, per signed-in learner. Follow counts unfollows too, so toggling cannot be used to spam.
   follow: { limit: 60, windowSeconds: 60 * 60 },
+  /** Friend streak invites, per learner per day: at most five can be open at once, so this only stops invite-cancel spam. */
+  friendStreakInvite: { limit: 20, windowSeconds: 24 * 60 * 60 },
   userSearch: { limit: 60, windowSeconds: 10 * 60 },
   connections: { limit: 120, windowSeconds: 10 * 60 },
   usernameChange: { limit: 5, windowSeconds: 24 * 60 * 60 },
@@ -90,6 +92,7 @@ export const loginIpKey = (ip: string) => `login:ip:${ip}`;
 export const signupIpKey = (ip: string) => `signup:ip:${ip}`;
 export const generateDraftsKey = (userId: string) => `generate:user:${userId}`;
 export const followKey = (userId: string) => `follow:user:${userId}`;
+export const friendStreakInviteKey = (userId: string) => `friend-streak:user:${userId}`;
 export const userSearchKey = (userId: string) => `search:user:${userId}`;
 export const connectionsKey = (userId: string) => `connections:user:${userId}`;
 export const usernameChangeKey = (userId: string) => `username:user:${userId}`;
