@@ -222,3 +222,22 @@ describe("CRON_SECRET", () => {
     expect(result.warnings).toEqual(["CRON_SECRET: must be at least 32 characters; the cron route stays closed"]);
   });
 });
+
+describe("account email", () => {
+  it("is off in production until a provider is configured, without a warning", () => {
+    const result = parseEnv(prod);
+    expect(result.ok && result.env.EMAIL).toMatchObject({ provider: "none", deliverable: false });
+    expect(result.warnings).toEqual([]);
+  });
+
+  it("logs to the console in development", () => {
+    const result = parseEnv({}, "development");
+    expect(result.ok && result.env.EMAIL).toMatchObject({ provider: "console", deliverable: true, logLinks: true });
+  });
+
+  it("never stops a production boot: a half-configured provider warns and stays off", () => {
+    const result = parseEnv({ ...prod, EMAIL_PROVIDER: "resend", FLY_APP_NAME: "tagalingo" });
+    expect(result.ok && result.env.EMAIL.provider).toBe("none");
+    expect(result.warnings).toEqual(["RESEND_API_KEY: missing; account emails are off"]);
+  });
+});
