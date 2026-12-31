@@ -575,3 +575,24 @@ none configured answers as usual, sends nothing, hides the banner and logs a war
 
 **Left out:** a "change password" form for signed-in learners (reset covers it), signing in by emailed link,
 notifying learners when their password changes, and blocking learning until the address is confirmed.
+
+## Stories (done)
+
+**Request:** roadmap #13, Duolingo-style Stories: short Tagalog stories tied to units, built only from words
+the learner has met, with comprehension questions. The owner delegated the design.
+
+**Decisions:** a story unlocks when its unit's first lesson is complete, and may use every word its unit
+teaches (taps gloss the rest). Lines appear one at a time with a speaker chip, Listen (the app's TTS path),
+tap-a-word glosses and a translation toggle; questions are what-happened multiple choice, the missing word
+of a line, the words of a line in order, and a closing "who said it". Wrong answers are retried, with no
+hearts. A first read pays 15 XP, 20 with every question right first time (what a first-time lesson pays);
+a replay pays 5 (the practice base: the answers are known by then). Finishing counts for the streak, the
+daily goal, Double XP, streak-milestone gems, XP quests and the **Storyteller** achievement (1 and 4
+stories). Content is `content/tagalog/stories/<slug>.json`; edits retire the served version like
+exercises. Schema: `Story`, `StoryVersion`, `StoryProgress`, `StoryAttempt`, `StoryAnswer` (migration
+`20270106120000_stories`). Four stories ship, one per unit for Units 1-4, AI-reviewed during build and
+waiting for a native speaker.
+
+**Left out:** editing stories in the Studio (it lists them read-only), a "Read a story" daily quest (it
+would reshuffle everyone's quests; Storyteller and the XP quests cover stories for now), illustrations,
+audio recorded per line, and stories beyond Unit 4 (later content PRs).
