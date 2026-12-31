@@ -11,6 +11,7 @@ import { requestClientIp } from "@/server/client-ip";
 import { db } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
 import { DEMO_ACCOUNT } from "@/lib/demo";
+import { passwordSchema } from "@/lib/password";
 import { RATE_LIMITS, limitMessage, signupIpKey } from "@/lib/rate-limit";
 import { consume } from "@/server/rate-limit-db";
 import { containsBlocked } from "@/lib/social/blocklist";
@@ -54,7 +55,7 @@ const signupSchema = z.object({
     .max(40, "Keep your name under 40 characters.")
     .refine((n) => !containsBlocked(n), "That name isn’t allowed. Please pick another."),
   email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
-  password: z.string().min(8, "Use at least 8 characters.").max(200),
+  password: passwordSchema,
   timezone: z.string().max(64).optional(),
 });
 
