@@ -3,10 +3,15 @@ import {
   RATE_LIMITS,
   clientIp,
   decide,
+  emailChangeKey,
+  forgotEmailKey,
+  forgotIpKey,
   limitMessage,
   loginEmailKey,
   retryInMinutes,
   shouldPurge,
+  verifyResendIpKey,
+  verifyResendKey,
   type Bucket,
   type Rule,
 } from "./rate-limit";
@@ -107,6 +112,19 @@ describe("limitMessage and keys", () => {
     expect(RATE_LIMITS.connections).toEqual({ limit: 120, windowSeconds: 600 });
     expect(RATE_LIMITS.usernameChange).toEqual({ limit: 5, windowSeconds: 86_400 });
     expect(RATE_LIMITS.profileReport).toEqual({ limit: 10, windowSeconds: 86_400 });
+  });
+  it("limits account emails per address, per learner and per IP, so nobody can flood an inbox", () => {
+    expect(RATE_LIMITS.forgotPasswordEmail).toEqual({ limit: 3, windowSeconds: 3600 });
+    expect(RATE_LIMITS.forgotPasswordIp).toEqual({ limit: 20, windowSeconds: 3600 });
+    expect(RATE_LIMITS.verifyResend).toEqual({ limit: 5, windowSeconds: 3600 });
+    expect(RATE_LIMITS.verifyResendIp).toEqual({ limit: 20, windowSeconds: 3600 });
+    expect(RATE_LIMITS.emailChange).toEqual({ limit: 5, windowSeconds: 86_400 });
+    expect(forgotEmailKey("  Ana@Example.COM ")).toBe("forgot:email:ana@example.com");
+    expect(forgotIpKey("192.0.2.1")).toBe("forgot:ip:192.0.2.1");
+    // Per-learner keys end in the id, so account deletion's `endsWith` sweep clears them.
+    expect(verifyResendKey("u1")).toBe("verify:user:u1");
+    expect(verifyResendIpKey("192.0.2.1")).toBe("verify:ip:192.0.2.1");
+    expect(emailChangeKey("u1")).toBe("email-change:user:u1");
   });
 });
 

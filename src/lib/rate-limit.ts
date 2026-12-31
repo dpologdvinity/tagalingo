@@ -42,6 +42,14 @@ export const RATE_LIMITS = {
   reminders: { limit: 30, windowSeconds: 60 * 60 },
   /** Authorised scheduler runs app-wide: four an hour plus retries and manual runs, so a leaked secret can't hammer. */
   cronReminders: { limit: 12, windowSeconds: 60 * 60 },
+  // Account emails. Each allowed request can send one email, so the per-address and per-learner limits are what keep
+  // the app from being used to flood someone's inbox; the per-IP ones stop one client walking through many addresses.
+  forgotPasswordEmail: { limit: 3, windowSeconds: 60 * 60 },
+  forgotPasswordIp: { limit: 20, windowSeconds: 60 * 60 },
+  verifyResend: { limit: 5, windowSeconds: 60 * 60 },
+  verifyResendIp: { limit: 20, windowSeconds: 60 * 60 },
+  /** Changing the account email: a wrong current password counts too, so the form can't be used to guess it. */
+  emailChange: { limit: 5, windowSeconds: 24 * 60 * 60 },
 } as const satisfies Record<string, Rule>;
 
 /** Record one attempt against `bucket` (null when none exists) at `now`. */
@@ -106,6 +114,12 @@ export const explainClaudeKey = (userId: string) => `explain-claude:user:${userI
 export const explainClaudeAllKey = "explain-claude:all";
 export const remindersKey = (userId: string) => `reminders:user:${userId}`;
 export const cronRemindersKey = "cron:reminders";
+/** Per-address forgot-password bucket, normalized like the login key (account deletion clears it by email). */
+export const forgotEmailKey = (email: string) => `forgot:email:${email.trim().toLowerCase()}`;
+export const forgotIpKey = (ip: string) => `forgot:ip:${ip}`;
+export const verifyResendKey = (userId: string) => `verify:user:${userId}`;
+export const verifyResendIpKey = (ip: string) => `verify:ip:${ip}`;
+export const emailChangeKey = (userId: string) => `email-change:user:${userId}`;
 
 /** "N minute(s)", rounded up with a one-minute floor. */
 export function retryInMinutes(retryAfterSeconds: number): string {
