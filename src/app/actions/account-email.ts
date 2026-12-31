@@ -74,9 +74,9 @@ export async function resetPasswordAction(_: ResetPasswordState, form: FormData)
 export type ConfirmEmailState = { result: ConfirmResult } | undefined;
 
 export async function confirmEmailAction(_: ConfirmEmailState, form: FormData): Promise<ConfirmEmailState> {
-  const result = await confirmEmail(String(form.get("token") ?? ""));
-  if (result === "verified" || result === "changed") revalidatePath("/", "layout"); // drops the verify banner
-  return { result };
+  // No revalidatePath: re-rendering this page would find the link used and replace the success message. App pages
+  // render per request, so the banner is gone on the next one anyway.
+  return { result: await confirmEmail(String(form.get("token") ?? "")) };
 }
 
 export type ResendState = { ok: boolean; message: string } | undefined;
