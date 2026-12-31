@@ -2,6 +2,8 @@
 /**
  * Forgot-password, reset-password and confirm-email forms. Like the log-in forms they post to server actions via
  * useActionState, so they work before JavaScript loads. The token travels in a hidden field, never in a fetch URL.
+ * The 8-character minimum is written out, as on the sign-up form: importing `lib/password` would ship zod to the
+ * browser. The server checks the real rule.
  */
 import Link from "next/link";
 import { useActionState } from "react";
@@ -11,7 +13,6 @@ import {
   resetPasswordAction,
   type ConfirmEmailState,
 } from "@/app/actions/account-email";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { ErrorBanner, Submit, input } from "./auth-forms";
 
 const notice = "rounded-2xl border-2 border-lagoon-bright bg-lagoon-soft px-4 py-3 text-ink";
@@ -57,12 +58,12 @@ export function ResetPasswordForm({ token }: { token: string }) {
           type="password"
           autoComplete="new-password"
           required
-          minLength={MIN_PASSWORD_LENGTH}
+          minLength={8}
           aria-describedby="password-rule"
           className={input}
         />
         <span id="password-rule" className="mt-1 block text-sm text-ink-soft">
-          At least {MIN_PASSWORD_LENGTH} characters. Every device you’re logged in on will be logged out.
+          At least 8 characters. Every device you’re logged in on will be logged out.
         </span>
       </label>
       <Submit>Set new password</Submit>
