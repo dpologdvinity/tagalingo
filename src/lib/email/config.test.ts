@@ -66,12 +66,15 @@ describe("emailFromEnv in production", () => {
     expect(config).toMatchObject({ provider: "console", deliverable: false, logLinks: false });
   });
 
-  it("accepts the test outbox for e2e, but never on a deployed app", () => {
-    const ci = emailFromEnv(
-      { EMAIL_PROVIDER: "test", EMAIL_OUTBOX_FILE: "/tmp/outbox.jsonl", APP_URL: "http://localhost:3300" },
-      true,
-    );
-    expect(ci.config).toMatchObject({ provider: "test", deliverable: true, outboxFile: "/tmp/outbox.jsonl" });
+  it("accepts the test outbox for e2e, linking to localhost, but never on a deployed app", () => {
+    const ci = emailFromEnv({ EMAIL_PROVIDER: "test", EMAIL_OUTBOX_FILE: "/tmp/outbox.jsonl", PORT: "3300" }, true);
+    expect(ci.warnings).toEqual([]);
+    expect(ci.config).toMatchObject({
+      provider: "test",
+      deliverable: true,
+      outboxFile: "/tmp/outbox.jsonl",
+      appUrl: "http://localhost:3300",
+    });
     const deployed = emailFromEnv({ EMAIL_PROVIDER: "test", FLY_APP_NAME: "tagalingo" }, true);
     expect(deployed.config.provider).toBe("none");
     expect(deployed.warnings).toEqual(['EMAIL_PROVIDER: "test" is ignored on a deployed app; account emails are off']);
