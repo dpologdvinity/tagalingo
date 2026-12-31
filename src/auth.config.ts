@@ -23,11 +23,16 @@ export const authConfig = {
       return !!auth?.user;
     },
     jwt({ token, user }) {
-      if (user?.id) token.uid = user.id;
+      // `user` is only present at sign-in: that is when the session takes the learner's current sessionVersion.
+      if (user?.id) {
+        token.uid = user.id;
+        token.sv = user.sv ?? 0;
+      }
       return token;
     },
     session({ session, token }) {
       if (typeof token.uid === "string") session.user.id = token.uid;
+      if (typeof token.sv === "number") session.sv = token.sv;
       return session;
     },
   },

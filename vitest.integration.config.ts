@@ -23,7 +23,8 @@ export default defineConfig({
     include: ["src/**/*.int.test.ts"],
     environment: "node",
     globalSetup: ["src/test/integration-setup.ts"],
-    env: { DATABASE_URL: TEST_DATABASE_URL, HEART_REFILL_MINUTES: "30" },
+    // Account emails land in the in-memory test outbox (`server/email/test-outbox.ts`) instead of the console.
+    env: { DATABASE_URL: TEST_DATABASE_URL, HEART_REFILL_MINUTES: "30", EMAIL_PROVIDER: "test" },
     // next-auth imports "next/server" without an extension, which plain Node ESM cannot resolve.
     server: { deps: { inline: ["next-auth"] } },
     fileParallelism: false,

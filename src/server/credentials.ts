@@ -60,5 +60,5 @@ export async function authorizeCredentials(raw: unknown, ip: string) {
   const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok) throw new InvalidLogin();
   if (limitEmail) await resetBucket(emailKey);
-  return { id: user.id, name: user.name, email: user.email };
+  return { id: user.id, name: user.name, email: user.email, sv: user.sessionVersion };
 }
