@@ -1,5 +1,5 @@
 /**
- * End-of-lesson screens (rendered inside the client LessonPlayer): results and out-of-hearts. The
+ * End-of-lesson screens (rendered inside the client LessonPlayer, and the results inside the StoryPlayer): results and out-of-hearts. The
  * results screen celebrates: the fanfare, confetti and any achievement unlocks (`celebrationFor`
  * decides what; motion and sound both honour the learner's settings).
  */
@@ -42,9 +42,9 @@ function useCountUp(to: number, ms = 900) {
 function GemRows({ result }: { result: LessonResult }) {
   const { gems, questsReady } = result;
   const note =
-    result.kind === "PRACTICE"
+    result.kind === "PRACTICE" || result.kind === "STORY"
       ? gems.lines.length === 0
-        ? "Practice earns gems through quests"
+        ? `${result.kind === "STORY" ? "Stories earn" : "Practice earns"} gems through quests`
         : null
       : gems.repeat
         ? gems.lines.length === 0
@@ -148,7 +148,11 @@ export function LessonResults({
       <Tala size={132} mood="cheer" className="animate-hop" />
       <div>
         <h1 ref={heading} tabIndex={-1} className="font-display text-4xl text-lagoon-fg outline-none">
-          {result.kind === "PRACTICE" ? "Practice complete!" : "Lesson complete!"}
+          {result.kind === "PRACTICE"
+            ? "Practice complete!"
+            : result.kind === "STORY"
+              ? "Story complete!"
+              : "Lesson complete!"}
         </h1>
         <p className="mt-1 text-lg text-ink-soft">
           {result.mistakes === 0 ? "Not a single mistake. Ang galing mo!" : "Every answer right in the end. Good work."}
@@ -221,7 +225,7 @@ export function LessonResults({
         </p>
       </div>
 
-      <ButtonLink href="/learn" className="w-full">
+      <ButtonLink href={result.kind === "STORY" ? "/stories" : "/learn"} className="w-full">
         Continue
       </ButtonLink>
     </main>
