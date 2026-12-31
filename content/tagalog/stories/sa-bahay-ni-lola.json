@@ -1,0 +1,67 @@
+{
+  "slug": "sa-bahay-ni-lola",
+  "unit": "unang-hakbang",
+  "order": 1,
+  "title": "Sa Bahay ni Lola",
+  "titleEn": "At Lola's house",
+  "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+  "speakers": [
+    { "id": "ana", "name": "Ana" },
+    { "id": "lola", "name": "Lola" },
+    { "id": "ben", "name": "Kuya Ben" }
+  ],
+  "steps": [
+    { "type": "line", "tl": "Umaga sa bahay ni Lola.", "en": "Morning at Lola's house." },
+    { "type": "line", "speaker": "ana", "tl": "Magandang umaga po, Lola!", "en": "Good morning, Lola!" },
+    {
+      "type": "line",
+      "speaker": "lola",
+      "tl": "Magandang umaga, Ana! Kumusta ka?",
+      "en": "Good morning, Ana! How are you?"
+    },
+    { "type": "line", "speaker": "ana", "tl": "Mabuti po. Gutom po ako.", "en": "I'm fine. I'm hungry." },
+    {
+      "type": "meaning",
+      "prompt": "How is Ana this morning?",
+      "options": ["Fine, and hungry", "Tired and sleepy", "Sad, and not hungry"],
+      "answer": "Fine, and hungry"
+    },
+    { "type": "line", "speaker": "lola", "tl": "May kanin, isda at kape.", "en": "There's rice, fish and coffee." },
+    {
+      "type": "missing_word",
+      "speaker": "ana",
+      "tl": "Gatas po, Lola. Salamat po!",
+      "en": "Milk, please, Lola. Thank you!",
+      "blank": "Salamat",
+      "options": ["Salamat", "Paalam", "Kumusta"]
+    },
+    { "type": "line", "tl": "Gutom din si Kuya Ben.", "en": "Kuya Ben is hungry too." },
+    { "type": "line", "speaker": "ben", "tl": "Lola, kakain din po ako!", "en": "Lola, I'll eat too!" },
+    { "type": "line", "speaker": "lola", "tl": "Oo, kain tayo!", "en": "Yes, let's eat!" },
+    {
+      "type": "order",
+      "speaker": "ana",
+      "tl": "Masarap po ang isda, Lola!",
+      "en": "The fish is delicious, Lola!",
+      "alternates": ["Lola, masarap po ang isda!"]
+    },
+    { "type": "line", "speaker": "lola", "tl": "Salamat, anak. Kain pa!", "en": "Thank you, dear. Have some more!" },
+    {
+      "type": "meaning",
+      "prompt": "Why does Lola say “Salamat, anak”?",
+      "options": ["Ana says the fish is delicious.", "Ana gives her coffee.", "Kuya Ben cooks the rice."],
+      "answer": "Ana says the fish is delicious."
+    },
+    { "type": "line", "speaker": "ana", "tl": "Salamat po, Lola. Paalam po!", "en": "Thank you, Lola. Goodbye!" },
+    { "type": "line", "speaker": "lola", "tl": "Paalam, Ana! Ingat kayo!", "en": "Bye, Ana! Take care, you two!" },
+    {
+      "type": "match_speakers",
+      "quotes": [
+        { "speaker": "lola", "tl": "Oo, kain tayo!" },
+        { "speaker": "ben", "tl": "Lola, kakain din po ako!" },
+        { "speaker": "ana", "tl": "Mabuti po. Gutom po ako." },
+        { "speaker": "lola", "tl": "May kanin, isda at kape." }
+      ]
+    }
+  ]
+}

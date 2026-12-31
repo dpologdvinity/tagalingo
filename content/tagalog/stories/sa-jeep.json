@@ -1,0 +1,81 @@
+{
+  "slug": "sa-jeep",
+  "unit": "araw-araw",
+  "order": 1,
+  "title": "Sa Jeep",
+  "titleEn": "On the jeepney",
+  "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+  "speakers": [
+    { "id": "sam", "name": "Sam" },
+    { "id": "lito", "name": "Lito" }
+  ],
+  "steps": [
+    { "type": "line", "tl": "Umaga. Sumakay si Sam sa jeep.", "en": "Morning. Sam got on a jeepney." },
+    {
+      "type": "line",
+      "speaker": "lito",
+      "tl": "Magandang umaga! Taga-saan ka?",
+      "en": "Good morning! Where are you from?"
+    },
+    { "type": "line", "speaker": "sam", "tl": "Amerikano ako. Ako si Sam.", "en": "I'm American. I'm Sam." },
+    {
+      "type": "line",
+      "speaker": "lito",
+      "tl": "Ako si Lito. Ikinagagalak kitang makilala!",
+      "en": "I'm Lito. Nice to meet you!"
+    },
+    {
+      "type": "order",
+      "speaker": "lito",
+      "tl": "Saan ka pupunta?",
+      "en": "Where are you going?",
+      "distractors": ["bababa"]
+    },
+    {
+      "type": "line",
+      "speaker": "sam",
+      "tl": "Sa paaralan. Nag-aaral ako ng Tagalog.",
+      "en": "To school. I'm studying Tagalog."
+    },
+    {
+      "type": "meaning",
+      "prompt": "Why is Sam going to school?",
+      "options": ["He's studying Tagalog.", "He's a teacher there.", "He lives at the school."],
+      "answer": "He's studying Tagalog."
+    },
+    {
+      "type": "line",
+      "speaker": "lito",
+      "tl": "Ako rin! Estudyante ako. Saan ka nakatira?",
+      "en": "Me too! I'm a student. Where do you live?"
+    },
+    { "type": "line", "speaker": "sam", "tl": "Malapit sa simbahan.", "en": "Near the church." },
+    { "type": "line", "tl": "Trapik sa kanto.", "en": "There's traffic at the corner." },
+    {
+      "type": "missing_word",
+      "speaker": "lito",
+      "tl": "Bababa ako sa kanto.",
+      "en": "I'll get off at the corner.",
+      "blank": "Bababa",
+      "options": ["Bababa", "Kakain", "Matutulog"]
+    },
+    { "type": "line", "speaker": "lito", "tl": "Para po!", "en": "Stop here, please!" },
+    {
+      "type": "meaning",
+      "prompt": "Who is Lito talking to when he says “Para po!”?",
+      "options": ["The driver, so the jeepney stops", "Sam, to say goodbye", "A friend at the church"],
+      "answer": "The driver, so the jeepney stops"
+    },
+    { "type": "line", "speaker": "lito", "tl": "Paalam, Sam! Ingat!", "en": "Bye, Sam! Take care!" },
+    { "type": "line", "speaker": "sam", "tl": "Salamat, Lito! Paalam!", "en": "Thanks, Lito! Bye!" },
+    {
+      "type": "match_speakers",
+      "quotes": [
+        { "speaker": "sam", "tl": "Amerikano ako. Ako si Sam." },
+        { "speaker": "lito", "tl": "Para po!" },
+        { "speaker": "sam", "tl": "Malapit sa simbahan." },
+        { "speaker": "lito", "tl": "Ako rin! Estudyante ako. Saan ka nakatira?" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "slug": "sa-bundok-tayo",
+  "unit": "sa-bayan",
+  "order": 1,
+  "title": "Sa Bundok Tayo!",
+  "titleEn": "To the mountain!",
+  "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+  "speakers": [
+    { "id": "bea", "name": "Bea" },
+    { "id": "carlo", "name": "Carlo" }
+  ],
+  "steps": [
+    { "type": "line", "tl": "Biyernes ngayon. Gabi na.", "en": "It's Friday today. It's already evening." },
+    {
+      "type": "line",
+      "speaker": "bea",
+      "tl": "Carlo, sa Linggo, sa dagat tayo!",
+      "en": "Carlo, let's go to the beach on Sunday!"
+    },
+    { "type": "line", "speaker": "carlo", "tl": "Sa dagat? Malayo ang dagat.", "en": "The beach? The beach is far." },
+    {
+      "type": "line",
+      "speaker": "bea",
+      "tl": "Hindi malayo! Dalawang oras lang.",
+      "en": "It's not far! Only two hours."
+    },
+    {
+      "type": "meaning",
+      "prompt": "How far is the beach, according to Bea?",
+      "options": ["Two hours", "One hour", "Five hours"],
+      "answer": "Two hours"
+    },
+    {
+      "type": "line",
+      "speaker": "carlo",
+      "tl": "Dalawang oras? Malayo 'yan! Malapit ang bundok. Isang oras lang.",
+      "en": "Two hours? That's far! The mountain is close. Only one hour."
+    },
+    {
+      "type": "meaning",
+      "prompt": "Why does Carlo want to go to the mountain?",
+      "options": ["It's closer: only one hour away.", "It's Friday today.", "He doesn't like fish."],
+      "answer": "It's closer: only one hour away."
+    },
+    {
+      "type": "line",
+      "speaker": "bea",
+      "tl": "Oo nga. Sa bundok tayo!",
+      "en": "That's true. Let's go to the mountain!"
+    },
+    {
+      "type": "line",
+      "speaker": "bea",
+      "tl": "Ikaw, ako, si Lia, si Jon at si Ate Mia.",
+      "en": "You, me, Lia, Jon and Ate Mia."
+    },
+    {
+      "type": "missing_word",
+      "speaker": "carlo",
+      "tl": "Lima tayo!",
+      "en": "There are five of us!",
+      "blank": "Lima",
+      "options": ["Lima", "Apat", "Tatlo"]
+    },
+    { "type": "line", "speaker": "carlo", "tl": "Sa umaga ba?", "en": "In the morning?" },
+    {
+      "type": "order",
+      "speaker": "bea",
+      "tl": "Oo, sa umaga ng Linggo.",
+      "en": "Yes, on Sunday morning.",
+      "alternates": ["Oo, sa Linggo ng umaga."]
+    },
+    { "type": "line", "tl": "Sa Linggo, sa bundok sila.", "en": "On Sunday, they're off to the mountain." },
+    {
+      "type": "match_speakers",
+      "quotes": [
+        { "speaker": "bea", "tl": "Carlo, sa Linggo, sa dagat tayo!" },
+        { "speaker": "carlo", "tl": "Sa dagat? Malayo ang dagat." },
+        { "speaker": "bea", "tl": "Oo nga. Sa bundok tayo!" },
+        { "speaker": "carlo", "tl": "Sa umaga ba?" }
+      ]
+    }
+  ]
+}
