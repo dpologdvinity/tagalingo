@@ -31,6 +31,7 @@ import { REPORT_REASONS } from "@/lib/social/reasons";
 import { FEED_DAYS, buildFeed, type FeedEvent } from "@/lib/social/feed";
 import { normalizeUsername, suggestUsername, validateUsername } from "@/lib/social/username";
 import { syncAchievementsInTx } from "./achievements";
+import { endFriendStreakBetween } from "./friend-streaks";
 import { lockLearner } from "./lock";
 import { consume } from "./rate-limit-db";
 import { weeklyXp } from "./league";
@@ -171,7 +172,10 @@ export async function followUser(
   return { ok: true, following: true };
 }
 
-/** Stop following `rawUsername`. Idempotent; works on private profiles too, so a follow can always be undone. */
+/**
+ * Stop following `rawUsername`, ending any friend streak or invite between the two. Idempotent; works on private
+ * profiles too, so a follow can always be undone.
+ */
 export async function unfollowUser(viewerId: string, rawUsername: string): Promise<FollowOutcome> {
   const limit = await consume(followKey(viewerId), RATE_LIMITS.follow);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit.retryAfterSeconds) };
@@ -181,6 +185,8 @@ export async function unfollowUser(viewerId: string, rawUsername: string): Promi
   });
   if (!target) return { ok: false, error: "We couldn’t find that learner." };
   await db.follow.deleteMany({ where: { followerId: viewerId, followeeId: target.id } });
+  // A friend streak needs a mutual follow, so an unfollow either way ends it.
+  await endFriendStreakBetween(viewerId, target.id);
   return { ok: true, following: false };
 }
 
