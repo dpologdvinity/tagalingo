@@ -219,12 +219,12 @@ test("Tala replies in Tagalog in the chat (offline tutor)", async ({ page }) => 
   const input = page.getByLabel("Message in Tagalog");
   await input.fill("Ako si");
   await page.getByRole("button", { name: "Speak message" }).click();
-  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Send", exact: true })).toBeDisabled();
   await page.getByRole("button", { name: "Stop recording" }).click();
   await expect(input).toHaveValue("Ako si Marco");
   await expect(page.getByText(/Ikinagagalak kitang makilala, Marco!/)).toBeHidden();
   await input.fill("Ako si Marco.");
-  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Send", exact: true }).click();
   await expect(page.getByText(/Ikinagagalak kitang makilala, Marco!/)).toBeVisible();
   await page.getByRole("button", { name: "Show translation" }).last().click();
   await expect(page.getByText(/Nice to meet you, Marco!/)).toBeVisible();
@@ -260,7 +260,7 @@ test("the market role-play takes a spoken or typed reply and gives feedback at t
   await expect(input).toHaveValue("May mangga ba kayo");
   const send = async (reply: string) => {
     await input.fill(reply);
-    await page.getByRole("button", { name: "Send" }).click();
+    await page.getByRole("button", { name: "Send", exact: true }).click();
   };
 
   await send("May mangga po ba kayo?");

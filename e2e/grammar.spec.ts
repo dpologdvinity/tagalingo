@@ -205,7 +205,7 @@ test.describe("grammar browsing and word lookup", () => {
     await signUpFreshLearner(page);
     await page.goto("/chat");
     await page.getByRole("textbox", { name: "Message in Tagalog" }).fill("Ako si Marco.");
-    await page.getByRole("button", { name: "Send" }).click();
+    await page.getByRole("button", { name: "Send", exact: true }).click();
 
     const reply = page.getByText("Ikinagagalak").locator("xpath=ancestor::p[1]");
     await expect(reply).toBeVisible();
