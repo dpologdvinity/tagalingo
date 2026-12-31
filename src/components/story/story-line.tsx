@@ -8,16 +8,23 @@ import { useId, useMemo, useState } from "react";
 import { SpeakButton } from "@/components/speak-button";
 import { avatarColor } from "@/lib/color";
 import { lookupFor, tokenize } from "@/lib/grammar/tokenize";
-import { hash } from "@/lib/random";
 
-export type Speaker = { id: string; name: string };
+/** A story's speaker, with the hue of their name chip. */
+export type Speaker = { id: string; name: string; hue: number };
 
-/** A speaker's name on their colour: a hue from their id, darkened by `avatarColor` until white text passes AA. */
+/** Hues far apart on the wheel (blue, rose, orange, green, violet), so a story's speakers never look alike. */
+const SPEAKER_HUES = [205, 340, 25, 150, 270];
+
+/** Give each of a story's speakers, in the story's order, a hue of their own. */
+export const withHues = (speakers: readonly { id: string; name: string }[]): Speaker[] =>
+  speakers.map((s, i) => ({ ...s, hue: SPEAKER_HUES[i % SPEAKER_HUES.length] }));
+
+/** A speaker's name on their colour, darkened by `avatarColor` until white text passes AA. */
 export function SpeakerChip({ speaker }: { speaker: Speaker }) {
   return (
     <span
       className="inline-block rounded-full px-3 py-0.5 text-sm font-bold text-white"
-      style={{ background: avatarColor(hash(speaker.id) % 360) }}
+      style={{ background: avatarColor(speaker.hue) }}
     >
       {speaker.name}
     </span>

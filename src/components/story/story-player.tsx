@@ -24,7 +24,7 @@ import type { ClientStoryStep } from "@/lib/content/story-client-view";
 import { CONNECTION_LOST, callResilient } from "@/lib/resilient-call";
 import type { LessonResult } from "@/server/lessons";
 import type { StartedStory, StoryFeedback, StoryHeader } from "@/server/stories";
-import { StoryLine, type Speaker } from "./story-line";
+import { StoryLine, withHues, type Speaker } from "./story-line";
 import { StoryQuestionView } from "./story-questions";
 
 type Phase = "starting" | "reading" | "checking" | "finishing" | "connection_lost" | "done" | "error";
@@ -67,7 +67,7 @@ export function StoryPlayer({ story, soundEffects }: { story: StoryHeader; sound
   const latest = useRef<HTMLLIElement>(null);
 
   const steps = useMemo(() => data?.story.steps ?? [], [data]);
-  const speakers = useMemo(() => data?.story.speakers ?? [], [data]);
+  const speakers = useMemo(() => withHues(data?.story.speakers ?? []), [data]);
   const current = steps[at];
   const waiting = isQuestion(current) && !solved.has(at);
   const questions = steps.filter((s) => s.type !== "line").length;
@@ -85,7 +85,7 @@ export function StoryPlayer({ story, soundEffects }: { story: StoryHeader; sound
       }
       setData(r.data);
       setGlosses(r.data.glosses);
-      setSpoken(announce(r.data.story.steps[0], r.data.story.speakers));
+      setSpoken(announce(r.data.story.steps[0], withHues(r.data.story.speakers)));
       setPhase("reading");
     });
   }, [story.slug]);
@@ -93,9 +93,14 @@ export function StoryPlayer({ story, soundEffects }: { story: StoryHeader; sound
   // A new question takes focus; an answered one hands it to Continue. A new line keeps focus on Continue.
   useEffect(() => {
     if (phase !== "reading") return;
-    if (waiting) question.current?.focus();
-    else continueButton.current?.focus();
-    latest.current?.scrollIntoView({ block: "nearest" });
+    // A question scrolls to the top (the fixed footer would hide its options); a line scrolls just into view.
+    if (waiting) {
+      question.current?.focus({ preventScroll: true });
+      question.current?.scrollIntoView({ block: "start" });
+    } else {
+      continueButton.current?.focus({ preventScroll: true });
+      latest.current?.scrollIntoView({ block: "nearest" });
+    }
   }, [at, waiting, phase]);
 
   const send = useCallback(
@@ -211,7 +216,11 @@ export function StoryPlayer({ story, soundEffects }: { story: StoryHeader; sound
 
         <ol className="mt-6 space-y-6">
           {transcript.map((line, n) => (
-            <li key={line.i} ref={n === transcript.length - 1 ? latest : undefined} className="animate-line-in">
+            <li
+              key={line.i}
+              ref={n === transcript.length - 1 ? latest : undefined}
+              className="animate-line-in scroll-mb-40"
+            >
               <StoryLine
                 speaker={speakers.find((s) => s.id === line.speaker) ?? null}
                 tl={line.tl}
@@ -228,7 +237,7 @@ export function StoryPlayer({ story, soundEffects }: { story: StoryHeader; sound
             tabIndex={-1}
             aria-label="Question"
             role="group"
-            className="mt-8 rounded-3xl border-2 border-mango bg-mango-soft/40 p-4 outline-none sm:p-6"
+            className="mt-8 scroll-mt-20 rounded-3xl border-2 border-mango bg-mango-soft/40 p-4 outline-none sm:p-6"
             data-story-step={at}
           >
             <StoryQuestionView
