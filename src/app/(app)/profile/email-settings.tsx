@@ -38,7 +38,7 @@ export function EmailSettings({
   return (
     <div className="space-y-4">
       <p>
-        <span className="break-all font-bold">{email}</span>
+        <span className="font-bold [overflow-wrap:anywhere]">{email}</span>
         {deliverable && !isDemo && (
           <span className="ml-2 text-ink-soft">{verified ? "· Confirmed" : "· Not confirmed yet"}</span>
         )}
@@ -59,8 +59,8 @@ export function EmailSettings({
             <summary className="cursor-pointer font-bold">Change email</summary>
             {change?.sent ? (
               <p role="status" className="mt-3">
-                We sent a link to <strong className="break-all">{change.sent}</strong>. Your email changes when you open
-                it; it works for 24 hours.
+                We sent a link to <strong className="[overflow-wrap:anywhere]">{change.sent}</strong>. Your email
+                changes when you open it; it works for 24 hours.
               </p>
             ) : (
               <form action={changeAction} className="mt-3 space-y-3">
