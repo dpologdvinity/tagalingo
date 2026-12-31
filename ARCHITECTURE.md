@@ -15,7 +15,7 @@ Browser ──► proxy.ts (session cookie check) ──► Server Components (p
 
 | Path                            | Responsibility                                                                                                                      | May import                                                         |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `src/lib/game/*`                | Pure game rules: grading, hearts, streaks and freezes, gems, shop, quests, league week, unlock path, XP, goals. No I/O.             | `lib/grammar` (pure, for grading)                                  |
+| `src/lib/game/*`                | Pure game rules: grading, hearts, streaks, friend streaks, gems, shop, quests, monthly challenge, league, path, XP. No I/O.         | `lib/grammar` (pure, for grading)                                  |
 | `src/lib/content/*`             | Exercise schemas + lint, course loader, generators (Claude/stub), client-safe view, file⇄DB persistence                             | `lib/game`, `lib/grammar`, `lib/color`, `lib/random`, Prisma types |
 | `src/lib/social/*`              | Pure social rules: usernames, the abuse blocklist, the activity feed. No I/O.                                                       | nothing app-specific (feed reads the achievement catalogue)        |
 | `src/lib/explain/*`             | Pure "Explain my answer": word diff, verb-form contrast, function-word glosses, facts and the rule-based text; the Claude writer    | `lib/game` (grading), `lib/grammar`, `lib/content` types           |
@@ -37,7 +37,9 @@ touches the database is covered by integration tests (`*.int.test.ts`) and Playw
 See `prisma/schema.prisma` (commented) and PLAN.md. In short: `Course → Unit → Skill → Lesson →
 Exercise`, with `Word` rows hanging off `Skill`. Learner state is `User` (hearts, streak, goal),
 `LessonAttempt` + `AttemptAnswer` (one play-through), `LessonProgress` (unlocks), `XpEvent`
-(weekly XP and history) and `DailyActivity` (per-day XP for the goal ring and calendar).
+(weekly XP and history) and `DailyActivity` (per-day XP for the goal ring and calendar, and
+`goalMet`, stamped when the day's goal was reached). `MonthlyBadge` and `FriendStreak` are described under
+[Monthly challenges and friend streaks](#monthly-challenges-and-friend-streaks).
 
 Rewards add `User.gems` (a cached balance), `User.streakFreezes` and `User.streakBrokenOn`, plus
 two tables: `GemTransaction` (the append-only ledger: amount, reason, an idempotency `sourceKey`
@@ -379,6 +381,47 @@ migration backfills a handle for every existing learner (name letters plus six h
   (`isUsernameTaken`), because the pg driver adapter does not fill `meta.target`.
 - **Friendly** counts `Follow` rows by the learner. Following syncs achievements straight away under
   `lockLearner`; a failure there is logged and the follow stands.
+
+## Monthly challenges and friend streaks
+
+Both are built on `DailyActivity`, which now records `goalMet`: the day's XP reached the learner's daily
+goal. `recordDailyActivity` (`src/server/activity.ts`) is its only writer, used by lesson completion and
+speed rounds, and stamps it under the learner lock the moment it happens, so a goal changed later never
+rewrites a past day. The migration backfilled it against each learner's current goal.
+
+| Module                                          | Role                                                                                                                                         |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/game/monthly.ts`                       | Pure: `monthKey` (the local day's "YYYY-MM"), `daysLeftInMonth`, the four-challenge rotation (`monthlyChallenge`), `tallyMonth`, the targets |
+| `src/lib/game/friend-streak.ts`                 | Pure: the day rule (`settleFriendStreak`), the start day, the waiting day for display, the cap of five                                       |
+| `src/server/monthly.ts`                         | `syncMonthlyChallengeInTx` (pay once, record the badge), `getMonthlyChallenge` for `/learn`, `getMonthlyBadges` for profiles                 |
+| `src/server/friend-streaks.ts`                  | Invite, accept, decline, end; lazy settlement on read; the friends screen and profile views                                                  |
+| `src/app/(app)/learn/monthly-challenge.tsx`     | The challenge card                                                                                                                           |
+| `src/app/(app)/friends/friend-streaks-card.tsx` | Streaks and invites on `/friends`; `src/components/friend-streak-buttons.tsx` holds the client buttons                                       |
+
+- **Monthly progress is derived, never counted.** XP, sessions and goal days are sums over the month's
+  `DailyActivity` rows, and quests are `QUEST` ledger rows by their local `day`, both read with a
+  `day` range on the `(userId, day)` indexes. Because a month is the prefix of a local day key, its
+  boundaries follow the learner's timezone and DST needs no special case.
+- **The challenge pays from `syncAchievementsInTx`**, which every reward path already calls under
+  `lockLearner`; `syncMonthlyChallengeInTx` runs first in it. Once complete, a `MONTHLY_CHALLENGE` credit
+  keyed `monthly:<yyyy-mm>` and a `MonthlyBadge (userId, month, challengeKey)` row are written together;
+  a recorded badge short-circuits the check to one indexed read. `/learn` only reads.
+- **Friend streak day rule.** Each friend keeps their own calendar. Day D counts once both reached their goal
+  on their own date D; it is missed as soon as one friend's own D is over without it; until then the streak
+  waits. Days count in order. A missed day deletes the row; before the first day has counted, a miss only
+  moves the start. Freezes don't apply (a `StreakFreezeUse` day is not a goal day).
+- **Settlement is lazy**, like streak freezes: `/friends` and profile views settle the viewer's (or the
+  profile owner's) active streaks. The pure rule runs on an unlocked read first, and only a change takes
+  both friends' learner locks, in id order, as league settlement does, then re-reads before writing. A
+  failure is logged and the stored row shown. Invites and accepts take the same two locks, so the cap of
+  five (active streaks plus invites sent) can't be raced.
+- **One row per pair**: `FriendStreak (userAId < userBId, invitedById, status PENDING|ACTIVE, startDay,
+length, lastDay)`, with CHECKs on the order (byte order, `COLLATE "C"`, matching the app's string
+  comparison), the inviter and the length. Declining, ending, unfollowing either way and deleting either
+  account all delete the row, so nothing lingers.
+- **Privacy** follows `server/social`: only mutual follows can start one, a private profile can't be
+  invited, and on a profile a friend whose own profile is private is shown only to the pair. Only the
+  `Person` fields leave the module. Invites use the Postgres limiter (`friendStreakInvite`, 20 a day).
 
 ## Double XP and speed rounds
 
