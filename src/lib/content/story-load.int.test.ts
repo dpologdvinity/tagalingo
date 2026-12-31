@@ -39,7 +39,7 @@ let n = 0;
 /** A story of the fixture course with a slug of its own, optionally edited. */
 const story = (edit = "Morning at home."): StoryFile => {
   const raw = storyFixture();
-  raw.steps[0] = { ...raw.steps[0], en: edit };
+  raw.steps[0] = { type: "line", tl: "Umaga sa bahay.", en: edit };
   return { ...parseStory(raw), unit: `${slug}-unit`, slug: `${slug}-${n}` };
 };
 const load = (files: StoryFile[]) => db.$transaction((tx) => mergeStories(tx, courseId, files));
