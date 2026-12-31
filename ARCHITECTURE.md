@@ -20,6 +20,7 @@ Browser ──► proxy.ts (session cookie check) ──► Server Components (p
 | `src/lib/social/*`              | Pure social rules: usernames, the abuse blocklist, the activity feed. No I/O.                                                       | nothing app-specific (feed reads the achievement catalogue)        |
 | `src/lib/explain/*`             | Pure "Explain my answer": word diff, verb-form contrast, function-word glosses, facts and the rule-based text; the Claude writer    | `lib/game` (grading), `lib/grammar`, `lib/content` types           |
 | `src/lib/reminders/*`           | Daily reminders: due rule, copy, subscription check (SSRF guard), VAPID env; the sender run (takes Prisma) and web-push adapter     | `lib/game` (streaks), Prisma types, `web-push` (adapter)           |
+| `src/lib/email/*`               | Account emails: transport choice from the env (`config`), the message copy (text plus simple HTML), the banner cookie. No I/O.      | nothing app-specific                                               |
 | `src/lib/grammar/*`             | Pure grammar engine: verb morphology, word analysis, vocabulary and drill checks, the `verbs.json` file format, chat tokeniser      | `lib/content` (course types, helpers)                              |
 | `src/lib/color.ts`, `random.ts` | Pure helpers: WCAG contrast and accessible avatar colours; seeded shuffles. No I/O.                                                 | nothing app-specific                                               |
 | `src/lib/db.ts`, `env.ts`       | Lazy Prisma client, validated env with dev defaults                                                                                 | —                                                                  |
@@ -517,6 +518,35 @@ used by `proxy.ts` for a cheap redirect; pages and actions call `requireUser()` 
 Reviewer rights go through `canReview()`: the public demo account is never a reviewer in
 production unless `DEMO_CAN_REVIEW=true`.
 
+### Password reset, email verification and email change
+
+- **Tokens** (`lib/account-token`, `server/account-tokens`, table `AccountToken`). A link carries
+  `<selector>.<verifier>`: the selector (16 random bytes) is the row id, the verifier (32 random bytes) is the
+  secret, and only its SHA-256 is stored, compared with `timingSafeEqual`. Kinds: `PASSWORD_RESET` (1 hour),
+  `EMAIL_VERIFY` and `EMAIL_CHANGE` (24 hours). Issuing deletes the learner's earlier token of that kind (under the
+  learner's row lock) and sweeps expired ones. Use deletes the row in the same transaction as the change, and only
+  the transaction whose delete removed it may act, so a link works once even under concurrent clicks. Reset and
+  verify tokens are bound to the address they were sent to; an email change kills them. The Auth.js
+  `VerificationToken` model was not used: it stores the token itself and has no kinds or per-learner replacement.
+- **Sessions are JWTs**, so a reset can't delete them. Instead `User.sessionVersion` is copied into the JWT at
+  sign-in (`sv`, via `authorizeCredentials` and the `jwt` callback) and `getCurrentUser` treats a mismatch as
+  signed out; a reset increments it. Older JWTs without `sv` count as version 0, the column default. The proxy
+  still lets such a cookie through to the page, which then redirects to `/login`. After a reset the learner is
+  sent to `/login?reset=1` rather than signed in, so the browser's password manager sees the new password
+  entered and saves it.
+- **No enumeration.** Forgot-password validates, applies the per-address and per-IP limits, and returns one
+  message; the lookup, token and send run in `after()` (`server/after-response`), so response time doesn't depend
+  on the address either. An unknown address still makes a token. Email change does the same for an address
+  another account holds. The shared demo account never gets mail.
+- **Transports** (`server/email/*`): `EmailTransport.send` with `console` (dev prints the link; production logs
+  only a redacted recipient and subject), `test` (in-memory outbox, mirrored to `EMAIL_OUTBOX_FILE` for e2e;
+  refused on Fly) and Resend (plain `fetch`, errors carry the status only). `emailDeliverable()` gates the
+  verify banner and the email card's actions. Links are built from `APP_URL` / `FLY_APP_NAME`, never the
+  Host header.
+- **Pages.** `/forgot-password`, `/reset-password` and `/verify-email` are public. The token pages check a link
+  on load without using it (so mail scanners can't confirm an address) and send `Referrer-Policy: no-referrer`
+  plus `Cache-Control: no-store` (`lib/security-headers`).
+
 ## Hardening (launch readiness)
 
 - **Rate limiting.** `lib/rate-limit.ts` holds the pure rules (`RATE_LIMITS`, `decide`, the client-IP
@@ -570,7 +600,8 @@ production unless `DEMO_CAN_REVIEW=true`.
   be added to `server/account.int.test.ts`.**
 - **Export.** `GET /api/export` (session only, rate-limited, `no-store`) returns `server/export.buildExport`
   for the session's learner. Private profiles in follow lists are counted, not named. Add new per-learner
-  tables to it.
+  tables to it. Email verification (`emailVerified`, a pending change's address) is listed; link tokens and
+  `sessionVersion` are not.
 - **Installable app.** `app/manifest.ts`, icons generated by `npm run icons` from `public/icon.svg`, and
   `public/sw.js`, registered in production only. The worker handles GET navigations (network first; `/offline`
   when the network fails) and fingerprinted `/_next/static/` files; it never touches API, auth or POST requests.

@@ -113,6 +113,13 @@ and more) each have a short card, and 132 verb tables list each verb's forms by 
   account, so it follows you across devices, and pages arrive already in the right theme.
 - **Download my data** (profile, "Your data") gives one JSON file with your record; **Delete account** removes
   the account and everything in it after you type `DELETE` or your email. The shared demo account can't be deleted.
+- **Forgot password and email confirmation:** "Forgot your password?" on the log-in page emails a link (1 hour,
+  works once) to choose a new one; the reply is the same whether or not the address has an account, and a reset
+  logs out every device. After sign-up a confirmation email goes out; learning works without it, under a
+  dismissible banner with "Resend". The profile's **Email** card confirms or changes the address: a change needs the
+  current password and happens when the learner opens the link sent to the new address, and the old address is
+  told. All of it needs an email provider (see Configuration); without one the banner and the email card's
+  actions are hidden and nothing is sent.
 - **Install:** browsers that support it offer to install Tagalingo as an app (opens on your path). Offline,
   a page says so; lessons need a connection. The service worker runs in production builds only.
 - **Daily reminder** (profile, "Reminders"): a web-push notification at a time you pick (19:00 by default, in your
@@ -253,26 +260,31 @@ leaderboard, and reviewer access to the Studio.
 Everything has a working local default, so no `.env` file is required for development. To
 override, create `.env` (it's git-ignored) with any of:
 
-| Variable                   | Required in production | Default (dev only)                                          | Purpose                                                                                                   |
-| -------------------------- | ---------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`             | yes                    | `postgresql://tagalingo:tagalingo@localhost:5433/tagalingo` | Postgres connection string                                                                                |
-| `AUTH_SECRET`              | yes                    | a fixed dev secret (refused in production)                  | Signs session cookies. `npx auth secret`                                                                  |
-| `AUTH_TRUST_HOST`          | behind a proxy         | `true` is set in code                                       | Auth.js host trust                                                                                        |
-| `ANTHROPIC_API_KEY`        | no                     | unset                                                       | Enables Claude for draft generation                                                                       |
-| `CONTENT_GENERATOR`        | no                     | `claude` if a key is set, else `stub`                       | Force `stub` or `claude`                                                                                  |
-| `ANTHROPIC_MODEL`          | no                     | `claude-sonnet-5-5`                                         | Model used for drafts                                                                                     |
-| `GOOGLE_TTS_API_KEY`       | no                     | unset (browser voices)                                      | Server-side Tagalog audio via Google Cloud TTS                                                            |
-| `CHAT_TUTOR`               | no                     | `claude` if a key is set, else `stub`                       | Force the Chat with Tala tutor                                                                            |
-| `EXPLAIN_CLAUDE_DAILY_MAX` | no                     | `500`                                                       | Fresh Claude explanations per day across all learners; past it (or at `0`) the built-in explainer answers |
-| `EXPLAINER`                | no                     | `claude` if a key is set, else `stub`                       | Force "Explain my answer": `stub` is the built-in explainer; `claude` uses `claude-haiku-5-5`             |
-| `HEART_REFILL_MINUTES`     | no                     | `30`                                                        | Minutes per heart                                                                                         |
-| `CHALLENGE_SECONDS`        | no                     | `60`                                                        | Length of a speed round, 10 to 300; ignored on Fly (CI uses 10 so the end-to-end specs stay quick)        |
-| `APP_VERSION`              | no                     | package version                                             | Build id returned by `/api/health` (falls back to `VERCEL_GIT_COMMIT_SHA`)                                |
-| `DEMO_CAN_REVIEW`          | no                     | demo is a reviewer outside production                       | Set `true` to let the public demo account use the Studio in production (not recommended)                  |
-| `VAPID_PUBLIC_KEY`         | no                     | unset (reminders hidden)                                    | Web-push public key for daily reminders. `npx web-push generate-vapid-keys`                               |
-| `VAPID_PRIVATE_KEY`        | no                     | unset                                                       | Its private key; signs each push. A secret: never commit or print it                                      |
-| `VAPID_SUBJECT`            | no                     | unset                                                       | A contact URL for the push services: `https://tagalingo.fly.dev` (or a `mailto:`). All three or none      |
-| `CRON_SECRET`              | no                     | unset (route answers 404)                                   | Bearer token for `POST /api/cron/reminders`, at least 32 characters; the same value as the GitHub secret  |
+| Variable                   | Required in production | Default (dev only)                                                     | Purpose                                                                                                                                                                  |
+| -------------------------- | ---------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`             | yes                    | `postgresql://tagalingo:tagalingo@localhost:5433/tagalingo`            | Postgres connection string                                                                                                                                               |
+| `AUTH_SECRET`              | yes                    | a fixed dev secret (refused in production)                             | Signs session cookies. `npx auth secret`                                                                                                                                 |
+| `AUTH_TRUST_HOST`          | behind a proxy         | `true` is set in code                                                  | Auth.js host trust                                                                                                                                                       |
+| `ANTHROPIC_API_KEY`        | no                     | unset                                                                  | Enables Claude for draft generation                                                                                                                                      |
+| `CONTENT_GENERATOR`        | no                     | `claude` if a key is set, else `stub`                                  | Force `stub` or `claude`                                                                                                                                                 |
+| `ANTHROPIC_MODEL`          | no                     | `claude-sonnet-5-5`                                                    | Model used for drafts                                                                                                                                                    |
+| `GOOGLE_TTS_API_KEY`       | no                     | unset (browser voices)                                                 | Server-side Tagalog audio via Google Cloud TTS                                                                                                                           |
+| `CHAT_TUTOR`               | no                     | `claude` if a key is set, else `stub`                                  | Force the Chat with Tala tutor                                                                                                                                           |
+| `EXPLAIN_CLAUDE_DAILY_MAX` | no                     | `500`                                                                  | Fresh Claude explanations per day across all learners; past it (or at `0`) the built-in explainer answers                                                                |
+| `EXPLAINER`                | no                     | `claude` if a key is set, else `stub`                                  | Force "Explain my answer": `stub` is the built-in explainer; `claude` uses `claude-haiku-5-5`                                                                            |
+| `HEART_REFILL_MINUTES`     | no                     | `30`                                                                   | Minutes per heart                                                                                                                                                        |
+| `CHALLENGE_SECONDS`        | no                     | `60`                                                                   | Length of a speed round, 10 to 300; ignored on Fly (CI uses 10 so the end-to-end specs stay quick)                                                                       |
+| `APP_VERSION`              | no                     | package version                                                        | Build id returned by `/api/health` (falls back to `VERCEL_GIT_COMMIT_SHA`)                                                                                               |
+| `DEMO_CAN_REVIEW`          | no                     | demo is a reviewer outside production                                  | Set `true` to let the public demo account use the Studio in production (not recommended)                                                                                 |
+| `VAPID_PUBLIC_KEY`         | no                     | unset (reminders hidden)                                               | Web-push public key for daily reminders. `npx web-push generate-vapid-keys`                                                                                              |
+| `VAPID_PRIVATE_KEY`        | no                     | unset                                                                  | Its private key; signs each push. A secret: never commit or print it                                                                                                     |
+| `VAPID_SUBJECT`            | no                     | unset                                                                  | A contact URL for the push services: `https://tagalingo.fly.dev` (or a `mailto:`). All three or none                                                                     |
+| `CRON_SECRET`              | no                     | unset (route answers 404)                                              | Bearer token for `POST /api/cron/reminders`, at least 32 characters; the same value as the GitHub secret                                                                 |
+| `EMAIL_PROVIDER`           | no                     | `console` (logs each email with its link); off in production           | Account emails (reset, confirmation, email change): `resend`, `console` (production logs only a redacted line) or `test` (an outbox for the test suites; refused on Fly) |
+| `RESEND_API_KEY`           | with `resend`          | unset                                                                  | Resend API key with sending access only. A secret: never commit or print it                                                                                              |
+| `EMAIL_FROM`               | with `resend`          | `Tagalingo <no-reply@tagalingo.local>`                                 | Sender, on a domain verified in Resend, e.g. `Tagalingo <hello@mail.example.com>`                                                                                        |
+| `APP_URL`                  | no                     | `https://<FLY_APP_NAME>.fly.dev` on Fly, else `http://localhost:$PORT` | Origin that emailed links start with. Never taken from the request's Host header                                                                                         |
+| `EMAIL_OUTBOX_FILE`        | no                     | unset                                                                  | With `EMAIL_PROVIDER=test`, also append each email to this JSON-lines file (the e2e suite reads links from it)                                                           |
 
 ### Security and operations
 
@@ -281,14 +293,21 @@ override, create `.env` (it's git-ignored) with any of:
   the offending variable names, never their values.
 - **Rate limits** (Postgres-backed, shared across instances): log-in 10 attempts per 15 minutes per
   email and 30 per 15 minutes per IP, sign-up 5 per hour per IP, "Generate drafts" 20 per hour per
-  reviewer, reminder changes (on, off, time) 30 per hour per learner, authorised reminder runs 12 per hour. The client address is `Fly-Client-IP` on Fly.io (detected by `FLY_APP_NAME`); elsewhere it is the first `x-forwarded-for` entry, which only a host that overwrites that header makes trustworthy. Optional variables with a bad value log a warning and use their default; only `DATABASE_URL` and `AUTH_SECRET` can stop startup.
+  reviewer, reminder changes (on, off, time) 30 per hour per learner, authorised reminder runs 12 per hour,
+  forgot-password 3 per hour per address and 20 per hour per IP, confirmation resends 5 per hour per learner and 20
+  per hour per IP, email changes 5 per day per learner (wrong passwords count). The client address is `Fly-Client-IP` on Fly.io (detected by `FLY_APP_NAME`); elsewhere it is the first `x-forwarded-for` entry, which only a host that overwrites that header makes trustworthy. Optional variables with a bad value log a warning and use their default; only `DATABASE_URL` and `AUTH_SECRET` can stop startup.
 - **Push endpoints:** the reminder sender only ever POSTs to the browsers' push services (FCM, Mozilla, Apple,
   Windows), over https on the default port; any other subscription endpoint is refused when it is saved and again
   before each send, so a learner can't point the server at an internal address.
 - **Health check:** point the host's probe at `GET /api/health` (200 when the app and database
   respond, 503 otherwise).
 - **Headers:** `nosniff`, a strict referrer policy, no framing, a Permissions-Policy that allows only
-  the microphone, and HSTS in production. There is no script CSP; see ARCHITECTURE.md.
+  the microphone, and HSTS in production. The pages that take an emailed token (`/reset-password`,
+  `/verify-email`) send `Referrer-Policy: no-referrer` and `Cache-Control: no-store`. There is no script CSP; see
+  ARCHITECTURE.md.
+- **Account emails:** link tokens are 32 random bytes, stored only as a SHA-256 hash, compared in constant time,
+  single use, and replaced by the next one of their kind. No email or log line carries a tracking pixel, and
+  production logs never contain a token.
 
 ## Writing lesson content
 
@@ -473,6 +492,22 @@ address goes to the push services. The workflow posts to `https://tagalingo.fly.
 `REMINDERS_CRON_URL` repository variable to point it elsewhere. Until `CRON_SECRET` is set the workflow ends with a
 notice. GitHub disables scheduled workflows after 60 days without repository activity: re-enable it in the Actions
 tab. Each run's log shows counts only: learners reminded, pushes delivered, failed and subscriptions removed.
+
+### Account emails
+
+Password reset, email confirmation and email change send mail through [Resend](https://resend.com). Until it is set
+up the app runs without them: forgot-password still answers with its usual message (and logs a warning without the
+token), the confirmation banner and the email card's actions are hidden, and nothing crashes. To switch it on, add
+and verify a sending domain in Resend (it gives the SPF and DKIM DNS records), leave open and click tracking off
+for it, create an API key with sending access only, then:
+
+```bash
+fly secrets set --app tagalingo EMAIL_PROVIDER=resend EMAIL_FROM="Tagalingo <hello@mail.example.com>" \
+  RESEND_API_KEY="re_..."                                 # paste the key; don't keep it in shell history
+```
+
+Links point at `https://tagalingo.fly.dev` (from `FLY_APP_NAME`); set `APP_URL` for a custom domain. A
+half-configured provider logs a warning naming the missing variable at startup and leaves email off.
 
 ## Continuous integration
 
