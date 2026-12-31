@@ -94,6 +94,7 @@ describe("loadAchievementStats", () => {
       challengeBest: 0,
       boosts: 0,
       crownedUnits: 0,
+      stories: 0,
     });
   });
 
@@ -114,6 +115,26 @@ describe("loadAchievementStats", () => {
       await completed(user.id, new Date(iso));
     const stats = await loadAchievementStats(db, user.id);
     expect(stats).toMatchObject({ nightLessons: 2, morningLessons: 1 });
+  });
+
+  it("counts the distinct stories read", async () => {
+    const stories = await db.story.findMany({ take: 2, select: { id: true } });
+    expect(stories).toHaveLength(2);
+    const at = new Date();
+    await db.storyProgress.createMany({
+      data: stories.map(({ id }) => ({
+        userId: user.id,
+        storyId: id,
+        firstCompletedAt: at,
+        lastCompletedAt: at,
+        timesCompleted: 3,
+        bestCorrect: 5,
+        bestTotal: 5,
+        xpAwarded: 30,
+      })),
+    });
+    expect((await loadAchievementStats(db, user.id)).stories).toBe(2);
+    await db.storyProgress.deleteMany({ where: { userId: user.id } });
   });
 
   it("counts a word once the lesson that introduces it is finished, and never a word no lesson teaches", async () => {
