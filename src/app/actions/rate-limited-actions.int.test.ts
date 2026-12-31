@@ -9,6 +9,7 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/auth", () => ({ signIn: vi.fn(async () => undefined), signOut: vi.fn() }));
 vi.mock("@/server/session", () => ({ getCurrentUser: async () => state.user }));
+vi.mock("@/server/after-response", () => ({ afterResponse: vi.fn() }));
 vi.mock("@/lib/content/persist", () => ({ generateDraftsForLesson: vi.fn(async () => ({ created: 1, rejected: 0 })) }));
 
 import { db } from "@/lib/db";
