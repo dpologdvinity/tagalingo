@@ -2,7 +2,8 @@
  * Account deletion. Deleting the `User` row cascades through everything the learner owns (attempts and their
  * answers, progress, XP and gem ledgers, streak freezes, achievements, boosts, speed rounds, league seats and
  * results, follows both ways, reports about them, card flags, cached explanations of their answers, reminder push
- * subscriptions, monthly badges, and friend streaks and invites on either side). Three relations are `SET NULL` instead because the row belongs to someone else or to the course:
+ * subscriptions, monthly badges, friend streaks and invites on either side, emailed reset and verification links).
+ * Three relations are `SET NULL` instead because the row belongs to someone else or to the course:
  * a report the learner sent about another profile (kept for the owner, reporter erased), and the reviewer on
  * exercises and verb tables they approved.
  *
@@ -12,7 +13,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { DEMO_ACCOUNT } from "@/lib/demo";
-import { loginEmailKey } from "@/lib/rate-limit";
+import { forgotEmailKey, loginEmailKey } from "@/lib/rate-limit";
 
 /** Delete the learner and everything that names them, in one transaction. Idempotent. */
 export async function deleteAccount(user: { id: string; email: string }): Promise<void> {
@@ -32,11 +33,13 @@ export async function deleteAccount(user: { id: string; email: string }): Promis
         data: { size: { decrement: 1 } },
       });
 
-    // Keys end in the learner's id (`generate:user:<id>`, `challenge:start:<id>`, ...); log-in counters use the email.
+    // Keys end in the learner's id (`generate:user:<id>`, `challenge:start:<id>`, ...); log-in and forgot-password
+    // counters use the email.
     await tx.rateLimitBucket.deleteMany({
       where: {
         OR: [
           { key: loginEmailKey(user.email) },
+          { key: forgotEmailKey(user.email) },
           { key: { endsWith: `:${user.id}` } },
           // `testout:<id>:<unit>` and `placement:<id>` (assessment limiter) have the id in the middle or the end.
           { key: { startsWith: `testout:${user.id}:` } },
