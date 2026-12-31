@@ -8,8 +8,9 @@
  *   deployed app (`FLY_APP_NAME` set), since the file would hold working reset links.
  * - Production with nothing set is `none`: forms still answer as usual, and nothing is sent.
  *
- * Links point at `APP_URL`, else `https://<FLY_APP_NAME>.fly.dev`, else (outside production) localhost. They are
- * never built from the request's Host header, which a client can forge to send a victim a link to their own site.
+ * Links point at `APP_URL`, else `https://<FLY_APP_NAME>.fly.dev`, else (outside production, or for the test
+ * outbox) localhost. They are never built from the request's Host header, which a client can forge to send a
+ * victim a link to their own site.
  * Warnings name the variable and the rule, never a value.
  */
 
@@ -73,7 +74,9 @@ export function emailFromEnv(
   const explicitUrl = value("APP_URL");
   let appUrl = explicitUrl === undefined ? null : origin(explicitUrl);
   if (explicitUrl !== undefined && !appUrl) warnings.push("APP_URL: expected an http(s) URL; ignoring it");
-  appUrl ??= flyApp ? `https://${flyApp}.fly.dev` : isProd ? null : `http://localhost:${value("PORT") ?? "3000"}`;
+  // The test outbox only runs off Fly (checked above), so localhost is right for it even in a production build.
+  const local = !isProd || provider === "test";
+  appUrl ??= flyApp ? `https://${flyApp}.fly.dev` : local ? `http://localhost:${value("PORT") ?? "3000"}` : null;
 
   const from = value("EMAIL_FROM");
   if (provider === "resend") {
