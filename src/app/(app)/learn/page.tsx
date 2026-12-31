@@ -6,8 +6,10 @@ import { getChallengeCard } from "@/server/challenge";
 import { getPathForUser } from "@/server/course";
 import { getLearnerStats } from "@/server/learner";
 import { getDueReviewIds } from "@/server/review";
+import { getMonthlyChallenge } from "@/server/monthly";
 import { getDailyQuests } from "@/server/quests";
 import { requireUser } from "@/server/session";
+import { MonthlyChallenge } from "./monthly-challenge";
 import { QuestsPanel } from "./quests-panel";
 import { SkillPath } from "./skill-path";
 import { StreakNotice } from "./streak-notice";
@@ -18,12 +20,13 @@ export default async function LearnPage() {
   const user = await requireUser();
   // First run after sign-up (or a closed tab): the onboarding questions come before the path.
   if (!user.onboardedAt) redirect("/onboarding");
-  const [path, stats, due, quests, challenge] = await Promise.all([
+  const [path, stats, due, quests, challenge, monthly] = await Promise.all([
     getPathForUser(user.id),
     getLearnerStats(user),
     getDueReviewIds(user.id),
     getDailyQuests(user),
     getChallengeCard(user.id),
+    getMonthlyChallenge(user),
   ]);
   if (!path) {
     return (
@@ -55,6 +58,7 @@ export default async function LearnPage() {
         </p>
       </section>
       <QuestsPanel quests={quests} soundEffects={user.soundEffects} />
+      <MonthlyChallenge challenge={monthly} username={user.username} />
       <section
         aria-labelledby="spaced-review"
         className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-line bg-surface p-4"
