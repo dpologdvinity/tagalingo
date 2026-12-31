@@ -38,18 +38,21 @@ export function FriendStreaksCard({ streaks }: { streaks: FriendStreaks }) {
           {active.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-line p-3">
               <Avatar name={s.friend.name} hue={s.friend.avatarHue} size={44} />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-36 flex-1">
                 <Link href={`/u/${s.friend.username}`} className="font-bold hover:underline">
                   {s.friend.name}
                 </Link>
                 <p className="text-sm text-ink-soft">{status(s)}</p>
               </div>
-              <p className="flex items-center gap-1 font-display text-2xl leading-none">
-                <SunIcon size={26} className="text-mango" />
-                {s.length}
-                <span className="sr-only">{s.length === 1 ? " day" : " days"}</span>
-              </p>
-              <FriendStreakButton streakId={s.id} kind="end" name={s.friend.name} username={s.friend.username} />
+              {/* The count above its End button keeps the row narrow on a phone; the wider "End?" question wraps below. */}
+              <div className="ml-auto flex flex-col items-end gap-1">
+                <p className="flex items-center gap-1 font-display text-2xl leading-none">
+                  <SunIcon size={26} className="text-mango" />
+                  {s.length}
+                  <span className="sr-only">{s.length === 1 ? " day" : " days"}</span>
+                </p>
+                <FriendStreakButton streakId={s.id} kind="end" name={s.friend.name} username={s.friend.username} />
+              </div>
             </li>
           ))}
         </ul>
@@ -62,11 +65,18 @@ export function FriendStreaksCard({ streaks }: { streaks: FriendStreaks }) {
             {incoming.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-3">
                 <Avatar name={i.person.name} hue={i.person.avatarHue} size={40} />
-                <Link href={`/u/${i.person.username}`} className="min-w-0 flex-1 font-bold hover:underline">
+                <Link href={`/u/${i.person.username}`} className="min-w-32 flex-1 font-bold hover:underline">
                   {i.person.name}
                 </Link>
-                <FriendStreakButton streakId={i.id} kind="accept" name={i.person.name} username={i.person.username} />
-                <FriendStreakButton streakId={i.id} kind="decline" name={i.person.name} username={i.person.username} />
+                <span className="ml-auto flex gap-2">
+                  <FriendStreakButton streakId={i.id} kind="accept" name={i.person.name} username={i.person.username} />
+                  <FriendStreakButton
+                    streakId={i.id}
+                    kind="decline"
+                    name={i.person.name}
+                    username={i.person.username}
+                  />
+                </span>
               </li>
             ))}
           </ul>
@@ -80,10 +90,12 @@ export function FriendStreaksCard({ streaks }: { streaks: FriendStreaks }) {
             {outgoing.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-3">
                 <Avatar name={i.person.name} hue={i.person.avatarHue} size={40} />
-                <Link href={`/u/${i.person.username}`} className="min-w-0 flex-1 font-bold hover:underline">
-                  {i.person.name}
-                </Link>
-                <span className="text-sm text-ink-soft">Waiting for an answer</span>
+                <span className="min-w-32 flex-1">
+                  <Link href={`/u/${i.person.username}`} className="font-bold hover:underline">
+                    {i.person.name}
+                  </Link>
+                  <span className="block text-sm text-ink-soft">Waiting for an answer</span>
+                </span>
                 <FriendStreakButton streakId={i.id} kind="cancel" name={i.person.name} username={i.person.username} />
               </li>
             ))}
