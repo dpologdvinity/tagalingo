@@ -11,10 +11,12 @@ import { Avatar, Card } from "@/components/ui";
 import { getAchievements } from "@/server/achievements";
 import { getLearnerStats } from "@/server/learner";
 import { reminderSettings } from "@/server/reminders";
+import { emailDeliverable } from "@/server/email";
 import { requireUser } from "@/server/session";
 import { logoutAction } from "@/app/actions/auth";
 import { parseTheme } from "@/lib/theme";
 import { AccountSection } from "./account-section";
+import { EmailSettings } from "./email-settings";
 import { ReminderSettings } from "./reminder-settings";
 import { SettingsForm } from "./settings-form";
 
@@ -222,6 +224,16 @@ export default async function ProfilePage() {
           />
         </Card>
       )}
+
+      <Card>
+        <h2 className="mb-3 font-display text-2xl">Email</h2>
+        <EmailSettings
+          email={user.email}
+          verified={Boolean(user.emailVerified)}
+          deliverable={emailDeliverable()}
+          isDemo={isDemo}
+        />
+      </Card>
 
       <AccountSection email={user.email} isDemo={isDemo} />
 

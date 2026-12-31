@@ -136,6 +136,7 @@ async function seedDemoLearner(now: Date, timezone: string) {
       createdAt: new Date(now.getTime() - 60 * DAY), // history below goes back 41 days
       onboardedAt: new Date(now.getTime() - 60 * DAY + 5 * 60_000), // the demo has been through onboarding
       learningReason: "culture",
+      emailVerified: new Date(now.getTime() - 60 * DAY), // a shared inbox-less account: never shown the verify banner
     },
   });
 
