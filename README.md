@@ -136,6 +136,19 @@ people you follow by this week's XP. Profiles are visible to signed-in learners;
 your settings shows only your name and username and leaves you out of search, lists, friends leagues
 and feeds. Names and usernames pass a small abuse list (`src/lib/social/blocklist-data.ts`).
 
+### Monthly challenges and friend streaks
+
+- **Monthly challenge** (a card on `/learn`): one goal per calendar month, rotating through earning 500 XP,
+  finishing 30 lessons or practice sessions, reaching your daily goal on 20 days and completing 30 daily quests.
+  The card shows a progress bar and the days left in your own month. Completing it pays 100 gems once and a
+  permanent badge for that month, shown in a **Monthly badges** row on your profile; missed months show nothing.
+  Months follow your timezone, so the challenge resets at your local midnight on the 1st.
+- **Friend streaks** (`/friends`, and on both profiles): two learners who follow each other can share a streak.
+  One starts it from the other's profile and the other accepts on `/friends`. It grows by one for each day you
+  both reach your daily goal, each on your own calendar day, and ends when either of you misses a day. Streak
+  freezes don't protect it. Up to five at a time (invites you've sent count), and either friend can end one;
+  unfollowing ends it too. Invites are limited to 20 a day.
+
 ### Double XP and speed rounds
 
 - **Double XP:** buy it in the shop, or claim all three daily quests in a day for a free 15 minutes.

@@ -130,7 +130,7 @@ content/tagalog/exercises/*.json  (approved, version-controlled, loaded by the s
 | `/learn`                   | Winding skill path grouped by unit, with stats (streak, hearts, XP), daily-goal ring and leaderboard teaser           |
 | `/lesson/[lessonId]`       | Full-screen lesson player: progress bar, hearts, check/continue footer, mistakes re-queued at the end, results screen |
 | `/leaderboard`             | The learner's weekly league cohort (zones, tier badge, countdown) and an "All learners" board                         |
-| `/friends`                 | Your profile link, search for learners, who you follow and their recent activity (1.6)                                |
+| `/friends`                 | Friend streaks and invites, your profile link, search, who you follow and their recent activity (1.6)                 |
 | `/u/[username]`            | A learner's public profile, with `/followers` and `/following` lists and a report link (1.6)                          |
 | `/profile`                 | Stats, 12-week streak calendar, daily goal and timezone settings, sign-out                                            |
 | `/studio`                  | Reviewer dashboard: per-skill counts of draft, approved and rejected exercises                                        |
@@ -508,3 +508,44 @@ new tab so the lesson keeps its place.
 
 **Left out:** explanations on the placement, checkpoint and test-out screens (they never say right or
 wrong), and in the speed round.
+
+## Monthly challenges and friend streaks (done)
+
+**Request:** roadmap #14: Duolingo's monthly challenge with a badge, and friend streaks kept by two friends
+who both practise each day. The owner delegated the design.
+
+**What shipped:** a monthly challenge card on `/learn` (progress bar, days left, 100 gems and a permanent badge
+once complete), a **Monthly badges** row on profiles, and friend streaks: an invite from a mutual friend's
+profile, accept or decline on `/friends`, the shared count with whose turn it is, End (with a confirmation),
+and the streaks on both profiles with the friend's avatar. The demo shares one with a rival (as long as the
+demo's run of goal days), has an invite from another, and that rival has two past badges.
+
+**Decisions:**
+
+- **Challenges and targets.** Four rotate by month: 500 XP, 30 lessons or practice sessions, the daily goal on
+  20 days, 30 daily quests. A normal month is practising on 20 days of February at the default 20 XP goal, with
+  two sessions and two claimed quests on each; the reachability test encodes it. A learner who joins late in a
+  month may not make it.
+- **Reward.** 100 gems (about a 30-day streak milestone) once per month, keyed `monthly:<yyyy-mm>`. There is no
+  claim button: the challenge pays the moment a lesson, round or quest claim completes it.
+- **Badges are public** on a visible profile, like achievements; a private profile hides them with the rest.
+- **The friend-streak day** is each friend's own local date: day D counts when both reached their goal on
+  their own D, and is missed as soon as one friend's D ends without it. Simple to explain ("both on the same
+  date"), symmetric, and it never asks a learner to practise on someone else's clock.
+- **Freezes don't protect friend streaks.** A freeze is one learner's item for their own streak; letting it
+  carry a shared one would make it unclear whose freeze protects whom. Duolingo's default is the same.
+- **Daily goal, not "a lesson".** A day counts when the goal is reached, stamped in `DailyActivity.goalMet` at
+  the time, so changing the goal later never rewrites the past.
+- **Cap of five**, counting invites a learner sent (so invites can't be spammed past it) but not ones received.
+  A streak that hasn't counted a day yet never ends; it waits for the first day both can make.
+- **No blocking.** The app has no block feature; unfollowing (either way) ends a streak, and either friend can
+  end it. A friend who turns their profile private keeps the streak, hidden from third parties on profiles.
+- **Ended streaks are deleted**, not archived: nothing about a pair outlives the streak.
+
+**Data model changes:** `DailyActivity.goalMet` (backfilled against each learner's current goal),
+`GemReason.MONTHLY_CHALLENGE`, `MonthlyBadge`, `FriendStreak` and `FriendStreakStatus` (migration
+`20270106000000_monthly_friend_streaks`, with three CHECK constraints).
+
+**Left out:** a "monthly champion" achievement, friend-streak milestones or gems, notifications about invites
+or a friend's progress, a history of ended streaks, and celebrating the monthly badge on the results screen
+(the `/learn` card says it is done).
