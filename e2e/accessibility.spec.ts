@@ -3,7 +3,8 @@
  *
  * Every scan runs in both colour themes: signed-out pages follow the emulated device setting, signed-in pages use the
  * learner's saved theme. Pages are scanned after they settle, signed out, as the demo reviewer, and mid-lesson
- * (an exercise, its feedback panel and the "Explain" panel) and on a grammar card, as a fresh learner. A failure lists each violated rule
+ * (an exercise, its feedback panel and the "Explain" panel), on a grammar card and mid-story (a line with its gloss
+ * and translation open, a question, its feedback, the speaker match and the results), as a fresh learner. A failure lists each violated rule
  * with the offending elements; the full axe results are attached to the test report.
  */
 import AxeBuilder from "@axe-core/playwright";
@@ -11,6 +12,7 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { createGrammarFixture, FIXTURE, removeGrammarFixture } from "./grammar-fixture";
 import {
   answerCurrent,
+  answerStoryQuestion,
   clearIpBuckets,
   dismissGrammarCard,
   emailedLink,
@@ -21,6 +23,8 @@ import {
   playTest,
   query,
   signUpFreshLearner,
+  storyPayload,
+  unlockStories,
 } from "./helpers";
 import { stubPushApi } from "./push-stub";
 
@@ -158,6 +162,7 @@ test.describe("accessibility", () => {
       "/grammar",
       "/words",
       "/practice/challenge",
+      "/stories",
       "/studio",
       "/studio/grammar",
       "/studio/verbs",
@@ -275,6 +280,45 @@ test.describe("accessibility", () => {
       await expect(explanation).toBeVisible();
       await expect(explanation.getByText("Explaining…")).toHaveCount(0);
       await expectAccessible(page, testInfo, `lesson-explanation (${theme})`);
+    });
+
+  for (const theme of THEMES)
+    test(`a story: lines, questions, feedback and results (${theme})`, async ({ page }, testInfo) => {
+      test.slow(); // a whole story, scanned five times
+      const slug = "sa-bahay-ni-lola";
+      const email = await signUpWithTheme(page, theme);
+      await unlockStories(email, "unang-hakbang");
+      const payload = await storyPayload(slug);
+      await page.goto(`/stories/${slug}`);
+      const first = page.getByRole("listitem").first();
+      await first.getByRole("button", { name: "bahay", exact: true }).click();
+      await first.getByRole("button", { name: "Show translation" }).click();
+      await expectAccessible(page, testInfo, `story-line (${theme})`);
+
+      const question = page.locator("[data-story-step]");
+      const next = page.getByRole("button", { name: /^(Continue|Finish)$/ });
+      while (!(await question.isVisible())) await next.click();
+      await expectAccessible(page, testInfo, `story-question (${theme})`);
+      await answerStoryQuestion(page, payload, { wrong: true });
+      await expectAccessible(page, testInfo, `story-feedback (${theme})`);
+      await answerStoryQuestion(page, payload);
+
+      // On to the closing speaker match, answering what comes up on the way.
+      for (;;) {
+        await expect(question.or(next.and(page.locator(":enabled")))).toBeVisible();
+        if (await question.isVisible()) {
+          const step = Number(await question.getAttribute("data-story-step"));
+          if (payload.steps[step].type === "match_speakers") break;
+          await answerStoryQuestion(page, payload);
+        }
+        await next.click();
+      }
+      await answerStoryQuestion(page, payload, { wrong: true });
+      await expectAccessible(page, testInfo, `story-match (${theme})`);
+      await answerStoryQuestion(page, payload);
+      await next.click();
+      await expect(page.getByRole("heading", { name: "Story complete!" })).toBeVisible();
+      await expectAccessible(page, testInfo, `story-results (${theme})`);
     });
 
   test("onboarding, the placement test and its results", async ({ page }, testInfo) => {
