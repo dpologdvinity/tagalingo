@@ -1,9 +1,11 @@
 /**
  * E2E helpers: sign-up/sign-in flows and a database lookup of correct answers. The browser
- * never receives answers (by design), so tests read them from Postgres instead.
+ * never receives answers (by design), so tests read them from Postgres instead. Emailed links
+ * are read from the test outbox file the server writes (`EMAIL_PROVIDER=test`).
  */
 import { expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import fs from "node:fs";
 import pg from "pg";
 
 const DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://tagalingo:tagalingo@localhost:5433/tagalingo";
@@ -19,12 +21,44 @@ export async function query<T extends pg.QueryResultRow>(sql: string, params: un
 }
 
 /**
- * Forget the per-IP log-in and sign-up counts. The server rate-limits those per client address, and the
- * whole suite shares one, so each flow starts from an empty IP bucket. The limits themselves stay on and
- * the per-email limit is untouched. Safe because the suite runs with one worker.
+ * Forget the per-IP log-in, sign-up, forgot-password and verification-resend counts. The server rate-limits
+ * those per client address, and the whole suite shares one, so each flow starts from an empty IP bucket. The
+ * limits themselves stay on and the per-email limits are untouched. Safe because the suite runs with one worker.
  */
 export async function clearIpBuckets() {
-  await query(`DELETE FROM "RateLimitBucket" WHERE key LIKE 'login:ip:%' OR key LIKE 'signup:ip:%'`);
+  await query(
+    `DELETE FROM "RateLimitBucket"
+     WHERE key LIKE 'login:ip:%' OR key LIKE 'signup:ip:%' OR key LIKE 'forgot:ip:%' OR key LIKE 'verify:ip:%'`,
+  );
+}
+
+/**
+ * The path and query (`/reset-password?token=…`) of the newest emailed link to `to`, waiting for it to arrive:
+ * the server sends after the response, so the line can land a moment after the page updates. Read from the
+ * JSON-lines file the server's test transport appends to; the server and this process need the same
+ * `EMAIL_PROVIDER=test` and `EMAIL_OUTBOX_FILE`.
+ */
+export async function emailedLink(to: string, path: "/reset-password" | "/verify-email"): Promise<string> {
+  const file = process.env.EMAIL_OUTBOX_FILE;
+  if (!file) throw new Error("Set EMAIL_PROVIDER=test and EMAIL_OUTBOX_FILE for both the server and the tests");
+  let found = "";
+  await expect
+    .poll(
+      () => {
+        const lines = fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim().split("\n").filter(Boolean) : [];
+        const link = new RegExp(`https?://[^/\\s]+(${path}\\?token=[A-Za-z0-9_.-]+)`);
+        const links = lines
+          .map((l) => JSON.parse(l) as { to: string; text: string })
+          .filter((m) => m.to === to)
+          .map((m) => link.exec(m.text)?.[1])
+          .filter((l): l is string => Boolean(l));
+        found = links.at(-1) ?? "";
+        return found;
+      },
+      { message: `an email to ${to} with a ${path} link` },
+    )
+    .not.toBe("");
+  return found;
 }
 
 /**

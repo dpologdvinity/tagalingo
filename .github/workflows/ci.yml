@@ -127,6 +127,9 @@ jobs:
           # Speed rounds last 10 s instead of 60 so the e2e specs that play one stay quick. Only this step
           # sets it: the integration tests above run with the default length.
           CHALLENGE_SECONDS: "10"
+          # Account emails go to a file the specs read links from (e2e/account-email.spec.ts); never real mail.
+          EMAIL_PROVIDER: test
+          EMAIL_OUTBOX_FILE: ${{ runner.temp }}/email-outbox.jsonl
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
