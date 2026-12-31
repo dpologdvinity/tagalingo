@@ -1,6 +1,7 @@
 "use server";
 /**
- * Sign-up, sign-in, demo sign-in and sign-out server actions.
+ * Sign-up, sign-in, demo sign-in and sign-out server actions. Sign-up also sends the verification email, after
+ * the response so a slow mail provider never holds up the first lesson.
  */
 import bcrypt from "bcryptjs";
 import { AuthError } from "next-auth";
@@ -16,6 +17,8 @@ import { RATE_LIMITS, limitMessage, signupIpKey } from "@/lib/rate-limit";
 import { consume } from "@/server/rate-limit-db";
 import { containsBlocked } from "@/lib/social/blocklist";
 import { isUsernameTaken, pickAvailableUsername } from "@/server/social";
+import { sendVerificationEmail } from "@/server/account-email";
+import { afterResponse } from "@/server/after-response";
 
 export type AuthFormState = { error?: string; fields?: Record<string, string> } | undefined;
 
@@ -86,9 +89,10 @@ export async function signupAction(_: AuthFormState, form: FormData): Promise<Au
   }
   const passwordHash = await bcrypt.hash(password, 10);
   // The public handle comes from the name plus digits; two sign-ups drawing the same one is rare, so retry.
+  let userId: string;
   for (let attempt = 0; ; attempt++) {
     try {
-      await db.user.create({
+      ({ id: userId } = await db.user.create({
         data: {
           name,
           email,
@@ -97,7 +101,8 @@ export async function signupAction(_: AuthFormState, form: FormData): Promise<Au
           avatarHue: Math.floor(Math.random() * 360),
           username: await pickAvailableUsername(name),
         },
-      });
+        select: { id: true },
+      }));
       break;
     } catch (e) {
       if (isUsernameTaken(e) && attempt < 3) continue;
@@ -108,6 +113,7 @@ export async function signupAction(_: AuthFormState, form: FormData): Promise<Au
       throw e;
     }
   }
+  afterResponse("verification email", () => sendVerificationEmail(userId));
   // A new learner starts with onboarding (the path would send them there anyway).
   return signInOrError(email, password, "/onboarding");
 }
