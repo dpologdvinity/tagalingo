@@ -1,12 +1,14 @@
 /**
- * Known-vocabulary check for grammar content: every Tagalog word in a pattern's examples, table
- * cells and drills must already be taught by the time the pattern's lesson is reached.
+ * Known-vocabulary check for grammar content and stories: every Tagalog word in a pattern's examples, table
+ * cells and drills must already be taught by the time the pattern's lesson is reached, and every Tagalog word
+ * of a story by the end of its unit.
  *
  * "Known" means a lesson word (see `knownWordsUpTo`), a function word, a name (capitalised
  * mid-sentence) or an inflected form of an approved verb table. English text (explanations,
  * translations, instructions) and a pattern's "common mistakes" are not checked.
  */
 import { knownWordsUpTo, type CourseDefinition } from "../content/course";
+import type { StoryFile, StoryPayload } from "../content/story-schema";
 import { analyse, type VerbTableData } from "./analyse";
 
 /**
@@ -164,5 +166,52 @@ export function grammarVocabIssues(course: CourseDefinition, tables: readonly Ve
       options.forEach((option, o) => check(`choice ${i + 1} option ${o + 1}`, option));
     });
   }
+  return issues;
+}
+
+/**
+ * One message per unknown word in a story, e.g. `story sa-jeep step 4: "Saan ka pupunta?" uses unknown
+ * "pupunta"`. A story may use every word its unit teaches (it unlocks with the unit's first lesson, and its
+ * glosses cover the rest) and every earlier unit's, plus forms of the verbs those units list. Its Tagalog is
+ * the title, the lines (and the words of missing-word and order questions); English prompts, options and
+ * translations are not checked. Speaker-match quotes are lines of the story, so they are checked as lines.
+ * The story's speakers are names, so their names pass even at the start of a sentence ("Carlo, sa dagat tayo!").
+ */
+export function storyVocabIssues(
+  course: CourseDefinition,
+  story: Pick<StoryFile, "slug" | "unit" | "title"> & {
+    payload: Pick<StoryPayload, "steps"> & Partial<Pick<StoryPayload, "speakers">>;
+  },
+  tables: readonly VerbTableData[],
+): string[] {
+  const at = course.units.findIndex((u) => u.slug === story.unit);
+  if (at < 0) return [`story ${story.slug}: unit "${story.unit}" is not in course.yaml`];
+  const skills = course.units.slice(0, at + 1).flatMap((u) => u.skills);
+  const last = skills.at(-1);
+  const known = last ? knownWordsUpTo(course, last.slug, last.lessons.length - 1) : new Set<string>();
+  const names = (story.payload.speakers ?? []).flatMap((s) => s.name.toLocaleLowerCase("en").split(/\s+/));
+  for (const name of names) known.add(name);
+  const roots = new Set(skills.flatMap((s) => s.verbs.map((v) => v.root)));
+  const taught = tables.filter((t) => roots.has(t.root));
+
+  const issues: string[] = [];
+  const check = (where: string, sentence: string) => {
+    for (const word of unknownWords(sentence, known, taught))
+      issues.push(`story ${story.slug} ${where}: "${sentence}" uses unknown "${word}"`);
+  };
+  check("title", story.title);
+  story.payload.steps.forEach((step, i) => {
+    const where = `step ${i + 1}`;
+    if (step.type === "line") check(where, step.tl);
+    if (step.type === "missing_word") {
+      check(where, step.tl);
+      step.options.forEach((option, o) => check(`${where} option ${o + 1}`, option));
+    }
+    if (step.type === "order") {
+      check(where, step.tl);
+      step.alternates?.forEach((alternate, a) => check(`${where} alternate ${a + 1}`, alternate));
+      step.distractors?.forEach((tile, d) => check(`${where} tile ${d + 1}`, tile));
+    }
+  });
   return issues;
 }
