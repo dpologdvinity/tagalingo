@@ -553,6 +553,9 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
     if (!attempt || attempt.status !== "IN_PROGRESS")
       throw new LessonError("not_in_progress", "This lesson attempt is over");
     if (TEST_KINDS.has(attempt.kind)) throw new LessonError("invalid", "Tests are finished from the test screen");
+    // Grading fails a run at the mistake past the cap; this keeps a run that somehow stayed live from paying.
+    if (attempt.kind === "LEGENDARY" && legendaryRunOver(attempt.mistakes))
+      throw new LessonError("not_in_progress", "This Legendary run is over");
 
     // Every exercise served in this attempt must have been answered correctly at least once.
     const required = attempt.exerciseIds.length
