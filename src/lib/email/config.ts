@@ -5,7 +5,8 @@
  * - `EMAIL_PROVIDER=resend` with `RESEND_API_KEY` and `EMAIL_FROM` sends real mail through Resend.
  * - `console` (the development default) logs each message; only outside production does it print the link.
  * - `test` keeps an in-memory outbox, mirrored to `EMAIL_OUTBOX_FILE` for the e2e suite. It is refused on a
- *   deployed app (`FLY_APP_NAME` set), since the file would hold working reset links.
+ *   deployed app (`FLY_APP_NAME` set), and in any production build without `E2E=true`, since the file would hold
+ *   working reset links.
  * - Production with nothing set is `none`: forms still answer as usual, and nothing is sent.
  *
  * Links point at `APP_URL`, else `https://<FLY_APP_NAME>.fly.dev`, else (outside production, or for the test
@@ -69,6 +70,11 @@ export function emailFromEnv(
   const flyApp = value("FLY_APP_NAME");
   if (provider === "test" && flyApp) {
     return offWith('EMAIL_PROVIDER: "test" is ignored on a deployed app; account emails are off');
+  }
+  // A production build runs the e2e suite, which says so with E2E=true; anywhere else the outbox file would hold
+  // working reset links, so a copied EMAIL_PROVIDER=test can't switch it on.
+  if (provider === "test" && isProd && value("E2E") !== "true") {
+    return offWith('EMAIL_PROVIDER: "test" needs E2E=true in a production build; account emails are off');
   }
 
   const explicitUrl = value("APP_URL");
