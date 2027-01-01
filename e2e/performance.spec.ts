@@ -37,6 +37,8 @@ async function measure(browser: Browser, path: string, prepare?: (page: Page) =>
   });
   await page.goto(path);
   await page.waitForLoadState("networkidle");
+  // A redirect (a locked Legendary run bounces to /learn) would silently measure another page.
+  expect(new URL(page.url()).pathname, `${path} redirected`).toBe(new URL(path, page.url()).pathname);
   const bytes = (await Promise.all(scripts)).reduce((a, b) => a + b, 0);
   await context.close();
   return { jsKb: Math.round(bytes / KB), requests };
@@ -121,8 +123,9 @@ test.describe("page weight", () => {
       { label: "Placement test", path: "/placement", budgetKb: 180, prepare: logInAsDemo },
       { label: "Unit checkpoint", path: `/checkpoint/${unit.id}`, budgetKb: 180, prepare: logInAsDemo },
       { label: "Test-out", path: `/test-out/${unit.id}`, budgetKb: 180, prepare: logInAsDemo },
-      // Measured 169 KB (Legendary PR: the lesson player, as a lesson loads it; the demo has finished Unit 1, so the
-      // run opens); budget is that plus 15%.
+      // Measured 169 KB (Legendary PR: the lesson player plus the end screens it prefetches; a lesson, which loads
+      // them only after a run, measures 168 KB); budget is that plus 15%. The demo has
+      // finished Unit 1, so the run opens; measuring it starts (and abandons) a run on the demo account.
       { label: "Legendary run", path: `/legendary/${unit1.id}`, budgetKb: 194, prepare: logInAsDemo },
       { label: "Studio grammar", path: "/studio/grammar", budgetKb: 165, prepare: logInAsDemo },
       { label: "Studio verbs", path: "/studio/verbs", budgetKb: 165, prepare: logInAsDemo },
