@@ -96,18 +96,18 @@ export async function getPathForUser(userId: string): Promise<PathView | null> {
     patternTitles.set(lesson.skillId, [...(patternTitles.get(lesson.skillId) ?? []), title]);
 
   const skills = course.units.flatMap((u) => u.skills);
+  const done = new Set(progress.map((p) => p.lessonId));
   const path = buildPath(
     skills.map((s) => ({
       id: s.id,
       lessons: s.lessons.map((l) => ({ id: l.id, playable: isPlayableLesson(l._count.exercises) })),
     })),
-    new Set(progress.map((p) => p.lessonId)),
+    done,
   );
   const stateById = new Map(path.map((p) => [p.id, p]));
   const played = new Set(progress.filter((p) => p.source === "PLAYED").map((p) => p.lessonId));
   const crowned = new Set(crowns.map((c) => c.unitId));
   const legendaryUnits = new Set(legends.map((l) => l.unitId));
-  const done = new Set(progress.map((p) => p.lessonId));
   const legendaryOf = (u: (typeof course.units)[number]): LegendaryState => {
     if (legendaryUnits.has(u.id)) return "legendary";
     if (legendarySize(pool(u.id)) === 0) return "unavailable";
