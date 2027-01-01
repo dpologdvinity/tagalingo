@@ -94,6 +94,7 @@ describe("loadAchievementStats", () => {
       challengeBest: 0,
       boosts: 0,
       crownedUnits: 0,
+      legendaryUnits: 0,
     });
   });
 

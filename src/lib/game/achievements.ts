@@ -19,6 +19,7 @@
  *   - challengeBest    the best score (pairs matched) of any accepted speed round
  *   - boosts           XpBoostGrant rows: Double XP boosts bought or earned from quests (a grant that extends a running boost counts)
  *   - crownedUnits     UnitCrown rows: units whose checkpoint the learner passed
+ *   - legendaryUnits   UnitLegendary rows: units the learner passed at Legendary
  *
  * A tier is "reached" when its stat is at or above the threshold. Reaching it is recorded once as an
  * `AchievementUnlock` row and pays its gems once, keyed by `achievementCreditKey`, so a stat that later
@@ -45,6 +46,7 @@ export type AchievementStats = {
   challengeBest: number;
   boosts: number;
   crownedUnits: number;
+  legendaryUnits: number;
 };
 
 export type AchievementKey =
@@ -63,7 +65,8 @@ export type AchievementKey =
   | "friendly"
   | "speedster"
   | "overdrive"
-  | "unit_champion";
+  | "unit_champion"
+  | "legend";
 
 /** One rung: reach `at` on the stat to earn `gems`. */
 export type AchievementTier = { at: number; gems: number };
@@ -287,6 +290,19 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
       { at: 1, gems: 10 },
       { at: 2, gems: 20 },
       { at: 3, gems: 40 },
+    ],
+  },
+  {
+    key: "legend",
+    title: "Legend",
+    tagalog: "Alamat",
+    stat: "legendaryUnits",
+    goal: (n) => `Pass ${plural(n, "unit")} at Legendary`,
+    // Every shipped unit can host a run (a test checks the top rung against them), so 5 is well within reach.
+    tiers: [
+      { at: 1, gems: 10 },
+      { at: 3, gems: 25 },
+      { at: 5, gems: 50 },
     ],
   },
 ];
