@@ -190,6 +190,44 @@ describe("completeStory", () => {
     expect(listed).toMatchObject({ state: "completed", best: { correct: questions, total: questions } });
   });
 
+  it("pays the first read once when two reads of an unread story finish together", async () => {
+    const user = await newLearner();
+    const [one, two] = [await startStory(user.id, SLUG), await startStory(user.id, SLUG)];
+    await readThrough(user.id, one.attemptId);
+    await readThrough(user.id, two.attemptId);
+    const results = await Promise.all([completeStory(user.id, one.attemptId), completeStory(user.id, two.attemptId)]);
+    const first = STORY_XP.base + STORY_XP.perfect + STORY_XP.firstTime;
+    expect(results.map((r) => r.xp.total).sort((a, b) => a - b)).toEqual([STORY_XP.replay, first]);
+    expect(await db.storyProgress.findFirstOrThrow({ where: { userId: user.id } })).toMatchObject({
+      timesCompleted: 2,
+      xpAwarded: first + STORY_XP.replay,
+    });
+  });
+
+  it("pays a read of the story's new version the replay amount, not the first read again", async () => {
+    const user = await newLearner();
+    const v1 = await startStory(user.id, SLUG);
+    await readThrough(user.id, v1.attemptId);
+    await completeStory(user.id, v1.attemptId);
+    const story = await db.story.findFirstOrThrow({ where: { slug: SLUG }, include: { versions: true } });
+    const served = story.versions.find((v) => v.status === "APPROVED")!;
+    await db.$transaction([
+      db.storyVersion.update({ where: { id: served.id }, data: { status: "RETIRED" } }),
+      db.storyVersion.create({ data: { storyId: story.id, payload: served.payload ?? {}, reviewNote: "edit" } }),
+    ]);
+    try {
+      const v2 = await startStory(user.id, SLUG);
+      const read = await db.storyAttempt.findUniqueOrThrow({ where: { id: v2.attemptId } });
+      expect(read.versionId).not.toBe(served.id);
+      await readThrough(user.id, v2.attemptId);
+      expect((await completeStory(user.id, v2.attemptId)).xp.total).toBe(STORY_XP.replay);
+    } finally {
+      await db.storyAttempt.deleteMany({ where: { version: { storyId: story.id, reviewNote: "edit" } } });
+      await db.storyVersion.deleteMany({ where: { storyId: story.id, reviewNote: "edit" } });
+      await db.storyVersion.update({ where: { id: served.id }, data: { status: "APPROVED" } });
+    }
+  });
+
   it("finishes a read whose story was edited mid-way, against the version it started", async () => {
     const user = await newLearner();
     const { attemptId } = await startStory(user.id, SLUG);
