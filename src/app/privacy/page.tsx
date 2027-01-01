@@ -55,8 +55,8 @@ export default function PrivacyPage() {
             <strong>Friend streaks:</strong> you can start one only with someone you follow who follows you back, and
             only once one of you invites and the other accepts. While it runs, each of you sees the shared count and
             whether the other has reached their daily goal on the day it is waiting for. We keep who is in it, who
-            invited whom, when it started and the count. Ending it, declining an invite, or either of you unfollowing
-            the other deletes it.
+            invited whom, when it started and the count. A missed day, ending it, declining an invite, or either of you
+            unfollowing the other deletes it.
           </li>
           <li>
             <strong>Daily reminders:</strong> every account has a reminder time setting (19:00 unless you change it).

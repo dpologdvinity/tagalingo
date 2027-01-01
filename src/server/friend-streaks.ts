@@ -211,7 +211,7 @@ export async function endFriendStreak(viewerId: string, streakId: string): Promi
   return { ok: true };
 }
 
-/** End any streak or invite between two learners (an unfollow either way). */
+/** End any streak or invite between two learners (an unfollow either way; a block feature, if one is added, must call it too). */
 export async function endFriendStreakBetween(x: string, y: string): Promise<void> {
   const [userAId, userBId] = ordered(x, y);
   await db.friendStreak.deleteMany({ where: { userAId, userBId } });
