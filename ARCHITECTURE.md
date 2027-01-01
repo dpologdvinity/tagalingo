@@ -500,8 +500,10 @@ skipDuplicates`), in the transaction that flips the attempt, followed by an achi
   only the completion that created the row gets `LEGENDARY_XP`, so retries and races pay once. The rest is the
   shared completion path: `recordDailyActivity`, the streak, milestone gems, an XP event with reason
   `legendary`, and the achievement sync (the **Legend** tiers count `UnitLegendary` rows).
-- **Explain waits for the end.** `explain.ts` refuses a live run's answers like a test's; once the run is
-  completed or failed, the end screen's review list can explain each wrong answer.
+- **Explain waits for the end.** `explain.ts` refuses a Legendary answer like a test's while any run of its
+  unit is live (an abandoned run's answers too, since the new draw can repeat an exercise); once no run of the
+  unit is live, the end screen's review list can explain each wrong answer. `completeAttempt` also refuses a
+  run past the cap, in case the fail write ever moves.
 - **Learning activity.** A run's answers count for word and pattern strength, and a passed run is a session for
   quests (not a lesson). Placement and test-outs still aren't.
 

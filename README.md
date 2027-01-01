@@ -194,8 +194,10 @@ and feeds. Names and usernames pass a small abuse list (`src/lib/social/blocklis
   whole unit replayed as a challenge in the normal lesson player. A run is 18 exercises drawn from the
   unit, about two thirds typed answers and word banks and the rest multiple choice, spread over its skills.
   Speaking and match pairs are left out, since neither can count as a mistake.
-- No grammar cards, no "?" help and no Explain while the run is live. Wrong answers come back at the end,
-  as in a lesson. Three mistakes are allowed; the fourth ends the run, and **Try again** starts a new one.
+- No grammar cards, no "?" help, no tappable verb tables and no Explain while the run is live (the verb
+  dictionary stays reachable outside the player: in chat and on the Grammar and Words pages). Wrong answers
+  come back at the end, as in a lesson. Three mistakes are allowed; the fourth ends the run, and **Try
+  again** starts a new one.
 - It is free: no gems, and no hearts needed or lost (the mistake cap is the run's limit).
 - Passing turns the unit's stops deep gold with a crown and pays **40 XP** (about two first-time lessons,
   for a run about two lessons long with no help) once per unit; later passes pay nothing. A pass counts
