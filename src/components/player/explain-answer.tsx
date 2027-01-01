@@ -28,7 +28,16 @@ type State =
 
 const FALLBACK_ERROR = "Couldn't explain that just now. Try again in a moment.";
 
-export function ExplainAnswer({ target, shownNote }: { target: ExplainTarget; shownNote: string | null }) {
+export function ExplainAnswer({
+  target,
+  shownNote,
+  label,
+}: {
+  target: ExplainTarget;
+  shownNote: string | null;
+  /** The button's accessible name when several Explain buttons share a screen; it starts with "Explain". */
+  label?: string;
+}) {
   const panelId = useId();
   const [state, setState] = useState<State>({ kind: "closed" });
   const cache = useRef<Explanation | null>(null);
@@ -70,6 +79,7 @@ export function ExplainAnswer({ target, shownNote }: { target: ExplainTarget; sh
       <Button
         variant="secondary"
         onClick={toggle}
+        aria-label={label}
         aria-expanded={expanded}
         aria-controls={panelId}
         className="px-4 py-2"

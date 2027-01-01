@@ -9,7 +9,7 @@ import { LEGENDARY_MAX_MISTAKES } from "@/lib/game/legendary";
 import { Tala } from "@/components/tala";
 import { Button, ButtonLink } from "@/components/ui";
 import { ExplainAnswer } from "./explain-answer";
-import { promptOf, type Missed } from "./missed";
+import { answerLangOf, promptOf, type Missed } from "./missed";
 
 /** The run's wrong answers: what was asked, the accepted answer, and Explain. Nothing when there were none. */
 export function MissedAnswers({ missed }: { missed: readonly Missed[] }) {
@@ -28,9 +28,9 @@ export function MissedAnswers({ missed }: { missed: readonly Missed[] }) {
                 {prompt.text}
               </p>
               <p className="text-ink-soft">
-                Answer: <span lang="tl">{m.correctAnswer}</span>
+                Answer: <span lang={answerLangOf(m.exercise)}>{m.correctAnswer}</span>
               </p>
-              <ExplainAnswer target={m.target} shownNote={null} />
+              <ExplainAnswer target={m.target} shownNote={null} label={`Explain: ${prompt.text}`} />
             </li>
           );
         })}

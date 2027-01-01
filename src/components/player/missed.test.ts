@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ClientExercise } from "@/lib/content/client-view";
-import { promptOf } from "./missed";
+import { answerLangOf, promptOf } from "./missed";
 
 describe("promptOf", () => {
   it("names what each exercise asked, in the language it was asked in", () => {
@@ -78,5 +78,17 @@ describe("promptOf", () => {
       ],
     ];
     for (const [exercise, prompt] of cases) expect(promptOf(exercise)).toEqual(prompt);
+  });
+});
+
+describe("answerLangOf", () => {
+  it("is English when the learner translated from Tagalog or picked a meaning, Tagalog otherwise", () => {
+    const exercises: ClientExercise[] = [
+      { id: "1", type: "type_translation", prompt: "tubig", promptLang: "tl" },
+      { id: "2", type: "word_bank", prompt: "I eat.", promptLang: "en", tiles: [] },
+      { id: "3", type: "listen_select", audio: "salamat", options: [] },
+      { id: "4", type: "fill_blank", sentence: "___ ako.", translation: "I ate.", options: [] },
+    ];
+    expect(exercises.map(answerLangOf)).toEqual(["en", "tl", "en", "tl"]);
   });
 });

@@ -37,3 +37,17 @@ export function promptOf(exercise: ClientExercise): { text: string; lang: "tl" |
       return exercise satisfies never;
   }
 }
+
+/** The language of `exercise`'s accepted answer: English for a translation out of Tagalog or a picked meaning. */
+export function answerLangOf(exercise: ClientExercise): "tl" | "en" {
+  switch (exercise.type) {
+    case "select_translation":
+    case "type_translation":
+    case "word_bank":
+      return exercise.promptLang === "tl" ? "en" : "tl";
+    case "listen_select":
+      return "en";
+    default:
+      return "tl";
+  }
+}
