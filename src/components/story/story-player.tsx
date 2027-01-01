@@ -109,6 +109,8 @@ export function StoryPlayer({ story, soundEffects }: { story: StoryHeader; sound
       pending.current = p;
       if (p.kind === "answer") {
         setPhase("checking");
+        // Empty the status region while checking, so a second wrong answer in a row is announced again.
+        setFeedback(null);
         const r = await callResilient(() => storyAnswerAction(data.attemptId, p.step, p.value, p.requestId));
         if (r === CONNECTION_LOST) return setPhase("connection_lost");
         pending.current = null;
