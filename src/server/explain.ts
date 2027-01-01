@@ -7,7 +7,8 @@
  * learner) is the proof of grading, and its stored answer, not anything the client sends now, is what
  * gets explained. Test attempts (placement, checkpoint, test-out) are refused like a missing answer:
  * their screens never say right or wrong. A Legendary run is refused the same way until it is over
- * (completed or failed): an explanation mid-run would be the hint the run goes without. Afterwards its
+ * (completed or failed), and while a newer run of the same unit is live, since a new draw can repeat an
+ * exercise: an explanation mid-run would be the hint the run goes without. Afterwards its
  * graded answers explain like a lesson's, from the results screen.
  *
  * An answer stays explainable through the attempt it was graded in, even while a later attempt serves
@@ -55,8 +56,17 @@ export class ExplainError extends Error {
 }
 
 /** A Legendary run still being played: its answers can't be explained until it is over. */
-const isLiveLegendary = (attempt: { kind: string; status: string }) =>
-  attempt.kind === "LEGENDARY" && attempt.status === "IN_PROGRESS";
+/**
+ * Is this a Legendary run's answer that can't be explained yet? While any run of the same unit is live: the run
+ * itself, or a newer one that replaced an abandoned run, since a new draw can repeat the exercise.
+ */
+async function legendaryStillLive(userId: string, attempt: { kind: string; unitId: string | null }) {
+  if (attempt.kind !== "LEGENDARY") return false;
+  const live = await db.lessonAttempt.count({
+    where: { userId, kind: "LEGENDARY", unitId: attempt.unitId, status: "IN_PROGRESS" },
+  });
+  return live > 0;
+}
 
 /** Which graded answer to explain: the attempt, the exercise and the Check press's request id. */
 export type ExplainRequest = { attemptId: string; exerciseId: string; requestId: string };
@@ -97,7 +107,7 @@ export async function explainAnswer(
     select: {
       answer: true,
       correct: true,
-      attempt: { select: { kind: true, status: true } },
+      attempt: { select: { kind: true, unitId: true } },
       exercise: {
         select: {
           type: true,
@@ -112,7 +122,7 @@ export async function explainAnswer(
     },
   });
   const parsed = row && safeParseExercise(row.exercise.type as ExerciseType, row.exercise.payload);
-  const hidden = row && (TEST_KINDS.has(row.attempt.kind) || isLiveLegendary(row.attempt));
+  const hidden = row && (TEST_KINDS.has(row.attempt.kind) || (await legendaryStillLive(userId, row.attempt)));
   if (!row || !parsed || hidden) throw new ExplainError("not_found", "Answer this exercise first, then ask why.");
 
   const cards = row.exercise.patterns.flatMap(({ pattern }) => {

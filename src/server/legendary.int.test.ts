@@ -185,6 +185,48 @@ describe("the mistake cap", () => {
     expect(await db.dailyActivity.count({ where: { userId: user.id } })).toBe(0);
   });
 
+  it("ends the run exactly once when two wrong Checks race at the cap", async () => {
+    const unit = await finishUnit1(user.id);
+    const started = await startLegendary(user, unit.id);
+    const ids = started.exercises.map((e) => e.id);
+    // Three mistakes on the first exercise leave none to spare.
+    for (let i = 0; i < 3; i++)
+      await submitAnswer(
+        user.id,
+        started.attemptId,
+        ids[0],
+        wrongAnswer(await parsedOf(ids[0])),
+        new Date(),
+        crypto.randomUUID(),
+      );
+    const race = await Promise.allSettled(
+      [ids[1], ids[2]].map(async (id) =>
+        submitAnswer(user.id, started.attemptId, id, wrongAnswer(await parsedOf(id)), new Date(), crypto.randomUUID()),
+      ),
+    );
+    const ended = race.filter((r) => r.status === "fulfilled" && r.value.outOfMistakes);
+    const refused = race.filter((r) => r.status === "rejected" && r.reason?.code === "not_in_progress");
+    expect(ended).toHaveLength(1);
+    expect(refused).toHaveLength(1);
+    expect(await db.lessonAttempt.findUniqueOrThrow({ where: { id: started.attemptId } })).toMatchObject({
+      status: "FAILED",
+      mistakes: 4,
+    });
+  });
+
+  it("refuses to complete a run past the cap even if it was left in progress", async () => {
+    const unit = await finishUnit1(user.id);
+    const started = await startLegendary(user, unit.id);
+    await play(
+      started.attemptId,
+      started.exercises.map((e) => e.id),
+    );
+    // Simulates a fail write that went missing: the run is live but has more mistakes than the cap allows.
+    await db.lessonAttempt.update({ where: { id: started.attemptId }, data: { mistakes: 4 } });
+    await expect(completeAttempt(user.id, started.attemptId)).rejects.toMatchObject({ code: "not_in_progress" });
+    expect(await db.unitLegendary.count({ where: { userId: user.id } })).toBe(0);
+  });
+
   it("counts a retried Check once", async () => {
     const unit = await finishUnit1(user.id);
     const started = await startLegendary(user, unit.id);
@@ -326,6 +368,31 @@ describe("Explain", () => {
     expect(await db.lessonAttempt.findUniqueOrThrow({ where: { id: started.attemptId } })).toMatchObject({
       status: "FAILED",
     });
+    await expect(ask()).resolves.toMatchObject({ verdict: "wrong" });
+  });
+
+  it("keeps an abandoned run's answers unexplained while a new run of the unit is live", async () => {
+    const unit = await finishUnit1(user.id);
+    const first = await startLegendary(user, unit.id);
+    const id = first.exercises[0].id;
+    const requestId = crypto.randomUUID();
+    await submitAnswer(user.id, first.attemptId, id, wrongAnswer(await parsedOf(id)), new Date(), requestId);
+    const ask = () =>
+      explainAnswer(user.id, { attemptId: first.attemptId, exerciseId: id, requestId }, { writer: null });
+
+    // Starting again abandons the first run, but the new draw can repeat the exercise: no explaining yet.
+    const second = await startLegendary(user, unit.id);
+    expect(await db.lessonAttempt.findUniqueOrThrow({ where: { id: first.attemptId } })).toMatchObject({
+      status: "FAILED",
+    });
+    await expect(ask()).rejects.toMatchObject({ code: "not_found" });
+
+    // Once the new run is over too, the old answer can be explained.
+    await play(
+      second.attemptId,
+      second.exercises.map((e) => e.id),
+    );
+    await completeAttempt(user.id, second.attemptId);
     await expect(ask()).resolves.toMatchObject({ verdict: "wrong" });
   });
 });
