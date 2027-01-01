@@ -14,6 +14,11 @@
  *
  * The feedback sheet's "Explain" asks why the answer was right or wrong, naming the graded Check by its
  * request id (see `explain-answer.tsx`); speaking skips and match pairs have nothing to explain.
+ *
+ * A Legendary run (`session.kind === "legendary"`) is the same loop with the help taken away: the server
+ * sends no grammar cards or "?" chips, the header counts the mistakes left instead of hearts, and the sheet
+ * has no Explain. The mistake past the cap ends the run. Either way the end screen lists the wrong answers,
+ * and those can be explained there, once the run is over.
  */
 import type { Route } from "next";
 import Link from "next/link";
@@ -21,11 +26,18 @@ import { useRouter } from "next/navigation";
 import { abandonUnlessLeaving } from "./stall";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CONNECTION_LOST, callResilient } from "@/lib/resilient-call";
-import { answerAction, completeLessonAction, startLessonAction, startPracticeAction } from "@/app/actions/lesson";
+import {
+  answerAction,
+  completeLessonAction,
+  startLegendaryAction,
+  startLessonAction,
+  startPracticeAction,
+} from "@/app/actions/lesson";
 import type { ClientExercise } from "@/lib/content/client-view";
 import type { LessonCard } from "@/server/grammar";
 import type { AnswerFeedback, LessonResult, PracticeScope } from "@/server/lessons";
-import { CheckIcon, CloseIcon, HeartIcon } from "@/components/icons";
+import { LEGENDARY_MAX_MISTAKES } from "@/lib/game/legendary";
+import { CheckIcon, CloseIcon, CrownIcon, HeartIcon } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { useSound } from "@/components/use-sound";
 import { GrammarCardView, PatternChip } from "./grammar-card";
@@ -34,6 +46,8 @@ import { chipOwnsEnter, dialogOpen, explainOwnsEnter, isControl } from "./keys";
 import { ExerciseView } from "./exercise-view";
 import { buildSteps, chipCards, type ExercisePatterns, type Step } from "./steps";
 import { LessonResults, OutOfHearts, ReviewCaughtUp } from "./lesson-screens";
+import { LegendaryFailed, MissedAnswers } from "./legendary-screens";
+import type { Missed } from "./missed";
 
 type Phase =
   | "starting"
@@ -45,6 +59,8 @@ type Phase =
   | "connection_lost"
   | "done"
   | "out_of_hearts"
+  /** A Legendary run ended on the mistake past the cap. */
+  | "out_of_mistakes"
   | "review_caught_up"
   | "error";
 
@@ -67,15 +83,19 @@ function useOnline(): boolean {
   );
 }
 
-export type PlaySession = { kind: "lesson"; lessonId: string } | { kind: "practice"; scope: PracticeScope };
+export type PlaySession =
+  | { kind: "lesson"; lessonId: string }
+  | { kind: "practice"; scope: PracticeScope }
+  | { kind: "legendary"; unitId: string; unitTitle: string };
 
-export function LessonPlayer({
-  session,
-  hearts: initialHearts,
-  nextHeartAt: initialNext,
-  practiceHref = null,
-  soundEffects,
-}: {
+/** The server action that starts `session`'s attempt. */
+function startSession(session: PlaySession) {
+  if (session.kind === "lesson") return startLessonAction(session.lessonId);
+  if (session.kind === "legendary") return startLegendaryAction(session.unitId);
+  return startPracticeAction(session.scope);
+}
+
+type PlayerProps = {
   session: PlaySession;
   /** Where to practise for a heart when out of hearts (lessons only). */
   practiceHref?: Route | null;
@@ -83,7 +103,25 @@ export function LessonPlayer({
   nextHeartAt: string | null;
   /** The learner's "Sound effects" setting. */
   soundEffects: boolean;
-}) {
+};
+
+/**
+ * The player. "Try again" after a failed Legendary run remounts it (a new `key`), which starts a fresh
+ * attempt with fresh state; navigating to the same page would keep the ended player mounted.
+ */
+export function LessonPlayer(props: PlayerProps) {
+  const [run, setRun] = useState(0);
+  return <Player key={run} {...props} onRestart={() => setRun((n) => n + 1)} />;
+}
+
+function Player({
+  session,
+  hearts: initialHearts,
+  nextHeartAt: initialNext,
+  practiceHref = null,
+  soundEffects,
+  onRestart,
+}: PlayerProps & { onRestart: () => void }) {
   const play = useSound(soundEffects);
   const router = useRouter();
   const leaving = useRef(false); // set once Quit starts a navigation, which a stall abandon must not cancel
@@ -103,6 +141,8 @@ export function LessonPlayer({
   const [hearts, setHearts] = useState(initialHearts);
   const [nextHeartAt, setNextHeartAt] = useState(initialNext);
   const [result, setResult] = useState<LessonResult | null>(null);
+  const [mistakesLeft, setMistakesLeft] = useState(LEGENDARY_MAX_MISTAKES);
+  const [missed, setMissed] = useState<Missed[]>([]); // Legendary: wrong Checks, for the end screen's review
   const [round, setRound] = useState(0); // remounts the exercise when it comes back around
   const quitRef = useRef<HTMLDialogElement>(null);
   const pending = useRef<Pending | null>(null);
@@ -112,14 +152,14 @@ export function LessonPlayer({
   const step: Step | undefined = queue[0];
   const current: ClientExercise | undefined = step?.kind === "exercise" ? step.exercise : undefined;
   const practice = session.kind === "practice";
+  const legendary = session.kind === "legendary";
 
   // Start exactly one attempt per mount (StrictMode runs effects twice in development).
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    const start = session.kind === "lesson" ? startLessonAction(session.lessonId) : startPracticeAction(session.scope);
-    start.then((r) => {
+    startSession(session).then((r) => {
       if (r.ok) {
         setAttemptId(r.data.attemptId);
         const steps = buildSteps(r.data.exercises, r.data.cards, r.data.exercisePatterns);
@@ -173,7 +213,12 @@ export function LessonPlayer({
           return;
         }
         setFeedback(r.data);
-        setGraded({ attemptId, exerciseId: p.exerciseId, requestId: p.requestId });
+        const target = { attemptId, exerciseId: p.exerciseId, requestId: p.requestId };
+        setGraded(target);
+        if (typeof r.data.mistakesLeft === "number") setMistakesLeft(r.data.mistakesLeft);
+        const exercise = exercises.find((e) => e.id === p.exerciseId);
+        if (legendary && exercise && !r.data.correct && !r.data.skipped)
+          setMissed((m) => [...m, { exercise, correctAnswer: r.data.correctAnswer, target }]);
         // A speaking skip is neither right nor wrong, so it stays quiet.
         if (!r.data.skipped) play(r.data.correct ? "correct" : "wrong");
         setHearts(r.data.hearts);
@@ -202,7 +247,7 @@ export function LessonPlayer({
         setPhase("error");
       }
     },
-    [abandonStalled, attemptId, play, router],
+    [abandonStalled, attemptId, exercises, legendary, play, router],
   );
 
   const submit = useCallback(
@@ -241,6 +286,10 @@ export function LessonPlayer({
     if (!feedback || !attemptId) return;
     if (feedback.outOfHearts) {
       setPhase("out_of_hearts");
+      return;
+    }
+    if (feedback.outOfMistakes) {
+      setPhase("out_of_mistakes");
       return;
     }
     const [head, ...rest] = queue;
@@ -283,8 +332,14 @@ export function LessonPlayer({
 
   if (phase === "out_of_hearts") return <OutOfHearts nextHeartAt={nextHeartAt} practiceHref={practiceHref} />;
   if (phase === "review_caught_up") return <ReviewCaughtUp />;
+  if (phase === "out_of_mistakes" && session.kind === "legendary")
+    return <LegendaryFailed missed={missed} onRetry={onRestart} />;
   if (phase === "done" && result)
-    return <LessonResults result={result} total={exercises.length} soundEffects={soundEffects} />;
+    return (
+      <LessonResults result={result} total={exercises.length} soundEffects={soundEffects}>
+        {legendary && <MissedAnswers missed={missed} />}
+      </LessonResults>
+    );
 
   const progress = totalSteps ? Math.round((solved / totalSteps) * 100) : 0;
   const locked = phase !== "answering";
@@ -296,7 +351,7 @@ export function LessonPlayer({
           type="button"
           onClick={() => quitRef.current?.showModal()}
           className="rounded-xl p-1.5 text-ink-soft hover:bg-seaglass"
-          aria-label={practice ? "Quit practice" : "Quit lesson"}
+          aria-label={legendary ? "Quit the Legendary run" : practice ? "Quit practice" : "Quit lesson"}
         >
           <CloseIcon />
         </button>
@@ -313,13 +368,23 @@ export function LessonPlayer({
             style={{ width: `${Math.max(progress, 3)}%` }}
           />
         </div>
-        <span
-          className="inline-flex items-center gap-1 text-lg font-bold text-gumamela-fg"
-          aria-label={`${hearts} hearts`}
-        >
-          <HeartIcon size={24} />
-          {hearts}
-        </span>
+        {legendary ? (
+          <span
+            className="inline-flex items-center gap-1 text-lg font-bold text-mango-fg"
+            aria-label={`${mistakesLeft} ${mistakesLeft === 1 ? "mistake" : "mistakes"} left`}
+          >
+            <CrownIcon size={24} />
+            {mistakesLeft}
+          </span>
+        ) : (
+          <span
+            className="inline-flex items-center gap-1 text-lg font-bold text-gumamela-fg"
+            aria-label={`${hearts} hearts`}
+          >
+            <HeartIcon size={24} />
+            {hearts}
+          </span>
+        )}
       </header>
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-56 pt-8 sm:pt-12">
@@ -331,8 +396,19 @@ export function LessonPlayer({
             </p>
           )}
         </div>
+        {session.kind === "legendary" && (
+          <p className="mb-6 font-bold text-mango-fg">
+            Legendary · {session.unitTitle}. No hints, up to {LEGENDARY_MAX_MISTAKES} mistakes.
+          </p>
+        )}
         {phase === "starting" && (
-          <p className="text-ink-soft">{practice ? "Picking exercises to practise…" : "Getting your lesson ready…"}</p>
+          <p className="text-ink-soft">
+            {legendary
+              ? "Getting your Legendary run ready…"
+              : practice
+                ? "Picking exercises to practise…"
+                : "Getting your lesson ready…"}
+          </p>
         )}
         {phase === "error" && (
           <div role="alert" className="space-y-4 rounded-3xl bg-gumamela-soft p-6">
@@ -375,16 +451,21 @@ export function LessonPlayer({
           onContinue={() => void advance()}
           onRetry={retry}
           isMatch={current?.type === "match_pairs"}
-          explain={feedback && !feedback.skipped && current?.type !== "match_pairs" ? graded : null}
+          // A Legendary run explains its answers at the end, once it is over (the server refuses until then).
+          explain={feedback && !feedback.skipped && current?.type !== "match_pairs" && !legendary ? graded : null}
         />
       )}
 
       <dialog ref={quitRef} className="m-auto max-w-sm rounded-3xl border-2 border-line p-6 backdrop:bg-ink/40">
-        <h2 className="font-display text-2xl">{practice ? "Stop practising?" : "Quit this lesson?"}</h2>
+        <h2 className="font-display text-2xl">
+          {legendary ? "Quit the Legendary run?" : practice ? "Stop practising?" : "Quit this lesson?"}
+        </h2>
         <p className="mt-2 text-ink-soft">
-          {practice
-            ? "You won’t get the XP or the heart for this session."
-            : "You’ll lose your progress in this lesson. Hearts you’ve lost stay lost."}
+          {legendary
+            ? "This run ends here. You can start a new one from the path at any time."
+            : practice
+              ? "You won’t get the XP or the heart for this session."
+              : "You’ll lose your progress in this lesson. Hearts you’ve lost stay lost."}
         </p>
         <div className="mt-6 grid gap-3">
           <Button onClick={() => quitRef.current?.close()}>Keep learning</Button>
@@ -395,7 +476,7 @@ export function LessonPlayer({
               router.push("/learn");
             }}
           >
-            {practice ? "Stop practising" : "Quit lesson"}
+            {legendary ? "Quit the run" : practice ? "Stop practising" : "Quit lesson"}
           </Button>
         </div>
       </dialog>
@@ -474,6 +555,15 @@ function Footer({
                 {!good && feedback.explanation && <p className="mt-1 text-ink">{feedback.explanation}</p>}
                 {!good && feedback.outOfHearts && (
                   <p className="mt-1 font-bold text-gumamela-fg">That was your last heart.</p>
+                )}
+                {!good && typeof feedback.mistakesLeft === "number" && (
+                  <p className="mt-1 font-bold text-gumamela-fg">
+                    {feedback.outOfMistakes
+                      ? "That was one mistake too many. The run is over."
+                      : feedback.mistakesLeft === 0
+                        ? "No mistakes left: the next one ends the run."
+                        : `${feedback.mistakesLeft} ${feedback.mistakesLeft === 1 ? "mistake" : "mistakes"} left.`}
+                  </p>
                 )}
               </div>
             </div>
