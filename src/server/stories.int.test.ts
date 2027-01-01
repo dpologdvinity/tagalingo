@@ -11,6 +11,8 @@ import { dayKey } from "@/lib/game/streak";
 import { questionSteps } from "@/lib/game/stories";
 import { correctStoryAnswer, wrongStoryAnswer } from "@/test/story-answers";
 import { expectLedgerConsistent } from "@/test/ledger";
+import { getFriendStreaks, inviteFriendStreak, respondToFriendStreak } from "./friend-streaks";
+import { getMonthlyChallenge } from "./monthly";
 import { answerStory, completeStory, listStories, startStory, StoryError } from "./stories";
 
 const SLUG = "sa-bahay-ni-lola";
@@ -31,9 +33,13 @@ beforeAll(async () => {
   firstLessonId = lesson.id;
 });
 
-async function newLearner({ unlocked = true } = {}) {
+async function newLearner({
+  unlocked = true,
+  ...extra
+}: { unlocked?: boolean; timezone?: string; dailyGoalXp?: number } = {}) {
+  const tag = `stories${Date.now().toString(36)}${n++}`;
   const user = await db.user.create({
-    data: { email: `stories-${Date.now()}-${n++}@test.local`, name: "Reader", passwordHash: "x" },
+    data: { email: `${tag}@test.local`, name: "Reader", passwordHash: "x", username: tag, ...extra },
   });
   if (unlocked) await db.lessonProgress.create({ data: { userId: user.id, lessonId: firstLessonId } });
   return user;
@@ -200,5 +206,54 @@ describe("completeStory", () => {
       await db.storyVersion.deleteMany({ where: { storyId: story.id, reviewNote: "edit" } });
       await db.storyVersion.update({ where: { id: served.id }, data: { status: "APPROVED" } });
     }
+  });
+});
+
+describe("a finished story counts like a lesson for monthly challenges and friend streaks", () => {
+  const TZ = "Asia/Manila";
+
+  /** Read the Unit 1 story to the end at `now`, every answer right: a first read, 20 XP. */
+  async function readAt(userId: string, now: Date) {
+    const { attemptId } = await startStory(userId, SLUG);
+    await readThrough(userId, attemptId);
+    return completeStory(userId, attemptId, now);
+  }
+
+  it("adds its XP to a monthly XP challenge", async () => {
+    const user = await newLearner({ timezone: TZ });
+    const january = new Date("2027-01-20T12:00:00Z"); // January runs the XP challenge
+    expect(await getMonthlyChallenge(user, january)).toMatchObject({ key: "monthly_xp", progress: 0 });
+    const result = await readAt(user.id, january);
+    expect(await getMonthlyChallenge(user, january)).toMatchObject({ key: "monthly_xp", progress: result.todayXp });
+  });
+
+  it("counts as a session for a monthly sessions challenge", async () => {
+    const user = await newLearner({ timezone: TZ });
+    const february = new Date("2027-02-10T12:00:00Z"); // February runs the sessions challenge
+    await readAt(user.id, february);
+    expect(await getMonthlyChallenge(user, february)).toMatchObject({ key: "monthly_sessions", progress: 1 });
+  });
+
+  it("reaches the daily goal a friend streak needs, stamping the day", async () => {
+    const now = new Date("2027-01-01T04:00:00Z"); // noon in Manila
+    const [a, b] = [await newLearner({ timezone: TZ, dailyGoalXp: 20 }), await newLearner({ timezone: TZ })];
+    await db.follow.createMany({
+      data: [
+        { followerId: a.id, followeeId: b.id },
+        { followerId: b.id, followeeId: a.id },
+      ],
+    });
+    expect(await inviteFriendStreak(a.id, b.username!, now)).toEqual({ ok: true, status: "invited" });
+    const invite = (await getFriendStreaks(b.id, now)).incoming[0]!;
+    expect(await respondToFriendStreak(b.id, invite.id, true, now)).toEqual({ ok: true });
+    await db.dailyActivity.create({ data: { userId: b.id, day: "2027-01-01", xp: 30, lessons: 1, goalMet: true } });
+
+    await readAt(a.id, now);
+    expect(
+      await db.dailyActivity.findUniqueOrThrow({ where: { userId_day: { userId: a.id, day: "2027-01-01" } } }),
+    ).toMatchObject({ xp: 20, lessons: 1, goalMet: true });
+    // Both friends reached their goal on 1 January, so the day counts and the streak waits for 2 January.
+    const streak = (await getFriendStreaks(a.id, now)).active.find((s) => s.id === invite.id);
+    expect(streak).toMatchObject({ length: 1, day: "2027-01-02", today: "2027-01-01", youToday: true });
   });
 });

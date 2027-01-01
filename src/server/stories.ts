@@ -34,6 +34,7 @@ import { applyLessonToStreak, dayKey } from "@/lib/game/streak";
 import { xpForStory } from "@/lib/game/xp";
 import type { Prisma } from "@/generated/prisma/client";
 import { syncAchievementsInTx } from "./achievements";
+import { recordDailyActivity } from "./activity";
 import { recordXpEvents } from "./boost";
 import { creditGems, paidKeys } from "./gems";
 import { joinLeagueIfEarned } from "./league";
@@ -343,11 +344,8 @@ export async function completeStory(userId: string, attemptId: string, now = new
         ...(streak.extended ? { streakBrokenOn: null } : {}),
       },
     });
-    const activity = await tx.dailyActivity.upsert({
-      where: { userId_day: { userId, day: today } },
-      create: { userId, day: today, xp: earned, lessons: 1 },
-      update: { xp: { increment: earned }, lessons: { increment: 1 } },
-    });
+    // The one DailyActivity writer: it also stamps goalMet, which friend streaks and the monthly challenge read.
+    const activity = await recordDailyActivity(tx, user, today, { xp: earned, lessons: 1 });
 
     const score = { correct: firstTryCorrect(payload, answers), total: questionSteps(payload).length };
     if (!prior) {
