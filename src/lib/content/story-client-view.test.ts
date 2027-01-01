@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { storyFixture } from "@/test/story-fixture";
+import { loadCourseFile } from "./course";
+import { CONTENT_DIR, COURSE_FILE } from "./paths";
+import { readShippedStories } from "./shipped";
 import { parseStory } from "./story-schema";
 import { revealedLine, toClientStory } from "./story-client-view";
 
@@ -57,5 +60,18 @@ describe("revealedLine", () => {
     expect(revealedLine(payload.steps[4])).toEqual({ tl: "Mabuti po. Gutom po ako.", en: "I'm fine. I'm hungry." });
     expect(revealedLine(payload.steps[6])).toEqual({ tl: "Salamat po, Lola!", en: "Thank you, Lola!" });
     expect(revealedLine(payload.steps[3])).toBeNull();
+  });
+});
+
+describe("the shipped stories' client view", () => {
+  it("never carries a hidden line, its English or another accepted order", () => {
+    for (const story of readShippedStories(loadCourseFile(COURSE_FILE), CONTENT_DIR)) {
+      const sent = JSON.stringify(toClientStory(story.payload, "seed"));
+      for (const step of story.payload.steps) {
+        if (step.type !== "missing_word" && step.type !== "order") continue;
+        const hidden = step.type === "missing_word" ? [step.tl, step.en] : [step.tl, ...(step.alternates ?? [])];
+        for (const text of hidden) expect(sent, `${story.slug} sends "${text}"`).not.toContain(JSON.stringify(text));
+      }
+    }
   });
 });
