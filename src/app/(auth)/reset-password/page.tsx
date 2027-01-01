@@ -12,11 +12,11 @@ export const metadata: Metadata = { title: "Choose a new password", referrer: "n
 export default async function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {
   const raw = (await searchParams).token;
   const token = typeof raw === "string" ? raw : "";
-  const valid = Boolean(await findValidToken(token, ["PASSWORD_RESET"]));
+  const found = await findValidToken(token, ["PASSWORD_RESET"]);
   return (
     <div className="space-y-6">
       <h1 className="font-display text-4xl text-ink">Choose a new password</h1>
-      {valid ? <ResetPasswordForm token={token} /> : <ExpiredLink />}
+      {found ? <ResetPasswordForm token={token} email={found.email} /> : <ExpiredLink />}
     </div>
   );
 }

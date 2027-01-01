@@ -26,6 +26,9 @@ test.describe("account email", () => {
     const link = await emailedLink(email, "/reset-password");
     const response = await page.goto(link);
     expect(response?.headers()["referrer-policy"]).toBe("no-referrer");
+    // The token leaves the address bar and history; a hidden username lets password managers pair the new password.
+    await expect(page).toHaveURL(/\/reset-password$/);
+    await expect(page.locator('input[autocomplete="username"]')).toHaveValue(email);
     await page.getByLabel("New password").fill(NEW_PASSWORD);
     await page.getByRole("button", { name: "Set new password" }).click();
     await page.waitForURL("**/login?reset=1");
@@ -61,6 +64,7 @@ test.describe("account email", () => {
     const response = await page.goto(link);
     expect(response?.headers()["referrer-policy"]).toBe("no-referrer");
     await expect(page.getByText(`Confirm that ${email} is your address.`)).toBeVisible();
+    await expect(page).toHaveURL(/\/verify-email$/);
     await page.getByRole("button", { name: "Confirm my email" }).click();
     await expect(page.getByRole("status")).toContainText("Your email is confirmed.");
     const [row] = await query<{ emailVerified: Date | null }>(`select "emailVerified" from "User" where email = $1`, [

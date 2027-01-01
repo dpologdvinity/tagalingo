@@ -6,7 +6,7 @@
  * browser. The server checks the real rule.
  */
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import {
   confirmEmailAction,
   forgotPasswordAction,
@@ -14,6 +14,16 @@ import {
   type ConfirmEmailState,
 } from "@/app/actions/account-email";
 import { ErrorBanner, Submit, input } from "./auth-forms";
+
+/**
+ * Drop `?token=…` from the address bar and history once the page has it: the token is in the form's hidden field,
+ * and a link left in history (or a shared screenshot of the URL) shouldn't still work.
+ */
+function useStripTokenFromUrl() {
+  useEffect(() => {
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, []);
+}
 
 const notice = "rounded-2xl border-2 border-lagoon-bright bg-lagoon-soft px-4 py-3 text-ink";
 const link = "font-bold text-lagoon-fg underline underline-offset-4 hover:no-underline";
@@ -44,13 +54,16 @@ export function ForgotPasswordForm() {
   );
 }
 
-export function ResetPasswordForm({ token }: { token: string }) {
+export function ResetPasswordForm({ token, email }: { token: string; email: string }) {
   const [state, action] = useActionState(resetPasswordAction, undefined);
+  useStripTokenFromUrl();
   if (state?.expired) return <ExpiredLink />;
   return (
     <form action={action} className="space-y-4">
       <ErrorBanner state={state} />
       <input type="hidden" name="token" value={token} />
+      {/* For password managers, which pair the new password with this account; `hidden` keeps it out of view and focus. */}
+      <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
       <label className="block">
         <span className="mb-1 block font-bold">New password</span>
         <input
@@ -92,6 +105,7 @@ const CONFIRMED: Record<Exclude<NonNullable<ConfirmEmailState>["result"], "inval
 
 export function ConfirmEmailForm({ token, change, signedIn }: { token: string; change: boolean; signedIn: boolean }) {
   const [state, action] = useActionState(confirmEmailAction, undefined);
+  useStripTokenFromUrl();
   const next = signedIn ? (
     <Link href="/learn" className={link}>
       Back to learning
