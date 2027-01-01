@@ -18,6 +18,7 @@ import {
   finishSkill,
   finishUnit,
   logInAsDemo,
+  playLegendary,
   playTest,
   query,
   signUpFreshLearner,
@@ -341,6 +342,51 @@ test.describe("accessibility", () => {
     await playTest(page, { wrongFrom: 0 });
     await expect(page.getByRole("heading", { name: "Not quite yet" })).toBeVisible();
     await expectAccessible(page, testInfo, "checkpoint-failed");
+  });
+
+  test("Legendary: the path card, a run and its feedback, the pass screen and the gold path", async ({
+    page,
+  }, testInfo) => {
+    test.slow();
+    const email = await signUpFreshLearner(page);
+    await finishUnit(email, 1);
+    await page.goto("/learn");
+    await expect(page.getByRole("region", { name: "Unit 1 Legendary" })).toBeVisible();
+    await expectAccessible(page, testInfo, "learn-legendary-ready");
+    await page.getByRole("link", { name: "Start Legendary" }).click();
+    await expect(page.locator("[data-exercise-id]")).toBeVisible();
+    await expectAccessible(page, testInfo, "legendary-question");
+    let scanned = false;
+    await playLegendary(page, 1, async () => {
+      if (scanned) return;
+      scanned = true;
+      await expectAccessible(page, testInfo, "legendary-feedback-wrong");
+    });
+    await expect(page.getByRole("heading", { name: "Legendary!" })).toBeVisible();
+    await page
+      .getByRole("region", { name: "Your mistake", exact: true })
+      .getByRole("button", { name: "Explain" })
+      .click();
+    await expect(page.getByRole("region", { name: "Explanation" })).toBeVisible();
+    await expectAccessible(page, testInfo, "legendary-passed");
+    for (const theme of THEMES) {
+      await setTheme(email, theme);
+      await page.goto("/learn");
+      await expect(page.getByRole("button", { name: /: Legendary$/ }).first()).toBeVisible();
+      await expectAccessible(page, testInfo, `learn-legendary-${theme}`);
+    }
+  });
+
+  test("Legendary: the fail screen after the fourth mistake", async ({ page }, testInfo) => {
+    test.slow();
+    const email = await signUpFreshLearner(page);
+    await finishUnit(email, 1);
+    await setTheme(email, "dark");
+    await page.goto("/learn");
+    await page.getByRole("link", { name: "Start Legendary" }).click();
+    await playLegendary(page, 4);
+    await expect(page.getByRole("heading", { name: "So close!" })).toBeVisible();
+    await expectAccessible(page, testInfo, "legendary-failed-dark");
   });
 
   // Pagbati's first lesson teaches no pattern, so the card is scanned on the e2e grammar fixture's lesson.
