@@ -2,14 +2,17 @@
 /**
  * The skill path, drawn as a jeepney route: each unit opens with a painted route placard and its
  * skills are stops along a winding road. Tapping an open stop shows its lessons and a start button.
+ * A finished unit offers its checkpoint and a Legendary run; once passed at Legendary, its stops turn
+ * deep gold with a crown (white-on-deep-gold passes 4.5:1) and its placard says so.
  */
 import type { Route } from "next";
 import Link from "next/link";
 import { useState } from "react";
 import type { PathView } from "@/server/course";
-import { CheckIcon, LockIcon, StarIcon, TrophyIcon } from "@/components/icons";
+import { CheckIcon, CrownIcon, LockIcon, StarIcon, TrophyIcon } from "@/components/icons";
 import { buttonClass } from "@/components/ui";
 import { CHECKPOINT_GEMS } from "@/lib/game/gems";
+import { LEGENDARY_MAX_MISTAKES, LEGENDARY_XP } from "@/lib/game/legendary";
 
 type Unit = PathView["units"][number];
 type Skill = Unit["skills"][number];
@@ -29,8 +32,17 @@ function RoutePlacard({ unit }: { unit: Unit }) {
         <p className="font-bold">Unit {unit.order}</p>
         <h2 className="font-display text-3xl leading-tight">{unit.title}</h2>
         <p className="mt-1 max-w-sm">{unit.subtitle}</p>
-        {(unit.order === 1 || started || unit.jump || unit.checkpoint === "crowned") && (
+        {(unit.order === 1 ||
+          started ||
+          unit.jump ||
+          unit.checkpoint === "crowned" ||
+          unit.legendary === "legendary") && (
           <div className="mt-3 flex flex-wrap gap-2">
+            {unit.legendary === "legendary" && (
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-black/20 px-3 py-1.5 text-sm font-bold">
+                <CrownIcon size={16} /> Legendary
+              </span>
+            )}
             {unit.checkpoint === "crowned" && (
               <span className="inline-flex items-center gap-1.5 rounded-xl bg-black/20 px-3 py-1.5 text-sm font-bold">
                 <TrophyIcon size={16} /> Unit crowned
@@ -96,6 +108,31 @@ function Checkpoint({ unit }: { unit: Unit }) {
   );
 }
 
+/** A finished unit's Legendary run: replay it with no hints and few mistakes; passing turns its stops gold. */
+function Legendary({ unit }: { unit: Unit }) {
+  if (unit.legendary !== "ready" && unit.legendary !== "legendary") return null;
+  const passed = unit.legendary === "legendary";
+  return (
+    <section
+      aria-label={`Unit ${unit.order} Legendary`}
+      className="mx-auto flex max-w-sm flex-col items-center gap-3 rounded-3xl border-2 border-mango-deep bg-surface p-5 text-center"
+    >
+      <span className="rounded-full bg-mango-deep p-3 text-white shadow-press-mango">
+        <CrownIcon size={32} />
+      </span>
+      <h3 className="font-display text-2xl">{passed ? "Legendary unit" : "Go Legendary"}</h3>
+      <p className="text-ink">
+        {passed
+          ? "You passed this unit at Legendary. Play it again whenever you like."
+          : `Replay the whole unit with no hints and up to ${LEGENDARY_MAX_MISTAKES} mistakes. Pass for ${LEGENDARY_XP} XP and a gold path.`}
+      </p>
+      <Link href={`/legendary/${unit.id}` as Route} className={buttonClass(passed ? "secondary" : "primary", "w-full")}>
+        {passed ? "Play Legendary again" : "Start Legendary"}
+      </Link>
+    </section>
+  );
+}
+
 function Road({ count }: { count: number }) {
   const width = 320;
   const cx = width / 2;
@@ -119,7 +156,8 @@ function Road({ count }: { count: number }) {
   );
 }
 
-function nodeStyle(state: Skill["state"]) {
+function nodeStyle(state: Skill["state"], legendary: boolean) {
+  if (legendary) return "bg-mango-deep text-white shadow-press-mango ring-4 ring-mango";
   switch (state) {
     case "complete":
       return "bg-mango text-ink-on-fill shadow-press-mango";
@@ -132,7 +170,8 @@ function nodeStyle(state: Skill["state"]) {
   }
 }
 
-function stateLabel(skill: Skill) {
+function stateLabel(skill: Skill, legendary = false) {
+  if (legendary) return "Legendary";
   switch (skill.state) {
     case "complete":
       return "Complete";
@@ -145,7 +184,20 @@ function stateLabel(skill: Skill) {
   }
 }
 
-function Stop({ skill, index, open, onToggle }: { skill: Skill; index: number; open: boolean; onToggle: () => void }) {
+function Stop({
+  skill,
+  index,
+  open,
+  onToggle,
+  legendary,
+}: {
+  skill: Skill;
+  index: number;
+  open: boolean;
+  onToggle: () => void;
+  /** The stop is complete and its unit was passed at Legendary. */
+  legendary: boolean;
+}) {
   const offset = WIND[index % WIND.length];
   const playable = skill.state === "active" || skill.state === "complete";
   return (
@@ -166,8 +218,8 @@ function Stop({ skill, index, open, onToggle }: { skill: Skill; index: number; o
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          aria-label={`${skill.title}: ${stateLabel(skill)}`}
-          className={`relative flex items-center justify-center rounded-full text-3xl transition-transform active:translate-y-[3px] ${nodeStyle(skill.state)}`}
+          aria-label={`${skill.title}: ${stateLabel(skill, legendary)}`}
+          className={`relative flex items-center justify-center rounded-full text-3xl transition-transform active:translate-y-[3px] ${nodeStyle(skill.state, legendary)}`}
           style={{ width: NODE, height: NODE }}
         >
           <span aria-hidden className={skill.state === "locked" ? "opacity-40 grayscale" : ""}>
@@ -175,7 +227,7 @@ function Stop({ skill, index, open, onToggle }: { skill: Skill; index: number; o
           </span>
           {skill.state === "complete" && (
             <span className="absolute -bottom-1 -right-1 rounded-full bg-surface p-0.5 text-mango-fg">
-              <StarIcon size={22} />
+              {legendary ? <CrownIcon size={22} /> : <StarIcon size={22} />}
             </span>
           )}
           {skill.state === "locked" && (
@@ -278,11 +330,14 @@ export function SkillPath({ path }: { path: PathView }) {
                   index={i}
                   open={openId === skill.id}
                   onToggle={() => setOpenId((cur) => (cur === skill.id ? null : skill.id))}
+                  // A unit that gained lessons after its pass shows those stops as usual until they're done.
+                  legendary={unit.legendary === "legendary" && skill.state === "complete"}
                 />
               ))}
             </ol>
           </div>
           <Checkpoint unit={unit} />
+          <Legendary unit={unit} />
         </section>
       ))}
       {firstActive === null && path.units.length > 0 && (
