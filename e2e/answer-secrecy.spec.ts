@@ -24,7 +24,16 @@
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { parseExercise, type ExerciseType, type ParsedExercise } from "../src/lib/content/schema";
 import { createGrammarFixture, FIXTURE, removeGrammarFixture } from "./grammar-fixture";
-import { dismissGrammarCard, failSkill, finishSkill, logInAsDemo, query, signUpFreshLearner } from "./helpers";
+import {
+  answerCurrent,
+  dismissGrammarCard,
+  failSkill,
+  finishSkill,
+  finishUnit,
+  logInAsDemo,
+  query,
+  signUpFreshLearner,
+} from "./helpers";
 
 const SECRET_KEY = /\\?"(answerIndex|answers|answer|alternates|distractors|replyEn|hint)\\?"\s*:/;
 const MIN_SECRET_LENGTH = 4;
@@ -309,6 +318,38 @@ test.describe("answer secrecy on the wire", () => {
       }
       expect(body).not.toMatch(/"explanation"/);
     }
+  });
+
+  test("a Legendary run sends no answers, and refuses Explain while it is live", async ({ page }) => {
+    const email = await signUpFreshLearner(page);
+    await finishUnit(email, 1);
+    await page.goto("/learn");
+    const stop = recordResponses(page);
+    await page.getByRole("link", { name: "Start Legendary" }).click();
+    await page.waitForURL("**/legendary/**");
+    await expect(page.locator("[data-exercise-id]")).toBeVisible();
+    const captured = await stop();
+    const sessionPath = pageKey(page.url());
+    const unitId = sessionPath.split("/").pop();
+    const exercises = await query<{ id: string; type: string; payload: unknown }>(
+      `select e.id, e.type, e.payload from "Exercise" e join "Lesson" l on l.id = e."lessonId"
+       join "Skill" s on s.id = l."skillId" where s."unitId" = $1 and e.status = 'APPROVED'`,
+      [unitId],
+    );
+    await expectNoLeaks(captured, sessionPath, exercises);
+
+    // A checked answer of the live run still can't be explained: that would be the hint the run goes without.
+    await answerCurrent(page);
+    await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+    const [answered] = await query<{ attemptId: string; exerciseId: string; requestId: string }>(
+      `select a."attemptId", a."exerciseId", a."requestId" from "AttemptAnswer" a
+       join "LessonAttempt" t on t.id = a."attemptId" join "User" u on u.id = t."userId"
+       where u.email = $1 and t.kind = 'LEGENDARY'`,
+      [email],
+    );
+    const res = await page.request.post("/api/explain", { data: answered });
+    expect(res.status()).toBe(404);
+    expect(await res.text()).not.toMatch(/"explanation"/);
   });
 
   // The shipped Pagbati lesson holds one grammar exercise, so the grammar types get their own lesson: the
