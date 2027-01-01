@@ -3,7 +3,7 @@
  * (`src/server/quests.ts`) loads the rows and pays claims through the gem ledger.
  *
  * Each metric is computed for the learner's current local day from rows the app already writes:
- *   - sessions         LessonAttempt, COMPLETED, either kind (completedAt on the day)
+ *   - sessions         LessonAttempt, COMPLETED, any session kind (`SESSION_KINDS`: lessons, practice, Legendary)
  *   - lessons          the same with kind LESSON
  *   - perfectLessons   kind LESSON, COMPLETED, mistakes = 0
  *   - xp               sum of XpEvent.amount (createdAt on the day)
