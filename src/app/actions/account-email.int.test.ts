@@ -149,19 +149,19 @@ describe("changeEmailAction", () => {
     }
     expect(await changeEmailAction(undefined, form({ email: next, password: PASSWORD }))).toEqual({ sent: next });
     await flush();
-    expect(testOutbox().map((m) => m.to)).toEqual([next]);
+    expect(testOutbox().map((m) => m.to)).toEqual([user.email, next]);
     expect((await changeEmailAction(undefined, form({ email: next, password: PASSWORD })))?.error).toMatch(
       /^Too many attempts/,
     );
   });
 
-  it("gives the same answer for an address another account has, and sends nothing", async () => {
+  it("gives the same answer for an address another account has, and sends it nothing", async () => {
     const [user, other] = [await newLearner(), await newLearner()];
     state.user = user;
     expect(await changeEmailAction(undefined, form({ email: other.email, password: PASSWORD }))).toEqual({
       sent: other.email,
     });
     await flush();
-    expect(testOutbox()).toEqual([]);
+    expect(testOutbox().map((m) => m.to)).toEqual([user.email]);
   });
 });

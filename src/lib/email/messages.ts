@@ -120,3 +120,29 @@ export function emailChangedNotice({
     ],
   });
 }
+
+/**
+ * Sent to the current address the moment a change is asked for. It carries no link that acts on the account: the
+ * way to stop the change is a password reset, which also revokes the pending change link.
+ */
+export function emailChangeRequestedNotice({
+  to,
+  name,
+  newEmail,
+  appUrl,
+}: {
+  to: string;
+  name: string;
+  newEmail: string;
+  appUrl: string;
+}): EmailMessage {
+  return compose({
+    to,
+    subject: `Someone asked to change your ${APP} email`,
+    greeting: `Kumusta, ${name}!`,
+    lines: [
+      `Someone logged in to your ${APP} account asked to change its email address to ${redactEmail(newEmail)}. Nothing changes unless that address confirms it.`,
+      `If it was you, there's nothing to do. If it wasn't, reset your password from ${appUrl}/forgot-password right away: that cancels the change and logs everyone out.`,
+    ],
+  });
+}

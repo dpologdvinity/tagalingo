@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { emailChangeEmail, emailChangedNotice, passwordResetEmail, redactEmail, verifyEmail } from "./messages";
+import {
+  emailChangeEmail,
+  emailChangeRequestedNotice,
+  emailChangedNotice,
+  passwordResetEmail,
+  redactEmail,
+  verifyEmail,
+} from "./messages";
 
 const link = "https://tagalingo.fly.dev/reset-password?token=abc.def";
 
@@ -43,6 +50,24 @@ describe("account emails", () => {
     expect(notice.text).toContain("n***@example.com");
     expect(notice.text).not.toContain("new@example.com");
     expect(notice.text).toContain("https://tagalingo.fly.dev/privacy");
+    expect(notice.text).not.toContain("token");
+  });
+});
+
+describe("emailChangeRequestedNotice", () => {
+  it("warns the current address as soon as a change is asked for, pointing to a reset, with no token", () => {
+    const notice = emailChangeRequestedNotice({
+      to: "old@example.com",
+      name: "Maria",
+      newEmail: "new@example.com",
+      appUrl: "https://tagalingo.fly.dev",
+    });
+    expect(notice.to).toBe("old@example.com");
+    expect(notice.subject).toBe("Someone asked to change your Tagalingo email");
+    expect(notice.text).toContain("n***@example.com");
+    expect(notice.text).not.toContain("new@example.com");
+    expect(notice.text).toContain("https://tagalingo.fly.dev/forgot-password");
+    expect(notice.text).toMatch(/reset your password.*cancels/i);
     expect(notice.text).not.toContain("token");
   });
 });
