@@ -31,7 +31,7 @@
       "type": "missing_word",
       "speaker": "ana",
       "tl": "Gatas po, Lola. Salamat po!",
-      "en": "Milk, please, Lola. Thank you!",
+      "en": "Milk for me, Lola. Thank you!",
       "blank": "Salamat",
       "options": ["Salamat", "Paalam", "Kumusta"]
     },
@@ -53,7 +53,7 @@
       "answer": "Ana says the fish is delicious."
     },
     { "type": "line", "speaker": "ana", "tl": "Salamat po, Lola. Paalam po!", "en": "Thank you, Lola. Goodbye!" },
-    { "type": "line", "speaker": "lola", "tl": "Paalam, Ana! Ingat kayo!", "en": "Bye, Ana! Take care, you two!" },
+    { "type": "line", "speaker": "lola", "tl": "Paalam, Ana! Ingat ka!", "en": "Bye, Ana! Take care!" },
     {
       "type": "match_speakers",
       "quotes": [
