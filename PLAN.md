@@ -575,3 +575,41 @@ none configured answers as usual, sends nothing, hides the banner and logs a war
 
 **Left out:** a "change password" form for signed-in learners (reset covers it), signing in by emailed link,
 notifying learners when their password changes, and blocking learning until the address is confirmed.
+
+## Legendary units (done)
+
+**Request:** Duolingo's Legendary for free: replay a finished unit as a harder challenge, with no hints, few
+mistakes allowed and a gold mark on the path for a pass.
+
+**What shipped:** a **Start Legendary** card under each finished unit's checkpoint, `/legendary/<unit>` (the
+lesson player in Legendary mode), gold crowned stops and a "Legendary" placard chip for a passed unit, a fail
+screen with **Try again**, a review of the run's wrong answers with **Explain**, and the **Legend** achievement
+(1, 3 and 5 units; 10/25/50 gems).
+
+**Decisions (the owner delegated the design):**
+
+- **Unlock:** every lesson of the unit complete, played or placed, as for the checkpoint, and at least 15
+  drawable exercises (every shipped unit has 40 or more).
+- **Selection:** 18 exercises from the whole unit (about two lessons). Two thirds are production (typed
+  translations, word banks, conjugations, transforms, paradigms, typed find-the-root) and the rest recognition
+  (multiple choice, fill in the blank, listening, dialogue), each spread over the unit's skills, then
+  shuffled. If one kind runs short the other tops it up. Speaking and match pairs are never drawn: one can be
+  skipped without a microphone and the other can't be answered wrongly, so neither could count as a mistake.
+- **Mistake cap:** 3. The fourth mistake fails the run on the server, in the transaction that grades it.
+  Wrong answers are re-queued as in a lesson, so a pass means every exercise right in the end with at most
+  three slips.
+- **XP:** 40 on a unit's first pass, about two first-time lessons (2 × 20) for a run about two lessons long
+  with no help. Once per unit (the `UnitLegendary` row the first pass writes), so replays can't farm it; a
+  later pass pays nothing but still counts as a session for the streak and quests. No gems beyond streak
+  milestones and achievements.
+- **Cost:** free, and no hearts: not needed to start and not lost on a mistake. The mistake cap is the run's
+  own limit, a finished unit is review like practice (which also works at zero hearts), and charging hearts
+  would punish a mistake twice.
+- **Explain:** refused while the run is live (it would be the hint the run goes without); allowed once the run
+  is completed or failed, from the end screen. It still only explains answers the server already graded.
+- **Badge:** the passed unit's stops turn deep gold (`mango-deep`, white on it is 5.5:1) with a mango ring
+  and a crown badge in place of the star, and the placard gets a "Legendary" chip on the same dark wash as
+  "Unit crowned".
+
+**Data model changes:** attempt kind `LEGENDARY` (with `unitId`) and `UnitLegendary` (learner, unit,
+`achievedAt`; in the data export and removed with the account) (migration `20270111000000_legendary`).
