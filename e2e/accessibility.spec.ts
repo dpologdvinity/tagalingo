@@ -151,9 +151,11 @@ test.describe("accessibility", () => {
         const streaks = page.getByRole("list", { name: "Your friend streaks" });
         await streaks.getByRole("button", { name: /^End the friend streak with/ }).click();
         await expect(streaks.getByRole("button", { name: "Yes, end it" })).toBeVisible();
+        // Focus moves into the question (the End button it replaced is gone) and back to End afterwards.
+        await expect(streaks.getByRole("button", { name: "Keep it" })).toBeFocused();
         await expectAccessible(page, testInfo, `/friends ending a friend streak (${theme})`);
         await streaks.getByRole("button", { name: "Keep it" }).click();
-        await expect(streaks.getByRole("button", { name: /^End the friend streak with/ })).toBeVisible();
+        await expect(streaks.getByRole("button", { name: /^End the friend streak with/ })).toBeFocused();
       } finally {
         await setTheme(DEMO_EMAIL, "system");
       }

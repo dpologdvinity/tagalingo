@@ -2,9 +2,10 @@
 /**
  * Friend streak buttons: invite a mutual friend (on their profile) and accept, decline, cancel or end (on the
  * friends screen and profiles). Each calls its server action, shows the action's error (rate limit, a full set
- * of streaks, an invite no longer open) next to the button, and leaves the refreshed page to show the result.
+ * of streaks, an invite no longer open, or a failed request) next to the button, and leaves the refreshed page
+ * to show the result.
  */
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { friendStreakAction, inviteFriendStreakAction } from "@/app/actions/social";
 import { Button } from "@/components/ui";
 
@@ -25,11 +26,25 @@ function ActionButton({
   const [error, setError] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [pending, start] = useTransition();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  const asked = useRef(false);
+  // The question replaces the button that had focus: move focus to "Keep it", and back to the button after.
+  useEffect(() => {
+    if (asking) keep.current?.focus();
+    else if (asked.current) trigger.current?.focus();
+    asked.current = asking;
+  }, [asking]);
   const go = () => {
     setError(null);
     start(async () => {
-      const outcome = await run();
-      if (!outcome.ok) setError(outcome.error);
+      try {
+        const outcome = await run();
+        if (!outcome.ok) setError(outcome.error);
+      } catch {
+        // A thrown action (network drop, a server error) would otherwise fail silently.
+        setError("Something went wrong. Try again.");
+      }
       setAsking(false);
     });
   };
@@ -41,12 +56,13 @@ function ActionButton({
           <Button type="button" variant="danger" className="px-4 py-2" disabled={pending} onClick={go}>
             Yes, end it
           </Button>
-          <Button type="button" variant="secondary" className="px-4 py-2" onClick={() => setAsking(false)}>
+          <Button ref={keep} type="button" variant="secondary" className="px-4 py-2" onClick={() => setAsking(false)}>
             Keep it
           </Button>
         </span>
       ) : (
         <Button
+          ref={trigger}
           type="button"
           variant={variant}
           className="px-4 py-2"
