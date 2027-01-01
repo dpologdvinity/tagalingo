@@ -21,6 +21,7 @@
  * and those can be explained there, once the run is over.
  */
 import type { Route } from "next";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { abandonUnlessLeaving } from "./stall";
@@ -46,8 +47,15 @@ import { chipOwnsEnter, dialogOpen, explainOwnsEnter, isControl } from "./keys";
 import { ExerciseView } from "./exercise-view";
 import { buildSteps, chipCards, type ExercisePatterns, type Step } from "./steps";
 import { LessonResults, OutOfHearts, ReviewCaughtUp } from "./lesson-screens";
-import { LegendaryFailed, MissedAnswers } from "./legendary-screens";
 import type { Missed } from "./missed";
+
+/**
+ * The Legendary end screens render only after a run ends, so they load on demand: a normal lesson never pays for
+ * them, and a Legendary run fetches them in the background when it starts.
+ */
+const loadLegendaryScreens = () => import("./legendary-screens");
+const LegendaryFailed = dynamic(() => loadLegendaryScreens().then((m) => m.LegendaryFailed));
+const MissedAnswers = dynamic(() => loadLegendaryScreens().then((m) => m.MissedAnswers));
 
 type Phase =
   | "starting"
@@ -159,6 +167,7 @@ function Player({
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    if (session.kind === "legendary") void loadLegendaryScreens();
     startSession(session).then((r) => {
       if (r.ok) {
         setAttemptId(r.data.attemptId);
