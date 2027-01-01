@@ -71,6 +71,7 @@ test.describe("page weight", () => {
       `select l.id from "Lesson" l join "Skill" s on s.id = l."skillId" where s.slug = 'pagbati' and l."order" = 1`,
     );
     const [unit] = await query<{ id: string }>(`select id from "Unit" where "order" = 2`);
+    const [unit1] = await query<{ id: string }>(`select id from "Unit" where "order" = 1`);
     const pages: { label: string; path: string; budgetKb: number; prepare?: (page: Page) => Promise<void> }[] = [
       { label: "Landing", path: "/", budgetKb: 165 },
       { label: "Log in", path: "/login", budgetKb: 160 },
@@ -120,6 +121,9 @@ test.describe("page weight", () => {
       { label: "Placement test", path: "/placement", budgetKb: 180, prepare: logInAsDemo },
       { label: "Unit checkpoint", path: `/checkpoint/${unit.id}`, budgetKb: 180, prepare: logInAsDemo },
       { label: "Test-out", path: `/test-out/${unit.id}`, budgetKb: 180, prepare: logInAsDemo },
+      // Measured 169 KB (Legendary PR: the lesson player, as a lesson loads it; the demo has finished Unit 1, so the
+      // run opens); budget is that plus 15%.
+      { label: "Legendary run", path: `/legendary/${unit1.id}`, budgetKb: 194, prepare: logInAsDemo },
       { label: "Studio grammar", path: "/studio/grammar", budgetKb: 165, prepare: logInAsDemo },
       { label: "Studio verbs", path: "/studio/verbs", budgetKb: 165, prepare: logInAsDemo },
     ];
