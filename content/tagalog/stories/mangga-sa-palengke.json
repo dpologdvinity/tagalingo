@@ -29,7 +29,7 @@
     {
       "type": "line",
       "speaker": "nena",
-      "tl": "Ang dilaw, sampung piso ang isa. Ang berde, limang piso.",
+      "tl": "Ang dilaw po, sampung piso ang isa. Ang berde, limang piso.",
       "en": "The yellow ones are ten pesos each. The green ones, five pesos."
     },
     {
@@ -79,7 +79,7 @@
         { "speaker": "ana", "tl": "Nanay, dilaw at berde ang mangga!" },
         { "speaker": "nena", "tl": "Salamat po! Ito po ang sukli ninyo." },
         { "speaker": "nanay", "tl": "Mahal naman po!" },
-        { "speaker": "nena", "tl": "Ang dilaw, sampung piso ang isa. Ang berde, limang piso." }
+        { "speaker": "nena", "tl": "Ang dilaw po, sampung piso ang isa. Ang berde, limang piso." }
       ]
     }
   ]

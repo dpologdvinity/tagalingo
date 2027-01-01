@@ -57,9 +57,9 @@
       "tl": "Bababa ako sa kanto.",
       "en": "I'll get off at the corner.",
       "blank": "Bababa",
-      "options": ["Bababa", "Kakain", "Matutulog"]
+      "options": ["Bababa", "Sasakay", "Matutulog"]
     },
-    { "type": "line", "speaker": "lito", "tl": "Para po!", "en": "Stop here, please!" },
+    { "type": "line", "speaker": "lito", "tl": "Para po!", "en": "Stop here!" },
     {
       "type": "meaning",
       "prompt": "Who is Lito talking to when he says “Para po!”?",
