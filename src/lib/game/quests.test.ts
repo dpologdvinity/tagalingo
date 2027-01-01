@@ -7,6 +7,7 @@ import {
   dailyQuests,
   isQuestKey,
   questProgress,
+  isSessionKind,
   tallyDayActivity,
   type ActivityRows,
   type DayActivity,
@@ -105,6 +106,23 @@ describe("tallyDayActivity", () => {
       ],
     };
     expect(tallyDayActivity(rows, "2026-11-01", "America/New_York").xp).toBe(10);
+  });
+
+  it("counts a Legendary run as a session but not as a lesson", () => {
+    const at = new Date("2026-12-10T04:00:00Z");
+    const rows: ActivityRows = {
+      ...empty,
+      attempts: [
+        { kind: "LEGENDARY", mistakes: 0, completedAt: at },
+        { kind: "LESSON", mistakes: 0, completedAt: at },
+      ],
+    };
+    expect(tallyDayActivity(rows, "2026-12-10", "UTC")).toMatchObject({ sessions: 2, lessons: 1, perfectLessons: 1 });
+  });
+
+  it("treats lessons, practice and Legendary runs as sessions, and tests as not", () => {
+    expect(["LESSON", "PRACTICE", "LEGENDARY"].every(isSessionKind)).toBe(true);
+    expect(["PLACEMENT", "CHECKPOINT", "TESTOUT"].some(isSessionKind)).toBe(false);
   });
 
   it("counts a retried exercise once per attempt", () => {

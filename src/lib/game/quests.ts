@@ -73,6 +73,11 @@ export function dailyQuests(userId: string, day: string): QuestDef[] {
   });
 }
 
+/** Attempt kinds that are learning sessions, counted by the session quests. Tests (placement, checkpoint, test-out) aren't. */
+export const SESSION_KINDS = ["LESSON", "PRACTICE", "LEGENDARY"] as const;
+export type SessionKind = (typeof SESSION_KINDS)[number];
+export const isSessionKind = (kind: string): kind is SessionKind => (SESSION_KINDS as readonly string[]).includes(kind);
+
 /**
  * Rows loaded for the quest window. The pure tally trusts the caller to pre-filter: `attempts` are the
  * learner's own `COMPLETED` attempts, `answers` are `correct = true` rows of the learner's own attempts
@@ -80,7 +85,7 @@ export function dailyQuests(userId: string, day: string): QuestDef[] {
  */
 export type ActivityRows = {
   xpEvents: { amount: number; createdAt: Date }[];
-  attempts: { kind: "LESSON" | "PRACTICE"; mistakes: number; completedAt: Date }[];
+  attempts: { kind: SessionKind; mistakes: number; completedAt: Date }[];
   answers: { attemptId: string; exerciseId: string; createdAt: Date; listening: boolean; grammar: boolean }[];
 };
 
