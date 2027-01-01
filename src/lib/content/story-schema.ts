@@ -14,6 +14,9 @@
  *                   correct orders, `distractors` extra tiles
  *   match_speakers  the final question: say who said each quote; every quote is a line its speaker says
  *
+ * The text of a missing-word or order line is withheld until its question is answered, so no plain line or quote
+ * may repeat it.
+ *
  * `missing_word` and `order` are lines too (they appear in the transcript once answered), so "lines" counts
  * line, missing_word and order steps, and "questions" counts every step but plain lines. Every story has
  * `STORY_LIMITS.lines` lines and `STORY_LIMITS.questions` questions.
@@ -119,6 +122,22 @@ const payloadSchema = z
         if (!said(q.speaker, q.tl))
           ctx.addIssue({ code: "custom", message: `"${q.tl}" is not a line ${q.speaker} says`, path: ["steps", i] });
     }
+
+    // A missing-word or order line stays on the server until it is answered, so no text the client gets at the
+    // start (a plain line or a speaker-match quote) may repeat it, even with different punctuation or case.
+    const hidden = new Set(
+      p.steps.flatMap((s) => (s.type === "missing_word" || s.type === "order" ? [normalizeAnswer(s.tl)] : [])),
+    );
+    p.steps.forEach((s, i) => {
+      const shown = s.type === "line" ? [s.tl] : s.type === "match_speakers" ? s.quotes.map((q) => q.tl) : [];
+      for (const tl of shown)
+        if (hidden.has(normalizeAnswer(tl)))
+          ctx.addIssue({
+            code: "custom",
+            message: `"${tl}" is hidden until its question, so it can't be shown here`,
+            path: ["steps", i],
+          });
+    });
 
     const { lines, questions } = storyCounts(p);
     if (lines < STORY_LIMITS.lines.min || lines > STORY_LIMITS.lines.max)

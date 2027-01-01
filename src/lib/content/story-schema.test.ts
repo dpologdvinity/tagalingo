@@ -126,6 +126,23 @@ describe("parseStory", () => {
     expect(() => parseStory(repeated)).toThrow(/quotes must be different/);
   });
 
+  it("refuses a quote or plain line that repeats a hidden line, which would show it before its question", () => {
+    const quoted = withSteps((steps) =>
+      steps.map((s) =>
+        s.type === "match_speakers"
+          ? { ...s, quotes: [...(s.quotes ?? []), { speaker: "ana", tl: "Mabuti po. Gutom po ako." }] }
+          : s,
+      ),
+    );
+    expect(() => parseStory(quoted)).toThrow(/"Mabuti po\. Gutom po ako\." is hidden until its question/);
+    const repeated = withSteps((steps) => [
+      ...steps.slice(0, 7),
+      { type: "line", speaker: "ana", tl: "Salamat po, Lola!", en: "Thank you, Lola!" },
+      ...steps.slice(7),
+    ]);
+    expect(() => parseStory(repeated)).toThrow(/"Salamat po, Lola!" is hidden until its question/);
+  });
+
   it("holds every story to 8-14 lines and 4-6 questions", () => {
     const short = withSteps((steps) => steps.filter((s, i) => !(s.type === "line" && i < 3)));
     expect(() => parseStory(short)).toThrow(/8 to 14 lines/);
