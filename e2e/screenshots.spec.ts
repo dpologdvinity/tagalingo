@@ -14,6 +14,7 @@ import {
   emailedLink,
   finishUnit,
   logInAsDemo,
+  playLegendary,
   playTest,
   query,
   seedLeagueWeek,
@@ -149,6 +150,38 @@ test.describe("screenshots", () => {
     await page.getByRole("link", { name: "Back to the path" }).click();
     await page.getByRole("link", { name: "Jump here?" }).first().click();
     await shoot(page, project, "18-test-out-intro");
+  });
+
+  test("Legendary: the card, a run, the pass and fail screens and the gold path", async ({ page }, testInfo) => {
+    test.slow();
+    const project = testInfo.project.name;
+    const email = await signUpFreshLearner(page);
+    await finishUnit(email, 1);
+    await page.goto("/learn");
+    const card = page.getByRole("region", { name: "Unit 1 Legendary" });
+    await card.scrollIntoViewIfNeeded();
+    await shoot(page, project, "22-legendary-card");
+    await card.getByRole("link", { name: "Start Legendary" }).click();
+    await expect(page.locator("[data-exercise-id]")).toBeVisible();
+    await shoot(page, project, "22-legendary-question");
+    let shot = false;
+    await playLegendary(page, 4, async () => {
+      if (shot) return;
+      shot = true;
+      await shoot(page, project, "22-legendary-feedback");
+    });
+    await expect(page.getByRole("heading", { name: "So close!" })).toBeVisible();
+    await shoot(page, project, "22-legendary-failed");
+    await page.getByRole("button", { name: "Try again" }).click();
+    await playLegendary(page, 0);
+    await expect(page.getByRole("heading", { name: "Legendary!" })).toBeVisible();
+    await shoot(page, project, "22-legendary-passed");
+    await page.goto("/learn");
+    await page
+      .getByRole("button", { name: /: Legendary$/ })
+      .first()
+      .scrollIntoViewIfNeeded();
+    await shoot(page, project, "22-legendary-path");
   });
 
   test("daily reminder settings", async ({ page }, testInfo) => {
