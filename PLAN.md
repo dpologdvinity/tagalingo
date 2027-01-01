@@ -567,7 +567,7 @@ confirmation email goes out; learning is never blocked, but an unverified learne
 (hidden for a week) with "Resend". Only changing the account email needs a confirmed address: the new one,
 confirmed by its link, plus the current password; the old address is told. A reset or confirmation link also
 marks the address confirmed. Tokens: 32 random bytes, SHA-256 at rest, constant-time compare, newest of its kind
-wins (`AccountToken`, migration `20270106120000_account_email`). Limits: forgot-password 3/hour per address and
+wins (`AccountToken`, migration `20270108000000_account_email`). Limits: forgot-password 3/hour per address and
 20/hour per IP, resend 5/hour per learner and 20/hour per IP, email change 5/day per learner. Transports:
 `console` (dev default), `test` (outbox for the suites) and Resend, chosen by `EMAIL_PROVIDER`; production with
 none configured answers as usual, sends nothing, hides the banner and logs a warning without the token.
