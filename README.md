@@ -95,10 +95,10 @@ and more) each have a short card, and 132 verb tables list each verb's forms by 
 
 ### Added in 1.4: achievements and celebrations
 
-- **Achievements** (`/achievements`, and a card on your profile): fourteen tiered badges such as
+- **Achievements** (`/achievements`, and a card on your profile): tiered badges such as
   **Wildfire** (streak days), **Sage** (total XP), **Scholar** (lessons), **Sharpshooter** (perfect
   lessons), **Quest Master**, **Grammarian** (patterns mastered), **Wordsmith**, **Night Owl**,
-  **Early Bird**, **Regular**, **Barkada Champion** (league wins), **Climber** (league tier), **Friendly** (people you follow) and **Unit Champion** (unit checkpoints passed). Each tier pays gems once. Progress is computed from what you have
+  **Early Bird**, **Regular**, **Barkada Champion** (league wins), **Climber** (league tier), **Friendly** (people you follow), **Unit Champion** (unit checkpoints passed) and **Legend** (units passed at Legendary: 1, 3 and 5). Each tier pays gems once. Progress is computed from what you have
   already done, so existing learners get their badges (and gems) with their next lesson or quest claim.
 - **Celebrations:** finishing a lesson plays a short fanfare, a perfect lesson, a longer streak, a
   reached daily goal, a claimed quest or a new badge adds confetti, and new badges are listed on the
@@ -188,6 +188,21 @@ and feeds. Names and usernames pass a small abuse list (`src/lib/social/blocklis
   Speaking and match-pairs exercises are left out (the first needs a microphone, the second cannot be
   answered wrongly).
 
+### Legendary units
+
+- Once every lesson of a unit is finished, the path offers **Start Legendary** (`/legendary/<unit>`): the
+  whole unit replayed as a challenge in the normal lesson player. A run is 18 exercises drawn from the
+  unit, about two thirds typed answers and word banks and the rest multiple choice, spread over its skills.
+  Speaking and match pairs are left out, since neither can count as a mistake.
+- No grammar cards, no "?" help and no Explain while the run is live. Wrong answers come back at the end,
+  as in a lesson. Three mistakes are allowed; the fourth ends the run, and **Try again** starts a new one.
+- It is free: no gems, and no hearts needed or lost (the mistake cap is the run's limit).
+- Passing turns the unit's stops deep gold with a crown and pays **40 XP** (about two first-time lessons,
+  for a run about two lessons long with no help) once per unit; later passes pay nothing. A pass counts
+  toward the daily goal, streak, monthly challenge, friend streaks and session quests, and toward the
+  **Legend** achievement.
+- The end screen lists the run's wrong answers, each with **Explain**, because the run is over by then.
+
 ### Spaced review
 
 The Learn page brings back exercises from lessons you’ve finished. A missed first answer comes back
@@ -216,7 +231,7 @@ It works without any API key, built from the course itself. With `ANTHROPIC_API_
 rewrites it as one short paragraph grounded in the same facts; repeats of the same answer are cached
 (for 90 days), a daily ceiling (`EXPLAIN_CLAUDE_DAILY_MAX`) caps the spend, and a timeout or error falls
 back to the built-in explanation. An explanation is only given for an
-answer the server has already graded.
+answer the server has already graded, never for a test's answers, and for a Legendary run only once the run is over.
 
 ### Market role-play
 

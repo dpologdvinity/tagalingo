@@ -38,7 +38,8 @@ touches the database is covered by integration tests (`*.int.test.ts`) and Playw
 See `prisma/schema.prisma` (commented) and PLAN.md. In short: `Course → Unit → Skill → Lesson →
 Exercise`, with `Word` rows hanging off `Skill`. Learner state is `User` (hearts, streak, goal),
 `LessonAttempt` + `AttemptAnswer` (one play-through), `LessonProgress` (unlocks), `XpEvent`
-(weekly XP and history) and `DailyActivity` (per-day XP for the goal ring and calendar, and
+(weekly XP and history), `UnitCrown` and `UnitLegendary` (units passed at checkpoint and at Legendary) and
+`DailyActivity` (per-day XP for the goal ring and calendar, and
 `goalMet`, stamped when the day's goal was reached). `MonthlyBadge` and `FriendStreak` are described under
 [Monthly challenges and friend streaks](#monthly-challenges-and-friend-streaks).
 
@@ -300,8 +301,8 @@ The feedback sheet's **Explain** (`components/player/explain-answer.tsx`, its pa
 `{ attemptId, exerciseId, requestId }` to `POST /api/explain`. It is a route handler, not a server action,
 because Next.js runs server actions one at a time and a slow explanation would hold up the next Check.
 `src/server/explain.ts` finds the learner's `AttemptAnswer` row with that request id: no row (not checked
-yet, another learner's attempt, a different exercise) or a test attempt is a 404, so the accepted answer
-never leaves the server before grading. It re-grades the stored answer, not anything the client sends.
+yet, another learner's attempt, a different exercise), a test attempt or a Legendary run still in progress is
+a 404, so the accepted answer never leaves the server before grading and a live run gets no hints. It re-grades the stored answer, not anything the client sends.
 
 | Module                          | Role                                                                                                                                                              |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -471,13 +472,38 @@ XP rows and answers, and a rounds metric would be a new row type for little gain
   `lockLearner`. Starting a test abandons an unfinished one of the same kind and unit.
 - **Placed is not played.** `LessonProgress.source` separates the two. Everything that means "the learner
   learned this" (words, grammar unlocks, practice scopes, spaced review, profile and achievement counts, quests)
-  reads `PLAYED` only or filters attempts to `LESSON` and `PRACTICE`; the path reads both.
+  reads `PLAYED` only or filters attempts to `LESSON` and `PRACTICE` (and `LEGENDARY`: a run is real answering);
+  the path reads both.
 - **Answers stay on the server.** A test sends one question at a time and `answerTest` returns only the next
   question: no verdict, no correct answer. Placement appends to `exerciseIds` as it goes, under the learner lock,
   and re-serves the pending question if asked twice.
 - **The bonus pays once** through the gem ledger (`checkpoint:<unitId>`) and `UnitCrown` (`createMany
 skipDuplicates`), in the transaction that flips the attempt, followed by an achievement sync.
 - **Onboarding** is gated in `/learn` (`onboardedAt` null redirects to `/onboarding`); sign-up lands there directly.
+
+## Legendary units
+
+| Module                                                   | Role                                                                                                                              |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/game/legendary.ts`                              | Pure: the unlock rule, run size, production vs recognition types, the weighted pick, the mistake cap and the first-pass XP        |
+| `src/server/legendary.ts`                                | `startLegendary` (checks the unlock, draws and snapshots the run, abandons an unfinished one) and `getLegendaryUnit` for the page |
+| `src/server/lessons.ts`                                  | Grades the run (`gradeInTx`: the mistake past the cap fails it) and pays a pass (`completeAttempt`)                               |
+| `src/app/legendary/[unitId]`, `components/player/*`      | The page, the lesson player in Legendary mode, `legendary-screens.tsx` (fail screen, missed-answer review) and `missed.ts`        |
+| `src/app/(app)/learn/skill-path.tsx`, `server/course.ts` | The path's Legendary card (`LegendaryState`) and the gold, crowned stops of a passed unit                                         |
+
+- **A run is a lesson with the help taken away.** `AttemptKind.LEGENDARY` with `unitId` and a snapshot in
+  `exerciseIds`, so a content load mid-run changes nothing. It is not a test kind: `submitAnswer` grades it and
+  says right or wrong, wrong answers are re-queued by the player, and `completeAttempt` needs every exercise
+  right. It sends no grammar cards or pattern links, costs and needs no hearts, and the mistake past
+  `LEGENDARY_MAX_MISTAKES` (3) flips it to FAILED in the same locked transaction as the answer.
+- **The XP pays once.** A pass writes `UnitLegendary` (`createMany skipDuplicates`) before the XP is worked out:
+  only the completion that created the row gets `LEGENDARY_XP`, so retries and races pay once. The rest is the
+  shared completion path: `recordDailyActivity`, the streak, milestone gems, an XP event with reason
+  `legendary`, and the achievement sync (the **Legend** tiers count `UnitLegendary` rows).
+- **Explain waits for the end.** `explain.ts` refuses a live run's answers like a test's; once the run is
+  completed or failed, the end screen's review list can explain each wrong answer.
+- **Learning activity.** A run's answers count for word and pattern strength, and a passed run is a session for
+  quests (not a lesson). Placement and test-outs still aren't.
 
 ## Content pipeline
 
