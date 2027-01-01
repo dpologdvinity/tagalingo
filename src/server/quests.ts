@@ -13,7 +13,9 @@ import {
   QUEST_GEMS,
   QUEST_TIERS,
   QUEST_WINDOW_MS,
+  isSessionKind,
   questProgress,
+  SESSION_KINDS,
   tallyDayActivity,
   type DayActivity,
   type QuestKey,
@@ -58,7 +60,7 @@ export async function getDayActivity(
   const windowAttempts = await client.lessonAttempt.findMany({
     where: {
       userId: user.id,
-      kind: { in: ["LESSON", "PRACTICE"] },
+      kind: { in: [...SESSION_KINDS] },
       OR: [{ completedAt: window }, { startedAt: window }],
     },
     select: { id: true },
@@ -69,7 +71,7 @@ export async function getDayActivity(
       select: { amount: true, createdAt: true },
     }),
     client.lessonAttempt.findMany({
-      where: { userId: user.id, kind: { in: ["LESSON", "PRACTICE"] }, status: "COMPLETED", completedAt: window },
+      where: { userId: user.id, kind: { in: [...SESSION_KINDS] }, status: "COMPLETED", completedAt: window },
       select: { kind: true, mistakes: true, completedAt: true },
     }),
     client.attemptAnswer.findMany({
@@ -91,11 +93,10 @@ export async function getDayActivity(
     {
       xpEvents,
       // completedAt is non-null for COMPLETED rows; the filter above guarantees it.
-      // Only lessons and practice are learning activity; the filter above leaves nothing else, which narrows the type.
+      // Only lessons, practice and Legendary runs are learning activity; the filter above leaves nothing else,
+      // which narrows the type.
       attempts: attempts.flatMap((a) =>
-        a.completedAt && (a.kind === "LESSON" || a.kind === "PRACTICE")
-          ? [{ ...a, kind: a.kind, completedAt: a.completedAt }]
-          : [],
+        a.completedAt && isSessionKind(a.kind) ? [{ ...a, kind: a.kind, completedAt: a.completedAt }] : [],
       ),
       answers: answers.map((a) => ({
         attemptId: a.attemptId,
