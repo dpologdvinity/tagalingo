@@ -202,7 +202,7 @@ lesson; a locked one shows which lesson opens it. In a story (`/stories/<slug>`)
 time, each with its speaker, a **Listen** button, a **Show translation** toggle and dotted words you can tap
 for their meaning. Every few lines a question checks you followed: what happened, the missing word of the
 next line, the words of a line put in order, and at the end who said what. A wrong answer can be tried
-again (stories have no hearts). Finishing a story counts like a lesson for your streak and daily goal: the
+again (stories have no hearts). Finishing a story counts like a lesson for your streak, daily goal, friend streaks and monthly challenge: the
 first read pays 15 XP, or 20 with every question right first time; a replay pays 5. Four stories ship today,
 one for each of Units 1-4.
 

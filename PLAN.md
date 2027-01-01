@@ -590,7 +590,7 @@ a replay pays 5 (the practice base: the answers are known by then). Finishing co
 daily goal, Double XP, streak-milestone gems, XP quests and the **Storyteller** achievement (1 and 4
 stories). Content is `content/tagalog/stories/<slug>.json`; edits retire the served version like
 exercises. Schema: `Story`, `StoryVersion`, `StoryProgress`, `StoryAttempt`, `StoryAnswer` (migration
-`20270106120000_stories`). Four stories ship, one per unit for Units 1-4, AI-reviewed during build and
+`20270109000000_stories`). Four stories ship, one per unit for Units 1-4, AI-reviewed during build and
 waiting for a native speaker.
 
 **Left out:** editing stories in the Studio (it lists them read-only), a "Read a story" daily quest (it

@@ -386,7 +386,7 @@ migration backfills a handle for every existing learner (name letters plus six h
 ## Monthly challenges and friend streaks
 
 Both are built on `DailyActivity`, which now records `goalMet`: the day's XP reached the learner's daily
-goal. `recordDailyActivity` (`src/server/activity.ts`) is its only writer, used by lesson completion and
+goal. `recordDailyActivity` (`src/server/activity.ts`) is its only writer, used by lesson and story completion and
 speed rounds, and stamps it under the learner lock the moment it happens, so a goal changed later never
 rewrites a past day. The migration backfilled it against each learner's current goal.
 
@@ -508,7 +508,7 @@ Short Tagalog stories with comprehension questions (`content/tagalog/stories/*.j
   idempotent by request id; wrong answers are retried and counted as mistakes, with no hearts.
   `completeStory` needs every question right, flips the attempt once and stores its result, and counts
   like a lesson: streak, `DailyActivity`, a `story` XpEvent (Double XP applies), streak-milestone gems,
-  quests (through XP) and achievements (Storyteller counts `StoryProgress` rows). `xpForStory`
+  quests (through XP), friend streaks and the monthly challenge (through `recordDailyActivity`, which stamps `goalMet`) and achievements (Storyteller counts `StoryProgress` rows). `xpForStory`
   (`lib/game/xp.ts`) pays a first read what a first-time lesson pays (10 + 5 first read + 5 with no
   mistakes) and a replay the practice base (5).
 - **Screens:** `/stories` (in the app frame) and `/stories/[slug]` (full screen, `components/story/*`),
