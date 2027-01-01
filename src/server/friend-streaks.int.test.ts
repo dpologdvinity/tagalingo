@@ -246,6 +246,42 @@ describe("profiles and export", () => {
     expect(ids(await getProfileFriendStreaks(hidden.id, owner.id, NOW))).toEqual([open.id, hidden.id].sort());
   });
 
+  it("are computed in memory for a profile view, which never writes", async () => {
+    const [a, b] = await friends("pv");
+    const stranger = await makeUser("pvs");
+    const id = await started(a, b);
+    await goalDays(a, ["2027-01-01"]);
+    await goalDays(b, ["2027-01-01"]);
+    // The shared day shows as counted, but the stored row is untouched.
+    expect(await getProfileFriendStreaks(stranger.id, a.id, day(1))).toEqual([
+      expect.objectContaining({ length: 1, friend: expect.objectContaining({ userId: b.id }) }),
+    ]);
+    expect(await db.friendStreak.findUniqueOrThrow({ where: { id } })).toMatchObject({ length: 0, lastDay: null });
+    // On 3 January the streak has ended (2 January missed): hidden on the profile, still stored until a member looks.
+    expect(await getProfileFriendStreaks(stranger.id, a.id, day(2))).toEqual([]);
+    expect(await db.friendStreak.count({ where: { id } })).toBe(1);
+    expect((await getFriendStreaks(a.id, day(2))).active).toEqual([]);
+    expect(await db.friendStreak.count({ where: { id } })).toBe(0);
+  });
+
+  it("are settled before an invite counts slots, so a streak that ended frees its slot", async () => {
+    const me = await makeUser("sl");
+    const others = await Promise.all(Array.from({ length: MAX_FRIEND_STREAKS + 1 }, () => makeUser("slo")));
+    for (const o of others) await befriend(me, o);
+    for (const o of others.slice(0, MAX_FRIEND_STREAKS)) await started(me, o);
+    // The first streak counted 1 January, then nobody reached 2 January: ended, but nobody has looked yet.
+    await goalDays(me, ["2027-01-01"]);
+    await goalDays(others[0]!, ["2027-01-01"]);
+    await db.friendStreak.updateMany({
+      where: { OR: [{ userAId: others[0]!.id }, { userBId: others[0]!.id }] },
+      data: { length: 1, lastDay: "2027-01-01" },
+    });
+    expect(await inviteFriendStreak(me.id, others[MAX_FRIEND_STREAKS]!.username!, day(2))).toEqual({
+      ok: true,
+      status: "invited",
+    });
+  });
+
   it("are in the data export, naming only public friends", async () => {
     const [a, b] = await friends("ex", {}, { profilePrivate: false });
     await started(a, b);
