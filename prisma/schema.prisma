@@ -76,6 +76,7 @@ model User {
 
   attempts           LessonAttempt[]
   unitCrowns         UnitCrown[]
+  legendaryUnits     UnitLegendary[]
   progress           LessonProgress[]
   xpEvents           XpEvent[]
   dailyActivity      DailyActivity[]
@@ -127,6 +128,7 @@ model Unit {
   skills   Skill[]
   attempts LessonAttempt[]
   crowns   UnitCrown[]
+  legends  UnitLegendary[]
 
   @@unique([courseId, order])
 }
@@ -310,6 +312,8 @@ enum AttemptKind {
   CHECKPOINT
   /// The test to jump ahead to a locked unit (`unitId` is the target); passing unlocks everything before it.
   TESTOUT
+  /// A finished unit replayed as a challenge (`unitId`): no hints, at most 3 mistakes; a pass makes the unit Legendary.
+  LEGENDARY
 }
 
 enum AttemptStatus {
@@ -408,6 +412,18 @@ model UnitCrown {
   unitId    String
   unit      Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
   crownedAt DateTime @default(now())
+
+  @@id([userId, unitId])
+}
+
+/// A unit the learner has passed at Legendary. One row per learner and unit; the completion that creates it
+/// is the one that pays the Legendary XP, so the XP is paid once.
+model UnitLegendary {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unitId     String
+  unit       Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  achievedAt DateTime @default(now())
 
   @@id([userId, unitId])
 }
