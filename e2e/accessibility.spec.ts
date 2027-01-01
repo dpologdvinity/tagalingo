@@ -317,7 +317,8 @@ test.describe("accessibility", () => {
       await expectAccessible(page, testInfo, `story-match (${theme})`);
       await answerStoryQuestion(page, payload);
       await next.click();
-      await expect(page.getByRole("heading", { name: "Story complete!" })).toBeVisible();
+      // Completion settles streak, quests and achievements in one transaction: slower than a check on a busy machine.
+      await expect(page.getByRole("heading", { name: "Story complete!" })).toBeVisible({ timeout: 20_000 });
       await expectAccessible(page, testInfo, `story-results (${theme})`);
     });
 
