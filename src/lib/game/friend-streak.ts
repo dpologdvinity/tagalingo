@@ -18,6 +18,10 @@
  * either. So only real goal days are passed in: a day a freeze bridged is, for a friend streak, a missed day.
  *
  * Days are "YYYY-MM-DD" strings that compare lexicographically, so DST never needs a special case.
+ *
+ * A timezone change moves a friend's calendar with it, as it does for their own streak: moving east by more
+ * than a day skips a local date (a missed day, so the streak ends), and moving west repeats one, on which a
+ * goal still counts if that day hasn't been settled yet.
  */
 import { addDays } from "./streak";
 
@@ -83,4 +87,38 @@ export function friendStreakDay(
 /** Free slots for a learner with `active` friend streaks and `sentPending` invites still unanswered. */
 export function friendStreakSlotsFree(used: { active: number; sentPending: number }): number {
   return Math.max(0, MAX_FRIEND_STREAKS - used.active - used.sentPending);
+}
+
+/** What the friends screen needs to describe one streak from the viewer's side (`today` is the viewer's local day). */
+export type FriendStreakStatusInput = {
+  length: number;
+  /** The day the streak is waiting on (`friendStreakDay`). */
+  day: string;
+  today: string;
+  youDone: boolean;
+  friendDone: boolean;
+  /** The viewer reached their goal on their own today. */
+  youToday: boolean;
+};
+
+/** "1 January" for a "YYYY-MM-DD" day. */
+const dayLabel = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+
+/**
+ * One line on whose turn it is, from the viewer's side. The waiting day is not always the viewer's today when
+ * the friends are on different dates: a viewer a day ahead is told their own today still needs its goal, and a
+ * viewer a day behind, whose today already counted, is not told it is their turn.
+ */
+export function friendStreakStatus(s: FriendStreakStatusInput, friend: string): string {
+  if (s.day > s.today) return "Today counted. Reach your goal tomorrow to keep it going.";
+  if (s.day < s.today) {
+    const today = s.youToday ? "You’ve reached today’s goal too." : "Reach your goal today too.";
+    return `Waiting for ${friend} to reach their goal on their ${dayLabel(s.day)}. ${today}`;
+  }
+  if (s.youDone) return `You’ve reached today’s goal. Waiting for ${friend}.`;
+  if (s.friendDone) return `${friend} has reached their goal. Your turn!`;
+  return s.length === 0
+    ? "Both reach your daily goal on the same day to start it."
+    : "Both reach your daily goal to keep it.";
 }

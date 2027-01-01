@@ -56,7 +56,7 @@ test.describe("friend streaks", () => {
     await expect(page.getByText(/\d+ days? left/)).toBeVisible();
     await finishFirstLesson(page);
     await page.goto("/friends");
-    await expect(streaks.getByRole("listitem")).toContainText("You’ve reached your goal. Waiting for E2E.");
+    await expect(streaks.getByRole("listitem")).toContainText("You’ve reached today’s goal. Waiting for E2E.");
     await expect(streaks.getByRole("listitem")).toContainText("0 days");
     await signOut(page);
 

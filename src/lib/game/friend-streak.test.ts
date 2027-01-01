@@ -4,6 +4,7 @@ import {
   friendStreakDay,
   friendStreakStartDay,
   friendStreakSlotsFree,
+  friendStreakStatus,
   settleFriendStreak,
   type FriendSide,
   type FriendStreakState,
@@ -123,5 +124,59 @@ describe("friendStreakSlotsFree", () => {
     expect(friendStreakSlotsFree({ active: 0, sentPending: 0 })).toBe(5);
     expect(friendStreakSlotsFree({ active: 3, sentPending: 2 })).toBe(0);
     expect(friendStreakSlotsFree({ active: 4, sentPending: 3 })).toBe(0);
+  });
+});
+
+describe("friendStreakStatus", () => {
+  // Manila (UTC+8) and Los Angeles (UTC-8): for 16 hours a day they are on different dates.
+  const manila = (today: string, days: string[]) => side(today, days);
+  const la = (today: string, days: string[]) => side(today, days);
+  const status = (s: FriendStreakState, me: FriendSide, friend: FriendSide) => {
+    const settled = settleFriendStreak(s, me, friend).state;
+    const day = friendStreakDay(settled, me, friend);
+    return friendStreakStatus(
+      {
+        length: settled.length,
+        day: day.day,
+        today: me.today,
+        youDone: day.aDone,
+        friendDone: day.bDone,
+        youToday: me.goalDays.has(me.today),
+      },
+      "Ana",
+    );
+  };
+  const before = state({ length: 3, lastDay: "2026-12-31", startDay: "2026-12-29" });
+
+  it("tells a learner a day ahead that their own today still needs its goal", () => {
+    // Manila is on 2 January and reached 1 January; Los Angeles is still on 1 January without it.
+    const text = status(before, manila("2027-01-02", ["2027-01-01"]), la("2027-01-01", []));
+    expect(text).toBe("Waiting for Ana to reach their goal on their 1 January. Reach your goal today too.");
+  });
+
+  it("says so when the learner a day ahead has already reached today's goal as well", () => {
+    const text = status(before, manila("2027-01-02", ["2027-01-01", "2027-01-02"]), la("2027-01-01", []));
+    expect(text).toBe("Waiting for Ana to reach their goal on their 1 January. You’ve reached today’s goal too.");
+  });
+
+  it("does not tell a learner a day behind that it is their turn when their today already counted", () => {
+    // Los Angeles is on 1 January, already counted; Manila has reached 2 January too.
+    const s = state({ length: 4, lastDay: "2027-01-01", startDay: "2026-12-29" });
+    const text = status(s, la("2027-01-01", ["2027-01-01"]), manila("2027-01-02", ["2027-01-01", "2027-01-02"]));
+    expect(text).toBe("Today counted. Reach your goal tomorrow to keep it going.");
+  });
+
+  it("describes the shared day when both friends are on it", () => {
+    const s = state({ length: 2, lastDay: "2027-01-01", startDay: "2026-12-31" });
+    expect(status(s, side("2027-01-02", ["2027-01-02"]), side("2027-01-02"))).toBe(
+      "You’ve reached today’s goal. Waiting for Ana.",
+    );
+    expect(status(s, side("2027-01-02"), side("2027-01-02", ["2027-01-02"]))).toBe(
+      "Ana has reached their goal. Your turn!",
+    );
+    expect(status(s, side("2027-01-02"), side("2027-01-02"))).toBe("Both reach your daily goal to keep it.");
+    expect(status(state(), side("2027-01-01"), side("2027-01-01"))).toBe(
+      "Both reach your daily goal on the same day to start it.",
+    );
   });
 });

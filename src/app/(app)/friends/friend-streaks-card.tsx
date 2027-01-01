@@ -7,17 +7,12 @@ import Link from "next/link";
 import { FriendStreakButton } from "@/components/friend-streak-buttons";
 import { SunIcon } from "@/components/icons";
 import { Avatar, Card } from "@/components/ui";
-import { MAX_FRIEND_STREAKS } from "@/lib/game/friend-streak";
+import { MAX_FRIEND_STREAKS, friendStreakStatus } from "@/lib/game/friend-streak";
 import type { FriendStreakView, FriendStreaks } from "@/server/friend-streaks";
 
-/** Whose turn it is on the day the streak is waiting on. */
+/** Whose turn it is, from the viewer's own today (`friendStreakStatus`), naming the friend by first name. */
 function status(s: FriendStreakView): string {
-  const first = s.friend.name.split(/\s+/)[0] ?? s.friend.name;
-  if (s.youDone) return `You’ve reached your goal. Waiting for ${first}.`;
-  if (s.friendDone) return `${first} has reached their goal. Your turn!`;
-  return s.length === 0
-    ? "Both reach your daily goal on the same day to start it."
-    : "Both reach your daily goal to keep it.";
+  return friendStreakStatus(s, s.friend.name.split(/\s+/)[0] ?? s.friend.name);
 }
 
 export function FriendStreaksCard({ streaks }: { streaks: FriendStreaks }) {
