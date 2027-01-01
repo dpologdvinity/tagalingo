@@ -379,7 +379,14 @@ test.describe("answer secrecy on the wire", () => {
     expect(onSession.filter((c) => c.body === null && !c.prefetch).map((c) => c.url)).toEqual([]);
     const payload = await storyPayload(slug);
     const visible = new Set(storyPublicValues(payload));
-    const secrets = storyWithheld(payload).filter((v) => !visible.has(JSON.stringify(v)) && distinctive(v));
+    const withheld = storyWithheld(payload);
+    // Withheld text that is also a visible value would leak through it. Fail on that rather than skip the value, so
+    // a leak can't whitelist itself (the schema refuses such a story too).
+    expect(
+      withheld.filter((v) => visible.has(JSON.stringify(v))),
+      "withheld story text that is also sent",
+    ).toEqual([]);
+    const secrets = withheld.filter(distinctive);
     expect(secrets.length, "the story has no withheld values to look for").toBeGreaterThan(0);
     // A speaker match sent in the shape the player answers it would give every pairing away.
     const pairs = payload.steps.flatMap((s) => (s.type === "match_speakers" ? s.quotes : []));
