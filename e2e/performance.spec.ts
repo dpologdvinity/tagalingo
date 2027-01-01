@@ -74,10 +74,11 @@ test.describe("page weight", () => {
     const pages: { label: string; path: string; budgetKb: number; prepare?: (page: Page) => Promise<void> }[] = [
       { label: "Landing", path: "/", budgetKb: 165 },
       { label: "Log in", path: "/login", budgetKb: 160 },
-      // Account-email screens: the shared auth shell plus one small form each. Measured in this PR; budgets are that plus 15%.
-      { label: "Forgot password", path: "/forgot-password", budgetKb: 160 },
-      { label: "Reset password", path: "/reset-password?token=none", budgetKb: 160 },
-      { label: "Verify email", path: "/verify-email?token=none", budgetKb: 160 },
+      // Measured 146 KB each (account-email PR: the shared auth shell plus one small form module; zod stays on the
+      // server); budget is that plus 15%.
+      { label: "Forgot password", path: "/forgot-password", budgetKb: 168 },
+      { label: "Reset password", path: "/reset-password?token=none", budgetKb: 168 },
+      { label: "Verify email", path: "/verify-email?token=none", budgetKb: 168 },
       // Measured 144 KB (shared app shell, no page code); budget is that plus 15%.
       { label: "Privacy policy", path: "/privacy", budgetKb: 166 },
       // Measured 143 KB (settings PR: shared shell only); budget is that plus 15%.
