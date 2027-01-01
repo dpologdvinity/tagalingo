@@ -337,6 +337,9 @@ test.describe("answer secrecy on the wire", () => {
       [unitId],
     );
     await expectNoLeaks(captured, sessionPath, exercises);
+    // No hint entry points in a run: no grammar card, no "?" chip, no tappable verb that opens its table.
+    await expect(page.getByRole("button", { name: /^Grammar help|Got it/ })).toHaveCount(0);
+    await expect(page.locator('[aria-haspopup="dialog"]')).toHaveCount(0);
 
     // A checked answer of the live run still can't be explained: that would be the hint the run goes without.
     await answerCurrent(page);
