@@ -5,6 +5,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { startLegendary } from "@/server/legendary";
 import { getCurrentUser } from "@/server/session";
 import {
   completeAttempt,
@@ -39,6 +40,11 @@ async function userOrError() {
 
 export async function startLessonAction(lessonId: string): Promise<ActionResult<StartedAttempt>> {
   return run(async () => startAttempt(await userOrError(), id.parse(lessonId)));
+}
+
+/** Start a Legendary run over a finished unit (see `server/legendary.ts`). */
+export async function startLegendaryAction(unitId: string): Promise<ActionResult<StartedAttempt>> {
+  return run(async () => startLegendary(await userOrError(), id.parse(unitId)));
 }
 
 const practiceScope = z.union([

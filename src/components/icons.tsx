@@ -108,6 +108,14 @@ export const CloseIcon = (p: IconProps) => (
   </Svg>
 );
 
+/** Legendary: a three-point crown. */
+export const CrownIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path fill="currentColor" d="M3 7.5l4.5 4L12 4l4.5 7.5L21 7.5 19 18H5L3 7.5z" />
+    <rect x="5" y="19.5" width="14" height="2" rx="1" fill="currentColor" />
+  </Svg>
+);
+
 export const StarIcon = (p: IconProps) => (
   <Svg {...p}>
     <path fill="currentColor" d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8L12 2.5z" />

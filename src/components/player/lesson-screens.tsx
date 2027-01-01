@@ -1,11 +1,11 @@
 /**
- * End-of-lesson screens (rendered inside the client LessonPlayer): results and out-of-hearts. The
- * results screen celebrates: the fanfare, confetti and any achievement unlocks (`celebrationFor`
- * decides what; motion and sound both honour the learner's settings).
+ * End-of-lesson screens (rendered inside the client LessonPlayer): results (lessons, practice and passed
+ * Legendary runs) and out-of-hearts. The results screen celebrates: the fanfare, confetti and any
+ * achievement unlocks (`celebrationFor` decides what; motion and sound both honour the learner's settings).
  */
 import type { Route } from "next";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { celebrationFor } from "@/lib/game/celebrations";
 import type { SoundName } from "@/lib/sound";
 import type { LessonResult } from "@/server/lessons";
@@ -114,14 +114,32 @@ export function AchievementUnlocks({ unlocked }: { unlocked: LessonResult["achie
   );
 }
 
+/** The results heading and the line under it. */
+function headline(result: LessonResult): { title: string; note: string } {
+  if (result.kind === "LEGENDARY")
+    return {
+      title: "Legendary!",
+      note: result.legendary?.firstPass
+        ? "This unit is Legendary now: its stops shine gold on the path."
+        : "Legendary again. The XP is paid on a unit’s first pass.",
+    };
+  return {
+    title: result.kind === "PRACTICE" ? "Practice complete!" : "Lesson complete!",
+    note: result.mistakes === 0 ? "Not a single mistake. Ang galing mo!" : "Every answer right in the end. Good work.",
+  };
+}
+
 export function LessonResults({
   result,
   total,
   soundEffects,
+  children,
 }: {
   result: LessonResult;
   total: number;
   soundEffects: boolean;
+  /** Extra sections under the rewards (a Legendary run's missed answers). */
+  children?: ReactNode;
 }) {
   const celebration = celebrationFor(result);
   const play = useSound(soundEffects);
@@ -142,17 +160,16 @@ export function LessonResults({
   }, []);
   const xp = useCountUp(result.xp.total + result.boostBonus);
   const accuracy = Math.round((total / (total + result.mistakes)) * 100);
+  const { title, note } = headline(result);
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-8 px-5 py-10 text-center">
       {celebration.confetti && <Confetti />}
       <Tala size={132} mood="cheer" className="animate-hop" />
       <div>
         <h1 ref={heading} tabIndex={-1} className="font-display text-4xl text-lagoon-fg outline-none">
-          {result.kind === "PRACTICE" ? "Practice complete!" : "Lesson complete!"}
+          {title}
         </h1>
-        <p className="mt-1 text-lg text-ink-soft">
-          {result.mistakes === 0 ? "Not a single mistake. Ang galing mo!" : "Every answer right in the end. Good work."}
-        </p>
+        <p className="mt-1 text-lg text-ink-soft">{note}</p>
       </div>
 
       <dl className="grid w-full grid-cols-3 gap-3">
@@ -204,6 +221,7 @@ export function LessonResults({
 
       <GemRows result={result} />
       <AchievementUnlocks unlocked={result.achievements} />
+      {children}
 
       <div className="flex items-center gap-4 rounded-3xl border-2 border-line bg-surface p-4 text-left">
         <GoalRing xp={result.todayXp} goal={result.dailyGoalXp} size={72} />
