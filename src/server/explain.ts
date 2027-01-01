@@ -6,7 +6,9 @@
  * `requestId` of the Check press; the stored `AttemptAnswer` row with all three (in an attempt of this
  * learner) is the proof of grading, and its stored answer, not anything the client sends now, is what
  * gets explained. Test attempts (placement, checkpoint, test-out) are refused like a missing answer:
- * their screens never say right or wrong.
+ * their screens never say right or wrong. A Legendary run is refused the same way until it is over
+ * (completed or failed): an explanation mid-run would be the hint the run goes without. Afterwards its
+ * graded answers explain like a lesson's, from the results screen.
  *
  * An answer stays explainable through the attempt it was graded in, even while a later attempt serves
  * the same exercise unanswered. That reveals nothing new: the first attempt's feedback sheet already
@@ -52,6 +54,10 @@ export class ExplainError extends Error {
   }
 }
 
+/** A Legendary run still being played: its answers can't be explained until it is over. */
+const isLiveLegendary = (attempt: { kind: string; status: string }) =>
+  attempt.kind === "LEGENDARY" && attempt.status === "IN_PROGRESS";
+
 /** Which graded answer to explain: the attempt, the exercise and the Check press's request id. */
 export type ExplainRequest = { attemptId: string; exerciseId: string; requestId: string };
 
@@ -91,7 +97,7 @@ export async function explainAnswer(
     select: {
       answer: true,
       correct: true,
-      attempt: { select: { kind: true } },
+      attempt: { select: { kind: true, status: true } },
       exercise: {
         select: {
           type: true,
@@ -106,8 +112,8 @@ export async function explainAnswer(
     },
   });
   const parsed = row && safeParseExercise(row.exercise.type as ExerciseType, row.exercise.payload);
-  if (!row || !parsed || TEST_KINDS.has(row.attempt.kind))
-    throw new ExplainError("not_found", "Answer this exercise first, then ask why.");
+  const hidden = row && (TEST_KINDS.has(row.attempt.kind) || isLiveLegendary(row.attempt));
+  if (!row || !parsed || hidden) throw new ExplainError("not_found", "Answer this exercise first, then ask why.");
 
   const cards = row.exercise.patterns.flatMap(({ pattern }) => {
     const card = cardOf(pattern);

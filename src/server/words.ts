@@ -55,7 +55,8 @@ export async function wordStates(userId: string, now: Date): Promise<WordState[]
   const answers = await db.attemptAnswer.findMany({
     where: {
       exerciseId: { in: exercises.map((e) => e.id) },
-      attempt: { userId, kind: { in: ["LESSON", "PRACTICE"] } },
+      // A Legendary run's answers are recall like any lesson's; tests (which never say right or wrong) aren't.
+      attempt: { userId, kind: { in: ["LESSON", "PRACTICE", "LEGENDARY"] } },
     },
     select: { attemptId: true, exerciseId: true, correct: true, createdAt: true },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],

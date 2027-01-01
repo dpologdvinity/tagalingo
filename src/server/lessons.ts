@@ -9,6 +9,9 @@
  *  - each answer is graded server-side; wrong answers cost a heart in lessons (except
  *    match_pairs and speak, which give live feedback / depend on a microphone);
  *  - running out of hearts fails a lesson attempt;
+ *  - Legendary runs (started by `legendary.ts`) are graded and completed here like lessons, but cost no
+ *    hearts: the mistake past `LEGENDARY_MAX_MISTAKES` fails the run instead, and a pass pays the Legendary XP
+ *    once per unit (the `UnitLegendary` row its first pass writes);
  *  - completion is idempotent (the attempt flips IN_PROGRESS → COMPLETED exactly once);
  *  - the first answer to an exercise in an attempt (speak skips aside) updates the learner's
  *    strength in each grammar pattern it drills; completing a lesson unlocks the patterns it teaches;
@@ -39,6 +42,7 @@ import {
 } from "@/lib/game/gems";
 import { applyLessonToStreak, dayKey } from "@/lib/game/streak";
 import { effectiveStrength, updateStrength } from "@/lib/game/strength";
+import { legendaryMistakesLeft, legendaryRunOver, xpForLegendary } from "@/lib/game/legendary";
 import { xpForLesson, xpForPractice, type XpAward } from "@/lib/game/xp";
 import type { VerbForm } from "@/lib/grammar/types";
 import { hash, rng, shuffle } from "@/lib/random";
@@ -284,6 +288,10 @@ export type AnswerFeedback = {
   hearts: number;
   nextHeartAt: string | null;
   outOfHearts: boolean;
+  /** Legendary only: mistakes the run can still survive (null elsewhere). */
+  mistakesLeft: number | null;
+  /** Legendary only: this answer was the mistake past the cap, and the run is over. */
+  outOfMistakes: boolean;
   /** Why a wrong answer is wrong (wrong verb form, known mistake, ...); null when correct or unexplained. */
   explanation: string | null;
   /** Paradigm only: the hidden cells filled wrongly. */
@@ -435,10 +443,18 @@ export async function gradeInTx(
   const refill = heartRefillMs();
   let hearts = liveHearts(attempt.user, now, refill);
   let outOfHearts = false;
+  let mistakes = attempt.mistakes;
+  let outOfMistakes = false;
   // Free exercises (match pairs, speaking) never count as mistakes: trying to speak shouldn't
   // cost the perfect bonus when skipping doesn't.
   if (!result.correct && !FREE_MISTAKES.has(parsed.type)) {
     await tx.lessonAttempt.update({ where: { id: attemptId }, data: { mistakes: { increment: 1 } } });
+    mistakes++;
+    // A Legendary run has its own limit instead of hearts: the mistake past the cap ends it.
+    if (attempt.kind === "LEGENDARY" && legendaryRunOver(mistakes)) {
+      outOfMistakes = true;
+      await tx.lessonAttempt.update({ where: { id: attemptId }, data: { status: "FAILED", completedAt: now } });
+    }
     // Practice is the way back from zero hearts, so it never costs any.
     if (attempt.kind === "LESSON") {
       const after = loseHeart(attempt.user, now, refill);
@@ -458,6 +474,8 @@ export async function gradeInTx(
     hearts: hearts.hearts,
     nextHeartAt: hearts.nextHeartAt?.toISOString() ?? null,
     outOfHearts,
+    mistakesLeft: attempt.kind === "LEGENDARY" ? legendaryMistakesLeft(mistakes) : null,
+    outOfMistakes,
     explanation: result.explanation ?? null,
     wrongCells: result.wrongCells ?? null,
   };
@@ -496,7 +514,9 @@ export async function submitAnswer(
 }
 
 export type LessonResult = {
-  kind: "LESSON" | "PRACTICE";
+  kind: "LESSON" | "PRACTICE" | "LEGENDARY";
+  /** Legendary only: the unit passed, and whether this was its first pass (the one that paid XP). */
+  legendary?: { unitId: string; firstPass: boolean };
   xp: XpAward;
   /** Extra XP a running Double XP boost added on top of `xp.total` (0 without one); `todayXp` includes it. */
   boostBonus: number;
@@ -566,17 +586,28 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
     const prior = isLesson
       ? await tx.lessonProgress.findUnique({ where: { userId_lessonId: { userId, lessonId: attempt.lessonId! } } })
       : null;
+    // A Legendary pass marks the unit; only the pass that creates the row pays, so a replay or a race pays nothing.
+    let legendary: LessonResult["legendary"];
+    if (attempt.kind === "LEGENDARY" && attempt.unitId) {
+      const marked = await tx.unitLegendary.createMany({
+        data: [{ userId, unitId: attempt.unitId, achievedAt: now }],
+        skipDuplicates: true,
+      });
+      legendary = { unitId: attempt.unitId, firstPass: marked.count === 1 };
+    }
     // A lesson a placement or test-out only unlocked has not been played, so playing it is a first completion.
-    const xp = isLesson
-      ? xpForLesson({ mistakes: attempt.mistakes, firstCompletion: !prior || prior.source === "PLACEMENT" })
-      : xpForPractice({ mistakes: attempt.mistakes });
+    const xp = legendary
+      ? xpForLegendary({ firstPass: legendary.firstPass })
+      : isLesson
+        ? xpForLesson({ mistakes: attempt.mistakes, firstCompletion: !prior || prior.source === "PLACEMENT" })
+        : xpForPractice({ mistakes: attempt.mistakes });
     const today = dayKey(now, user.timezone);
     const streak = applyLessonToStreak(user, today);
 
     // Practice wins back one heart (on top of the time-based refill).
     const refill = heartRefillMs();
     const live = liveHearts(user, now, refill);
-    const heartsRestored = !isLesson && live.hearts < MAX_HEARTS ? 1 : 0;
+    const heartsRestored = attempt.kind === "PRACTICE" && live.hearts < MAX_HEARTS ? 1 : 0;
     const heartData = heartsRestored
       ? live.hearts + 1 >= MAX_HEARTS
         ? { hearts: MAX_HEARTS, heartsUpdatedAt: now }
@@ -584,7 +615,8 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
       : {};
 
     // A running boost doubles the session's XP as a separate "boost" event (judged at completion time).
-    const { bonus } = await recordXpEvents(tx, user, now, xp.total, isLesson ? "lesson" : "practice");
+    const reason = legendary ? "legendary" : isLesson ? "lesson" : "practice";
+    const { bonus } = await recordXpEvents(tx, user, now, xp.total, reason);
     const earned = xp.total + bonus; // `xpAwarded` keeps the base; the bonus lives in its own XpEvent
     await tx.lessonAttempt.update({ where: { id: attemptId }, data: { xpAwarded: xp.total } });
     // A lesson that extends the streak supersedes an earlier "broken" judgement: the judged gap is covered
@@ -653,7 +685,8 @@ export async function completeAttempt(userId: string, attemptId: string, now = n
 
     const before = activity.xp - earned;
     const fresh: LessonResult = {
-      kind: isLesson ? "LESSON" : "PRACTICE",
+      kind: legendary ? "LEGENDARY" : isLesson ? "LESSON" : "PRACTICE",
+      ...(legendary && { legendary }),
       xp,
       boostBonus: bonus,
       mistakes: attempt.mistakes,
