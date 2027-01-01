@@ -45,6 +45,10 @@ export type FriendStreakView = {
   day: string;
   youDone: boolean;
   friendDone: boolean;
+  /** The viewer's local today, which differs from `day` when the two friends are on different dates. */
+  today: string;
+  /** The viewer reached their goal on their own today (loaded from `day` on, so known whenever `day` <= `today`). */
+  youToday: boolean;
 };
 /** An open invite, sent or received. */
 export type FriendStreakInvite = { id: string; person: Person; sentAt: Date };
@@ -325,6 +329,8 @@ export async function getFriendStreaks(viewerId: string, now: Date = new Date())
           day: pendingDay.day,
           youDone: pendingDay.aDone,
           friendDone: pendingDay.bDone,
+          today: mine.today,
+          youToday: mine.goalDays.has(mine.today),
         },
       ];
     }),
