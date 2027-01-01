@@ -14,7 +14,13 @@ import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { createToken } from "@/lib/account-token";
 import { DEMO_ACCOUNT } from "@/lib/demo";
-import { emailChangeEmail, emailChangedNotice, passwordResetEmail, verifyEmail } from "@/lib/email/messages";
+import {
+  emailChangeEmail,
+  emailChangeRequestedNotice,
+  emailChangedNotice,
+  passwordResetEmail,
+  verifyEmail,
+} from "@/lib/email/messages";
 import { loginEmailKey } from "@/lib/rate-limit";
 import { Prisma } from "@/generated/prisma/client";
 import { claimToken, findValidToken, issueToken } from "./account-tokens";
@@ -43,8 +49,9 @@ export async function requestPasswordReset(email: string, now: Date = new Date()
 }
 
 /**
- * Set a new password (already validated against `lib/password`) with a reset link. Signs out every session, marks
- * the address verified and clears the address's failed-login count, so a locked-out learner can log in at once.
+ * Set a new password (already validated against `lib/password`) with a reset link. Signs out every session, revokes
+ * every other emailed link (a pending email change included), marks the address verified and clears the address's
+ * failed-login count, so a locked-out learner can log in at once.
  */
 export async function resetPassword(raw: string, password: string, now: Date = new Date()): Promise<"ok" | "invalid"> {
   const token = await findValidToken(raw, ["PASSWORD_RESET"], now);
@@ -58,6 +65,9 @@ export async function resetPassword(raw: string, password: string, now: Date = n
     });
     if (count !== 1) return false;
     await tx.user.updateMany({ where: { id: token.userId, emailVerified: null }, data: { emailVerified: now } });
+    // Every other link dies too. A pending email change may have been asked for by whoever had the old password;
+    // left alive it would hand them the account (and its future reset emails) after the learner took it back.
+    await tx.accountToken.deleteMany({ where: { userId: token.userId } });
     return true;
   });
   if (!ok) return "invalid";
@@ -84,13 +94,20 @@ export async function sendVerificationEmail(userId: string, now: Date = new Date
  * Email `newEmail` (normalized, and the learner's password already checked) a link that moves the account to it.
  * The account keeps its address until the link is opened. An address another account uses gets nothing, and the
  * learner is told the same as for a free one, so the form can't be used to find out who has an account.
+ *
+ * The current address is warned straight away, either way: someone holding the password could be moving the
+ * account to themselves, and a password reset from that warning revokes the change link (see `resetPassword`).
  */
 export async function requestEmailChange(
-  user: { id: string; name: string },
+  user: { id: string; name: string; email: string },
   newEmail: string,
   now: Date = new Date(),
 ): Promise<void> {
   if (!emailDeliverable()) return;
+  await sendEmail(
+    emailChangeRequestedNotice({ to: user.email, name: user.name, newEmail, appUrl: getEnv().EMAIL.appUrl ?? "" }),
+    "email-change warning",
+  );
   if (await db.user.findUnique({ where: { email: newEmail }, select: { id: true } })) {
     createToken();
     return;

@@ -135,6 +135,17 @@ describe("password reset", () => {
     expect(await db.accountToken.count()).toBe(before);
   });
 
+  it("cancels a pending email change, so whoever asked for it can't take the account after the reset", async () => {
+    const user = await newLearner();
+    const next = `takeover-${uniq()}@test.local`;
+    await requestEmailChange(user, next);
+    const change = linkToken(next);
+    await requestPasswordReset(user.email);
+    expect(await resetPassword(linkToken(user.email), "a-brand-new-password")).toBe("ok");
+    expect(await confirmEmail(change)).toBe("invalid");
+    expect((await db.user.findUniqueOrThrow({ where: { id: user.id } })).email).toBe(user.email);
+  });
+
   it("signs out every existing session", async () => {
     const user = await newLearner();
     session.current = { user: { id: user.id }, sv: user.sessionVersion };
@@ -188,21 +199,23 @@ describe("email change", () => {
     const user = await newLearner({ emailVerified: new Date() });
     const next = `new-${uniq()}@test.local`;
     await requestEmailChange(user, next);
-    expect(sentTo(user.email)).toEqual([]);
+    // The old address hears about the request at once, with no link that acts on the account.
+    expect(sentTo(user.email).map((m) => m.subject)).toEqual(["Someone asked to change your Tagalingo email"]);
+    expect(sentTo(user.email)[0]!.text).not.toMatch(/token=/);
     expect((await db.user.findUniqueOrThrow({ where: { id: user.id } })).email).toBe(user.email);
 
     expect(await confirmEmail(linkToken(next))).toBe("changed");
     const after = await db.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(after.email).toBe(next);
     expect(after.emailVerified!.getTime()).toBeGreaterThan(user.emailVerified!.getTime());
-    expect(sentTo(user.email)).toHaveLength(1);
-    expect(sentTo(user.email)[0]!.subject).toMatch(/email was changed/);
+    expect(sentTo(user.email)).toHaveLength(2);
+    expect(sentTo(user.email)[1]!.subject).toMatch(/email was changed/);
   });
 
-  it("sends nothing to an address another account already uses, and says the same to the learner", async () => {
+  it("sends nothing to an address another account already uses, but still tells the learner's own address", async () => {
     const [user, other] = [await newLearner(), await newLearner()];
     await requestEmailChange(user, other.email);
-    expect(testOutbox()).toEqual([]);
+    expect(testOutbox().map((m) => m.to)).toEqual([user.email]);
   });
 
   it("refuses the change if the address was taken after the link went out", async () => {
