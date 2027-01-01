@@ -565,7 +565,8 @@ under the sign-up rule (`lib/password`), increments `User.sessionVersion` so eve
 and sends the learner to `/login?reset=1` to log in with it (so the password manager saves it). After sign-up a
 confirmation email goes out; learning is never blocked, but an unverified learner sees a dismissible banner
 (hidden for a week) with "Resend". Only changing the account email needs a confirmed address: the new one,
-confirmed by its link, plus the current password; the old address is told. A reset or confirmation link also
+confirmed by its link, plus the current password; the old address is warned at the request (a reset revokes
+the pending change) and told once it happens. A reset or confirmation link also
 marks the address confirmed. Tokens: 32 random bytes, SHA-256 at rest, constant-time compare, newest of its kind
 wins (`AccountToken`, migration `20270108000000_account_email`). Limits: forgot-password 3/hour per address and
 20/hour per IP, resend 5/hour per learner and 20/hour per IP, email change 5/day per learner. Transports:

@@ -31,7 +31,8 @@ export default function PrivacyPage() {
             account: a link to confirm your address after you sign up, a link to choose a new password when you ask for
             one, a link to confirm a new address when you change it, and a note to your old address once it has changed.
             No newsletters or marketing, and no tracking pixels or tracked links. Each link works once, for 1 hour
-            (password reset) or 24 hours, and we keep only a scrambled hash of it, deleted once used or replaced.
+            (password reset) or 24 hours, and we keep only a scrambled hash of it, deleted once used, replaced or
+            expired.
           </li>
           <li>
             <strong>Settings:</strong> your daily XP goal, your timezone, whether sound effects play, your colour theme
