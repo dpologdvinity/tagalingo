@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { loadApprovedVerbTables } from "@/lib/content/grammar-persist";
 import type { ClientCard } from "@/lib/content/grammar-schema";
 import { MIN_TEST_POOL } from "@/lib/game/assessment";
+import { legendaryUnlocked, legendarySize } from "@/lib/game/legendary";
 import { buildPath, isPlayableLesson, type LessonState, type SkillState } from "@/lib/game/path";
 import type { StrengthLabel } from "@/lib/game/strength";
 import type { VerbTableData } from "@/lib/grammar/analyse";
@@ -19,6 +20,12 @@ import { unitTestPools } from "./test-pools";
  */
 export type CheckpointState = "unavailable" | "locked" | "ready" | "crowned";
 
+/**
+ * Where a unit's Legendary run stands: `unavailable` (too few drawable exercises), `locked` (lessons left),
+ * `ready`, or `legendary` (passed; it can be played again).
+ */
+export type LegendaryState = "unavailable" | "locked" | "ready" | "legendary";
+
 export type PathView = {
   courseTitle: string;
   units: {
@@ -28,6 +35,7 @@ export type PathView = {
     subtitle: string;
     color: string;
     checkpoint: CheckpointState;
+    legendary: LegendaryState;
     /** Offer "Jump here?": the unit is locked, has lessons, and the unit before it can host the test-out. */
     jump: boolean;
     skills: {
@@ -52,7 +60,7 @@ export type PathView = {
 const APPROVED = { where: { status: "APPROVED" as const } };
 
 export async function getPathForUser(userId: string): Promise<PathView | null> {
-  const [course, progress, patterns, crowns, pools] = await Promise.all([
+  const [course, progress, patterns, crowns, legends, pools] = await Promise.all([
     db.course.findFirst({
       include: {
         units: {
@@ -77,6 +85,8 @@ export async function getPathForUser(userId: string): Promise<PathView | null> {
       select: { title: true, lesson: { select: { skillId: true } } },
     }),
     db.unitCrown.findMany({ where: { userId }, select: { unitId: true } }),
+    db.unitLegendary.findMany({ where: { userId }, select: { unitId: true } }),
+    // A Legendary run draws the same types a test does (`LEGENDARY_TYPES_EXCLUDED` is `UNTESTABLE_TYPES`).
     unitTestPools(),
   ]);
   if (!course) return null;
@@ -96,6 +106,16 @@ export async function getPathForUser(userId: string): Promise<PathView | null> {
   const stateById = new Map(path.map((p) => [p.id, p]));
   const played = new Set(progress.filter((p) => p.source === "PLAYED").map((p) => p.lessonId));
   const crowned = new Set(crowns.map((c) => c.unitId));
+  const legendaryUnits = new Set(legends.map((l) => l.unitId));
+  const done = new Set(progress.map((p) => p.lessonId));
+  const legendaryOf = (u: (typeof course.units)[number]): LegendaryState => {
+    if (legendaryUnits.has(u.id)) return "legendary";
+    if (legendarySize(pool(u.id)) === 0) return "unavailable";
+    const lessons = u.skills.flatMap((s) =>
+      s.lessons.map((l) => ({ playable: isPlayableLesson(l._count.exercises), complete: done.has(l.id) })),
+    );
+    return legendaryUnlocked(lessons, pool(u.id)) ? "ready" : "locked";
+  };
   const pool = (unitId: string | undefined) => (unitId ? (pools.get(unitId) ?? 0) : 0);
 
   return {
@@ -113,6 +133,7 @@ export async function getPathForUser(userId: string): Promise<PathView | null> {
           : u.skills.every((s) => stateById.get(s.id)?.state === "complete")
             ? "ready"
             : "locked",
+      legendary: legendaryOf(u),
       jump:
         i > 0 &&
         stateById.get(u.skills[0]?.id)?.state === "locked" &&

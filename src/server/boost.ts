@@ -37,7 +37,7 @@ export async function recordXpEvents(
   user: Pick<User, "id" | "xpBoostUntil">,
   now: Date,
   base: number,
-  reason: "lesson" | "practice" | "challenge",
+  reason: "lesson" | "practice" | "legendary" | "challenge",
 ): Promise<{ bonus: number }> {
   const bonus = boostBonus(base, user.xpBoostUntil, now);
   const rows: Prisma.XpEventCreateManyInput[] = [{ userId: user.id, amount: base, reason, createdAt: now }];
