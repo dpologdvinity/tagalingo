@@ -67,7 +67,10 @@ describe("emailFromEnv in production", () => {
   });
 
   it("accepts the test outbox for e2e, linking to localhost, but never on a deployed app", () => {
-    const ci = emailFromEnv({ EMAIL_PROVIDER: "test", EMAIL_OUTBOX_FILE: "/tmp/outbox.jsonl", PORT: "3300" }, true);
+    const ci = emailFromEnv(
+      { EMAIL_PROVIDER: "test", EMAIL_OUTBOX_FILE: "/tmp/outbox.jsonl", PORT: "3300", E2E: "true" },
+      true,
+    );
     expect(ci.warnings).toEqual([]);
     expect(ci.config).toMatchObject({
       provider: "test",
@@ -75,7 +78,14 @@ describe("emailFromEnv in production", () => {
       outboxFile: "/tmp/outbox.jsonl",
       appUrl: "http://localhost:3300",
     });
-    const deployed = emailFromEnv({ EMAIL_PROVIDER: "test", FLY_APP_NAME: "tagalingo" }, true);
+    // A production build anywhere else needs the e2e flag too: the outbox file would hold working reset links.
+    const anyHost = emailFromEnv({ EMAIL_PROVIDER: "test", EMAIL_OUTBOX_FILE: "/tmp/outbox.jsonl" }, true);
+    expect(anyHost.config.provider).toBe("none");
+    expect(anyHost.warnings).toEqual([
+      'EMAIL_PROVIDER: "test" needs E2E=true in a production build; account emails are off',
+    ]);
+    expect(emailFromEnv({ EMAIL_PROVIDER: "test" }, false).config.provider).toBe("test");
+    const deployed = emailFromEnv({ EMAIL_PROVIDER: "test", FLY_APP_NAME: "tagalingo", E2E: "true" }, true);
     expect(deployed.config.provider).toBe("none");
     expect(deployed.warnings).toEqual(['EMAIL_PROVIDER: "test" is ignored on a deployed app; account emails are off']);
   });

@@ -130,6 +130,8 @@ jobs:
           # Account emails go to a file the specs read links from (e2e/account-email.spec.ts); never real mail.
           EMAIL_PROVIDER: test
           EMAIL_OUTBOX_FILE: ${{ runner.temp }}/email-outbox.jsonl
+          # A production build only accepts the test transport with this set (src/lib/email/config.ts).
+          E2E: "true"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
