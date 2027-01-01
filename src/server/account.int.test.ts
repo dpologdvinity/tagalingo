@@ -44,6 +44,7 @@ async function populate(userId: string, email: string, other: string) {
   await db.attemptAnswer.create({ data: { attemptId: attempt.id, exerciseId, correct: true, answer: { a: 1 } } });
   await db.lessonProgress.create({ data: { userId, lessonId } });
   await db.unitCrown.create({ data: { userId, unitId } });
+  await db.unitLegendary.create({ data: { userId, unitId } });
   await db.xpEvent.create({ data: { userId, amount: 10, reason: "lesson" } });
   await db.dailyActivity.create({ data: { userId, day: "2026-12-01", xp: 10 } });
   await db.patternProgress.create({ data: { userId, patternId } });
@@ -111,6 +112,7 @@ describe("deleteAccount", () => {
       db.lessonProgress.count(byUser),
       db.xpEvent.count(byUser),
       db.unitCrown.count(byUser),
+      db.unitLegendary.count(byUser),
       db.dailyActivity.count(byUser),
       db.patternProgress.count(byUser),
       db.cardFlag.count(byUser),

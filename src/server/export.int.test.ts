@@ -64,8 +64,13 @@ describe("buildExport", () => {
       data: { attemptId: attempt.id, exerciseId: lesson.exercises[0].id, correct: false, answer: { typed: "kumusta" } },
     });
 
+    const unit = await db.unit.findFirstOrThrow({ orderBy: { order: "asc" } });
+    const legendaryAt = new Date("2026-12-28T09:00:00Z");
+    await db.unitLegendary.create({ data: { userId: me.id, unitId: unit.id, achievedAt: legendaryAt } });
+
     const data = await buildExport(me.id);
     const text = JSON.stringify(data);
+    expect(data.legendaryUnits).toEqual([{ userId: me.id, unitId: unit.id, achievedAt: legendaryAt }]);
 
     expect(data.profile).toMatchObject({ email: me.email, username: me.username, name: "me", emailVerified: sentAt });
     // The address a pending change would move to is the learner's data; the link token is not.
