@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { DAILY_GOALS } from "@/lib/game/goals";
 import { THEMES } from "@/lib/theme";
 import { containsBlocked } from "@/lib/social/blocklist";
+import { stampGoalIfReached } from "@/server/activity";
+import { lockLearner } from "@/server/lock";
 import { checkUsernameChange, isUsernameTaken, USERNAME_TAKEN } from "@/server/social";
 import { getCurrentUser } from "@/server/session";
 
@@ -54,7 +56,13 @@ export async function updateSettingsAction(_: SettingsState, form: FormData): Pr
     username = checked.username;
   }
   try {
-    await db.user.update({ where: { id: user.id }, data: { ...rest, username } });
+    // Under the learner lock, so a goal lowered below today's XP stamps today as a goal day (friend streaks and the
+    // monthly challenge read the stamp) without racing a lesson completing at the same time.
+    await db.$transaction(async (tx) => {
+      await lockLearner(tx, user.id);
+      const saved = await tx.user.update({ where: { id: user.id }, data: { ...rest, username } });
+      await stampGoalIfReached(tx, saved, new Date());
+    });
   } catch (e) {
     // Someone took the handle between the form and the save: the unique index decides.
     if (isUsernameTaken(e)) return { error: USERNAME_TAKEN };

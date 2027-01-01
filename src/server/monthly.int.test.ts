@@ -10,7 +10,7 @@ import { MONTHLY_GEMS, monthlyChallenge } from "@/lib/game/monthly";
 import { monthlyKey } from "@/lib/game/gems";
 import { unlockAllAchievementsSilently } from "@/test/achievements";
 import { expectLedgerConsistent } from "@/test/ledger";
-import { recordDailyActivity } from "./activity";
+import { recordDailyActivity, stampGoalIfReached } from "./activity";
 import { syncAchievementsInTx } from "./achievements";
 import { lockLearner } from "./lock";
 import { getMonthlyBadges, getMonthlyChallenge, syncMonthlyChallengeInTx } from "./monthly";
@@ -67,6 +67,33 @@ describe("recordDailyActivity", () => {
   it("stamps a first row that reaches the goal at once", async () => {
     const row = await db.$transaction((tx) => recordDailyActivity(tx, user, "2027-01-02", { xp: 25, lessons: 1 }));
     expect(row.goalMet).toBe(true);
+  });
+});
+
+describe("stampGoalIfReached", () => {
+  // 20:00 on 20 January in Manila.
+  const day = "2027-01-20";
+  const lowered = (goal: number) =>
+    db.$transaction(async (tx) => {
+      await lockLearner(tx, user.id);
+      await stampGoalIfReached(tx, { id: user.id, dailyGoalXp: goal, timezone: TZ }, MID_JANUARY);
+      return tx.dailyActivity.findUniqueOrThrow({ where: { userId_day: { userId: user.id, day } } });
+    });
+
+  it("stamps today when a lowered goal is already reached, and never clears it", async () => {
+    // 30 XP earned against a goal of 50: not met.
+    await db.dailyActivity.create({ data: { userId: user.id, day, xp: 30, lessons: 2 } });
+    expect((await lowered(50)).goalMet).toBe(false);
+    expect((await lowered(20)).goalMet).toBe(true);
+    expect((await lowered(50)).goalMet).toBe(true);
+  });
+
+  it("does nothing on a day without activity", async () => {
+    await db.$transaction(async (tx) => {
+      await lockLearner(tx, user.id);
+      await stampGoalIfReached(tx, { id: user.id, dailyGoalXp: 10, timezone: TZ }, MID_JANUARY);
+    });
+    expect(await db.dailyActivity.count({ where: { userId: user.id } })).toBe(0);
   });
 });
 
