@@ -44,6 +44,9 @@ export const RATE_LIMITS = {
   cronReminders: { limit: 12, windowSeconds: 60 * 60 },
   // Account emails. Each allowed request can send one email, so the per-address and per-learner limits are what keep
   // the app from being used to flood someone's inbox; the per-IP ones stop one client walking through many addresses.
+  // The trade-off, accepted: anyone can spend an address's 3 forgot-password requests and delay its owner's reset by
+  // up to an hour. A higher limit would let the form mail-bomb that inbox instead. Sign-up's own confirmation email
+  // is covered by signupIp (each sign-up also creates an account), and email change needs the password.
   forgotPasswordEmail: { limit: 3, windowSeconds: 60 * 60 },
   forgotPasswordIp: { limit: 20, windowSeconds: 60 * 60 },
   verifyResend: { limit: 5, windowSeconds: 60 * 60 },

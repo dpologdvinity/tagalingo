@@ -526,7 +526,9 @@ production unless `DEMO_CAN_REVIEW=true`.
   `EMAIL_VERIFY` and `EMAIL_CHANGE` (24 hours). Issuing deletes the learner's earlier token of that kind (under the
   learner's row lock) and sweeps expired ones. Use deletes the row in the same transaction as the change, and only
   the transaction whose delete removed it may act, so a link works once even under concurrent clicks. Reset and
-  verify tokens are bound to the address they were sent to; an email change kills them. The Auth.js
+  verify tokens are bound to the address they were sent to; an email change kills them, and a password reset
+  revokes every token the learner has, so a change link asked for by whoever had the old password dies with it
+  (the old address is warned when a change is requested). The Auth.js
   `VerificationToken` model was not used: it stores the token itself and has no kinds or per-learner replacement.
 - **Sessions are JWTs**, so a reset can't delete them. Instead `User.sessionVersion` is copied into the JWT at
   sign-in (`sv`, via `authorizeCredentials` and the `jwt` callback) and `getCurrentUser` treats a mismatch as
