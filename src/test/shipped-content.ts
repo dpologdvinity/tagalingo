@@ -8,19 +8,23 @@ import path from "node:path";
 import { loadCourseFile } from "@/lib/content/course";
 import { CONTENT_DIR, COURSE_FILE } from "@/lib/content/paths";
 import { MIN_TEST_POOL, UNTESTABLE_TYPES } from "@/lib/game/assessment";
+import { LEGENDARY_MIN_POOL, LEGENDARY_TYPES_EXCLUDED } from "@/lib/game/legendary";
 
 type ExerciseFile = { skill: string; lessons: { order: number; exercises: { type: string }[] }[] };
+type LessonCounts = { all: number; testable: number; legendary: number };
 
-/** Skill slug → lesson order → [exercises, testable exercises] in the exported files. */
+/** Skill slug → lesson order → exercises, testable ones and ones a Legendary run can draw, in the exported files. */
 function exerciseCounts() {
   const dir = path.join(CONTENT_DIR, "exercises");
-  const out = new Map<string, Map<number, { all: number; testable: number }>>();
+  const out = new Map<string, Map<number, LessonCounts>>();
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
     const data = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as ExerciseFile;
-    const lessons = new Map<number, { all: number; testable: number }>();
+    const lessons = new Map<number, LessonCounts>();
+    const drawable = (excluded: readonly string[]) => (l: ExerciseFile["lessons"][number]) =>
+      l.exercises.filter((e) => !excluded.includes(e.type)).length;
     for (const l of data.lessons) {
-      const testable = l.exercises.filter((e) => !(UNTESTABLE_TYPES as readonly string[]).includes(e.type)).length;
-      lessons.set(l.order, { all: l.exercises.length, testable });
+      const testable = drawable(UNTESTABLE_TYPES)(l);
+      lessons.set(l.order, { all: l.exercises.length, testable, legendary: drawable(LEGENDARY_TYPES_EXCLUDED)(l) });
     }
     out.set(data.skill, lessons);
   }
@@ -33,6 +37,17 @@ export function checkpointableUnits(): number {
   return loadCourseFile(COURSE_FILE).units.filter((u) => {
     const lessons = u.skills.flatMap((s) => s.lessons.map((_, i) => counts.get(s.slug)?.get(i + 1)));
     return lessons.every((l) => l && l.all > 0) && lessons.reduce((n, l) => n + (l?.testable ?? 0), 0) >= MIN_TEST_POOL;
+  }).length;
+}
+
+/** Units whose every lesson has exercises and that hold enough drawable ones for a Legendary run. */
+export function legendaryUnits(): number {
+  const counts = exerciseCounts();
+  return loadCourseFile(COURSE_FILE).units.filter((u) => {
+    const lessons = u.skills.flatMap((s) => s.lessons.map((_, i) => counts.get(s.slug)?.get(i + 1)));
+    return (
+      lessons.every((l) => l && l.all > 0) && lessons.reduce((n, l) => n + (l?.legendary ?? 0), 0) >= LEGENDARY_MIN_POOL
+    );
   }).length;
 }
 

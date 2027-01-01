@@ -1,4 +1,4 @@
-import { checkpointableUnits, playableWords } from "@/test/shipped-content";
+import { checkpointableUnits, legendaryUnits, playableWords } from "@/test/shipped-content";
 import { describe, expect, it } from "vitest";
 import { CHALLENGE } from "./challenge";
 import { TOP_TIER } from "./league";
@@ -32,6 +32,7 @@ const zero: AchievementStats = {
   challengeBest: 0,
   boosts: 0,
   crownedUnits: 0,
+  legendaryUnits: 0,
 };
 
 const find = (stats: AchievementStats, key: string) => achievementProgress(stats).find((p) => p.key === key)!;
@@ -55,6 +56,7 @@ describe("catalogue", () => {
       ["speedster", [10, 20, 30]],
       ["overdrive", [1, 5, 20]],
       ["unit_champion", [1, 2, 3]],
+      ["legend", [1, 3, 5]],
     ]);
   });
 
@@ -94,6 +96,12 @@ describe("catalogue against the shipped course", () => {
 
   it("never asks for more crowned units than shipped units can host a checkpoint", () => {
     expect(top("unit_champion")).toBeLessThanOrEqual(checkpointableUnits());
+  });
+
+  it("keeps every Legend rung within the units that can host a Legendary run", () => {
+    const legend = ACHIEVEMENTS.find((a) => a.key === "legend")!;
+    for (const tier of legend.tiers) expect(tier.at).toBeLessThanOrEqual(legendaryUnits());
+    expect(legendaryUnits()).toBe(28);
   });
 
   it("never asks for a league tier above Diamond", () => {
