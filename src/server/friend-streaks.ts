@@ -148,6 +148,8 @@ export async function inviteFriendStreak(
   if (!target) return { ok: false, error: "We couldn’t find that learner." };
   if (target.id === viewerId) return { ok: false, error: "A friend streak needs a friend." };
   if (target.profilePrivate) return { ok: false, error: "This profile is private." };
+  // A streak a missed day has ended still holds a slot until it is settled, so settle before counting.
+  await settledFor(viewerId, now);
 
   return db.$transaction(async (tx): Promise<InviteOutcome> => {
     await lockPair(tx, viewerId, target.id);
@@ -183,6 +185,9 @@ export async function respondToFriendStreak(
     await db.friendStreak.deleteMany({ where: { id: streakId, status: "PENDING" } });
     return { ok: true };
   }
+  // Both friends' slots are counted below; settle their streaks first so an ended one doesn't hold a slot.
+  await settledFor(viewerId, now);
+  await settledFor(peek.invitedById, now);
   return db.$transaction(async (tx): Promise<FriendStreakOutcome> => {
     await lockPair(tx, peek.userAId, peek.userBId);
     const row = await tx.friendStreak.findUnique({ where: { id: streakId } });
@@ -266,8 +271,9 @@ async function settleOne(
 }
 
 /**
- * Settle every active streak `userId` is in and return the survivors with their sides. A read path: a failed
- * settlement (lock wait, deadlock) is logged and the stored row shown, since the next view settles again.
+ * Settle every active streak `userId` is in and return the survivors with their sides. Runs on `/friends` (where
+ * `userId` is one of each pair) and before the invite and accept slot checks. A failed settlement (lock wait,
+ * deadlock) is logged and the stored row used, since the next view settles again.
  */
 async function settledFor(userId: string, now: Date) {
   const rows = await db.friendStreak.findMany({
@@ -343,20 +349,30 @@ export async function getFriendStreaks(viewerId: string, now: Date = new Date())
 /**
  * A profile's friend streaks as `viewerId` may see them: the count and the friend. A friend with a private
  * profile is left out, except for the owner and that friend themselves. The caller decides whether the
- * profile itself is visible.
+ * profile itself is visible. Read-only: the rule is applied in memory to the stored rows (a streak a missed day
+ * has ended is left out), so viewing someone's profile never locks or writes other learners' rows. The stored
+ * row catches up when one of the pair opens `/friends` or invites or accepts, with the same result, because goal
+ * days are only ever added.
  */
 export async function getProfileFriendStreaks(
   viewerId: string,
   ownerId: string,
   now: Date = new Date(),
 ): Promise<{ friend: Person; length: number }[]> {
-  const rows = await settledFor(ownerId, now);
-  return rows.flatMap((s) => {
-    const friend = friendOf(s, ownerId);
-    if (!friend) return [];
-    const hidden = friend.record.profilePrivate && viewerId !== ownerId && viewerId !== friend.record.id;
-    return hidden ? [] : [{ friend: friend.person, length: s.row.length }];
+  const rows = await db.friendStreak.findMany({
+    where: { ...involving(ownerId), status: "ACTIVE" },
+    include: { userA: { select: FRIEND_SELECT }, userB: { select: FRIEND_SELECT } },
+    orderBy: [{ acceptedAt: "asc" }, { id: "asc" }],
   });
+  const out: { friend: Person; length: number }[] = [];
+  for (const row of rows) {
+    const friend = friendOf(row, ownerId);
+    if (!friend) continue;
+    if (friend.record.profilePrivate && viewerId !== ownerId && viewerId !== friend.record.id) continue;
+    const settled = settleFriendStreak(stateOf(row), ...(await sides(db, row, nextDayOf(stateOf(row)), now)));
+    if (!settled.ended) out.push({ friend: friend.person, length: settled.state.length });
+  }
+  return out;
 }
 
 /** What the viewer's profile button for `otherId` should offer: an invite needs a mutual follow. */
