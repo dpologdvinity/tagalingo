@@ -398,6 +398,9 @@ rewrites a past day. The migration backfilled it against each learner's current 
 | `src/app/(app)/learn/monthly-challenge.tsx`     | The challenge card                                                                                                                           |
 | `src/app/(app)/friends/friend-streaks-card.tsx` | Streaks and invites on `/friends`; `src/components/friend-streak-buttons.tsx` holds the client buttons                                       |
 
+- **A unit test guards the writer** (`src/server/activity-writer.test.ts`): a direct `DailyActivity` write
+  anywhere else in `src/` fails it. A goal lowered in settings stamps today under the lock
+  (`stampGoalIfReached`).
 - **Monthly progress is derived, never counted.** XP, sessions and goal days are sums over the month's
   `DailyActivity` rows, and quests are `QUEST` ledger rows by their local `day`, both read with a
   `day` range on the `(userId, day)` indexes. Because a month is the prefix of a local day key, its
@@ -410,8 +413,10 @@ rewrites a past day. The migration backfilled it against each learner's current 
   on their own date D; it is missed as soon as one friend's own D is over without it; until then the streak
   waits. Days count in order. A missed day deletes the row; before the first day has counted, a miss only
   moves the start. Freezes don't apply (a `StreakFreezeUse` day is not a goal day).
-- **Settlement is lazy**, like streak freezes: `/friends` and profile views settle the viewer's (or the
-  profile owner's) active streaks. The pure rule runs on an unlocked read first, and only a change takes
+- **Settlement is lazy**, like streak freezes: `/friends` settles the viewer's active streaks, and invite and
+  accept settle both learners' before counting slots. A profile view applies the rule in memory and never
+  writes (the stored row is a cache of a function of goal days, which are only ever added, so settling late
+  gives the same answer). The pure rule runs on an unlocked read first, and only a change takes
   both friends' learner locks, in id order, as league settlement does, then re-reads before writing. A
   failure is logged and the stored row shown. Invites and accepts take the same two locks, so the cap of
   five (active streaks plus invites sent) can't be raced.
