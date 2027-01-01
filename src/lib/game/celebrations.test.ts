@@ -22,6 +22,10 @@ describe("celebrationFor", () => {
     expect(celebrationFor({ ...plain, kind: "PRACTICE", mistakes: 0 }).confetti).toBe(false);
   });
 
+  it("bursts confetti for every Legendary pass: surviving the run is the moment", () => {
+    expect(celebrationFor({ ...plain, kind: "LEGENDARY", mistakes: 3 }).confetti).toBe(true);
+  });
+
   it("bursts confetti when the streak grew or the daily goal was reached", () => {
     expect(celebrationFor({ ...plain, streakExtended: true }).confetti).toBe(true);
     expect(celebrationFor({ ...plain, goalJustReached: true }).confetti).toBe(true);
