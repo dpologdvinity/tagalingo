@@ -358,6 +358,52 @@ export async function finishUnit(email: string, order: number) {
   );
 }
 
+/** The headings a Legendary run ends on: a pass, or the fail screen. */
+export const LEGENDARY_DONE = /Legendary!|So close!/;
+
+/** Types `answerCurrent` can answer wrongly without relying on the exercise having distractor tiles. */
+const WRONG_SAFE = new Set([
+  "select_translation",
+  "fill_blank",
+  "listen_select",
+  "dialogue",
+  "type_translation",
+  "conjugate",
+  "find_root",
+]);
+
+/** Can the exercise on screen be answered wrongly by `answerCurrent` whatever its tiles? */
+async function canAnswerWrong(page: Page): Promise<boolean> {
+  const id = await page.locator("[data-exercise-id]").getAttribute("data-exercise-id");
+  const [row] = await query<{ type: string; payload: { mode?: string } }>(
+    `select type, payload from "Exercise" where id = $1`,
+    [id],
+  );
+  return WRONG_SAFE.has(row.type) || (row.type === "transform" && row.payload.mode === "type");
+}
+
+/**
+ * Play a Legendary run to its end screen, answering `wrong` Checks wrongly (the first ones that can be) and
+ * everything else right. Checks that the sheet after a wrong answer has no Explain (the run is live), and
+ * calls `onWrong` there (an accessibility scan). Returns how many were answered wrongly.
+ */
+export async function playLegendary(page: Page, wrong: number, onWrong?: () => Promise<void>) {
+  let missed = 0;
+  for (;;) {
+    await waitForNextStep(page, LEGENDARY_DONE);
+    if (await page.getByRole("heading", { name: LEGENDARY_DONE }).isVisible()) return missed;
+    const answerWrong = missed < wrong && (await canAnswerWrong(page));
+    await answerCurrent(page, { wrong: answerWrong });
+    if (answerWrong) {
+      missed++;
+      await expect(page.getByRole("status").filter({ hasText: "Correct answer:" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Explain" })).toHaveCount(0);
+      await onWrong?.();
+    }
+    await page.getByRole("button", { name: "Continue" }).click();
+  }
+}
+
 const TEST_DONE = /You placed into|Unit crowned|Checkpoint passed|Not quite yet|You jumped to|Not this time/;
 
 /**
