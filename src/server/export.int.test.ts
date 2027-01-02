@@ -31,7 +31,9 @@ describe("buildExport", () => {
       where: { id: me.id },
       data: { theme: "dark", reminderMinutes: 7 * 60 + 30, lastReminderAt: sentAt, emailVerified: sentAt },
     });
-    const pendingUntil = new Date("2027-01-02T00:00:00Z");
+    // A day from now: the export lists only a change link that hasn't expired, so a fixed date would turn this
+    // test red once the calendar passes it.
+    const pendingUntil = new Date(Date.now() + 86_400_000);
     await db.accountToken.create({
       data: {
         id: `tok-${uniq()}`,
