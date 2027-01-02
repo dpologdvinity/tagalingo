@@ -31,7 +31,8 @@ describe("buildExport", () => {
       where: { id: me.id },
       data: { theme: "dark", reminderMinutes: 7 * 60 + 30, lastReminderAt: sentAt, emailVerified: sentAt },
     });
-    const pendingUntil = new Date("2027-01-02T00:00:00Z");
+    // Relative, not a fixed date: the export lists only unexpired changes, so a fixed date stops matching once it passes.
+    const pendingUntil = new Date(Date.now() + 86_400_000);
     await db.accountToken.create({
       data: {
         id: `tok-${uniq()}`,
