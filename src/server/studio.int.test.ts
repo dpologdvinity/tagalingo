@@ -9,6 +9,7 @@ import {
   flagCard,
   getGrammarForReview,
   getSkillForReview,
+  getStudioStories,
   getVerbTablesForReview,
   resolveFlag,
   reviewVerbTable,
@@ -462,5 +463,21 @@ describe("actions", () => {
     const results = await callAll(f.p.slug, f.t.id, f.flag.id, f.exercise.id);
     expect(results.map((r) => r.ok)).toEqual([false, true, true, true, true]); // the stray root is not in course.yaml
     expect(results[0].message).toContain("tstudio");
+  });
+});
+
+describe("getStudioStories", () => {
+  it("lists the shipped stories in course order with their length and review note", async () => {
+    const stories = await getStudioStories();
+    const shipped = stories.filter((s) => s.served && !s.slug.startsWith("test-"));
+    expect(shipped.map((s) => s.slug)).toEqual(["sa-bahay-ni-lola", "sa-bundok-tayo", "sa-jeep", "mangga-sa-palengke"]);
+    expect(shipped[0]).toMatchObject({
+      unitTitle: "Unang Hakbang",
+      served: {
+        lines: 13,
+        questions: 5,
+        reviewNote: "AI-reviewed during build (Claude); awaiting native-speaker review.",
+      },
+    });
   });
 });

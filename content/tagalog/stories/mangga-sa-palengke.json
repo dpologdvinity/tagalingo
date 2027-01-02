@@ -1,0 +1,86 @@
+{
+  "slug": "mangga-sa-palengke",
+  "unit": "sa-palengke",
+  "order": 1,
+  "title": "Mangga sa Palengke",
+  "titleEn": "Mangoes at the market",
+  "reviewNote": "AI-reviewed during build (Claude); awaiting native-speaker review.",
+  "speakers": [
+    { "id": "nanay", "name": "Nanay" },
+    { "id": "ana", "name": "Ana" },
+    { "id": "nena", "name": "Aling Nena" }
+  ],
+  "steps": [
+    { "type": "line", "tl": "Umaga sa palengke.", "en": "Morning at the market." },
+    {
+      "type": "order",
+      "speaker": "nanay",
+      "tl": "Ana, bibili tayo ng mangga.",
+      "en": "Ana, we're going to buy mangoes.",
+      "alternates": ["Bibili tayo ng mangga, Ana."]
+    },
+    {
+      "type": "line",
+      "speaker": "ana",
+      "tl": "Nanay, dilaw at berde ang mangga!",
+      "en": "Mom, the mangoes are yellow and green!"
+    },
+    { "type": "line", "speaker": "nanay", "tl": "Magkano po ang mangga?", "en": "How much are the mangoes?" },
+    {
+      "type": "line",
+      "speaker": "nena",
+      "tl": "Ang dilaw po, sampung piso ang isa. Ang berde, limang piso.",
+      "en": "The yellow ones are ten pesos each. The green ones, five pesos."
+    },
+    {
+      "type": "meaning",
+      "prompt": "Which mangoes are cheaper?",
+      "options": ["The green ones", "The yellow ones", "They cost the same"],
+      "answer": "The green ones"
+    },
+    { "type": "line", "speaker": "nanay", "tl": "Mahal naman po!", "en": "That's expensive!" },
+    {
+      "type": "missing_word",
+      "speaker": "nena",
+      "tl": "Hindi po mahal! Masarap po ang mangga.",
+      "en": "It's not expensive! The mangoes are delicious.",
+      "blank": "Masarap",
+      "options": ["Masarap", "Gutom", "Malayo"]
+    },
+    {
+      "type": "line",
+      "speaker": "nanay",
+      "tl": "Bibili ako ng limang dilaw na mangga.",
+      "en": "I'll buy five yellow mangoes."
+    },
+    { "type": "line", "speaker": "nanay", "tl": "Ito po ang bayad.", "en": "Here's the payment." },
+    {
+      "type": "line",
+      "speaker": "nena",
+      "tl": "Salamat po! Ito po ang sukli ninyo.",
+      "en": "Thank you! Here's your change."
+    },
+    {
+      "type": "meaning",
+      "prompt": "What does Aling Nena give back to Nanay?",
+      "options": ["Her change", "A green mango", "Her bag"],
+      "answer": "Her change"
+    },
+    {
+      "type": "line",
+      "speaker": "ana",
+      "tl": "Nanay, kakain na ba tayo ng mangga?",
+      "en": "Mom, are we going to eat the mangoes now?"
+    },
+    { "type": "line", "speaker": "nanay", "tl": "Oo! Kain tayo sa bahay.", "en": "Yes! Let's eat at home." },
+    {
+      "type": "match_speakers",
+      "quotes": [
+        { "speaker": "ana", "tl": "Nanay, dilaw at berde ang mangga!" },
+        { "speaker": "nena", "tl": "Salamat po! Ito po ang sukli ninyo." },
+        { "speaker": "nanay", "tl": "Mahal naman po!" },
+        { "speaker": "nena", "tl": "Ang dilaw po, sampung piso ang isa. Ang berde, limang piso." }
+      ]
+    }
+  ]
+}

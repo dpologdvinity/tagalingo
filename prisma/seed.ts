@@ -5,7 +5,8 @@
  *  2. Reviewed verb tables from content/tagalog/grammar/verbs.json (skipped when the file is absent).
  *  3. Reviewed exercises from content/tagalog/exercises/*.json (status APPROVED). Imported tables and
  *     exercises have no reviewer account; their review note says who reviewed them.
- *     Lessons without reviewed exercises get stub-generated DRAFTs, waiting in /studio.
+ *     Lessons without reviewed exercises get stub-generated DRAFTs, waiting in /studio. Then the stories in
+ *     content/tagalog/stories/*.json.
  *  4. A demo account (also a reviewer) with a 7-day streak (one day covered by a streak freeze) and
  *     partial progress, plus 24 other learners so the weekly leaderboard looks alive. The demo also
  *     has a gem ledger (107 gems from rewards, one freeze held, plus the gems of the achievement tiers
@@ -30,6 +31,7 @@ import {
   syncCourseStructure,
 } from "../src/lib/content/persist";
 import { COURSE_FILE, CONTENT_DIR } from "../src/lib/content/paths";
+import { importStories } from "../src/lib/content/story-load";
 import { loadAchievementStats } from "../src/server/achievement-stats";
 import { LOCAL_DATABASE_URL } from "../src/lib/env-defaults";
 import { achievementCredit, newlyReached } from "../src/lib/game/achievements";
@@ -681,6 +683,7 @@ async function main() {
   // reviewNote says who reviewed it, and the demo learner must not show up as its reviewer.
   const verbTables = await importVerbTables(prisma, course, CONTENT_DIR);
   const reviewed = await importApprovedExercises(prisma, CONTENT_DIR);
+  const stories = await importStories(prisma, course, CONTENT_DIR);
   if (demo) await seedDemoRewards(demo, now, timezone);
   // Rivals and the demo's follows come before its achievements, which count what it follows (Friendly).
   const rivalIds = withDemo ? await seedRivals(now) : [];
@@ -696,7 +699,7 @@ async function main() {
   const approved = await prisma.exercise.count({ where: { status: "APPROVED" } });
   const patterns = await prisma.grammarPattern.count();
   console.log(`Seeded: ${approved} approved exercises (${reviewed.size} skills), ${drafts} drafts awaiting review.`);
-  console.log(`Grammar: ${patterns} patterns, ${verbTables} approved verb tables.`);
+  console.log(`Grammar: ${patterns} patterns, ${verbTables} approved verb tables. Stories: ${stories.added}.`);
   if (withDemo) console.log(`Demo login: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
   else
     console.log(

@@ -13,22 +13,22 @@ Browser ──► proxy.ts (session cookie check) ──► Server Components (p
 
 ## Module boundaries
 
-| Path                            | Responsibility                                                                                                                      | May import                                                         |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `src/lib/game/*`                | Pure game rules: grading, hearts, streaks, friend streaks, gems, shop, quests, monthly challenge, league, path, XP. No I/O.         | `lib/grammar` (pure, for grading)                                  |
-| `src/lib/content/*`             | Exercise schemas + lint, course loader, generators (Claude/stub), client-safe view, file⇄DB persistence                             | `lib/game`, `lib/grammar`, `lib/color`, `lib/random`, Prisma types |
-| `src/lib/social/*`              | Pure social rules: usernames, the abuse blocklist, the activity feed. No I/O.                                                       | nothing app-specific (feed reads the achievement catalogue)        |
-| `src/lib/explain/*`             | Pure "Explain my answer": word diff, verb-form contrast, function-word glosses, facts and the rule-based text; the Claude writer    | `lib/game` (grading), `lib/grammar`, `lib/content` types           |
-| `src/lib/reminders/*`           | Daily reminders: due rule, copy, subscription check (SSRF guard), VAPID env; the sender run (takes Prisma) and web-push adapter     | `lib/game` (streaks), Prisma types, `web-push` (adapter)           |
-| `src/lib/email/*`               | Account emails: transport choice from the env (`config`), the message copy (text plus simple HTML), the banner cookie. No I/O.      | nothing app-specific                                               |
-| `src/lib/grammar/*`             | Pure grammar engine: verb morphology, word analysis, vocabulary and drill checks, the `verbs.json` file format, chat tokeniser      | `lib/content` (course types, helpers)                              |
-| `src/lib/color.ts`, `random.ts` | Pure helpers: WCAG contrast and accessible avatar colours; seeded shuffles. No I/O.                                                 | nothing app-specific                                               |
-| `src/lib/db.ts`, `env.ts`       | Lazy Prisma client, validated env with dev defaults                                                                                 | —                                                                  |
-| `src/server/*`                  | Use-cases that combine rules with the database (`server-only`): lessons, path, grammar progress, learner stats, leaderboard, studio | `lib/*`                                                            |
-| `src/app/actions/*`             | Server actions: validate input, re-check the session/role, call `src/server`, revalidate paths                                      | `server/*`, `lib/*`                                                |
-| `src/app/**/page.tsx`           | Server-rendered screens                                                                                                             | `server/*`, components                                             |
-| `src/components/*`              | Shared UI (Tala mascot, icons, buttons, stats widgets, navigation)                                                                  | `lib/*` types, `lib/color`                                         |
-| `prisma/`, `scripts/`           | Schema, migrations, seed, content CLIs (plain Node; construct their own Prisma client)                                              | `lib/*`                                                            |
+| Path                            | Responsibility                                                                                                                       | May import                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `src/lib/game/*`                | Pure game rules: grading, hearts, streaks, friend streaks, gems, shop, quests, monthly challenge, league, path, XP, stories. No I/O. | `lib/grammar` (pure, for grading), `lib/content` (story types)     |
+| `src/lib/content/*`             | Exercise and story schemas + lint, course loader, generators (Claude/stub), client-safe views, story glosses, file⇄DB persistence    | `lib/game`, `lib/grammar`, `lib/color`, `lib/random`, Prisma types |
+| `src/lib/social/*`              | Pure social rules: usernames, the abuse blocklist, the activity feed. No I/O.                                                        | nothing app-specific (feed reads the achievement catalogue)        |
+| `src/lib/explain/*`             | Pure "Explain my answer": word diff, verb-form contrast, function-word glosses, facts and the rule-based text; the Claude writer     | `lib/game` (grading), `lib/grammar`, `lib/content` types           |
+| `src/lib/reminders/*`           | Daily reminders: due rule, copy, subscription check (SSRF guard), VAPID env; the sender run (takes Prisma) and web-push adapter      | `lib/game` (streaks), Prisma types, `web-push` (adapter)           |
+| `src/lib/email/*`               | Account emails: transport choice from the env (`config`), the message copy (text plus simple HTML), the banner cookie. No I/O.       | nothing app-specific                                               |
+| `src/lib/grammar/*`             | Pure grammar engine: verb morphology, word analysis, vocabulary and drill checks, the `verbs.json` file format, chat tokeniser       | `lib/content` (course types, helpers)                              |
+| `src/lib/color.ts`, `random.ts` | Pure helpers: WCAG contrast and accessible avatar colours; seeded shuffles. No I/O.                                                  | nothing app-specific                                               |
+| `src/lib/db.ts`, `env.ts`       | Lazy Prisma client, validated env with dev defaults                                                                                  | —                                                                  |
+| `src/server/*`                  | Use-cases that combine rules with the database (`server-only`): lessons, path, grammar progress, learner stats, leaderboard, studio  | `lib/*`                                                            |
+| `src/app/actions/*`             | Server actions: validate input, re-check the session/role, call `src/server`, revalidate paths                                       | `server/*`, `lib/*`                                                |
+| `src/app/**/page.tsx`           | Server-rendered screens                                                                                                              | `server/*`, components                                             |
+| `src/components/*`              | Shared UI (Tala mascot, icons, buttons, stats widgets, navigation)                                                                   | `lib/*` types, `lib/color`                                         |
+| `prisma/`, `scripts/`           | Schema, migrations, seed, content CLIs (plain Node; construct their own Prisma client)                                               | `lib/*`                                                            |
 
 The rules in `src/lib/game` are deliberately pure functions with unit tests; everything that
 touches the database is covered by integration tests (`*.int.test.ts`) and Playwright.
@@ -386,7 +386,7 @@ migration backfills a handle for every existing learner (name letters plus six h
 ## Monthly challenges and friend streaks
 
 Both are built on `DailyActivity`, which now records `goalMet`: the day's XP reached the learner's daily
-goal. `recordDailyActivity` (`src/server/activity.ts`) is its only writer, used by lesson completion and
+goal. `recordDailyActivity` (`src/server/activity.ts`) is its only writer, used by lesson and story completion and
 speed rounds, and stamps it under the learner lock the moment it happens, so a goal changed later never
 rewrites a past day. The migration backfilled it against each learner's current goal.
 
@@ -478,6 +478,42 @@ XP rows and answers, and a rounds metric would be a new row type for little gain
 - **The bonus pays once** through the gem ledger (`checkpoint:<unitId>`) and `UnitCrown` (`createMany
 skipDuplicates`), in the transaction that flips the attempt, followed by an achievement sync.
 - **Onboarding** is gated in `/learn` (`onboardedAt` null redirects to `/onboarding`); sign-up lands there directly.
+
+## Stories
+
+Short Tagalog stories with comprehension questions (`content/tagalog/stories/*.json`).
+
+- **Content:** `parseStory` (`lib/content/story-schema.ts`) validates a file: speakers, then steps
+  (`line`, `meaning`, `missing_word`, `order`, a final `match_speakers`), 8-14 lines and 4-6 questions.
+  `storyVocabIssues` (`lib/grammar/vocab-check.ts`) allows only words taught up to the end of the story's
+  unit; `checkShippedStories` (`lib/content/shipped.ts`) runs both for `content:check`, the unit suite and
+  every loader.
+- **Data:** `Story` (one row per slug: unit, position, titles), `StoryVersion` (the payload; one APPROVED
+  version per story, enforced by a partial unique index; an edit retires it), `StoryAttempt` +
+  `StoryAnswer` (one read, its graded answers and request ids, the stored result) and `StoryProgress` (per
+  learner and story: reads, best first-try score, XP paid). Progress hangs off the story, not the version,
+  so an edit never pays the first read again; nothing a load does deletes it.
+- **Loading:** `mergeStories` (`lib/content/story-load.ts`) runs inside `loadLiveContent`'s transaction:
+  metadata updated in place, an edited payload a new version with the old one RETIRED (or a retired one
+  restored on a revert), a dropped story's version retired. Ownership works like exercises
+  (`releasedHash` = md5 of the stored payload, `released.ts`): a served version changed outside a release
+  is a conflict and kept. The seed and the integration setup call `importStories`.
+- **Reading:** `server/stories.ts`. A story unlocks when its unit's first lesson has `LessonProgress`
+  (played or placed). `startStory` creates the attempt and sends `toClientStory`
+  (`lib/content/story-client-view.ts`): lines whole, questions as prompts and shuffled options, and the
+  line a missing-word or order question is about held back (the text around the blank, or the English and
+  shuffled tiles) until it is answered right. Glosses (`lib/content/story-glosses.ts`: the course
+  glossary, verb-table analysis and short function-word meanings) come with the story for the words it
+  shows. `answerStory` grades under `lockLearner` (`gradeStoryAnswer` in `lib/game/stories.ts`),
+  idempotent by request id; wrong answers are retried and counted as mistakes, with no hearts.
+  `completeStory` needs every question right, flips the attempt once and stores its result, and counts
+  like a lesson: streak, `DailyActivity`, a `story` XpEvent (Double XP applies), streak-milestone gems,
+  quests (through XP), friend streaks and the monthly challenge (through `recordDailyActivity`, which stamps `goalMet`) and achievements (Storyteller counts `StoryProgress` rows). `xpForStory`
+  (`lib/game/xp.ts`) pays a first read what a first-time lesson pays (10 + 5 first read + 5 with no
+  mistakes) and a replay the practice base (5).
+- **Screens:** `/stories` (in the app frame) and `/stories/[slug]` (full screen, `components/story/*`),
+  reusing the lesson player's `Options`, `WordBank` and results screen. New lines are announced by one
+  polite live region; question feedback by one status region.
 
 ## Content pipeline
 

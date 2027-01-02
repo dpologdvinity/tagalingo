@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { parseCourse } from "../content/course";
 import { analyse, type VerbTableData } from "./analyse";
 import { conjugate } from "./morphology";
-import { FUNCTION_WORDS, grammarVocabIssues, unknownWords } from "./vocab-check";
+import { FUNCTION_WORDS, grammarVocabIssues, storyVocabIssues, unknownWords } from "./vocab-check";
 
 const kainTable: VerbTableData = {
   root: "kain",
@@ -223,6 +223,90 @@ describe("grammarVocabIssues", () => {
       'pattern um-aspect frame 1: "___ ako ng tinapay." uses unknown "tinapay"',
       'pattern um-aspect transform 1 answer 1: "Kumain ba ako ng mangga?" uses unknown "mangga"',
       'pattern um-aspect choice 1 option 2: "pakwan" uses unknown "pakwan"',
+    ]);
+  });
+});
+
+describe("storyVocabIssues", () => {
+  /** Unit u1 teaches isda, then gatas, and the verb kain; unit u2 teaches tinapay and the verb inom. */
+  const course = (() => {
+    const word = (tl: string, en: string) => ({ tl, en, pos: "noun", ex: [`${tl}.`, `${en}.`] });
+    const skill = (slug: string, lessons: string[][], verbs: string[]) => ({
+      slug,
+      title: slug,
+      emoji: "x",
+      description: "d",
+      lessons: lessons.map((words, i) => ({ title: `${slug} L${i + 1}`, words })),
+      words: [...lessons.flat(), "bigas", "asin", "asukal"].map((tl) => word(tl, tl)),
+      verbs: verbs.map((root) => ({ root, en: root, affixes: ["um"] })),
+    });
+    const unit = (slug: string, skills: unknown[]) => ({ slug, title: slug, subtitle: "s", color: "#0F8287", skills });
+    return parseCourse({
+      course: { slug: "tl-en", title: "T", fromLang: "en", toLang: "tl" },
+      units: [
+        unit("u1", [skill("s1", [["isda"], ["gatas"]], ["kain"])]),
+        unit("u2", [skill("s2", [["tinapay"]], ["inom"])]),
+      ],
+      grammar: [],
+    });
+  })();
+  const inomTable: VerbTableData = {
+    root: "inom",
+    affix: "um",
+    en: "drink",
+    forms: conjugate({ root: "inom", en: "drink", affixes: ["um"], glottal: false, stem: null, forms: {} }, "um"),
+  };
+  const story = (unit: string, title: string, lines: string[]) => ({
+    slug: "s",
+    unit,
+    title,
+    payload: {
+      steps: [
+        ...lines.map((tl) => ({ type: "line" as const, tl, en: "-" })),
+        {
+          type: "missing_word" as const,
+          tl: "Kumain ako ng isda.",
+          en: "-",
+          blank: "isda",
+          options: ["isda", "tinapay"],
+        },
+        { type: "order" as const, tl: "Kumain ako.", en: "-", distractors: ["tinapay"] },
+        { type: "meaning" as const, prompt: "Who ate English words?", options: ["Ana", "Ben"], answer: "Ana" },
+        { type: "match_speakers" as const, quotes: [{ speaker: "a", tl: "Kumain ako." }] },
+      ],
+    },
+  });
+
+  it("accepts words from every lesson of the story's unit and earlier units, with their verbs", () => {
+    expect(
+      storyVocabIssues(course, story("u2", "Isda at tinapay", ["Uminom ako ng gatas.", "Kumain si Ana."]), [
+        kainTable,
+        inomTable,
+      ]),
+    ).toEqual([]);
+  });
+
+  it("reports a word or verb a later unit teaches, in the title, a line, an option or a tile", () => {
+    expect(storyVocabIssues(course, story("u1", "Tinapay", ["Uminom ako ng gatas."]), [kainTable, inomTable])).toEqual([
+      'story s title: "Tinapay" uses unknown "tinapay"',
+      'story s step 1: "Uminom ako ng gatas." uses unknown "uminom"',
+      'story s step 2 option 2: "tinapay" uses unknown "tinapay"',
+      'story s step 3 tile 1: "tinapay" uses unknown "tinapay"',
+    ]);
+  });
+
+  it("lets a speaker's name start a sentence", () => {
+    const vocative = story("u2", "Isda", ["Kuya Ben, kumain ka."]);
+    expect(storyVocabIssues(course, vocative, tables)).toEqual([
+      'story s step 1: "Kuya Ben, kumain ka." uses unknown "kuya"',
+    ]);
+    const named = { ...vocative, payload: { ...vocative.payload, speakers: [{ id: "ben", name: "Kuya Ben" }] } };
+    expect(storyVocabIssues(course, named, tables)).toEqual([]);
+  });
+
+  it("reports a story whose unit is not in the course", () => {
+    expect(storyVocabIssues(course, story("u9", "Isda", []), tables)).toEqual([
+      'story s: unit "u9" is not in course.yaml',
     ]);
   });
 });

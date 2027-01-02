@@ -5,15 +5,19 @@
  * broken export would surface as a failed deploy. `checkShippedContent` runs the same rules as
  * `importApprovedExercises` (export format, skill and lesson exist in course.yaml, every payload
  * passes `parseExercise`, every pattern tag names a pattern in course.yaml) as a pure function, collects `lintExercise` warnings, and counts what
- * ships; `loadShippedContent` also checks that `grammar/verbs.json` parses. The unit suite runs it on the real content and CI prints `formatContentReport` to the
- * job summary.
+ * ships; `loadShippedContent` also checks that `grammar/verbs.json` parses and that every story in `stories/*.json`
+ * passes `parseStory` and the story vocabulary check (`checkShippedStories`). The unit suite runs it on the real
+ * content and CI prints `formatContentReport` to the job summary.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { readVerbFile } from "../grammar/verbs-file";
+import type { VerbTableData } from "../grammar/analyse";
+import { loadApprovedVerbs, readVerbFile } from "../grammar/verbs-file";
+import { storyVocabIssues } from "../grammar/vocab-check";
 import { loadCourseFile, type CourseDefinition } from "./course";
 import { EXERCISE_TYPES, ExerciseValidationError, lintExercise, parseExercise, type ExerciseType } from "./schema";
+import { parseStory, storyCounts, StoryValidationError, type StoryFile } from "./story-schema";
 
 /** One `content/<lang>/exercises/<skill>.json` file, as written by `exportApprovedExercises`. */
 export const exportFileSchema = z.object({
@@ -56,6 +60,16 @@ export type SkillContentStats = {
   byType: Partial<Record<ExerciseType, number>>;
 };
 
+/** One shipped story, as the report lists it. */
+export type StoryContentStats = {
+  slug: string;
+  unit: string;
+  order: number;
+  title: string;
+  lines: number;
+  questions: number;
+};
+
 export type ShippedContentReport = {
   /** Problems that would make the seed fail or a learner see broken content. */
   errors: string[];
@@ -63,6 +77,8 @@ export type ShippedContentReport = {
   warnings: string[];
   /** Every skill in course.yaml order, including skills with no shipped exercises yet. */
   skills: SkillContentStats[];
+  /** Shipped stories in course order (filled by `loadShippedContent`). */
+  stories: StoryContentStats[];
   totals: {
     files: number;
     lessons: number;
@@ -155,6 +171,7 @@ export function checkShippedContent(course: CourseDefinition, files: RawContentF
     errors,
     warnings,
     skills: all,
+    stories: [],
     totals: {
       files: files.length,
       lessons: all.reduce((n, s) => n + s.lessons, 0),
@@ -167,7 +184,16 @@ export function checkShippedContent(course: CourseDefinition, files: RawContentF
 
 /** Read the exported exercise files, collecting unreadable files for the content report. */
 export function readShippedExerciseFiles(contentDir: string) {
-  const dir = path.join(contentDir, "exercises");
+  return readJsonFiles(path.join(contentDir, "exercises"));
+}
+
+/** Read the story files (`stories/*.json`), collecting unreadable files for the content report. */
+export function readShippedStoryFiles(contentDir: string) {
+  return readJsonFiles(path.join(contentDir, "stories"));
+}
+
+/** Every `*.json` file in `dir`, sorted by name; a missing directory holds none. */
+function readJsonFiles(dir: string) {
   const names = fs.existsSync(dir)
     ? fs
         .readdirSync(dir)
@@ -186,17 +212,86 @@ export function readShippedExerciseFiles(contentDir: string) {
   return { files, unreadable };
 }
 
-/** Read `<contentDir>/course.yaml` and every `<contentDir>/exercises/*.json`, then check them. */
+/**
+ * Validate story files: each passes `parseStory`, is named `<slug>.json`, has a slug and a position in its unit
+ * of its own, and uses only words its unit (and earlier units) teach. Stories come back in course order: by
+ * unit, then position.
+ */
+export function checkShippedStories(
+  course: CourseDefinition,
+  files: RawContentFile[],
+  tables: readonly VerbTableData[],
+): { errors: string[]; stories: StoryContentStats[]; parsed: StoryFile[] } {
+  const errors: string[] = [];
+  const parsed: StoryFile[] = [];
+  const slugs = new Map<string, string>();
+  const positions = new Map<string, string>();
+  for (const { name, raw } of files) {
+    let story: StoryFile;
+    try {
+      story = parseStory(raw);
+    } catch (err) {
+      if (!(err instanceof StoryValidationError)) throw err;
+      errors.push(`${name}: ${err.message}`);
+      continue;
+    }
+    if (name !== `${story.slug}.json`) {
+      errors.push(`${name}: the file of story "${story.slug}" must be named ${story.slug}.json`);
+      continue;
+    }
+    if (slugs.has(story.slug)) {
+      errors.push(`${name}: story "${story.slug}" is shipped twice`);
+      continue;
+    }
+    slugs.set(story.slug, name);
+    const position = `${story.unit}:${story.order}`;
+    const taken = positions.get(position);
+    if (taken) {
+      errors.push(`${name}: ${story.unit} already has a story at position ${story.order} (${taken})`);
+      continue;
+    }
+    positions.set(position, story.slug);
+    const issues = storyVocabIssues(course, story, tables);
+    errors.push(...issues.map((issue) => `${name}: ${issue}`));
+    if (!issues.length) parsed.push(story);
+  }
+  const unitAt = new Map(course.units.map((u, i) => [u.slug, i]));
+  parsed.sort((a, b) => unitAt.get(a.unit)! - unitAt.get(b.unit)! || a.order - b.order);
+  const stories = parsed.map((s) => ({
+    slug: s.slug,
+    unit: s.unit,
+    order: s.order,
+    title: s.title,
+    ...storyCounts(s.payload),
+  }));
+  return { errors, stories, parsed };
+}
+
+/** The shipped stories, validated, in course order; throws listing every problem (the loaders use it). */
+export function readShippedStories(course: CourseDefinition, contentDir: string): StoryFile[] {
+  const { files, unreadable } = readShippedStoryFiles(contentDir);
+  const { errors, parsed } = checkShippedStories(course, files, loadApprovedVerbs(contentDir));
+  if (unreadable.length || errors.length) throw new Error([...unreadable, ...errors].join("\n"));
+  return parsed;
+}
+
+/** Read `<contentDir>/course.yaml`, every `<contentDir>/exercises/*.json` and the stories, then check them. */
 export function loadShippedContent(contentDir: string): ShippedContentReport {
   const course = loadCourseFile(path.join(contentDir, "course.yaml"));
   const { files, unreadable } = readShippedExerciseFiles(contentDir);
   const report = checkShippedContent(course, files);
   report.errors.unshift(...unreadable);
+  let tables: VerbTableData[] = [];
   try {
     readVerbFile(contentDir); // throws, naming the file, when verbs.json is not valid
+    tables = loadApprovedVerbs(contentDir);
   } catch (err) {
     report.errors.push(err instanceof Error ? err.message : String(err));
   }
+  const stories = readShippedStoryFiles(contentDir);
+  const checked = checkShippedStories(course, stories.files, tables);
+  report.errors.push(...stories.unreadable, ...checked.errors);
+  report.stories = checked.stories;
   return report;
 }
 
@@ -217,6 +312,16 @@ export function formatContentReport(report: ShippedContentReport): string {
     "| Exercise type | Count |",
     "| --- | --- |",
     ...EXERCISE_TYPES.filter((t) => totals.byType[t]).map((t) => `| ${t} | ${totals.byType[t]} |`),
+    "",
+    `${report.stories.length} ${report.stories.length === 1 ? "story" : "stories"}.`,
+    ...(report.stories.length
+      ? [
+          "",
+          "| Story | Unit | Lines | Questions |",
+          "| --- | --- | --- | --- |",
+          ...report.stories.map((s) => `| ${s.title} | ${s.unit} | ${s.lines} | ${s.questions} |`),
+        ]
+      : []),
   ];
   if (report.errors.length) {
     lines.push("", `### ❌ ${report.errors.length} errors`, "", ...report.errors.map((e) => `- ${e}`));

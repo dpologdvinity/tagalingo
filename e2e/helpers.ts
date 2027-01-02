@@ -7,6 +7,14 @@ import { expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import pg from "pg";
+import { parseStoryPayload, type StoryPayload, type StoryQuestion } from "../src/lib/content/story-schema";
+import { tokenize } from "../src/lib/grammar/tokenize";
+
+/** The words of a line as the story player's tiles show them (display spelling, no punctuation). */
+const tokenWords = (tl: string) =>
+  tokenize(tl)
+    .filter((t) => t.word)
+    .map((t) => t.text);
 
 const DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://tagalingo:tagalingo@localhost:5433/tagalingo";
 
@@ -378,4 +386,85 @@ export async function playTest(page: Page, { wrongFrom = Infinity } = {}) {
     asked++;
     await expect(page.locator(`[data-exercise-id="${id}"]`)).toBeHidden();
   }
+}
+
+/** The served version of a story, read from Postgres: the browser never receives its answers. */
+export async function storyPayload(slug: string): Promise<StoryPayload> {
+  const [row] = await query<{ payload: unknown }>(
+    `select v.payload from "StoryVersion" v join "Story" s on s.id = v."storyId"
+     where s.slug = $1 and v.status = 'APPROVED'`,
+    [slug],
+  );
+  return parseStoryPayload(row.payload);
+}
+
+/** Unlocks a unit's stories for the learner: marks the unit's first lesson finished. */
+export async function unlockStories(email: string, unitSlug: string) {
+  await query(
+    `insert into "LessonProgress" ("userId", "lessonId")
+     select u.id, l.id from "User" u, "Lesson" l join "Skill" s on s.id = l."skillId" join "Unit" un on un.id = s."unitId"
+     where u.email = $1 and un.slug = $2
+     order by s."order", l."order" limit 1
+     on conflict do nothing`,
+    [email, unitSlug],
+  );
+}
+
+/** Answers the question on screen (`[data-story-step]`) and checks it; `wrong` sends a wrong answer instead. */
+export async function answerStoryQuestion(page: Page, payload: StoryPayload, { wrong = false } = {}) {
+  const host = page.locator("[data-story-step]");
+  const step = Number(await host.getAttribute("data-story-step"));
+  const question = payload.steps[step] as StoryQuestion;
+  const radio = (name: string) => host.getByRole("radio", { name, exact: true });
+  switch (question.type) {
+    case "meaning":
+      await radio(wrong ? question.options.find((o) => o !== question.answer)! : question.answer).click();
+      break;
+    case "missing_word":
+      await radio(wrong ? question.options.find((o) => o !== question.blank)! : question.blank).click();
+      break;
+    case "order": {
+      const words = tokenWords(question.tl);
+      const bank = host.getByRole("group", { name: "Word bank" });
+      for (const word of wrong ? [...words].reverse() : words)
+        await bank.getByRole("button", { name: word, exact: true }).first().click();
+      break;
+    }
+    case "match_speakers": {
+      const speakers = new Map(payload.speakers.map((s) => [s.id, s.name]));
+      for (const [i, q] of question.quotes.entries()) {
+        const id = wrong && i === 0 ? payload.speakers.find((s) => s.id !== q.speaker)!.id : q.speaker;
+        await host
+          .getByRole("group", { name: `“${q.tl}”` })
+          .getByRole("radio", { name: speakers.get(id) })
+          .check();
+      }
+      break;
+    }
+  }
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByRole("status").filter({ hasText: wrong ? "Not quite" : "Tama!" })).toBeVisible();
+}
+
+/**
+ * Reads a story from its open reader to the results screen, answering every question right; `wrongFirst`
+ * answers the first question wrong once before getting it right.
+ */
+export async function readStory(page: Page, slug: string, { wrongFirst = false } = {}) {
+  const payload = await storyPayload(slug);
+  let wrongLeft = wrongFirst;
+  for (;;) {
+    const ready = page.getByRole("button", { name: /^(Continue|Finish)$/ }).and(page.locator(":enabled"));
+    await expect(page.locator("[data-story-step]").or(ready)).toBeVisible();
+    if (await page.locator("[data-story-step]").isVisible()) {
+      if (wrongLeft) await answerStoryQuestion(page, payload, { wrong: true });
+      wrongLeft = false;
+      await answerStoryQuestion(page, payload);
+    }
+    const next = page.getByRole("button", { name: /^(Continue|Finish)$/ });
+    const finish = (await next.textContent()) === "Finish";
+    await next.click();
+    if (finish) break;
+  }
+  await expect(page.getByRole("heading", { name: "Story complete!" })).toBeVisible({ timeout: 20_000 });
 }

@@ -78,6 +78,20 @@ async function populate(userId: string, email: string, other: string) {
   await db.pushSubscription.create({
     data: { userId, endpoint: `https://fcm.googleapis.com/fcm/send/${uniq()}`, p256dh: "p", auth: "a" },
   });
+  const version = await db.storyVersion.findFirstOrThrow({ where: { status: "APPROVED" } });
+  const read = await db.storyAttempt.create({ data: { userId, versionId: version.id, status: "COMPLETED" } });
+  await db.storyAnswer.create({ data: { attemptId: read.id, step: 3, answer: { choice: "x" }, correct: false } });
+  await db.storyProgress.create({
+    data: {
+      userId,
+      storyId: version.storyId,
+      firstCompletedAt: new Date(),
+      lastCompletedAt: new Date(),
+      bestCorrect: 1,
+      bestTotal: 5,
+      xpAwarded: 15,
+    },
+  });
   await db.rateLimitBucket.createMany({
     data: [
       loginEmailKey(email),
@@ -123,6 +137,8 @@ describe("deleteAccount", () => {
       db.leagueResult.count(byUser),
       db.pushSubscription.count(byUser),
       db.accountToken.count(byUser),
+      db.storyAttempt.count(byUser),
+      db.storyProgress.count(byUser),
       db.follow.count({ where: { OR: [{ followerId: me.id }, { followeeId: me.id }] } }),
       db.profileReport.count({ where: { reportedId: me.id } }),
       db.rateLimitBucket.count({
@@ -134,6 +150,9 @@ describe("deleteAccount", () => {
     expect(counts).toEqual(counts.map(() => 0));
     // Answers hang off the attempt, which cascaded.
     expect(await db.attemptAnswer.count({ where: { attempt: { userId: me.id } } })).toBe(0);
+    expect(await db.storyAnswer.count({ where: { attempt: { userId: me.id } } })).toBe(0);
+    // The stories themselves are course content and stay.
+    expect(await db.storyVersion.count({ where: { status: "APPROVED" } })).toBeGreaterThan(0);
 
     // The report I sent about someone else stays, without my id; the reviewed exercise stays, unattributed.
     const kept = await db.profileReport.findMany({ where: { reportedId: other.id } });

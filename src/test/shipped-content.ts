@@ -49,3 +49,9 @@ export function playableWords(): number {
     0,
   );
 }
+
+/** Stories in `stories/*.json`: each one a learner can read counts once toward Storyteller. */
+export function shippedStories(): number {
+  const dir = path.join(CONTENT_DIR, "stories");
+  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json")).length : 0;
+}

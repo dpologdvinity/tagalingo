@@ -6,7 +6,8 @@
  * public: a private profile is not shown in follower lists in the app, so it is counted here but not named.
  * Chat with the tutor is not stored on the server, so it has no section. Claude-written explanations of the
  * learner's answers (`AnswerExplanation`) are listed, since they can quote what the learner typed. Friend streaks
- * are listed from the learner's side, naming the friend under the same public-profile rule. Reminder devices
+ * are listed from the learner's side, naming the friend under the same public-profile rule. Story reads
+ * (`storyAttempts`, with every answer) and per-story progress name the story by its slug. Reminder devices
  * are listed by push address and dates; the browser's encryption keys for them are left out, like the password hash.
  * Email verification is listed (when, and any address a pending change would move to); emailed link tokens and the
  * session version are not, since they are keys rather than data about the learner.
@@ -64,6 +65,8 @@ export async function buildExport(userId: string) {
     monthlyBadges,
     friendStreaks,
     pendingEmailChange,
+    storyAttempts,
+    storyProgress,
   ] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: userId }, omit: { passwordHash: true, sessionVersion: true } }),
     db.lessonAttempt.findMany({
@@ -128,6 +131,22 @@ export async function buildExport(userId: string) {
       where: { userId, kind: "EMAIL_CHANGE", expiresAt: { gt: new Date() } },
       select: { email: true, expiresAt: true },
     }),
+    db.storyAttempt.findMany({
+      ...byUser,
+      orderBy: { startedAt: "asc" },
+      include: {
+        version: { select: { story: { select: { slug: true } } } },
+        answers: {
+          orderBy: { createdAt: "asc" },
+          select: { step: true, answer: true, correct: true, createdAt: true },
+        },
+      },
+    }),
+    db.storyProgress.findMany({
+      ...byUser,
+      orderBy: { firstCompletedAt: "asc" },
+      include: { story: { select: { slug: true } } },
+    }),
   ]);
 
   const { id, email, name, username, createdAt, timezone, dailyGoalXp, soundEffects, theme, profilePrivate, ...rest } =
@@ -185,6 +204,8 @@ export async function buildExport(userId: string) {
     speedRounds,
     leagueMemberships,
     leagueResults,
+    storyAttempts: storyAttempts.map(({ version, ...attempt }) => ({ story: version.story.slug, ...attempt })),
+    storyProgress: storyProgress.map(({ story, ...progress }) => ({ story: story.slug, ...progress })),
     reminders: { lastReminderAt: rest.lastReminderAt, devices: pushSubscriptions },
     following: people(following.map((f) => ({ createdAt: f.createdAt, user: f.followee }))),
     followers: people(followers.map((f) => ({ createdAt: f.createdAt, user: f.follower }))),

@@ -495,8 +495,9 @@ export async function submitAnswer(
   });
 }
 
+/** What a finished lesson, practice session or story (`stories.ts`) paid, for the results screen. */
 export type LessonResult = {
-  kind: "LESSON" | "PRACTICE";
+  kind: "LESSON" | "PRACTICE" | "STORY";
   xp: XpAward;
   /** Extra XP a running Double XP boost added on top of `xp.total` (0 without one); `todayXp` includes it. */
   boostBonus: number;

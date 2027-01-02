@@ -19,6 +19,7 @@
  *   - challengeBest    the best score (pairs matched) of any accepted speed round
  *   - boosts           XpBoostGrant rows: Double XP boosts bought or earned from quests (a grant that extends a running boost counts)
  *   - crownedUnits     UnitCrown rows: units whose checkpoint the learner passed
+ *   - stories          StoryProgress rows: distinct stories read to the end at least once
  *
  * A tier is "reached" when its stat is at or above the threshold. Reaching it is recorded once as an
  * `AchievementUnlock` row and pays its gems once, keyed by `achievementCreditKey`, so a stat that later
@@ -45,6 +46,7 @@ export type AchievementStats = {
   challengeBest: number;
   boosts: number;
   crownedUnits: number;
+  stories: number;
 };
 
 export type AchievementKey =
@@ -63,7 +65,8 @@ export type AchievementKey =
   | "friendly"
   | "speedster"
   | "overdrive"
-  | "unit_champion";
+  | "unit_champion"
+  | "storyteller";
 
 /** One rung: reach `at` on the stat to earn `gems`. */
 export type AchievementTier = { at: number; gems: number };
@@ -287,6 +290,19 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
       { at: 1, gems: 10 },
       { at: 2, gems: 20 },
       { at: 3, gems: 40 },
+    ],
+  },
+  {
+    key: "storyteller",
+    title: "Storyteller",
+    tagalog: "Kuwentista",
+    stat: "stories",
+    goal: (n) => `Read ${plural(n, "story", "stories")} to the end`,
+    // One rung for the first story and one for every story shipped today; a test keeps the top rung within the
+    // shipped stories. Add rungs as stories ship.
+    tiers: [
+      { at: 1, gems: 5 },
+      { at: 4, gems: 15 },
     ],
   },
 ];

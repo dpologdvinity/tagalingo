@@ -1,6 +1,7 @@
 /**
  * The content Studio's data layer (reviewer-only): read models for the review pages, and the writes
- * behind the Studio's server actions (verb tables, grammar-card flags, exercise pattern tags).
+ * behind the Studio's server actions (verb tables, grammar-card flags, exercise pattern tags). Stories are
+ * listed read-only: they are edited in `content/<lang>/stories/` and loaded by `content:load`.
  *
  * The writes are plain functions that take the acting user (or the course definition) as an
  * argument and return a `StudioResult`; they never check the role. `app/actions/studio.ts` wraps
@@ -14,6 +15,7 @@ import { courseVerbs, entryFor } from "@/lib/content/grammar-persist";
 import { patternCardSchema, type PatternCard } from "@/lib/content/grammar-schema";
 import { COURSE_FILE } from "@/lib/content/paths";
 import { lintExercise, safeParseExercise, type ExerciseType, type ParsedExercise } from "@/lib/content/schema";
+import { safeParseStoryPayload, storyCounts } from "@/lib/content/story-schema";
 import { diffFromRule, type VerbTableData } from "@/lib/grammar/analyse";
 import { verbDrillIssues } from "@/lib/grammar/drill-check";
 import { AFFIXES, type Affix, type FormTable } from "@/lib/grammar/types";
@@ -86,6 +88,43 @@ export async function getStudioGrammarCounts(): Promise<{ draftTables: number; o
     db.cardFlag.count({ where: { resolvedAt: null } }),
   ]);
   return { draftTables, openFlags };
+}
+
+/** One story as the Studio lists it: where it sits, how long it is, its review note and how many have read it. */
+export type StudioStory = {
+  slug: string;
+  title: string;
+  titleEn: string;
+  unitTitle: string;
+  /** Null when no version is served (the files dropped the story). */
+  served: { lines: number; questions: number; reviewNote: string | null } | null;
+  retiredVersions: number;
+  readers: number;
+};
+
+/** Every story in course order, served or not, for the Studio's read-only list. */
+export async function getStudioStories(): Promise<StudioStory[]> {
+  const stories = await db.story.findMany({
+    orderBy: [{ unit: { order: "asc" } }, { order: "asc" }],
+    include: {
+      unit: { select: { title: true } },
+      versions: { select: { status: true, payload: true, reviewNote: true } },
+      _count: { select: { progress: true } },
+    },
+  });
+  return stories.map((s) => {
+    const live = s.versions.find((v) => v.status === "APPROVED");
+    const payload = live ? safeParseStoryPayload(live.payload) : null;
+    return {
+      slug: s.slug,
+      title: s.title,
+      titleEn: s.titleEn,
+      unitTitle: s.unit.title,
+      served: live && payload ? { ...storyCounts(payload), reviewNote: live.reviewNote } : null,
+      retiredVersions: s.versions.filter((v) => v.status === "RETIRED").length,
+      readers: s._count.progress,
+    };
+  });
 }
 
 export type ReviewExercise = {

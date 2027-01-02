@@ -120,6 +120,11 @@ test.describe("page weight", () => {
       { label: "Placement test", path: "/placement", budgetKb: 180, prepare: logInAsDemo },
       { label: "Unit checkpoint", path: `/checkpoint/${unit.id}`, budgetKb: 180, prepare: logInAsDemo },
       { label: "Test-out", path: `/test-out/${unit.id}`, budgetKb: 180, prepare: logInAsDemo },
+      // Measured 149 KB (stories PR: the shared app shell, the list is server-rendered); budget is that plus 15%.
+      { label: "Stories", path: "/stories", budgetKb: 171, prepare: logInAsDemo },
+      // Measured 162 KB (stories PR: the reader plus the lesson player's option, word-bank and results views it
+      // reuses); budget is that plus 15%.
+      { label: "Story", path: "/stories/sa-bahay-ni-lola", budgetKb: 186, prepare: logInAsDemo },
       { label: "Studio grammar", path: "/studio/grammar", budgetKb: 165, prepare: logInAsDemo },
       { label: "Studio verbs", path: "/studio/verbs", budgetKb: 165, prepare: logInAsDemo },
     ];

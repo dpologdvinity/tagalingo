@@ -303,8 +303,16 @@ describe("readLiveRelease", () => {
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
   it("accepts the shipped release and an empty export", () => {
-    expect(readLiveRelease(def, CONTENT_DIR)).toMatchObject({ verbs });
-    expect(readLiveRelease(def, dir)).toEqual({ exercises: [], verbs: [] });
+    const shipped = readLiveRelease(def, CONTENT_DIR);
+    expect(shipped).toMatchObject({ verbs });
+    expect(shipped.stories.map((s) => s.slug)).toContain("sa-bahay-ni-lola");
+    expect(readLiveRelease(def, dir)).toEqual({ exercises: [], verbs: [], stories: [] });
+  });
+
+  it("rejects a release with an invalid story, before touching the database", () => {
+    mkdirSync(path.join(dir, "stories"), { recursive: true });
+    writeFileSync(path.join(dir, "stories", "bad.json"), JSON.stringify({ slug: "bad" }));
+    expect(() => readLiveRelease(def, dir)).toThrow(/bad\.json: Invalid story file/);
   });
 
   it("rejects malformed and mismatched exercise files", () => {

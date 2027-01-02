@@ -1,6 +1,7 @@
 /**
  * Install the shipped course in a populated database (`content:load`, the Fly release command) without
- * losing learner history: shipped exercises that a release edits or drops are retired, never deleted.
+ * losing learner history: shipped exercises and story versions that a release edits or drops are retired,
+ * never deleted (stories: `story-load.ts`).
  */
 import {
   Prisma,
@@ -17,7 +18,14 @@ import { loadApprovedVerbTables, unmarkedIrregulars } from "./grammar-persist";
 import { canonicalJson, syncCourseStructure } from "./persist";
 import { markExercisesReleased, markVerbTablesReleased, releasedExerciseIds, releasedVerbTableIds } from "./released";
 import { parseExercise, safeParseExercise, type ExerciseType } from "./schema";
-import { checkShippedContent, exportFileSchema, readShippedExerciseFiles, type ExportFile } from "./shipped";
+import {
+  checkShippedContent,
+  exportFileSchema,
+  readShippedExerciseFiles,
+  readShippedStories,
+  type ExportFile,
+} from "./shipped";
+import { mergeStories } from "./story-load";
 
 /**
  * Delete the stub-queue DRAFT exercises that a shipped release has superseded, and report how many went.
@@ -385,7 +393,7 @@ export function readLiveRelease(def: CourseDefinition, contentDir: string) {
     throw new Error("verbs.json lists a verb table more than once.");
   const unmarked = unmarkedIrregulars(def, verbs);
   if (unmarked.length) throw new Error(unmarked.join("\n"));
-  return { verbs, exercises };
+  return { verbs, exercises, stories: readShippedStories(def, contentDir) };
 }
 
 /**
@@ -396,10 +404,10 @@ export function readLiveRelease(def: CourseDefinition, contentDir: string) {
  * answers and in-progress attempts keep working) and the new version added. Verb tables are keyed by root
  * and affix, so an edited one is updated in place. Either only happens to rows the release owns, i.e. rows
  * whose content is still what a release loaded (released.ts). Rows approved or edited in Studio and not
- * exported yet are kept and reported as warnings.
+ * exported yet are kept and reported as warnings. Stories load in the same transaction (`mergeStories`).
  */
 export async function loadLiveContent(prisma: PrismaClient, def: CourseDefinition, contentDir: string) {
-  const { exercises, verbs } = readLiveRelease(def, contentDir);
+  const { exercises, verbs, stories } = readLiveRelease(def, contentDir);
   // Concurrent loads must either see the previous release or restart with its committed rows.
   for (let attempt = 1; ; attempt++) {
     try {
@@ -408,13 +416,15 @@ export async function loadLiveContent(prisma: PrismaClient, def: CourseDefinitio
           const course = await syncCourseStructure(tx, def, { live: true });
           const reviewedAt = new Date();
           const verbTables = await mergeVerbTables(tx, course.id, verbs, reviewedAt);
+          let merged: Awaited<ReturnType<typeof mergeExercises>>;
           try {
-            return { verbTables, exercises: await mergeExercises(tx, course.id, exercises, reviewedAt) };
+            merged = await mergeExercises(tx, course.id, exercises, reviewedAt);
           } catch (error) {
             // Verb-table conflicts are only printed after a successful load, so name the one behind a drill here.
             if (error instanceof DrillMismatchError) throw new Error(explainDrillMismatch(error, verbTables.conflicts));
             throw error;
           }
+          return { verbTables, exercises: merged, stories: await mergeStories(tx, course.id, stories) };
         },
         { isolationLevel: "Serializable", timeout: 60_000 },
       );

@@ -95,10 +95,10 @@ and more) each have a short card, and 132 verb tables list each verb's forms by 
 
 ### Added in 1.4: achievements and celebrations
 
-- **Achievements** (`/achievements`, and a card on your profile): fourteen tiered badges such as
+- **Achievements** (`/achievements`, and a card on your profile): seventeen tiered badges such as
   **Wildfire** (streak days), **Sage** (total XP), **Scholar** (lessons), **Sharpshooter** (perfect
   lessons), **Quest Master**, **Grammarian** (patterns mastered), **Wordsmith**, **Night Owl**,
-  **Early Bird**, **Regular**, **Barkada Champion** (league wins), **Climber** (league tier), **Friendly** (people you follow) and **Unit Champion** (unit checkpoints passed). Each tier pays gems once. Progress is computed from what you have
+  **Early Bird**, **Regular**, **Barkada Champion** (league wins), **Climber** (league tier), **Friendly** (people you follow), **Unit Champion** (unit checkpoints passed) and **Storyteller** (stories read). Each tier pays gems once. Progress is computed from what you have
   already done, so existing learners get their badges (and gems) with their next lesson or quest claim.
 - **Celebrations:** finishing a lesson plays a short fanfare, a perfect lesson, a longer streak, a
   reached daily goal, a claimed quest or a new badge adds confetti, and new badges are listed on the
@@ -193,6 +193,18 @@ and feeds. Names and usernames pass a small abuse list (`src/lib/social/blocklis
 The Learn page brings back exercises from lessons you’ve finished. A missed first answer comes back
 after one day and a correct first answer after a week. Only completed sessions update the queue.
 Reviews work without a microphone and start with the oldest items due.
+
+### Stories
+
+`/stories` (in the side rail, and a card on Learn) lists short Tagalog stories by unit, told only with
+words the course has taught by the end of that unit. A unit's story opens when you finish the unit's first
+lesson; a locked one shows which lesson opens it. In a story (`/stories/<slug>`) the lines appear one at a
+time, each with its speaker, a **Listen** button, a **Show translation** toggle and dotted words you can tap
+for their meaning. Every few lines a question checks you followed: what happened, the missing word of the
+next line, the words of a line put in order, and at the end who said what. A wrong answer can be tried
+again (stories have no hearts). Finishing a story counts like a lesson for your streak, daily goal, friend streaks and monthly challenge: the
+first read pays 15 XP, or 20 with every question right first time; a replay pays 5. Four stories ship today,
+one for each of Units 1-4.
 
 ### Words
 
@@ -357,6 +369,18 @@ edited in Studio and not exported yet is kept, after the release's exercises, an
 `warning:` line; export it with `content:export` or reject it in Studio. A verb table edited in
 Studio is a `conflict:` and keeps the Studio edit. Re-running the same release changes nothing
 and keeps existing IDs.
+
+### Stories
+
+Each story is one file, `content/tagalog/stories/<slug>.json`: its unit, its position among the unit's
+stories, a Tagalog title and its English, a review note, the speakers, and the steps in reading order
+(`line`, `meaning`, `missing_word`, `order`, ending with one `match_speakers`). `parseStory`
+(`src/lib/content/story-schema.ts`) holds every story to 8-14 lines and 4-6 questions, and the vocabulary
+check allows only words taught up to the end of the story's unit (plus function words, names and forms of
+those units' verbs). `npm run content:check` validates and lists them. `content:load` loads them in the same
+transaction as the exercises: an edited story gets a new version and the old one is retired (a read in
+progress finishes on the version it started), a story dropped from the files keeps its row and learners'
+progress, and a re-run changes nothing. Stories are read-only in the Studio.
 
 ### Grammar content
 

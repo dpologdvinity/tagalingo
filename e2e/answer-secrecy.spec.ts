@@ -18,13 +18,27 @@
  * "Explain my answer" names the accepted answer, so `/api/explain` must refuse an exercise that has not
  * been checked yet; that is checked on the wire too.
  *
+ * Stories get the same check when a story opens: no answer key, no missing-word or order line (or its English)
+ * before it is answered, no other accepted order and no speaker match in its answer shape. Their visible values
+ * are spelled out by hand too (`storyPublicValues`).
+ *
  * What counts as visible is spelled out per exercise type below (`publicValues`), independently
  * of `toClientExercise`: deriving it from the code under test would let a leak whitelist itself.
  */
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { parseExercise, type ExerciseType, type ParsedExercise } from "../src/lib/content/schema";
+import type { StoryPayload } from "../src/lib/content/story-schema";
 import { createGrammarFixture, FIXTURE, removeGrammarFixture } from "./grammar-fixture";
-import { dismissGrammarCard, failSkill, finishSkill, logInAsDemo, query, signUpFreshLearner } from "./helpers";
+import {
+  dismissGrammarCard,
+  failSkill,
+  finishSkill,
+  logInAsDemo,
+  query,
+  signUpFreshLearner,
+  storyPayload,
+  unlockStories,
+} from "./helpers";
 
 const SECRET_KEY = /\\?"(answerIndex|answers|answer|alternates|distractors|replyEn|hint)\\?"\s*:/;
 const MIN_SECRET_LENGTH = 4;
@@ -177,6 +191,45 @@ function withheld(ex: ParsedExercise): Withheld[] {
   }
 }
 
+/**
+ * What a reader sees before answering anything, per story step, as JSON strings: lines whole, a meaning
+ * question's prompt and options, a missing-word line's options and the text either side of the blank, an
+ * order line's English and its words one by one (as shuffled tiles), and the quotes of the speaker match.
+ */
+function storyPublicValues(payload: StoryPayload): string[] {
+  const values = payload.steps.flatMap((step): string[] => {
+    switch (step.type) {
+      case "line":
+        return [step.tl, step.en];
+      case "meaning":
+        return [step.prompt, ...step.options];
+      case "missing_word": {
+        const at = step.tl.indexOf(step.blank);
+        return [step.tl.slice(0, at), step.tl.slice(at + step.blank.length), ...step.options];
+      }
+      case "order":
+        return [step.en, ...step.tl.split(/\s+/).map((w) => w.replace(/[.,!?]+$/u, "")), ...(step.distractors ?? [])];
+      case "match_speakers":
+        return step.quotes.map((q) => q.tl);
+    }
+  });
+  return [...values, ...payload.speakers.map((s) => s.name)].map((v) => JSON.stringify(v));
+}
+
+/** What a story keeps back until each question is answered right. */
+function storyWithheld(payload: StoryPayload): Withheld[] {
+  return payload.steps.flatMap((step): Withheld[] => {
+    switch (step.type) {
+      case "missing_word":
+        return [step.tl, step.en];
+      case "order":
+        return [step.tl, ...(step.alternates ?? [])];
+      default:
+        return [];
+    }
+  });
+}
+
 /** Long enough to search for without matching unrelated props by accident. */
 const distinctive = (value: Withheld) => {
   if (typeof value === "string") return value.length >= MIN_SECRET_LENGTH;
@@ -308,6 +361,42 @@ test.describe("answer secrecy on the wire", () => {
         if (distinctive(value)) expect(body).not.toMatch(asJson(value));
       }
       expect(body).not.toMatch(/"explanation"/);
+    }
+  });
+
+  test("opening a story sends no answers or hidden lines", async ({ page }) => {
+    const slug = "sa-bahay-ni-lola";
+    const email = await signUpFreshLearner(page);
+    await unlockStories(email, "unang-hakbang");
+    const stop = recordResponses(page);
+    await page.goto(`/stories/${slug}`);
+    await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+    const captured = await stop();
+
+    const sessionPath = `/stories/${slug}`;
+    const onSession = captured.filter((c) => pageKey(c.url) === sessionPath);
+    expect(onSession.length, `no responses were recorded for ${sessionPath}`).toBeGreaterThan(0);
+    expect(onSession.filter((c) => c.body === null && !c.prefetch).map((c) => c.url)).toEqual([]);
+    const payload = await storyPayload(slug);
+    const visible = new Set(storyPublicValues(payload));
+    const withheld = storyWithheld(payload);
+    // Withheld text that is also a visible value would leak through it. Fail on that rather than skip the value, so
+    // a leak can't whitelist itself (the schema refuses such a story too).
+    expect(
+      withheld.filter((v) => visible.has(JSON.stringify(v))),
+      "withheld story text that is also sent",
+    ).toEqual([]);
+    const secrets = withheld.filter(distinctive);
+    expect(secrets.length, "the story has no withheld values to look for").toBeGreaterThan(0);
+    // A speaker match sent in the shape the player answers it would give every pairing away.
+    const pairs = payload.steps.flatMap((s) => (s.type === "match_speakers" ? s.quotes : []));
+    for (const { url, body } of captured) {
+      if (body === null) continue;
+      expect(body, `${url} sends an answer key`).not.toMatch(SECRET_KEY);
+      expect(body, `${url} sends a story answer key`).not.toMatch(/\\?"(blank|quote)\\?"\s*:/);
+      for (const value of secrets)
+        expect(body, `${url} sends the hidden line ${JSON.stringify(value)}`).not.toMatch(asJson(value));
+      for (const q of pairs) expect(body).not.toContain(`"speaker":"${q.speaker}","tl":${JSON.stringify(q.tl)}}`);
     }
   });
 

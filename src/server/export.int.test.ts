@@ -64,6 +64,23 @@ describe("buildExport", () => {
       data: { attemptId: attempt.id, exerciseId: lesson.exercises[0].id, correct: false, answer: { typed: "kumusta" } },
     });
 
+    const version = await db.storyVersion.findFirstOrThrow({ where: { status: "APPROVED" } });
+    const read = await db.storyAttempt.create({ data: { userId: me.id, versionId: version.id } });
+    await db.storyAnswer.create({
+      data: { attemptId: read.id, step: 3, answer: { choice: "Two hours" }, correct: true },
+    });
+    await db.storyProgress.create({
+      data: {
+        userId: me.id,
+        storyId: version.storyId,
+        firstCompletedAt: sentAt,
+        lastCompletedAt: sentAt,
+        bestCorrect: 4,
+        bestTotal: 5,
+        xpAwarded: 15,
+      },
+    });
+
     const data = await buildExport(me.id);
     const text = JSON.stringify(data);
 
@@ -79,6 +96,14 @@ describe("buildExport", () => {
     // The browser's encryption keys are a secret between it and the push service, like the password hash.
     expect(text).not.toContain("browser-auth-secret");
     expect(data.lessonAttempts[0].answers[0]).toMatchObject({ correct: false, answer: { typed: "kumusta" } });
+    const story = await db.story.findUniqueOrThrow({ where: { id: version.storyId } });
+    expect(data.storyProgress).toEqual([
+      expect.objectContaining({ story: story.slug, bestCorrect: 4, bestTotal: 5, xpAwarded: 15, timesCompleted: 1 }),
+    ]);
+    expect(data.storyAttempts[0]).toMatchObject({
+      story: story.slug,
+      answers: [{ step: 3, answer: { choice: "Two hours" }, correct: true }],
+    });
     expect(data.following.people.map((p) => p.username)).toEqual([pub.username]);
     expect(data.following.notListed).toBe(1);
     expect(data.followers.people.map((p) => p.username)).toEqual([fan.username]);

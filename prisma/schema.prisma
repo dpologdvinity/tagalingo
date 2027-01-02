@@ -101,6 +101,8 @@ model User {
   friendStreaksA     FriendStreak[]      @relation("FriendStreakA")
   friendStreaksB     FriendStreak[]      @relation("FriendStreakB")
   accountTokens      AccountToken[]
+  storyAttempts      StoryAttempt[]
+  storyProgress      StoryProgress[]
 }
 
 model Course {
@@ -112,6 +114,7 @@ model Course {
   units      Unit[]
   patterns   GrammarPattern[]
   verbTables VerbTable[]
+  stories    Story[]
 }
 
 model Unit {
@@ -127,6 +130,7 @@ model Unit {
   skills   Skill[]
   attempts LessonAttempt[]
   crowns   UnitCrown[]
+  stories  Story[]
 
   @@unique([courseId, order])
 }
@@ -224,8 +228,8 @@ enum ExerciseStatus {
   DRAFT
   APPROVED
   REJECTED
-  /// Exercises only: a shipped exercise that a later release edited or removed. Never served or reviewed
-  /// again, but kept (with its answers) so learner history and in-progress attempts stay intact.
+  /// Exercises and story versions only: shipped content that a later release edited or removed. Never served
+  /// or reviewed again, but kept (with its answers) so learner history and in-progress attempts stay intact.
   RETIRED
 }
 
@@ -815,4 +819,106 @@ model AccountToken {
   @@index([userId, kind])
   /// Lets the purge of expired links find them without scanning the table.
   @@index([expiresAt])
+}
+
+/// A short story (content/<lang>/stories/<slug>.json): one row per slug, holding the metadata a release updates in
+/// place. Its lines and questions live in `StoryVersion` rows, so an edit adds a version instead of rewriting the
+/// one a learner may be reading. `content:load` never deletes a story; one the files drop keeps its row and
+/// progress, with no live version. See lib/content/story-load.ts.
+model Story {
+  id        String          @id @default(cuid())
+  courseId  String
+  course    Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  unitId    String
+  unit      Unit            @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  slug      String
+  /// 1-based position among the unit's stories.
+  order     Int
+  /// Tagalog title and its English.
+  title     String
+  titleEn   String
+  createdAt DateTime        @default(now())
+  versions  StoryVersion[]
+  progress  StoryProgress[]
+
+  @@unique([courseId, slug])
+  @@index([unitId, order])
+}
+
+/// One version of a story's content: speakers and steps (`payload`, validated by `parseStoryPayload` in
+/// lib/content/story-schema.ts). At most one version per story is APPROVED (the one served), enforced by the
+/// partial unique index `StoryVersion_storyId_approved_key` (migration stories; Prisma cannot express it). A release
+/// that edits or drops the story RETIRES the approved version; attempts keep pointing at the version they started.
+model StoryVersion {
+  id           String         @id @default(cuid())
+  storyId      String
+  story        Story          @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  payload      Json
+  status       ExerciseStatus @default(APPROVED)
+  reviewNote   String?
+  /// md5 of `payload` as `content:load` last loaded it (computed in SQL, see lib/content/released.ts). While it
+  /// still matches, the release owns the version and may retire it.
+  releasedHash String?
+  createdAt    DateTime       @default(now())
+  attempts     StoryAttempt[]
+
+  @@index([storyId, status])
+}
+
+/// A learner's record of one story: read at least once (the row exists from the first completion), how often,
+/// the best score and the XP it has paid. Keyed by the story, not the version, so an edit never re-pays the
+/// first-read XP. Never deleted by a content load.
+model StoryProgress {
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storyId          String
+  story            Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  firstCompletedAt DateTime
+  lastCompletedAt  DateTime
+  timesCompleted   Int      @default(1)
+  /// The best read: questions right on the first try, and how many questions that read asked.
+  bestCorrect      Int
+  bestTotal        Int
+  /// Base XP this story has paid the learner over every read (a Double XP bonus is its own XpEvent).
+  xpAwarded        Int
+
+  @@id([userId, storyId])
+}
+
+/// One read of a story version. Answers are graded on the server; completion is idempotent (IN_PROGRESS to
+/// COMPLETED exactly once, with the result stored for a retried request).
+model StoryAttempt {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versionId   String
+  version     StoryVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  status      AttemptStatus @default(IN_PROGRESS)
+  /// Wrong answers so far (stories have no hearts; a wrong answer is retried).
+  mistakes    Int           @default(0)
+  xpAwarded   Int           @default(0)
+  /// The result returned when the read completed, replayed if the client retries completion.
+  result      Json?
+  startedAt   DateTime      @default(now())
+  completedAt DateTime?
+  answers     StoryAnswer[]
+
+  @@index([userId, completedAt])
+}
+
+/// One graded answer to a story question (`step` is the question's index in the version's steps). `requestId`
+/// makes grading idempotent: a retried request gets `feedback` back instead of a second grade.
+model StoryAnswer {
+  id        String       @id @default(cuid())
+  attemptId String
+  attempt   StoryAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  step      Int
+  answer    Json
+  correct   Boolean
+  requestId String?
+  feedback  Json?
+  createdAt DateTime     @default(now())
+
+  @@unique([attemptId, requestId])
+  @@index([attemptId, step])
 }

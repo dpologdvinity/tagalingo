@@ -40,9 +40,9 @@ export default function PrivacyPage() {
             when you sign up, so streaks count days where you live.
           </li>
           <li>
-            <strong>Learning record:</strong> lessons started and finished, each answer you gave and whether it was
-            right, XP, hearts, streak, gems and what you spent them on, your spaced-review and grammar progress, and the
-            days you were active.
+            <strong>Learning record:</strong> lessons and stories started and finished, each answer you gave and whether
+            it was right, XP, hearts, streak, gems and what you spent them on, your spaced-review and grammar progress,
+            and the days you were active.
           </li>
           <li>
             <strong>Leaderboard:</strong> your name, avatar colour and this week’s XP are visible to other signed-in
